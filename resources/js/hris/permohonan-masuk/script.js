@@ -29,13 +29,13 @@ function initPermohonanMasuk() {
     var TODAY = new Date(),
         THIS_YR = String(TODAY.getFullYear());
 
-    // State pagination & filter server-side (hanya memuat halaman yang dibuka)
+    // State pagination & filter server-side (10 permohonan teratas per halaman)
     var REQ = [];
     var META = {
-        day_page: 1,
-        use_day_pagination: true,
-        target_label: 'Hari ini',
-        total_pages: 4,
+        page: 1,
+        total_pages: 1,
+        total: 0,
+        per_page: 10,
         counts: { all: 0, menunggu: 0, disetujui: 0, ditolak: 0 },
     };
 
@@ -44,7 +44,7 @@ function initPermohonanMasuk() {
         mon = 'all',
         yr = 'all',
         dt = '',
-        dayPage = 1,
+        page = 1,
         sel = null,
         loading = false,
         reqSeq = 0;
@@ -64,7 +64,7 @@ function initPermohonanMasuk() {
         renderPager();
 
         var params = {
-            day_page: dayPage,
+            page: page,
             status: stf,
         };
         if (q.trim()) params.q = q.trim();
@@ -340,19 +340,14 @@ function initPermohonanMasuk() {
                       '</span></div></button>'
                   );
               }).join('')
-            : '<div class="none">Tidak ada permohonan pada hari ini.</div>';
+            : '<div class="none">Belum ada permohonan masuk.</div>';
     }
 
     function renderPager() {
         if (!pgr) return;
 
-        if (!META.use_day_pagination) {
-            pgr.innerHTML = '<div class="pgr-info"><span>Menampilkan hasil filter</span><span>' + REQ.length + ' data</span></div>';
-            return;
-        }
-
-        var curPage = META.day_page || dayPage;
-        var total = Math.max(curPage, META.total_pages || 4);
+        var curPage = META.page || page;
+        var total = Math.max(curPage, META.total_pages || 1);
         var start = Math.max(1, curPage - 1);
         var end = Math.min(total, start + 3);
         if (end - start < 3) start = Math.max(1, end - 3);
@@ -361,11 +356,11 @@ function initPermohonanMasuk() {
         for (var i = start; i <= end; i++) {
             btns += '<button type="button" class="pgb' + (i === curPage ? ' on' : '') + '" data-page="' + i + '"' + (loading ? ' disabled' : '') + '>' + i + '</button>';
         }
-        btns += '<button type="button" class="pgb" data-page="' + (curPage + 1) + '"' + (loading ? ' disabled' : '') + '>&rsaquo;</button>';
+        btns += '<button type="button" class="pgb" data-page="' + (curPage + 1) + '"' + (loading || curPage >= total ? ' disabled' : '') + '>&rsaquo;</button>';
 
         pgr.innerHTML =
-            '<div class="pgr-info"><span>Hal <b>' + curPage + '</b> · ' + esc(META.target_label || '') + '</span>' +
-            '<span>' + (loading ? 'Memuat…' : REQ.length + ' data') + '</span></div>' +
+            '<div class="pgr-info"><span>Hal <b>' + curPage + '</b> dari ' + total + '</span>' +
+            '<span>' + (loading ? 'Memuat…' : (META.total || 0) + ' permohonan') + '</span></div>' +
             '<div class="pgr-btns">' + btns + '</div>';
     }
 
@@ -480,6 +475,14 @@ function initPermohonanMasuk() {
         }, 2600);
     }
 
+    // Pesan sukses memakai komponen alert sukses, toast hanya cadangan.
+    function ok(message, title) {
+        if (window.Alert && typeof window.Alert.success === 'function') {
+            return window.Alert.success(message, title);
+        }
+        say(message);
+    }
+
     function confirmAction(opts) {
         if (window.Alert && typeof window.Alert.confirm === 'function') {
             return window.Alert.confirm(opts);
@@ -500,7 +503,7 @@ function initPermohonanMasuk() {
                 .post('/api/permohonan-masuk/' + r.id + '/approve')
                 .then(function () {
                     reloadData();
-                    say('Permohonan disetujui.');
+                    ok('Permohonan disetujui.', 'Disetujui');
                 })
                 .catch(function (e) {
                     var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal menyetujui permohonan.';
@@ -551,7 +554,7 @@ function initPermohonanMasuk() {
                     rejT = null;
                     close();
                     reloadData();
-                    say('Permohonan ditolak.');
+                    ok('Permohonan ditolak.', 'Ditolak');
                 })
                 .catch(function (e) {
                     var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal menolak permohonan.';
@@ -578,8 +581,8 @@ function initPermohonanMasuk() {
             var b = e.target.closest('[data-page]');
             if (!b || b.disabled) return;
             var next = Math.max(1, +b.dataset.page || 1);
-            if (next === dayPage) return;
-            dayPage = next;
+            if (next === page) return;
+            page = next;
             sel = null;
             reloadData();
         });
@@ -589,6 +592,8 @@ function initPermohonanMasuk() {
         var b = e.target.closest('[data-st]');
         if (!b) return;
         stf = b.dataset.st;
+        page = 1;
+        sel = null;
         reloadData();
     });
 
@@ -597,6 +602,7 @@ function initPermohonanMasuk() {
         q = this.value;
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
+            page = 1;
             reloadData();
         }, 250);
     });
@@ -622,6 +628,8 @@ function initPermohonanMasuk() {
             paint('yr');
         }
 
+        page = 1;
+        sel = null;
         reloadData();
     });
 
@@ -630,7 +638,7 @@ function initPermohonanMasuk() {
         dtEl.value = '';
         mon = 'all';
         yr = 'all';
-        dayPage = 1;
+        page = 1;
         DD.mon.val = mon;
         DD.yr.val = yr;
         paint('mon');
@@ -725,6 +733,8 @@ function initPermohonanMasuk() {
             mon = v;
             dt = '';
             dtEl.value = '';
+            page = 1;
+            sel = null;
             syncDtBtn();
             reloadData();
         },
@@ -741,6 +751,8 @@ function initPermohonanMasuk() {
             yr = v;
             dt = '';
             dtEl.value = '';
+            page = 1;
+            sel = null;
             syncDtBtn();
             reloadData();
         },

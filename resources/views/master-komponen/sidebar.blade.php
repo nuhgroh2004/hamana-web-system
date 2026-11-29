@@ -13,6 +13,9 @@
     }
 
     $current = $current ?: 'dashboard';
+
+    // Halaman permohonan memakai navigasi biasa (muat ulang penuh), bukan Livewire.
+    $plainPages = \App\Support\Modules::plainPages();
 @endphp
 
 <nav id="nav" aria-label="Menu utama" data-user="{{ auth()->id() }}">
@@ -48,7 +51,7 @@
 
                 <li class="t{{ $hasChildren ? ' has' : '' }}{{ $isActive ? ' act' : '' }}{{ $childActive ? ' has-act open' : '' }}" data-key="{{ $key }}" wire:key="nav-{{ $key }}">
                     <div class="row">
-                        <a href="{{ $href }}" @if ($href === '#') data-placeholder="true" @else wire:navigate @endif @if ($isActive) aria-current="page" @endif>
+                        <a href="{{ $href }}" @if ($href === '#') data-placeholder="true" @elseif (! in_array($item['slug'] ?? null, $plainPages, true)) wire:navigate @endif @if ($isActive) aria-current="page" @endif>
                             <x-master-komponen::icon :name="$item['icon']" />
                             {{ $item['label'] }}
                             @if ($hasChildren)
@@ -72,7 +75,7 @@
                                         $childIsActive = $current === ($child['slug'] ?? null);
                                     @endphp
                                     <li class="{{ $childIsActive ? 'act' : '' }}">
-                                        <a href="{{ route('module', $child['slug']) }}" wire:navigate @if ($childIsActive) aria-current="page" @endif>
+                                        <a href="{{ route('module', $child['slug']) }}" @unless (in_array($child['slug'] ?? null, $plainPages, true)) wire:navigate @endunless @if ($childIsActive) aria-current="page" @endif>
                                             {{ $child['label'] }}
                                         </a>
                                     </li>

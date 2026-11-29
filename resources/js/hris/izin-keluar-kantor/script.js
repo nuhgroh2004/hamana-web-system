@@ -127,7 +127,7 @@ function initIzinKeluarKantor() {
 
     function compress(file) {
         return new Promise(function (resolve) {
-            if (!/^image\/(jpeg|png)$/.test(file.type) || file.size < 1048576) {
+            if (!/^image\//.test(file.type) || file.size < 1048576) {
                 return resolve(file);
             }
 
@@ -188,7 +188,8 @@ function initIzinKeluarKantor() {
                 break;
             }
 
-            if (!/^(image\/(jpeg|png)|application\/pdf)$/.test(file.type)) {
+            // Kamera sebagian perangkat mengirim type kosong, jadi hanya tolak type yang jelas asing.
+            if (file.type && !/^(image\/|application\/pdf$)/.test(file.type)) {
                 errors.push(file.name + ': format tidak didukung.');
                 continue;
             }
@@ -273,7 +274,7 @@ function initIzinKeluarKantor() {
         $('draft').disabled = true;
         window.PermohonanAPI.saveDraft('izin-keluar-kantor', data, files, $('ms') && $('ms').checked, sig)
             .then(function () {
-                say('Draft berhasil disimpan.');
+                window.Alert.success('Draft berhasil disimpan.', 'Tersimpan');
             })
             .catch(function (e) {
                 var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal menyimpan draft.';
@@ -288,12 +289,12 @@ function initIzinKeluarKantor() {
         event.preventDefault();
 
         if (!fm.reportValidity()) {
-            return;
+            return say('Lengkapi ' + window.PermohonanAPI.fieldLabel(fm.querySelector(':invalid')) + ' terlebih dahulu.');
         }
 
         if (!sig) {
             $('sb').focus();
-            return say('Pilih tanda tangan terlebih dahulu.');
+            return say('Tanda tangan belum dipilih — klik "Pilih tanda tangan".');
         }
 
         var submitBtn = fm.querySelector('[type=submit]');
@@ -302,10 +303,10 @@ function initIzinKeluarKantor() {
         var data = collect();
         window.PermohonanAPI.submitPermohonan(root, 'izin-keluar-kantor', data, files, $('ms') && $('ms').checked, sig)
             .then(function () {
-                say('Pengajuan berhasil dikirim.');
+                window.Alert.success('Permohonan berhasil dikirim.', 'Terkirim');
                 setTimeout(function () {
                     window.location.href = '/modul/permohonan-saya';
-                }, 1000);
+                }, 1600);
             })
             .catch(function (e) {
                 if (e && e.cancel) return;

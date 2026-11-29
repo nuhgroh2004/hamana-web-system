@@ -15,6 +15,22 @@ class Modules
     }
 
     /**
+     * Modules rendered as plain pages (full reload, without Livewire).
+     */
+    public static function plainPages(): array
+    {
+        return [
+            'permohonan-masuk',
+            'permohonan-saya',
+            \App\Models\PermohonanRequest::TYPE_CUTI,
+            \App\Models\PermohonanRequest::TYPE_KELUAR,
+            \App\Models\PermohonanRequest::TYPE_DINAS_DALAM,
+            \App\Models\PermohonanRequest::TYPE_DINAS_LUAR,
+            \App\Models\PermohonanRequest::TYPE_ABSENSI,
+        ];
+    }
+
+    /**
      * Get the sidebar menu groups the user is allowed to see.
      */
     public static function menuFor(?User $user): array

@@ -186,6 +186,13 @@
         return null;
     }
 
+    // Nama kolom pertama yang tidak valid, untuk pesan yang terlihat.
+    function fieldLabel(field) {
+        if (!field) return 'formulir';
+        var label = field.id ? document.querySelector('label[for="' + field.id + '"]') : null;
+        return (label && label.textContent.trim()) || field.getAttribute('aria-label') || field.name || 'formulir';
+    }
+
     // ---- A4 stage scaler (dipakai semua form) ----
 
     function fitPaper(stage) {
@@ -288,6 +295,7 @@
         loadKaryawanAktif: loadKaryawanAktif,
         showApproverPopup: showApproverPopup,
         applySigToForm: applySigToForm,
+        fieldLabel: fieldLabel,
         fitPaper: fitPaper,
         saveDraft: saveDraft,
         submitPermohonan: submitPermohonan,

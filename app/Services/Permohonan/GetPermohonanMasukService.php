@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 
 class GetPermohonanMasukService
 {
+    private const PER_PAGE = 10;
+
     public function __construct(private FormatPermohonanService $format) {}
 
     public function __invoke(User $user, Request $request): array
@@ -25,17 +27,9 @@ class GetPermohonanMasukService
             });
         }
 
-        $dayPage = max(1, (int) $request->input('day_page', 1));
-        $useDayPagination = ! $request->filled('date') && ! $request->filled('month') && ! $request->filled('year');
-
         if ($request->filled('date')) {
-            $targetDate = Carbon::parse($request->input('date'))->startOfDay();
-            $base->whereDate('tanggal_pengajuan', $targetDate->toDateString());
-        } elseif ($useDayPagination) {
-            $targetDate = Carbon::today()->subDays($dayPage - 1);
-            $base->whereDate('tanggal_pengajuan', $targetDate->toDateString());
+            $base->whereDate('tanggal_pengajuan', Carbon::parse($request->input('date'))->toDateString());
         } else {
-            $targetDate = null;
             if ($request->filled('month')) {
                 $base->whereMonth('tanggal_pengajuan', (int) $request->input('month') + 1);
             }
@@ -61,40 +55,20 @@ class GetPermohonanMasukService
             $query->where('status', $request->input('status'));
         }
 
-        $items = $query
+        // 10 permohonan teratas, bukan per hari.
+        $paginator = $query
             ->with(['user.employee', 'approver.employee', 'attachments'])
-            ->latest()
-            ->get()
-            ->map($this->format)
-            ->values();
-
-        $totalPages = 1;
-        if ($useDayPagination) {
-            $oldest = PermohonanRequest::query()
-                ->where('approver_id', $user->id)
-                ->where('status', '!=', PermohonanRequest::STATUS_DRAFT)
-                ->min('tanggal_pengajuan');
-
-            $days = $oldest
-                ? Carbon::parse($oldest)->startOfDay()->diffInDays(Carbon::today()) + 1
-                : 1;
-            $totalPages = max($dayPage, (int) $days, 4);
-        }
-
-        $label = $targetDate
-            ? ($targetDate->isToday()
-                ? 'Hari ini'
-                : ($targetDate->isYesterday() ? 'Kemarin' : $targetDate->translatedFormat('d M Y')))
-            : 'Filter';
+            ->latest('tanggal_pengajuan')
+            ->latest('id')
+            ->paginate(self::PER_PAGE);
 
         return [
-            'items' => $items,
+            'items' => collect($paginator->items())->map($this->format)->values(),
             'meta' => [
-                'day_page' => $dayPage,
-                'use_day_pagination' => $useDayPagination,
-                'target_date' => $targetDate?->toDateString(),
-                'target_label' => $label,
-                'total_pages' => $totalPages,
+                'page' => $paginator->currentPage(),
+                'total_pages' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'per_page' => $paginator->perPage(),
                 'counts' => $counts,
             ],
         ];

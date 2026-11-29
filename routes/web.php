@@ -10,6 +10,7 @@ use App\Http\Controllers\DataAdmin\TingkatController;
 use App\Http\Controllers\Pegawai\DataPegawaiController;
 use App\Http\Controllers\Pegawai\WizardPegawaiController;
 use App\Http\Controllers\Permohonan\PermohonanController;
+use App\Http\Controllers\Permohonan\PermohonanPageController;
 use App\Http\Controllers\Permohonan\TandaTanganController;
 use App\Http\Controllers\Profile\AnggotaKeluargaController;
 use App\Http\Controllers\Profile\CiriFisikController;
@@ -17,7 +18,6 @@ use App\Http\Controllers\Profile\DataPribadiController;
 use App\Http\Controllers\Profile\KelolaFileController;
 use App\Http\Controllers\Profile\RiwayatPendidikanController;
 use App\Livewire\Dashboard;
-use App\Livewire\ModulePage;
 use App\Livewire\Pengaturan;
 use App\Livewire\TambahPegawai;
 use Illuminate\Support\Facades\Route;
@@ -47,7 +47,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('module.access:data-pegawai')
         ->name('data-pegawai.tambah');
 
-    Route::get('/modul/{module}', ModulePage::class)
+    Route::get('/modul/{module}', PermohonanPageController::class)
         ->middleware('module.access')
         ->name('module');
 

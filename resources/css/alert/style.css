@@ -41,16 +41,9 @@
 
 .alert-icw {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     width: 84px;
     height: 84px;
     margin: 0 auto 18px;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.06);
-    background: color-mix(in srgb, currentColor 12%, transparent);
-    animation: alert-grow 0.4s 0.04s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .alert-icw::after {
@@ -64,7 +57,7 @@
 }
 
 .alert-icw.ok {
-    color: var(--green);
+    color: var(--ok);
 }
 
 .alert-icw.er {
@@ -75,13 +68,71 @@
     color: var(--blue);
 }
 
-.alert-icw svg.i {
+.alert-ic {
     position: relative;
-    z-index: 1;
-    width: 42px;
-    height: 42px;
-    stroke-width: 2;
-    animation: alert-icon 0.4s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+    width: 84px;
+    height: 84px;
+    overflow: visible;
+}
+
+.alert-ic * {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.alert-ic .bg {
+    fill: currentColor;
+    stroke: none;
+    opacity: 0.12;
+    transform-origin: 42px 42px;
+    animation: alert-bg-grow 0.4s 0.04s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.alert-ic .rg {
+    stroke-width: 4;
+    stroke-dasharray: 240;
+    stroke-dashoffset: 240;
+    transform: rotate(-90deg);
+    transform-origin: 42px 42px;
+    animation: alert-draw 0.5s 0.06s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.alert-ic .ck {
+    stroke-width: 5;
+    stroke-dasharray: 50;
+    stroke-dashoffset: 50;
+    animation: alert-draw 0.3s 0.38s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.alert-ic .x1,
+.alert-ic .x2 {
+    stroke-width: 5;
+    stroke-dasharray: 36;
+    stroke-dashoffset: 36;
+    animation: alert-draw 0.22s 0.38s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.alert-ic .x2 {
+    animation-delay: 0.5s;
+}
+
+.alert-ic .tri {
+    stroke-width: 4;
+    stroke-dasharray: 200;
+    stroke-dashoffset: 200;
+    animation: alert-draw 0.5s 0.06s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.alert-ic .qm {
+    stroke-width: 5;
+    opacity: 0;
+    animation: alert-fade 0.25s 0.3s ease-out both;
+}
+
+.alert-icw.q .alert-ic {
+    animation: alert-wob 0.45s 0.04s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .alert-icw .alert-ic-w {
@@ -175,7 +226,7 @@
     bottom: 0;
     width: 100%;
     height: 3px;
-    background: var(--green);
+    background: var(--ok);
     opacity: 0.8;
     border-radius: 0 0 0 12px;
     transform-origin: left;
@@ -218,14 +269,18 @@
     to { opacity: 0; transform: translate3d(0, 4px, 0) scale(0.97); }
 }
 
-@keyframes alert-grow {
-    from { opacity: 0; transform: scale(0.5); }
-    to { opacity: 1; transform: scale(1); }
+@keyframes alert-bg-grow {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 0.12; }
 }
 
-@keyframes alert-icon {
-    from { opacity: 0; transform: scale(0.6); }
-    to { opacity: 1; transform: none; }
+@keyframes alert-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes alert-wob {
+    from { transform: scale(0.7) rotate(-10deg); opacity: 0; }
+    to { transform: none; opacity: 1; }
 }
 
 @keyframes alert-ripple {

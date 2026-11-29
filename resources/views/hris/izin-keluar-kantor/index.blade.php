@@ -107,8 +107,8 @@
                         Ambil Foto
                     </button>
                 </div>
-                <input type="file" id="fp" accept="image/jpeg,image/png,application/pdf" multiple hidden>
-                <input type="file" id="fc" accept="image/*" capture="environment" hidden>
+                <input type="file" id="fp" accept="image/jpeg,image/png,application/pdf" multiple class="sr-only">
+                <input type="file" id="fc" accept="image/*" capture="environment" class="sr-only">
                 <p class="err" id="fe" hidden></p>
                 <div class="fls" id="fls"></div>
                 <p class="em" id="fem">Belum ada lampiran dipilih.</p>

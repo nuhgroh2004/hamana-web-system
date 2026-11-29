@@ -14,7 +14,7 @@
     ];
 @endphp
 
-<div id="dash" data-routes="{{ json_encode($routes) }}">
+<div id="dash" data-routes="{{ json_encode($routes) }}" data-plain="{{ implode(',', \App\Support\Modules::plainPages()) }}">
     <div class="dw">
         <section class="cd pf">
             @if ($photoUrl)

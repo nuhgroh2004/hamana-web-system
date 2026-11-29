@@ -88,12 +88,17 @@ function renderRequests(tabName) {
         : '<div class="em2">Tidak ada permohonan.</div>';
 }
 
+let plainPages = [];
+
 function navigateTo(href) {
     if (!href) {
         return;
     }
 
-    if (window.Livewire && typeof window.Livewire.navigate === 'function') {
+    // Halaman permohonan selalu dimuat ulang penuh (tanpa Livewire).
+    const plain = plainPages.some((slug) => href.endsWith('/modul/' + slug));
+
+    if (!plain && window.Livewire && typeof window.Livewire.navigate === 'function') {
         window.Livewire.navigate(href);
         return;
     }
@@ -111,6 +116,8 @@ function initDashboard() {
     initializedRoots.add(root);
 
     let routes = {};
+
+    plainPages = (root.dataset.plain || '').split(',').filter(Boolean);
 
     try {
         routes = JSON.parse(root.dataset.routes || '{}');

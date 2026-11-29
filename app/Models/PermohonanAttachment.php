@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 class PermohonanAttachment extends Model
 {
@@ -23,9 +22,11 @@ class PermohonanAttachment extends Model
         return $this->belongsTo(PermohonanRequest::class);
     }
 
+    // URL relatif: host/port aplikasi bisa berbeda dari APP_URL (mis. diakses
+    // lewat IP LAN), dan URL absolut membuat lampiran 404.
     public function getUrlAttribute(): string
     {
-        return Storage::disk('public')->url($this->file_path);
+        return '/storage/'.ltrim($this->file_path, '/');
     }
 }
 

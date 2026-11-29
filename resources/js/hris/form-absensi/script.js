@@ -124,7 +124,7 @@ function initFormAbsensi() {
         $('draft').disabled = true;
         window.PermohonanAPI.saveDraft('form-absensi', data, [], false, sig)
             .then(function () {
-                say('Draft berhasil disimpan.');
+                window.Alert.success('Draft berhasil disimpan.', 'Tersimpan');
             })
             .catch(function (e) {
                 var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal menyimpan draft.';
@@ -139,12 +139,12 @@ function initFormAbsensi() {
         event.preventDefault();
 
         if (!fm.reportValidity()) {
-            return;
+            return say('Lengkapi ' + window.PermohonanAPI.fieldLabel(fm.querySelector(':invalid')) + ' terlebih dahulu.');
         }
 
         if (!sig) {
             $('sb').focus();
-            return say('Pilih tanda tangan terlebih dahulu.');
+            return say('Tanda tangan belum dipilih — klik "Pilih tanda tangan".');
         }
 
         var submitBtn = fm.querySelector('[type=submit]');
@@ -153,10 +153,10 @@ function initFormAbsensi() {
         var data = collect();
         window.PermohonanAPI.submitPermohonan(root, 'form-absensi', data, [], false, sig)
             .then(function () {
-                say('Pengajuan berhasil dikirim.');
+                window.Alert.success('Permohonan berhasil dikirim.', 'Terkirim');
                 setTimeout(function () {
                     window.location.href = '/modul/permohonan-saya';
-                }, 1000);
+                }, 1600);
             })
             .catch(function (e) {
                 if (e && e.cancel) return;
