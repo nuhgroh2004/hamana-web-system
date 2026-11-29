@@ -483,6 +483,14 @@ function initPermohonanMasuk() {
         say(message);
     }
 
+    // Hasil gagal menggantikan dialog konfirmasi yang sedang menunggu.
+    function fail(message, title) {
+        if (window.Alert && typeof window.Alert.error === 'function') {
+            return window.Alert.error(message, title);
+        }
+        say(message);
+    }
+
     function confirmAction(opts) {
         if (window.Alert && typeof window.Alert.confirm === 'function') {
             return window.Alert.confirm(opts);
@@ -496,8 +504,8 @@ function initPermohonanMasuk() {
             message: 'Anda yakin menyetujui permohonan ' + r.nama + ' (' + r.jenis + ')?',
             yes: 'Setujui',
             no: 'Batal',
-        }).then(function (ok) {
-            if (!ok) return;
+        }).then(function (yes) {
+            if (!yes) return;
 
             window.axios
                 .post('/api/permohonan-masuk/' + r.id + '/approve')
@@ -507,7 +515,7 @@ function initPermohonanMasuk() {
                 })
                 .catch(function (e) {
                     var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal menyetujui permohonan.';
-                    say(msg);
+                    fail(msg);
                 });
         });
     }
@@ -545,8 +553,8 @@ function initPermohonanMasuk() {
             yes: 'Tolak',
             no: 'Batal',
             danger: true,
-        }).then(function (ok) {
-            if (!ok) return;
+        }).then(function (yes) {
+            if (!yes) return;
 
             window.axios
                 .post('/api/permohonan-masuk/' + r.id + '/reject', { alasan: t })
@@ -558,7 +566,7 @@ function initPermohonanMasuk() {
                 })
                 .catch(function (e) {
                     var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal menolak permohonan.';
-                    say(msg);
+                    fail(msg);
                 });
         });
     }

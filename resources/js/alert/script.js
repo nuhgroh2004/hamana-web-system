@@ -22,6 +22,41 @@ function setAlertText(root, selector, value) {
     }
 }
 
+// Ubah dialog konfirmasi yang sedang terbuka menjadi alert sukses/gagal,
+// supaya pengguna tidak melihat layar kosong selama menunggu permintaan.
+function alertMorph(dialog, type, title, message) {
+    const template = alertTemplate(type);
+
+    if (template) {
+        const source = template.content.firstElementChild;
+        const icon = source.querySelector('.alert-icw');
+        const actions = source.querySelector('.alert-f');
+        const bar = source.querySelector('.alert-bar');
+        const currentIcon = dialog.querySelector('.alert-icw');
+        const currentActions = dialog.querySelector('.alert-f');
+
+        if (icon && currentIcon) {
+            currentIcon.replaceWith(icon.cloneNode(true));
+        }
+
+        if (actions && currentActions) {
+            currentActions.replaceWith(actions.cloneNode(true));
+        }
+
+        if (bar && !dialog.querySelector('.alert-bar')) {
+            dialog.appendChild(bar.cloneNode(true));
+        }
+
+        // Kembalikan teks bawaan tipe alert, lalu timpa dengan teks pemanggil.
+        setAlertText(dialog, '.alert-t', source.querySelector('.alert-t').textContent);
+        setAlertText(dialog, '.alert-m', source.querySelector('.alert-m').textContent);
+    }
+
+    dialog.classList.toggle('shake', type === 'error');
+    setAlertText(dialog, '.alert-t', title);
+    setAlertText(dialog, '.alert-m', message);
+}
+
 function alertConfetti(box) {
     for (let i = 0; i < 26; i++) {
         const angle = Math.random() * Math.PI * 2;
@@ -42,6 +77,10 @@ function alertConfetti(box) {
     }
 }
 
+// Dialog konfirmasi yang sudah dijawab "ya" dan menunggu hasil permintaan.
+// Alert sukses/gagal berikutnya mengambil alih dialog ini, bukan membuka baru.
+let alertPending = null;
+
 function alertShow(type, options) {
     const template = alertTemplate(type);
 
@@ -50,11 +89,16 @@ function alertShow(type, options) {
     }
 
     const o = options || {};
+    const reuse = alertPending && (type === 'success' || type === 'error') ? alertPending : null;
+
+    if (reuse) {
+        alertPending = null;
+    }
 
     return new Promise(function (resolve) {
-        const previous = document.activeElement;
-        const overlay = document.createElement('div');
-        const dialog = template.content.firstElementChild.cloneNode(true);
+        const overlay = reuse ? reuse.overlay : document.createElement('div');
+        const dialog = reuse ? reuse.dialog : template.content.firstElementChild.cloneNode(true);
+        const previous = reuse ? reuse.previous : document.activeElement;
         const kind = template.dataset.kind || type;
         const ms = Number(o.ms != null ? o.ms : template.dataset.ms || 0);
         const id = 'alert-' + ++alertSequence;
@@ -63,51 +107,61 @@ function alertShow(type, options) {
         let timer = null;
         let left = ms;
         let startedAt = 0;
-        let closed = false;
+        let done = false;
+        let waiting = false;
 
-        overlay.className = 'alert-ov';
-        overlay.appendChild(dialog);
+        if (reuse) {
+            reuse.detach();
+            dialog.classList.remove('busy');
+            dialog.querySelectorAll('[data-r]').forEach(function (btn) {
+                btn.disabled = false;
+            });
+            alertMorph(dialog, type, o.title, o.message);
+            document.body.style.overflow = 'hidden';
+        } else {
+            overlay.className = 'alert-ov';
+            overlay.appendChild(dialog);
+            document.body.appendChild(overlay);
+            document.body.style.overflow = 'hidden';
+
+            setAlertText(dialog, '.alert-t', o.title);
+            setAlertText(dialog, '.alert-m', o.message);
+
+            if (type === 'confirm' || type === 'save' || type === 'update' || type === 'logout') {
+                setAlertText(dialog, '[data-r="0"]', o.no);
+                setAlertText(dialog, '[data-r="1"]', o.yes);
+            }
+
+            if (type === 'confirm') {
+                const icon = dialog.querySelector('.alert-icw');
+                const no = dialog.querySelector('[data-r="0"]');
+                const yes = dialog.querySelector('[data-r="1"]');
+                const danger = !!o.danger;
+
+                icon.classList.toggle('danger', danger);
+                icon.classList.toggle('er', danger);
+                icon.classList.toggle('q', !danger);
+                yes.classList.toggle('go', !danger);
+                yes.classList.toggle('dgb', danger);
+
+                if (danger) {
+                    no.setAttribute('data-f', '');
+                    yes.removeAttribute('data-f');
+                } else {
+                    yes.setAttribute('data-f', '');
+                    no.removeAttribute('data-f');
+                }
+            }
+        }
 
         title.id = id + '-t';
         message.id = id + '-m';
         dialog.setAttribute('aria-labelledby', title.id);
         dialog.setAttribute('aria-describedby', message.id);
 
-        setAlertText(dialog, '.alert-t', o.title);
-        setAlertText(dialog, '.alert-m', o.message);
-
-        if (type === 'confirm' || type === 'save' || type === 'update' || type === 'logout') {
-            setAlertText(dialog, '[data-r="0"]', o.no);
-            setAlertText(dialog, '[data-r="1"]', o.yes);
-        }
-
-        if (type === 'confirm') {
-            const icon = dialog.querySelector('.alert-icw');
-            const no = dialog.querySelector('[data-r="0"]');
-            const yes = dialog.querySelector('[data-r="1"]');
-            const danger = !!o.danger;
-
-            icon.classList.toggle('danger', danger);
-            icon.classList.toggle('er', danger);
-            icon.classList.toggle('q', !danger);
-            yes.classList.toggle('go', !danger);
-            yes.classList.toggle('dgb', danger);
-
-            if (danger) {
-                no.setAttribute('data-f', '');
-                yes.removeAttribute('data-f');
-            } else {
-                yes.setAttribute('data-f', '');
-                no.removeAttribute('data-f');
-            }
-        }
-
         if (ms) {
             dialog.style.setProperty('--ms', ms + 'ms');
         }
-
-        document.body.appendChild(overlay);
-        document.body.style.overflow = 'hidden';
 
         const first = dialog.querySelector('[data-f]') || dialog.querySelector('[data-r]');
 
@@ -117,14 +171,19 @@ function alertShow(type, options) {
 
         first.focus();
 
+        function detach() {
+            clearTimeout(timer);
+            document.removeEventListener('keydown', onKey, true);
+            overlay.removeEventListener('click', onClick);
+        }
+
         function end(value) {
-            if (closed) {
+            if (done || waiting) {
                 return;
             }
 
-            closed = true;
-            clearTimeout(timer);
-            document.removeEventListener('keydown', onKey, true);
+            done = true;
+            detach();
             overlay.classList.add('out');
 
             setTimeout(function () {
@@ -137,6 +196,41 @@ function alertShow(type, options) {
 
                 resolve(value);
             }, 180);
+        }
+
+        // Jangan tutup dialog saat pengguna menekan "ya": tampilkan spinner dan
+        // tunggu hasil, lalu berubah menjadi alert sukses/gagal.
+        function waitForResult() {
+            if (done || waiting) {
+                return;
+            }
+
+            waiting = true;
+            detach();
+            dialog.classList.add('busy');
+            dialog.querySelectorAll('[data-r]').forEach(function (btn) {
+                btn.disabled = true;
+            });
+            document.body.style.overflow = 'hidden';
+
+            alertPending = {
+                overlay: overlay,
+                dialog: dialog,
+                previous: previous,
+                detach: detach,
+            };
+
+            resolve(true);
+
+            // Jaring pengaman: pemanggil yang tidak menampilkan alert hasil
+            // tidak boleh mengunci halaman selamanya.
+            setTimeout(function () {
+                if (alertPending && alertPending.dialog === dialog) {
+                    alertPending = null;
+                    waiting = false;
+                    end(false);
+                }
+            }, 20000);
         }
 
         function run() {
@@ -160,19 +254,30 @@ function alertShow(type, options) {
             }
         }
 
-        document.addEventListener('keydown', onKey, true);
-
-        overlay.addEventListener('click', function (event) {
+        function onClick(event) {
             if (event.target === overlay) {
                 end(false);
+                return;
             }
 
             const button = event.target.closest('[data-r]');
 
-            if (button) {
-                end(button.dataset.r === '1');
+            if (!button) {
+                return;
             }
-        });
+
+            const affirmative = button.dataset.r === '1';
+
+            if (affirmative && (type === 'confirm' || type === 'save' || type === 'update' || type === 'logout')) {
+                waitForResult();
+                return;
+            }
+
+            end(affirmative);
+        }
+
+        document.addEventListener('keydown', onKey, true);
+        overlay.addEventListener('click', onClick);
 
         if (ms) {
             run();

@@ -334,7 +334,7 @@ function initIzinDinasLuarKota() {
             .catch(function (e) {
                 if (e && e.cancel) return;
                 var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal mengirim pengajuan.';
-                say(msg);
+                window.Alert.error(msg);
             })
             .finally(function () {
                 if (submitBtn) submitBtn.disabled = false;
