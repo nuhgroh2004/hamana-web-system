@@ -332,7 +332,11 @@ function initIzinDinasDalamKota() {
         $('draft').disabled = true;
         window.PermohonanAPI.saveDraft('izin-dinas-dalam-kota', data, files, $('ms') && $('ms').checked, sig)
             .then(function () {
-                window.Alert.success('Draft berhasil disimpan.', 'Tersimpan');
+                window.Alert.success('Draft berhasil disimpan.', 'Tersimpan').then(function () {
+                    if (window.PermohonanAPI.isEditing()) {
+                        window.location.href = '/modul/permohonan-saya';
+                    }
+                });
             })
             .catch(function (e) {
                 var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal menyimpan draft.';

@@ -290,6 +290,10 @@
         return { id: _editId, data: _editData };
     }
 
+    function isEditing() {
+        return !!_editId;
+    }
+
     // Nama kolom pertama yang tidak valid, untuk pesan yang terlihat.
     function fieldLabel(field) {        if (!field) return 'formulir';
         var label = field.id ? document.querySelector('label[for="' + field.id + '"]') : null;
@@ -464,6 +468,7 @@
         applySelectedSig: applySelectedSig,
         initEditForm: initEditForm,
         editFormData: editFormData,
+        isEditing: isEditing,
         cancelPermohonan: cancelPermohonan,
         deleteDraft: deleteDraft,
         clearCache: clearCache,
