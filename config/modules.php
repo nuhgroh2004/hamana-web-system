@@ -83,6 +83,13 @@ return [
             ],
         ],
         [
+            'label' => 'PC & Logistic System',
+            'separator' => true,
+            'items' => [
+                ['label' => 'BOM', 'label_after' => 'Template PR', 'icon' => 'brief', 'slug' => 'bom-project', 'route' => 'bom.index'],
+            ],
+        ],
+        [
             'separator' => true,
             'nav_only' => true,
             'items' => [

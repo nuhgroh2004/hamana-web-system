@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class BomProjectCustomer extends Model
+{
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'bom_project_type_id',
+        'nama',
+        'deskripsi',
+    ];
+
+    public function type(): BelongsTo
+    {
+        return $this->belongsTo(BomProjectType::class, 'bom_project_type_id');
+    }
+}

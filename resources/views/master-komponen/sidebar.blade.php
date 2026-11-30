@@ -54,6 +54,10 @@
                         <a href="{{ $href }}" @if ($href === '#') data-placeholder="true" @elseif (! in_array($item['slug'] ?? null, $plainPages, true)) wire:navigate @endif @if ($isActive) aria-current="page" @endif>
                             <x-master-komponen::icon :name="$item['icon']" />
                             {{ $item['label'] }}
+                            @isset($item['label_after'])
+                                <x-master-komponen::icon name="arrow" />
+                                {{ $item['label_after'] }}
+                            @endisset
                             @if ($hasChildren)
                                 <x-master-komponen::icon name="down" class="ch" />
                             @endif

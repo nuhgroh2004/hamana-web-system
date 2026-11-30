@@ -2,6 +2,10 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\BomProject\BomProjectController;
+use App\Http\Controllers\BomProject\BomProjectCustomerController;
+use App\Http\Controllers\BomProject\BomProjectPageController;
+use App\Http\Controllers\BomProject\BomProjectTypeController;
 use App\Http\Controllers\DataAdmin\FaskesBpjsController;
 use App\Http\Controllers\DataAdmin\JabatanController;
 use App\Http\Controllers\DataAdmin\ListAdminController;
@@ -46,6 +50,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/modul/data-pegawai/tambah', TambahPegawai::class)
         ->middleware('module.access:data-pegawai')
         ->name('data-pegawai.tambah');
+
+    Route::get('/pc-logistic/bom', [BomProjectPageController::class, 'index'])
+        ->middleware('module.access:bom-project')
+        ->name('bom.index');
+
+    Route::get('/pc-logistic/bom/{project}', [BomProjectPageController::class, 'types'])
+        ->middleware('module.access:bom-project')
+        ->name('bom.types');
+
+    Route::get('/pc-logistic/bom/{project}/type/{type}', [BomProjectPageController::class, 'customers'])
+        ->middleware('module.access:bom-project')
+        ->name('bom.customers');
 
     Route::get('/modul/{module}', PermohonanPageController::class)
         ->middleware('module.access')
@@ -137,6 +153,23 @@ Route::middleware('auth')->group(function () {
             Route::post('list-satpam', [SatpamController::class, 'store'])->name('list-satpam.store');
             Route::put('list-satpam/{user}', [SatpamController::class, 'update'])->name('list-satpam.update');
             Route::delete('list-satpam/{user}', [SatpamController::class, 'destroy'])->name('list-satpam.destroy');
+        });
+
+        Route::prefix('bom')->name('bom.')->middleware('module.access:bom-project')->group(function () {
+            Route::get('projects', [BomProjectController::class, 'index'])->name('projects.index');
+            Route::post('projects', [BomProjectController::class, 'store'])->name('projects.store');
+            Route::put('projects/{project}', [BomProjectController::class, 'update'])->name('projects.update');
+            Route::delete('projects/{project}', [BomProjectController::class, 'destroy'])->name('projects.destroy');
+
+            Route::get('projects/{project}/types', [BomProjectTypeController::class, 'index'])->name('types.index');
+            Route::post('projects/{project}/types', [BomProjectTypeController::class, 'store'])->name('types.store');
+            Route::put('projects/{project}/types/{type}', [BomProjectTypeController::class, 'update'])->name('types.update');
+            Route::delete('projects/{project}/types/{type}', [BomProjectTypeController::class, 'destroy'])->name('types.destroy');
+
+            Route::get('projects/{project}/types/{type}/customers', [BomProjectCustomerController::class, 'index'])->name('customers.index');
+            Route::post('projects/{project}/types/{type}/customers', [BomProjectCustomerController::class, 'store'])->name('customers.store');
+            Route::put('projects/{project}/types/{type}/customers/{customer}', [BomProjectCustomerController::class, 'update'])->name('customers.update');
+            Route::delete('projects/{project}/types/{type}/customers/{customer}', [BomProjectCustomerController::class, 'destroy'])->name('customers.destroy');
         });
 
         // Tanda Tangan

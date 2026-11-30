@@ -51,6 +51,13 @@
         'pin-fill' => 'pin-angle-fill.svg',
         'eye' => 'eye.svg',
         'eye-slash' => 'eye-slash.svg',
+        'arrow' => 'arrow-right.svg',
+        'arrow-left' => 'arrow-left.svg',
+        'plus-lg' => 'plus-lg.svg',
+        'pencil' => 'pencil.svg',
+        'trash-can' => 'trash-can.svg',
+        'save' => 'save.svg',
+        'x-lg' => 'x-lg.svg',
     ];
 
     $fillIcons = [];

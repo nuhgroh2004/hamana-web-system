@@ -1,0 +1,338 @@
+.bom :is(button, input, textarea) {
+    font: inherit;
+    color: inherit;
+}
+
+.bom .pg {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 0 8px;
+}
+
+.bom .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--bd);
+}
+
+.bom h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+.bom .tt .ds {
+    margin: 4px 0 0;
+    color: var(--mute);
+}
+
+.bom .box {
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--bg);
+}
+
+.bom .f {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.bom .f label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.bom .fld {
+    width: 100%;
+    height: 34px;
+    padding: 5px 12px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    outline: 0;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.bom textarea.fld {
+    height: 84px;
+    resize: vertical;
+}
+
+.bom .fld:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 1px var(--blue);
+}
+
+.bom .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 16px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg2);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, filter 0.15s;
+}
+
+.bom .btn:hover {
+    background: var(--hov);
+}
+
+.bom .btn.go {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+}
+
+.bom .btn.go:hover {
+    filter: brightness(1.1);
+    background: var(--green);
+}
+
+.bom .btn.add {
+    width: 34px;
+    padding: 0;
+}
+
+.bom .tl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--bd);
+}
+
+.bom .tl label {
+    font-weight: 600;
+    color: var(--mute);
+}
+
+.bom .tl .fld {
+    width: 240px;
+}
+
+.bom .sc {
+    margin-left: auto;
+    color: var(--mute);
+    font-weight: 600;
+}
+
+.bom table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.bom th {
+    padding: 10px 14px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--bd);
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+}
+
+.bom td {
+    padding: 10px 14px;
+    border-top: 1px solid var(--bd);
+    vertical-align: middle;
+}
+
+.bom tbody tr:first-child td {
+    border-top: 0;
+}
+
+.bom tbody tr[data-id] {
+    cursor: pointer;
+}
+
+.bom tbody tr[data-id]:hover {
+    background: var(--hov);
+}
+
+.bom .no {
+    width: 56px;
+    color: var(--mute);
+}
+
+.bom .ac {
+    width: 110px;
+    white-space: nowrap;
+}
+
+.bom .ds {
+    color: var(--mute);
+}
+
+.bom .tg {
+    width: 150px;
+    white-space: nowrap;
+    color: var(--mute);
+}
+
+.bom .ib {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-right: 4px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.bom .ib:hover {
+    background: var(--hov);
+}
+
+.bom .ib.rm {
+    color: var(--err);
+}
+
+.bom td.empty {
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--mute);
+}
+
+.bom dialog {
+    width: min(480px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    overflow: auto;
+}
+
+.bom dialog::backdrop {
+    background: rgba(1, 4, 9, 0.55);
+}
+
+.bom dialog .hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--bd);
+    font-weight: 600;
+}
+
+.bom dialog .bd {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.bom dialog .ft2 {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--bd);
+}
+
+@media (max-width: 700px) {
+    .bom .pg {
+        padding: 0 0 8px;
+    }
+
+    .bom h1 {
+        font-size: 22px;
+    }
+
+    .bom .fld,
+    .bom .btn {
+        height: 38px;
+    }
+
+    .bom .btn.add {
+        width: 38px;
+    }
+
+    .bom .tl .fld {
+        width: 100%;
+    }
+
+    .bom .sc {
+        margin-left: 0;
+    }
+
+    .bom thead {
+        display: none;
+    }
+
+    .bom table,
+    .bom tbody {
+        display: block;
+    }
+
+    .bom tbody tr {
+        position: relative;
+        display: grid;
+        gap: 2px;
+        padding: 14px 16px;
+        border-top: 1px solid var(--bd);
+    }
+
+    .bom tbody tr:first-child {
+        border-top: 0;
+    }
+
+    .bom td {
+        display: block;
+        padding: 0;
+        border: 0;
+    }
+
+    .bom td.no {
+        display: none;
+    }
+
+    .bom td.nm {
+        font-weight: 600;
+        padding-right: 110px;
+    }
+
+    .bom td.tg {
+        width: auto;
+        font-size: 13px;
+    }
+
+    .bom td.tg::before {
+        content: attr(data-l) ": ";
+    }
+
+    .bom td.ac {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: auto;
+    }
+
+    .bom td.empty {
+        display: block;
+    }
+}
