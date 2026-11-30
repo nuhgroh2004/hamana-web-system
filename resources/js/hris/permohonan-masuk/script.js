@@ -127,6 +127,22 @@ function initPermohonanMasuk() {
         })[0];
     }
 
+    // Keputusan approver masih bisa dibatalkan maksimal 2 hari (per tanggal).
+    function canUndo(r) {
+        if (r.auto) return false;
+
+        var t = r.status === 'disetujui' ? r.approved_at : r.status === 'ditolak' ? r.rejected_at : null;
+
+        if (!t) return false;
+
+        var cutoff = new Date();
+
+        cutoff.setHours(0, 0, 0, 0);
+        cutoff.setDate(cutoff.getDate() - 2);
+
+        return new Date(t) >= cutoff;
+    }
+
     // ---- dropdown kustom ----
     var DD = {},
         CK = '<svg class="i ck" viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>',
@@ -306,6 +322,8 @@ function initPermohonanMasuk() {
     }
 
     var CHK = '<svg class="i" viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>';
+    var UNDO =
+        '<svg class="i" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z"/><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"/></svg>';
 
     function renderList() {
         if (REQ.length && !REQ.some(function (r) { return r.id === sel; })) {
@@ -417,6 +435,12 @@ function initPermohonanMasuk() {
             '<div class="ac">' +
             (r.status === 'menunggu'
                 ? '<button type="button" class="btn dg" id="tolak"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>Tolak</button><button type="button" class="btn go" id="setuju"><svg class="i" viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>Setujui</button>'
+                : '') +
+            (canUndo(r)
+                ? '<button type="button" class="btn dgb" id="undo">' +
+                  UNDO +
+                  (r.status === 'disetujui' ? 'Batalkan Persetujuan' : 'Batalkan Penolakan') +
+                  '</button>'
                 : '') +
             '<button type="button" class="btn" id="full"><svg class="i" viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>Full</button>' +
             '<button type="button" class="btn" id="pdf"><svg class="i" viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M5.5 8h5M5.5 11h5"/></svg>Download PDF</button></div></div>' +
@@ -571,6 +595,31 @@ function initPermohonanMasuk() {
         });
     }
 
+    function undo(r) {
+        var label = r.status === 'disetujui' ? 'persetujuan' : 'penolakan';
+
+        confirmAction({
+            title: 'Batalkan ' + label + '?',
+            message: 'Permohonan ' + r.nama + ' (' + r.jenis + ') akan kembali menunggu keputusan.',
+            yes: 'Ya, batalkan',
+            no: 'Tidak',
+            danger: true,
+        }).then(function (yes) {
+            if (!yes) return;
+
+            window.axios
+                .post('/api/permohonan-masuk/' + r.id + '/undo')
+                .then(function () {
+                    reloadData();
+                    ok('Keputusan dibatalkan, permohonan kembali menunggu.', 'Dibatalkan');
+                })
+                .catch(function (e) {
+                    var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal membatalkan keputusan.';
+                    fail(msg);
+                });
+        });
+    }
+
     // ---- aksi ----
     lst.addEventListener('click', function (e) {
         var b = e.target.closest('[data-id]');
@@ -706,6 +755,11 @@ function initPermohonanMasuk() {
 
         if (e.target.closest('#tolak')) {
             openReject(r);
+            return;
+        }
+
+        if (e.target.closest('#undo')) {
+            undo(r);
             return;
         }
 

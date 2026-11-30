@@ -56,6 +56,97 @@
         });
     }
 
+    // ---- kamera ----
+    // Membuka kamera (getUserMedia) dan mengembalikan File foto, atau null
+    // jika dibatalkan. `fallback` dipanggil bila browser tidak mendukung kamera.
+    function openCamera(fallback) {
+        return new Promise(function (resolve) {
+            if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+                if (fallback) fallback();
+                resolve(null);
+                return;
+            }
+
+            var ov = document.createElement('div');
+            ov.className = 'cam-ov';
+            ov.innerHTML =
+                '<div class="cam-dlg" role="dialog" aria-modal="true" aria-label="Ambil Foto">' +
+                '<video class="cam-video" playsinline muted></video>' +
+                '<div class="cam-act"><button type="button" class="cam-btn" data-cam-close>Batal</button>' +
+                '<button type="button" class="cam-btn go" data-cam-shot disabled>Ambil Foto</button></div></div>';
+            document.body.appendChild(ov);
+            document.body.style.overflow = 'hidden';
+
+            var video = ov.querySelector('video');
+            var shot = ov.querySelector('[data-cam-shot]');
+            var stream = null;
+            var done = false;
+
+            function close(file) {
+                if (done) return;
+
+                done = true;
+
+                if (stream) {
+                    stream.getTracks().forEach(function (t) { t.stop(); });
+                }
+
+                ov.remove();
+                document.body.style.overflow = '';
+                document.removeEventListener('keydown', onKey);
+                resolve(file || null);
+            }
+
+            function onKey(e) {
+                if (e.key === 'Escape') close(null);
+            }
+
+            document.addEventListener('keydown', onKey);
+            ov.addEventListener('click', function (e) {
+                if (e.target === ov || e.target.closest('[data-cam-close]')) close(null);
+            });
+
+            shot.addEventListener('click', function () {
+                var c = document.createElement('canvas');
+
+                c.width = video.videoWidth;
+                c.height = video.videoHeight;
+                c.getContext('2d').drawImage(video, 0, 0);
+                c.toBlob(function (blob) {
+                    if (!blob) return;
+
+                    var d = new Date();
+                    var p = function (n) { return ('0' + n).slice(-2); };
+                    var name = 'foto-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) +
+                        '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.jpg';
+
+                    close(new File([blob], name, { type: 'image/jpeg' }));
+                }, 'image/jpeg', 0.9);
+            });
+
+            navigator.mediaDevices
+                .getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+                .then(function (s) {
+                    if (done) {
+                        s.getTracks().forEach(function (t) { t.stop(); });
+                        return;
+                    }
+
+                    stream = s;
+                    video.srcObject = s;
+                    video.play();
+                    shot.disabled = false;
+                    shot.focus();
+                })
+                .catch(function () {
+                    close(null);
+                    if (window.Alert) {
+                        window.Alert.error('Kamera tidak dapat diakses. Periksa izin kamera atau gunakan Pilih Berkas.', 'Kamera gagal');
+                    }
+                });
+        });
+    }
+
     // ---- Approver Popup (Pilih Penerima -> Tombol Kirim -> Alert.confirm) ----
 
     function showApproverPopup() {
@@ -454,6 +545,7 @@
     // expose
     window.PermohonanAPI = {
         loadContext: loadContext,
+        openCamera: openCamera,
         loadKaryawanAktif: loadKaryawanAktif,
         showApproverPopup: showApproverPopup,
         applySigToForm: applySigToForm,

@@ -157,6 +157,7 @@ Route::middleware('auth')->group(function () {
         Route::get('permohonan-masuk', [PermohonanController::class, 'indexMasuk'])->name('permohonan-masuk');
         Route::post('permohonan-masuk/{permohonan}/approve', [PermohonanController::class, 'approve'])->name('permohonan-masuk.approve');
         Route::post('permohonan-masuk/{permohonan}/reject', [PermohonanController::class, 'reject'])->name('permohonan-masuk.reject');
+        Route::post('permohonan-masuk/{permohonan}/undo', [PermohonanController::class, 'undo'])->name('permohonan-masuk.undo');
     });
 
     Route::post('/logout', LogoutController::class)->name('logout');

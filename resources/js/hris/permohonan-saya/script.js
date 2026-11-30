@@ -295,7 +295,11 @@ function initPermohonanSaya() {
                 r.id +
                 '">' +
                 I.pen +
-                'Edit</button></div></article>'
+                'Edit</button><button type="button" class="btn dg" data-a="batal" data-id="' +
+                r.id +
+                '">' +
+                I.ban +
+                'Batal</button></div></article>'
             );
         }
 
@@ -533,6 +537,7 @@ function initPermohonanSaya() {
                 window.PermohonanAPI.cancelPermohonan(r.id)
                     .then(function () {
                         reloadData();
+                        setTab('riwayat');
                         Alert.success('Permohonan berhasil dibatalkan.');
                     })
                     .catch(function (e) {

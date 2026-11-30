@@ -7,6 +7,7 @@ use App\Models\PermohonanAttachment;
 use App\Models\PermohonanRequest;
 use App\Services\Permohonan\ApprovePermohonanService;
 use App\Services\Permohonan\CanCancelPermohonanService;
+use App\Services\Permohonan\CanUndoPermohonanService;
 use App\Services\Permohonan\CancelPermohonanService;
 use App\Services\Permohonan\DeleteDraftService;
 use App\Services\Permohonan\FormatPermohonanService;
@@ -20,6 +21,7 @@ use App\Services\Permohonan\RejectPermohonanService;
 use App\Services\Permohonan\StorePermohonanAttachmentService;
 use App\Services\Permohonan\StorePermohonanService;
 use App\Services\Permohonan\SubmitDraftService;
+use App\Services\Permohonan\UndoPermohonanService;
 use App\Services\Permohonan\UpdatePermohonanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,6 +39,8 @@ class PermohonanController extends Controller
         private SubmitDraftService $submitDraft,
         private CanCancelPermohonanService $canCancel,
         private CancelPermohonanService $cancelPermohonan,
+        private CanUndoPermohonanService $canUndo,
+        private UndoPermohonanService $undoPermohonan,
         private DeleteDraftService $deleteDraft,
         private GetPermohonanSayaService $getPermohonanSaya,
         private GetPermohonanMasukService $getPermohonanMasuk,
@@ -186,7 +190,7 @@ class PermohonanController extends Controller
         if (! ($this->canCancel)($permohonan)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Pembatalan hanya bisa dilakukan maksimal 2 hari setelah permohonan disetujui.',
+                'message' => 'Permohonan ini tidak dapat dibatalkan lagi.',
             ], 422);
         }
 
@@ -269,6 +273,29 @@ class PermohonanController extends Controller
         $permohonan->load(['user.employee', 'approver.employee', 'attachments']);
 
         return response()->json(['success' => true, 'message' => 'Ditolak.', 'data' => ($this->format)($permohonan)]);
+    }
+
+    public function undo(Request $request, PermohonanRequest $permohonan): JsonResponse
+    {
+        if ($permohonan->approver_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        if (! ($this->canUndo)($permohonan)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Keputusan hanya bisa dibatalkan maksimal 2 hari setelah aksi.',
+            ], 422);
+        }
+
+        $permohonan = ($this->undoPermohonan)($permohonan);
+        $permohonan->load(['user.employee', 'approver.employee', 'attachments']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Keputusan dibatalkan, permohonan kembali menunggu.',
+            'data' => ($this->format)($permohonan),
+        ]);
     }
 }
 

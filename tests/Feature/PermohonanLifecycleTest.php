@@ -104,6 +104,82 @@ class PermohonanLifecycleTest extends TestCase
             ->assertStatus(422);
     }
 
+    public function test_owner_can_cancel_pending_request_and_approver_sees_it_cancelled(): void
+    {
+        $owner = User::factory()->create();
+        $approver = User::factory()->create();
+        $request = $this->makeRequest($owner, ['approver_id' => $approver->id]);
+
+        $this->actingAs($owner)
+            ->postJson('/api/permohonan/'.$request->id.'/batal')
+            ->assertOk()
+            ->assertJsonPath('data.st', PermohonanRequest::STATUS_BATAL);
+
+        $this->actingAs($approver)
+            ->getJson('/api/permohonan-masuk')
+            ->assertOk()
+            ->assertJsonPath('data.0.st', PermohonanRequest::STATUS_BATAL);
+    }
+
+    public function test_approver_can_undo_decision_within_two_days_by_date(): void
+    {
+        $owner = User::factory()->create();
+        $approver = User::factory()->create();
+        $request = $this->makeRequest($owner, [
+            'approver_id' => $approver->id,
+            'status' => PermohonanRequest::STATUS_DISETUJUI,
+            'approved_at' => now()->subDays(2),
+        ]);
+
+        $this->actingAs($approver)
+            ->postJson('/api/permohonan-masuk/'.$request->id.'/undo')
+            ->assertOk()
+            ->assertJsonPath('data.st', PermohonanRequest::STATUS_MENUNGGU);
+
+        $fresh = $request->fresh();
+
+        $this->assertNull($fresh->approved_at);
+        $this->assertTrue($fresh->submitted_at->gte(now()->subMinute()));
+    }
+
+    public function test_approver_cannot_undo_decision_after_two_days(): void
+    {
+        $owner = User::factory()->create();
+        $approver = User::factory()->create();
+        $request = $this->makeRequest($owner, [
+            'approver_id' => $approver->id,
+            'status' => PermohonanRequest::STATUS_DITOLAK,
+            'rejected_at' => now()->subDays(3),
+            'rejection_reason' => 'Berkas kurang',
+        ]);
+
+        $this->actingAs($approver)
+            ->postJson('/api/permohonan-masuk/'.$request->id.'/undo')
+            ->assertStatus(422);
+    }
+
+    public function test_approver_can_undo_rejection_and_request_returns_to_pending(): void
+    {
+        $owner = User::factory()->create();
+        $approver = User::factory()->create();
+        $request = $this->makeRequest($owner, [
+            'approver_id' => $approver->id,
+            'status' => PermohonanRequest::STATUS_DITOLAK,
+            'rejected_at' => now()->subDay(),
+            'rejection_reason' => 'Berkas kurang',
+        ]);
+
+        $this->actingAs($approver)
+            ->postJson('/api/permohonan-masuk/'.$request->id.'/undo')
+            ->assertOk()
+            ->assertJsonPath('data.st', PermohonanRequest::STATUS_MENUNGGU);
+
+        $fresh = $request->fresh();
+
+        $this->assertNull($fresh->rejected_at);
+        $this->assertNull($fresh->rejection_reason);
+    }
+
     public function test_surat_dokter_upload_allows_multiple_attachments(): void
     {
         Storage::fake('public');

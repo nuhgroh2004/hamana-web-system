@@ -231,7 +231,11 @@ function initIzinKeluarKantor() {
         $('fp').click();
     };
     $('fb').onclick = function () {
-        $('fc').click();
+        window.PermohonanAPI.openCamera(function () {
+            $('fc').click();
+        }).then(function (file) {
+            if (file) addFiles([file]);
+        });
     };
 
     ['fp', 'fc'].forEach(function (id) {
