@@ -2,6 +2,7 @@
 
 namespace App\Services\Permohonan;
 
+use App\Models\PermohonanAttachment;
 use App\Models\PermohonanRequest;
 
 class FormatPermohonanService
@@ -27,15 +28,19 @@ class FormatPermohonanService
             ?? $formData['keterangan_lain']
             ?? '-';
 
-        $files = $r->attachments->map(function ($att) {
-            return [
-                'id' => $att->id,
-                'name' => $att->file_name,
-                'size' => $att->file_size,
-                'url' => $att->url,
-                'type' => $att->mime_type,
-            ];
-        })->values()->toArray();
+        $files = $r->attachments
+            ->where('kind', '!=', PermohonanAttachment::KIND_SURAT_DOKTER)
+            ->map(function ($att) {
+                return [
+                    'id' => $att->id,
+                    'name' => $att->file_name,
+                    'size' => $att->file_size,
+                    'url' => $att->url,
+                    'type' => $att->mime_type,
+                ];
+            })->values()->toArray();
+
+        $surat = $r->attachments->firstWhere('kind', PermohonanAttachment::KIND_SURAT_DOKTER);
 
         $jam = [
             $formData['jam_keluar'] ?? $formData['waktu_mulai'] ?? $formData['jam'] ?? '',
@@ -57,8 +62,15 @@ class FormatPermohonanService
             'ket' => $keperluan,
             'jam' => $jam,
             'files' => $files,
-            'surat' => $formData['surat'] ?? null,
+            'surat' => $surat ? [
+                'id' => $surat->id,
+                'name' => $surat->file_name,
+                'size' => $surat->file_size,
+                'url' => $surat->url,
+                'type' => $surat->mime_type,
+            ] : null,
             'alasan' => $r->rejection_reason,
+            'auto' => (bool) $r->rejected_by_system,
             'ap' => [
                 'id' => $approver?->id,
                 'n' => $approverName,

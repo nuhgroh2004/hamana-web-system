@@ -164,6 +164,18 @@
     animation: permohonan-saya-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+#permohonan-saya .md.lg {
+    max-width: 900px;
+}
+
+#permohonan-saya .pvw {
+    padding: 4px;
+}
+
+#permohonan-saya .fit {
+    margin: 0 auto;
+}
+
 #permohonan-saya .mh {
     display: flex;
     align-items: center;

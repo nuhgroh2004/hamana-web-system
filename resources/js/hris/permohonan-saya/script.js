@@ -232,16 +232,8 @@ function initPermohonanSaya() {
 
     (function () {
         var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-        var DP = 'permohonan-dummy.pdf',
-            DI = 'permohonan-dummy.png',
-            MAXF = 5,
+        var MAXF = 5,
             LIM = 5 * 1048576;
-
-        function F(t, n, s) {
-            return { t: t, n: n, s: s, u: t === 'pdf' ? DP : DI };
-        }
-
-        var APV = { n: 'Fadhilah Fathul Janah', r: 'Atasan Langsung (Pemberi Izin)' };
 
         var all = [];
 
@@ -343,17 +335,19 @@ function initPermohonanSaya() {
 
         // ---- komponen ----
         function link(f) {
+            var pdf = /pdf/i.test(f.type || '') || /\.pdf$/i.test(f.name || '');
+
             return (
                 '<a class="fr" href="' +
-                esc(f.u) +
+                esc(f.url) +
                 '" target="_blank" rel="noopener" title="' +
-                esc(f.n) +
+                esc(f.name) +
                 '">' +
-                (f.t === 'pdf' ? I.pdf : I.img) +
+                (pdf ? I.pdf : I.img) +
                 '<span class="tx"><span class="n">' +
-                esc(f.n) +
+                esc(f.name) +
                 '</span><span class="s">' +
-                sz(f.s) +
+                sz(f.size || 0) +
                 '</span></span></a>'
             );
         }
@@ -423,6 +417,10 @@ function initPermohonanSaya() {
         }
 
         function badge(r) {
+            if (r.st === 'ditolak' && r.auto) {
+                return '<span class="bdg er">Ditolak Sistem</span>';
+            }
+
             var m = {
                 draft: ['', 'Draft'],
                 menunggu: ['wr', 'Menunggu Tanda Tangan'],
@@ -432,6 +430,10 @@ function initPermohonanSaya() {
             }[r.st];
 
             return '<span class="bdg ' + m[0] + '">' + m[1] + '</span>';
+        }
+
+        function canCancel(r) {
+            return r.st === 'disetujui' && r.approved_at && Date.now() - Date.parse(r.approved_at) <= 2 * 864e5;
         }
 
         function detail(r) {
@@ -506,7 +508,11 @@ function initPermohonanSaya() {
                 '<span class="ln"></span>' +
                 step('', I.check, 'Selesai') +
                 '</div></div></div>' +
-                '<div class="ca"><button type="button" class="btn" data-a="edit" data-id="' +
+                '<div class="ca"><button type="button" class="btn" data-a="prev" data-id="' +
+                r.id +
+                '">' +
+                I.eye +
+                'Preview</button><button type="button" class="btn" data-a="edit" data-id="' +
                 r.id +
                 '">' +
                 I.pen +
@@ -558,7 +564,9 @@ function initPermohonanSaya() {
                 '<button type="button" class="btn sm dg" data-a="batal" data-id="' +
                 r.id +
                 '"' +
-                (r.st === 'disetujui' ? '' : ' disabled title="Hanya permohonan yang disetujui yang dapat dibatalkan"') +
+                (canCancel(r)
+                    ? ''
+                    : ' disabled title="Pembatalan hanya bisa maksimal 2 hari setelah permohonan disetujui"') +
                 '>' +
                 I.ban +
                 'Batal</button>' +
@@ -682,13 +690,13 @@ function initPermohonanSaya() {
         }
 
         function preview(r, from) {
-            var content = '';
+            var content;
+
             if (window.PermohonanPreview) {
                 content =
-                    '<div style="background:#f4f5f7;padding:16px;border-radius:8px;max-height:70vh;overflow-y:auto">' +
-                    '<div class="paper" style="background:#fff;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,.1);max-width:720px;margin:0 auto;font-size:13px;line-height:1.5">' +
+                    '<div class="pvw"><div class="fit"><div class="paper">' +
                     window.PermohonanPreview.render(r) +
-                    '</div></div>';
+                    '</div></div></div>';
             } else {
                 content =
                     '<dl class="dl"><dt>Jenis</dt><dd>' +
@@ -698,13 +706,33 @@ function initPermohonanSaya() {
                     '</dd></dl>';
             }
 
+            var stop = null;
             var m = mdl(
                 'Detail Permohonan — ' + (r.jenis || ''),
                 content,
-                '<button type="button" class="btn" onclick="window.print()"><svg class="i" viewBox="0 0 16 16"><path d="M4 6V1.5h8V6M4 12v2.5h8V12M3 7h10v5H3z"/></svg> Cetak</button>' +
+                '<button type="button" class="btn" data-pdf="' + esc(r.id) + '"><svg class="i" viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M5.5 8h5M5.5 11h5"/></svg> Download PDF</button>' +
                     '<button type="button" class="btn go" data-c>Tutup</button>',
                 from,
+                function () {
+                    if (stop) {
+                        stop();
+                    }
+                },
             );
+
+            m.el.querySelector('.md').classList.add('lg');
+
+            if (window.PermohonanAPI && window.PermohonanAPI.fitPaper) {
+                stop = window.PermohonanAPI.fitPaper(m.el.querySelector('.pvw'));
+            }
+
+            var pdfBtn = m.el.querySelector('[data-pdf]');
+
+            if (pdfBtn) {
+                pdfBtn.onclick = function () {
+                    download(r);
+                };
+            }
 
             m.el.querySelector('.go').focus();
             emit('permohonan-preview', r);
@@ -735,12 +763,26 @@ function initPermohonanSaya() {
                     return;
                 }
 
-                r.tgl = t;
-                r.kep = k;
-                m.close();
-                render();
-                emit('permohonan-edit', r);
-                Alert.success('Permohonan berhasil diperbarui.');
+                if (!window.PermohonanAPI) return;
+
+                var btn = m.el.querySelector('#e-sv');
+
+                btn.disabled = true;
+
+                window.PermohonanAPI.updatePermohonan(r.id, { tanggal_pengajuan: t, keperluan: k })
+                    .then(function () {
+                        m.close();
+                        return reloadData();
+                    })
+                    .then(function () {
+                        emit('permohonan-edit', r);
+                        Alert.success('Permohonan berhasil diperbarui.');
+                    })
+                    .catch(function (e) {
+                        btn.disabled = false;
+                        var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal memperbarui permohonan.';
+                        Alert.error(msg);
+                    });
             };
         }
 
@@ -751,7 +793,9 @@ function initPermohonanSaya() {
                 if (!approver) return;
                 window.PermohonanAPI.submitDraft(r.id, approver.id)
                     .then(function () {
-                        reloadData();
+                        return reloadData();
+                    })
+                    .then(function () {
                         setTab('menunggu');
                         Alert.success('Permohonan berhasil dikirim.');
                     })
@@ -807,13 +851,7 @@ function initPermohonanSaya() {
         }
 
         function download(r) {
-            var a = document.createElement('a');
-
-            a.href = DP;
-            a.download = 'Permohonan-' + r.jenis.replace(/\s+/g, '-') + '-' + r.tgl + '.pdf';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+            window.open('/permohonan/' + r.id + '/pdf', '_blank', 'noopener');
             emit('permohonan-download', r);
         }
 
@@ -828,7 +866,7 @@ function initPermohonanSaya() {
                 return;
             }
 
-            var r = get(+b.dataset.id),
+            var r = get(b.dataset.id),
                 a = b.dataset.a;
 
             if (!r) {
@@ -858,7 +896,8 @@ function initPermohonanSaya() {
         });
 
         function addFiles(r, list, sd) {
-            var bad = [];
+            var bad = [],
+                good = [];
 
             if (sd) {
                 list = list.slice(0, 1);
@@ -878,29 +917,38 @@ function initPermohonanSaya() {
                     return;
                 }
 
-                var o = { t: k, n: f.name, s: f.size, u: URL.createObjectURL(f) };
-
-                if (sd) {
-                    r.surat = o;
-                    return;
-                }
-
-                if (r.files.length >= MAXF) {
+                if (!sd && r.files.length + good.length >= MAXF) {
                     bad.push(f.name + ' (maksimal ' + MAXF + ' berkas)');
                     return;
                 }
 
-                r.files.push(o);
+                good.push(f);
             });
-
-            render();
-            emit('permohonan-unggah', { permohonan: r, tipe: sd ? 'surat-dokter' : 'lampiran' });
 
             if (bad.length) {
                 Alert.error('Tidak ditambahkan: ' + bad.join('; ') + '.', sd ? 'Surat dokter gagal' : 'Lampiran gagal');
-            } else if (list.length) {
-                Alert.success(sd ? 'Surat dokter berhasil diunggah.' : 'Lampiran berhasil ditambahkan.');
             }
+
+            if (!good.length || !window.PermohonanAPI) {
+                return;
+            }
+
+            var kind = sd ? 'surat_dokter' : 'lampiran';
+
+            good.reduce(function (p, f) {
+                return p.then(function () {
+                    return window.PermohonanAPI.uploadAttachment(r.id, f, kind);
+                });
+            }, Promise.resolve())
+                .then(reloadData)
+                .then(function () {
+                    emit('permohonan-unggah', { permohonan: r, tipe: sd ? 'surat-dokter' : 'lampiran' });
+                    Alert.success(sd ? 'Surat dokter berhasil diunggah.' : 'Lampiran berhasil ditambahkan.');
+                })
+                .catch(function (e) {
+                    var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal mengunggah berkas.';
+                    Alert.error(msg, sd ? 'Surat dokter gagal' : 'Lampiran gagal');
+                });
         }
 
         function onFiles() {

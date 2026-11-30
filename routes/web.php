@@ -148,6 +148,8 @@ Route::middleware('auth')->group(function () {
         Route::get('karyawan-aktif', [PermohonanController::class, 'getActiveEmployees'])->name('karyawan-aktif');
         Route::get('permohonan-saya', [PermohonanController::class, 'indexSaya'])->name('permohonan-saya');
         Route::post('permohonan', [PermohonanController::class, 'store'])->name('permohonan.store');
+        Route::put('permohonan/{permohonan}', [PermohonanController::class, 'update'])->name('permohonan.update');
+        Route::post('permohonan/{permohonan}/lampiran', [PermohonanController::class, 'uploadAttachment'])->name('permohonan.lampiran');
         Route::post('permohonan/{permohonan}/kirim', [PermohonanController::class, 'submitDraft'])->name('permohonan.kirim');
         Route::post('permohonan/{permohonan}/batal', [PermohonanController::class, 'cancel'])->name('permohonan.batal');
         Route::delete('permohonan/{permohonan}', [PermohonanController::class, 'destroy'])->name('permohonan.destroy');

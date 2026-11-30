@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Permohonan;
 
 use App\Http\Controllers\Controller;
+use App\Models\PermohonanAttachment;
 use App\Models\PermohonanRequest;
 use App\Services\Permohonan\ApprovePermohonanService;
+use App\Services\Permohonan\CanCancelPermohonanService;
 use App\Services\Permohonan\CancelPermohonanService;
 use App\Services\Permohonan\DeleteDraftService;
 use App\Services\Permohonan\FormatPermohonanService;
@@ -15,8 +17,10 @@ use App\Services\Permohonan\GetPermohonanSayaService;
 use App\Services\Permohonan\GetUserContextService;
 use App\Services\Permohonan\GetSignatureService;
 use App\Services\Permohonan\RejectPermohonanService;
+use App\Services\Permohonan\StorePermohonanAttachmentService;
 use App\Services\Permohonan\StorePermohonanService;
 use App\Services\Permohonan\SubmitDraftService;
+use App\Services\Permohonan\UpdatePermohonanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -28,7 +32,10 @@ class PermohonanController extends Controller
         private GetActiveEmployeesService $getActiveEmployees,
         private FormatPermohonanService $format,
         private StorePermohonanService $storePermohonan,
+        private UpdatePermohonanService $updatePermohonan,
+        private StorePermohonanAttachmentService $storeAttachment,
         private SubmitDraftService $submitDraft,
+        private CanCancelPermohonanService $canCancel,
         private CancelPermohonanService $cancelPermohonan,
         private DeleteDraftService $deleteDraft,
         private GetPermohonanSayaService $getPermohonanSaya,
@@ -98,14 +105,70 @@ class PermohonanController extends Controller
         return response()->json(['success' => true, 'message' => 'Permohonan dikirim.', 'data' => ($this->format)($permohonan)]);
     }
 
+    public function update(Request $request, PermohonanRequest $permohonan): JsonResponse
+    {
+        if ($permohonan->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        if (! in_array($permohonan->status, [PermohonanRequest::STATUS_DRAFT, PermohonanRequest::STATUS_MENUNGGU], true)) {
+            return response()->json(['success' => false, 'message' => 'Permohonan yang sudah diproses tidak dapat diubah.'], 422);
+        }
+
+        $data = $request->validate([
+            'tanggal_pengajuan' => ['required', 'date'],
+            'keperluan' => ['required', 'string', 'max:500'],
+        ]);
+
+        $permohonan = ($this->updatePermohonan)($permohonan, $data);
+        $permohonan->load(['approver.employee', 'user.employee', 'attachments']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Permohonan berhasil diperbarui.',
+            'data' => ($this->format)($permohonan),
+        ]);
+    }
+
+    public function uploadAttachment(Request $request, PermohonanRequest $permohonan): JsonResponse
+    {
+        if ($permohonan->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'kind' => ['nullable', 'in:'.PermohonanAttachment::KIND_LAMPIRAN.','.PermohonanAttachment::KIND_SURAT_DOKTER],
+        ]);
+
+        $kind = $request->input('kind', PermohonanAttachment::KIND_LAMPIRAN);
+
+        if ($kind === PermohonanAttachment::KIND_LAMPIRAN
+            && $permohonan->attachments()->where('kind', $kind)->count() >= 5) {
+            return response()->json(['success' => false, 'message' => 'Maksimal 5 berkas lampiran.'], 422);
+        }
+
+        ($this->storeAttachment)($permohonan, $request->file('file'), $kind);
+        $permohonan->load(['approver.employee', 'user.employee', 'attachments']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Lampiran berhasil diunggah.',
+            'data' => ($this->format)($permohonan),
+        ]);
+    }
+
     public function cancel(Request $request, PermohonanRequest $permohonan): JsonResponse
     {
         if ($permohonan->user_id !== $request->user()->id) {
             abort(403);
         }
 
-        if ($permohonan->status !== PermohonanRequest::STATUS_MENUNGGU) {
-            return response()->json(['success' => false, 'message' => 'Hanya status menunggu yang bisa dibatalkan.'], 422);
+        if (! ($this->canCancel)($permohonan)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pembatalan hanya bisa dilakukan maksimal 2 hari setelah permohonan disetujui.',
+            ], 422);
         }
 
         $permohonan = ($this->cancelPermohonan)($permohonan);
@@ -161,7 +224,7 @@ class PermohonanController extends Controller
             abort(403);
         }
 
-        if ($permohonan->status !== PermohonanRequest::STATUS_MENUNGGU) {
+        if ($permohonan->status !== PermohonanRequest::STATUS_MENUNGGU || $permohonan->isExpired()) {
             return response()->json(['success' => false, 'message' => 'Permohonan sudah diproses.'], 422);
         }
 
@@ -177,7 +240,7 @@ class PermohonanController extends Controller
             abort(403);
         }
 
-        if ($permohonan->status !== PermohonanRequest::STATUS_MENUNGGU) {
+        if ($permohonan->status !== PermohonanRequest::STATUS_MENUNGGU || $permohonan->isExpired()) {
             return response()->json(['success' => false, 'message' => 'Permohonan sudah diproses.'], 422);
         }
 

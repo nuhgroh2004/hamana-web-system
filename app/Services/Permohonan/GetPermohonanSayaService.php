@@ -8,10 +8,15 @@ use Illuminate\Support\Collection;
 
 class GetPermohonanSayaService
 {
-    public function __construct(private FormatPermohonanService $format) {}
+    public function __construct(
+        private FormatPermohonanService $format,
+        private ExpirePermohonanService $expire,
+    ) {}
 
     public function __invoke(User $user): Collection
     {
+        ($this->expire)();
+
         return PermohonanRequest::with(['approver.employee', 'user.employee', 'attachments'])
             ->where('user_id', $user->id)
             ->latest()

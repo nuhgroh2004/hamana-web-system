@@ -23,13 +23,16 @@ class StorePermohonanService
         }
 
         return DB::transaction(function () use ($request, $user, $formData, $applicantSig) {
+            $status = $request->input('status', PermohonanRequest::STATUS_DRAFT);
+
             $permohonan = PermohonanRequest::create([
                 'user_id' => $user->id,
                 'approver_id' => $request->input('approver_id'),
                 'form_type' => $request->input('form_type'),
                 'nomor' => $request->input('nomor') ?: ($formData['nomor'] ?? null),
-                'status' => $request->input('status', PermohonanRequest::STATUS_DRAFT),
+                'status' => $status,
                 'tanggal_pengajuan' => $request->input('tanggal_pengajuan') ?: now()->toDateString(),
+                'submitted_at' => $status === PermohonanRequest::STATUS_MENUNGGU ? now() : null,
                 'form_data' => $formData,
                 'signature_applicant' => $applicantSig,
             ]);

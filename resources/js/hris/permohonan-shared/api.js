@@ -269,6 +269,19 @@
         return window.axios.post('/api/permohonan/' + permohonanId + '/kirim', { approver_id: approverId });
     }
 
+    function updatePermohonan(permohonanId, data) {
+        return window.axios.put('/api/permohonan/' + permohonanId, data);
+    }
+
+    function uploadAttachment(permohonanId, file, kind) {
+        var fd = new FormData();
+        fd.append('file', file);
+        fd.append('kind', kind || 'lampiran');
+        return window.axios.post('/api/permohonan/' + permohonanId + '/lampiran', fd, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+    }
+
     function cancelPermohonan(permohonanId) {
         return window.axios.post('/api/permohonan/' + permohonanId + '/batal');
     }
@@ -300,6 +313,8 @@
         saveDraft: saveDraft,
         submitPermohonan: submitPermohonan,
         submitDraft: submitDraft,
+        updatePermohonan: updatePermohonan,
+        uploadAttachment: uploadAttachment,
         cancelPermohonan: cancelPermohonan,
         deleteDraft: deleteDraft,
         clearCache: clearCache,

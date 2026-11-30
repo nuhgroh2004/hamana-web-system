@@ -17,6 +17,7 @@ class SubmitDraftService
             'approver_id' => $approverId,
             'signature_applicant' => $applicantSig,
             'tanggal_pengajuan' => now()->toDateString(),
+            'submitted_at' => now(),
         ]);
 
         return $permohonan;

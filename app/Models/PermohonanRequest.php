@@ -14,6 +14,8 @@ class PermohonanRequest extends Model
     public const STATUS_DITOLAK = 'ditolak';
     public const STATUS_BATAL = 'batal';
 
+    public const EXPIRY_DAYS = 2;
+
     public const TYPE_CUTI = 'izin-cuti-atau-sakit';
     public const TYPE_KELUAR = 'izin-keluar-kantor';
     public const TYPE_DINAS_DALAM = 'izin-dinas-dalam-kota';
@@ -27,10 +29,12 @@ class PermohonanRequest extends Model
         'nomor',
         'status',
         'tanggal_pengajuan',
+        'submitted_at',
         'form_data',
         'signature_applicant',
         'signature_approver',
         'rejection_reason',
+        'rejected_by_system',
         'approved_at',
         'rejected_at',
     ];
@@ -38,6 +42,8 @@ class PermohonanRequest extends Model
     protected $casts = [
         'form_data' => 'array',
         'tanggal_pengajuan' => 'date',
+        'submitted_at' => 'datetime',
+        'rejected_by_system' => 'boolean',
         'approved_at' => 'datetime',
         'rejected_at' => 'datetime',
     ];
@@ -55,6 +61,19 @@ class PermohonanRequest extends Model
     public function attachments(): HasMany
     {
         return $this->hasMany(PermohonanAttachment::class);
+    }
+
+    // Tenggat 2 hari dihitung dari saat dikirim (submitted_at), dengan data
+    // lama yang belum punya submitted_at memakai created_at.
+    public function isExpired(): bool
+    {
+        if ($this->status !== self::STATUS_MENUNGGU) {
+            return false;
+        }
+
+        $since = $this->submitted_at ?? $this->created_at;
+
+        return $since !== null && $since->lte(now()->subDays(self::EXPIRY_DAYS));
     }
 
     public static function getFormTitle(?string $formType = null): string

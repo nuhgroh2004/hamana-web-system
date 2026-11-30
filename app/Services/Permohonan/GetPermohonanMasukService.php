@@ -11,10 +11,15 @@ class GetPermohonanMasukService
 {
     private const PER_PAGE = 10;
 
-    public function __construct(private FormatPermohonanService $format) {}
+    public function __construct(
+        private FormatPermohonanService $format,
+        private ExpirePermohonanService $expire,
+    ) {}
 
     public function __invoke(User $user, Request $request): array
     {
+        ($this->expire)();
+
         $base = PermohonanRequest::query()
             ->where('approver_id', $user->id)
             ->where('status', '!=', PermohonanRequest::STATUS_DRAFT);
