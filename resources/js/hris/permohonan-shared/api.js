@@ -439,6 +439,7 @@
         fd.append('form_data', JSON.stringify(formData));
         fd.append('status', status);
         fd.append('tanggal_pengajuan', new Date().toLocaleDateString('sv-SE'));
+        fd.append('lampiran_kind', lampiranKind(formData));
         if (sigPng) fd.append('signature_applicant', sigPng);
         if (approverId) fd.append('approver_id', approverId);
         if (lampiranMenyusul) fd.append('lampiran_menyusul', '1');
@@ -446,10 +447,14 @@
         return fd;
     }
 
-    function uploadFiles(permohonanId, files) {
+    function lampiranKind(formData) {
+        return formData && formData.lampiran_kind === 'surat_dokter' ? 'surat_dokter' : 'lampiran';
+    }
+
+    function uploadFiles(permohonanId, files, kind) {
         return (files || []).reduce(function (promise, file) {
             return promise.then(function () {
-                return uploadAttachment(permohonanId, file, 'lampiran');
+                return uploadAttachment(permohonanId, file, kind || 'lampiran');
             });
         }, Promise.resolve());
     }
@@ -467,7 +472,7 @@
         if (approverId) body.approver_id = approverId;
 
         return window.axios.put('/api/permohonan/' + id, body).then(function (res) {
-            return uploadFiles(id, files).then(function () {
+            return uploadFiles(id, files, lampiranKind(payload)).then(function () {
                 return res;
             });
         });

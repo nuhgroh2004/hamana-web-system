@@ -133,12 +133,12 @@
             <div class="ch">
                 <h2 class="h">
                     <svg class="i" viewBox="0 0 16 16"><path d="M13 7.5l-5 5a3.2 3.2 0 01-4.5-4.5l5.5-5.5a2.1 2.1 0 013 3L6.5 11a1 1 0 01-1.5-1.5L10 4.5"/></svg>
-                    Lampiran
+                    <span id="att-t">Lampiran</span>
                 </h2>
                 <span class="bdg" id="cnt">0 / 10 berkas</span>
             </div>
             <div class="cbd">
-                <p class="note">Opsional. JPG, PNG, atau PDF. Maksimal 5 MB per berkas — foto besar otomatis dikompres.</p>
+                <p class="note" id="att-n">Opsional. JPG, PNG, atau PDF. Maksimal 5 MB per berkas — foto besar otomatis dikompres.</p>
                 <label class="opt"><input type="checkbox" id="ms">Lampiran akan menyusul</label>
                 <div class="row">
                     <button type="button" class="btn bl" id="pb">Pilih Berkas</button>

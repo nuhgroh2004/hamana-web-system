@@ -2,6 +2,7 @@
 
 namespace App\Services\Permohonan;
 
+use App\Models\PermohonanAttachment;
 use App\Models\PermohonanRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -38,6 +39,10 @@ class StorePermohonanService
             ]);
 
             if ($request->hasFile('lampiran')) {
+                $kind = $request->input('lampiran_kind') === PermohonanAttachment::KIND_SURAT_DOKTER
+                    ? PermohonanAttachment::KIND_SURAT_DOKTER
+                    : PermohonanAttachment::KIND_LAMPIRAN;
+
                 foreach ($request->file('lampiran') as $file) {
                     $path = $file->store('permohonan-lampiran', 'public');
                     $permohonan->attachments()->create([
@@ -45,6 +50,7 @@ class StorePermohonanService
                         'file_name' => $file->getClientOriginalName(),
                         'file_size' => $file->getSize(),
                         'mime_type' => $file->getClientMimeType(),
+                        'kind' => $kind,
                     ]);
                 }
             }

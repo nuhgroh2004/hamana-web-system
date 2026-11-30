@@ -46,10 +46,8 @@
                         <span>:</span>
                         <select class="u" id="kd" name="kendaraan" required>
                             <option value="" selected hidden>(pilih satu)</option>
-                            <option>Motor</option>
-                            <option>Mobil</option>
-                            <option>Kendaraan Umum</option>
-                            <option>Lainnya</option>
+                            <option>Operasional</option>
+                            <option>Pribadi</option>
                         </select>
                     </div>
 

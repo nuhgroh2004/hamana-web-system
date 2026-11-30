@@ -336,6 +336,7 @@ function initPermohonanMasuk() {
         lst.innerHTML = REQ.length
             ? REQ.map(function (r) {
                   var s = ST[r.status] || ['Menunggu', 'w'];
+                  var nf = (r.files ? r.files.length : 0) + (r.surat ? r.surat.length : 0);
 
                   return (
                       '<button type="button" class="it' +
@@ -350,7 +351,7 @@ function initPermohonanMasuk() {
                       '<div class="j">' +
                       esc(r.jenis) +
                       '</div><div class="b">' +
-                      (r.files && r.files.length ? '<span class="bdg ok">' + CHK + 'Lampiran: ' + r.files.length + ' berkas</span>' : '') +
+                      (nf ? '<span class="bdg ok">' + CHK + 'Lampiran: ' + nf + ' berkas</span>' : '') +
                       '<span class="bdg ' +
                       s[1] +
                       '">' +
@@ -408,9 +409,10 @@ function initPermohonanMasuk() {
 
         var approverName = (r.ap && r.ap.n) || '-';
         var approverRole = (r.ap && r.ap.r) || 'Atasan Langsung (Pemberi Izin)';
-        var filesHtml = r.files && r.files.length
+        var allFiles = (r.files || []).concat(r.surat || []);
+        var filesHtml = allFiles.length
             ? '<div class="fl2">' +
-              r.files
+              allFiles
                   .map(function (f) {
                       var name = typeof f === 'string' ? f : (f && f.name) || 'Berkas';
                       return f && f.url
@@ -447,7 +449,7 @@ function initPermohonanMasuk() {
             '<div class="info"><div class="box"><h3>' +
             PIC +
             'Lampiran <span class="bdg">' +
-            (r.files && r.files.length ? r.files.length + ' berkas' : 'Belum ada') +
+            (allFiles.length ? allFiles.length + ' berkas' : 'Belum ada') +
             '</span></h3>' +
             filesHtml +
             '</div>' +

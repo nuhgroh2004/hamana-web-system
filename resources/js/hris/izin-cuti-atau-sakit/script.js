@@ -83,9 +83,18 @@ function initIzinCutiAtauSakit() {
     // Untuk keperluan: tampilkan kolom keterangan / pilihan surat dokter.
     function syncKeperluan() {
         var value = $('kp').value;
-        $('sk').hidden = value !== 'Sakit';
+        var sakit = value === 'Sakit';
+
+        $('sk').hidden = !sakit;
         $('lain').hidden = value !== 'Lainnya';
         $('kt').required = value === 'Lainnya';
+
+        // Saat sakit, bagian lampiran menjadi surat dokter.
+        $('att-t').textContent = sakit ? 'Surat Dokter' : 'Lampiran';
+        $('att-n').textContent = sakit
+            ? 'Unggah surat dokter (JPG, PNG, atau PDF). Maksimal 5 MB per berkas.'
+            : 'Opsional. JPG, PNG, atau PDF. Maksimal 5 MB per berkas — foto besar otomatis dikompres.';
+        $('fem').textContent = sakit ? 'Belum ada surat dokter dipilih.' : 'Belum ada lampiran dipilih.';
     }
 
     $('kp').addEventListener('change', syncKeperluan);
@@ -280,6 +289,7 @@ function initIzinCutiAtauSakit() {
         data.karyawan = EMP;
         data.ttd = sig;
         data.lampiran = files;
+        data.lampiran_kind = $('kp').value === 'Sakit' ? 'surat_dokter' : 'lampiran';
         data.lampiran_menyusul = $('ms').checked;
 
         return data;

@@ -158,7 +158,8 @@ function initPermohonanSaya() {
         }
 
         function lampiran(r) {
-            var n = r.files.length;
+            var all = (r.files || []).concat(r.surat || []);
+            var n = all.length;
 
             return (
                 '<div class="lm"><div class="lh">' +
@@ -166,11 +167,11 @@ function initPermohonanSaya() {
                 '<b>Lampiran</b><span class="pl">' +
                 (n ? n + ' berkas' : 'Belum ada') +
                 '</span>' +
-                ubtns(r, 'up', 'cam', n >= MAXF, 'ubt') +
+                ubtns(r, 'up', 'cam', r.files.length >= MAXF, 'ubt') +
                 '</div>' +
                 (n
                     ? '<div class="fl">' +
-                      r.files
+                      all
                           .map(function (f) {
                               return link(f);
                           })

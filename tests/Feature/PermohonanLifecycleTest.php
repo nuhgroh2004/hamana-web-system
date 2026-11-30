@@ -207,6 +207,30 @@ class PermohonanLifecycleTest extends TestCase
         $this->assertSame(2, $request->attachments()->where('kind', PermohonanAttachment::KIND_SURAT_DOKTER)->count());
     }
 
+    public function test_cuti_sakit_attachment_is_stored_as_surat_dokter(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+
+        $res = $this->actingAs($user)
+            ->post('/api/permohonan', [
+                'form_type' => PermohonanRequest::TYPE_CUTI,
+                'status' => PermohonanRequest::STATUS_DRAFT,
+                'lampiran_kind' => 'surat_dokter',
+                'form_data' => json_encode(['keperluan' => 'Sakit']),
+                'lampiran' => [UploadedFile::fake()->image('surat.jpg')],
+            ])
+            ->assertOk();
+
+        $request = PermohonanRequest::findOrFail($res->json('data.id'));
+
+        $this->assertSame(
+            PermohonanAttachment::KIND_SURAT_DOKTER,
+            $request->attachments()->firstOrFail()->kind,
+        );
+    }
+
     public function test_owner_can_download_the_request_pdf(): void
     {
         $user = User::factory()->create();

@@ -90,6 +90,7 @@ class PermohonanController extends Controller
             'form_type' => ['required', 'string'],
             'status' => ['required', 'in:draft,menunggu'],
             'approver_id' => ['nullable', 'exists:users,id'],
+            'lampiran_kind' => ['nullable', 'in:lampiran,surat_dokter'],
         ]);
 
         if ($request->input('status') === PermohonanRequest::STATUS_MENUNGGU && ! $request->input('approver_id')) {
