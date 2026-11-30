@@ -63,6 +63,43 @@ function initIzinDinasLuarKota() {
     });
     syncRows();
 
+    if (window.PermohonanAPI) {
+        window.PermohonanAPI.initEditForm(root, 'izin-dinas-luar-kota').then(function (ed) {
+            if (!ed) return;
+
+            if ($('draft')) $('draft').textContent = 'Simpan Perubahan';
+
+            var saved = (ed.form_data && ed.form_data.ttd) || ed.signature_applicant;
+
+            if (saved) {
+                sig = saved;
+                window.PermohonanAPI.applySelectedSig(root, saved);
+            }
+
+            function fillTable(selector, list, keys) {
+                var tableRows = fm.querySelectorAll(selector + ' tbody tr');
+
+                (list || []).forEach(function (item, index) {
+                    var row = tableRows[index];
+
+                    if (!row) return;
+
+                    var fields = row.querySelectorAll('textarea, input');
+
+                    keys.forEach(function (key, position) {
+                        if (fields[position]) fields[position].value = item[key] || '';
+                    });
+                });
+            }
+
+            fillTable('#it', ed.form_data.itinerary, ['tempat', 'tanggal', 'jam', 'keperluan']);
+            fillTable('#tp', ed.form_data.transportasi, ['transportasi', 'pergi', 'pulang']);
+            fillTable('#lk', ed.form_data.lokasi, ['lokasi', 'estimasi_jarak', 'total_jarak']);
+
+            syncRows();
+        });
+    }
+
     function say(message) {
         var toast = $('toast');
         toast.textContent = message;

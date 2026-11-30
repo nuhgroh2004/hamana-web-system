@@ -6,7 +6,10 @@
     'use strict';
 
     var _ctx = null;   // cached user context (user + signature)
+    var _ctxP = null;  // in-flight context request
     var _emp = null;   // cached active employees list
+    var _editId = null;   // id permohonan yang sedang diedit lewat formulir
+    var _editData = null;
 
     // ---- helpers ----
 
@@ -30,10 +33,19 @@
 
     function loadContext() {
         if (_ctx) return Promise.resolve(_ctx);
-        return window.axios.get('/api/user-context').then(function (r) {
+        if (_ctxP) return _ctxP;
+
+        _ctxP = window.axios.get('/api/user-context').then(function (r) {
             _ctx = r.data;
+            _ctxP = null;
+
             return _ctx;
+        }).catch(function (e) {
+            _ctxP = null;
+            throw e;
         });
+
+        return _ctxP;
     }
 
     function loadKaryawanAktif() {
@@ -186,9 +198,100 @@
         return null;
     }
 
+    // ---- mode edit formulir ----
+
+    function applySelectedSig(root, png) {
+        var sb = root.querySelector('#sb');
+
+        if (!sb || !png) return;
+
+        sb.innerHTML = sigImg(png, 85, 180);
+        sb.classList.add('ok');
+    }
+
+    function applyFormData(root, data) {
+        if (!data) return;
+
+        var skip = {
+            karyawan: 1,
+            ttd: 1,
+            lampiran: 1,
+            baris: 1,
+            itinerary: 1,
+            transportasi: 1,
+            lokasi: 1,
+        };
+        var changed = [];
+
+        Object.keys(data).forEach(function (key) {
+            if (skip[key]) return;
+
+            var els = root.querySelectorAll('[name="' + key.replace(/"/g, '\\"') + '"]');
+
+            if (!els.length) return;
+
+            var value = data[key];
+
+            Array.prototype.forEach.call(els, function (el) {
+                if (el.type === 'checkbox' || el.type === 'radio') {
+                    el.checked = Array.isArray(value)
+                        ? value.indexOf(el.value) !== -1
+                        : String(value) === el.value;
+                } else if (el.type !== 'file') {
+                    el.value = value == null ? '' : value;
+                } else {
+                    return;
+                }
+
+                changed.push(el);
+            });
+        });
+
+        // Semua nilai sudah terisi, baru jalankan handler form (tanggal, jenis, dll).
+        changed.forEach(function (el) {
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        var ms = root.querySelector('#ms');
+
+        if (ms) {
+            ms.checked = !!data.lampiran_menyusul;
+            ms.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+
+    function initEditForm(root, formType) {
+        var id = new URLSearchParams(window.location.search).get('edit');
+
+        if (!id) return Promise.resolve(null);
+
+        return loadContext()
+            .catch(function () { return null; })
+            .then(function () {
+                return window.axios.get('/api/permohonan/' + encodeURIComponent(id));
+            })
+            .then(function (res) {
+                var data = res && res.data && res.data.data;
+
+                if (!data || data.form_type !== formType) return null;
+
+                _editId = data.id;
+                _editData = data;
+                applyFormData(root, data.form_data || {});
+
+                return data;
+            })
+            .catch(function () {
+                return null;
+            });
+    }
+
+    function editFormData() {
+        return { id: _editId, data: _editData };
+    }
+
     // Nama kolom pertama yang tidak valid, untuk pesan yang terlihat.
-    function fieldLabel(field) {
-        if (!field) return 'formulir';
+    function fieldLabel(field) {        if (!field) return 'formulir';
         var label = field.id ? document.querySelector('label[for="' + field.id + '"]') : null;
         return (label && label.textContent.trim()) || field.getAttribute('aria-label') || field.name || 'formulir';
     }
@@ -248,7 +351,38 @@
         return fd;
     }
 
+    function uploadFiles(permohonanId, files) {
+        return (files || []).reduce(function (promise, file) {
+            return promise.then(function () {
+                return uploadAttachment(permohonanId, file, 'lampiran');
+            });
+        }, Promise.resolve());
+    }
+
+    function updateRequest(id, formData, status, approverId, files) {
+        var payload = Object.assign({}, formData);
+        delete payload.lampiran;
+
+        var body = {
+            form_data: payload,
+            status: status,
+            tanggal_pengajuan: (_editData && _editData.tgl) || new Date().toLocaleDateString('sv-SE'),
+        };
+
+        if (approverId) body.approver_id = approverId;
+
+        return window.axios.put('/api/permohonan/' + id, body).then(function (res) {
+            return uploadFiles(id, files).then(function () {
+                return res;
+            });
+        });
+    }
+
     function saveDraft(formType, formData, files, lampiranMenyusul, sigPng) {
+        if (_editId) {
+            return updateRequest(_editId, formData, 'draft', null, files);
+        }
+
         return window.axios.post('/api/permohonan',
             buildFd(formType, formData, files, lampiranMenyusul, sigPng, 'draft'),
             { headers: { 'Content-Type': 'multipart/form-data' } }
@@ -258,6 +392,11 @@
     function submitPermohonan(root, formType, formData, files, lampiranMenyusul, sigPng) {
         return showApproverPopup(root).then(function (approver) {
             if (!approver) return Promise.reject(Object.assign(new Error('cancel'), { cancel: true }));
+
+            if (_editId) {
+                return updateRequest(_editId, formData, 'menunggu', approver.id, files);
+            }
+
             return window.axios.post('/api/permohonan',
                 buildFd(formType, formData, files, lampiranMenyusul, sigPng, 'menunggu', approver.id),
                 { headers: { 'Content-Type': 'multipart/form-data' } }
@@ -292,14 +431,20 @@
 
     function clearCache() {
         _ctx = null;
+        _ctxP = null;
         _emp = null;
+        _editId = null;
+        _editData = null;
     }
 
     // Auto-clear cache on Livewire navigation so stale user/employee data
     // is never reused after the user switches pages or the session refreshes.
     document.addEventListener('livewire:navigating', function () {
         _ctx = null;
+        _ctxP = null;
         _emp = null;
+        _editId = null;
+        _editData = null;
     });
 
     // expose
@@ -315,6 +460,10 @@
         submitDraft: submitDraft,
         updatePermohonan: updatePermohonan,
         uploadAttachment: uploadAttachment,
+        applyFormData: applyFormData,
+        applySelectedSig: applySelectedSig,
+        initEditForm: initEditForm,
+        editFormData: editFormData,
         cancelPermohonan: cancelPermohonan,
         deleteDraft: deleteDraft,
         clearCache: clearCache,

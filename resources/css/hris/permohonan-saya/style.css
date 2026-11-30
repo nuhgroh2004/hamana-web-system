@@ -300,8 +300,8 @@
     min-width: 20px;
     padding: 0 6px;
     border-radius: 2em;
-    background: color-mix(in srgb, var(--mute) 22%, transparent);
-    color: var(--fg);
+    background: #004098;
+    color: #fff;
     font-size: 12px;
     font-weight: 500;
     line-height: 18px;

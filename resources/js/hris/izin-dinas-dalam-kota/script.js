@@ -77,6 +77,35 @@ function initIzinDinasDalamKota() {
     });
     syncRows();
 
+    if (window.PermohonanAPI) {
+        window.PermohonanAPI.initEditForm(root, 'izin-dinas-dalam-kota').then(function (ed) {
+            if (!ed) return;
+
+            if ($('draft')) $('draft').textContent = 'Simpan Perubahan';
+
+            var saved = (ed.form_data && ed.form_data.ttd) || ed.signature_applicant;
+
+            if (saved) {
+                sig = saved;
+                window.PermohonanAPI.applySelectedSig(root, saved);
+            }
+
+            (ed.form_data.baris || []).forEach(function (item, index) {
+                var row = rows[index];
+
+                if (!row) return;
+
+                var fields = row.querySelectorAll('input, select');
+
+                ['tanggal', 'dari', 'selesai', 'tujuan', 'langsung', 'kembali'].forEach(function (key, position) {
+                    if (fields[position]) fields[position].value = item[key] || '';
+                });
+            });
+
+            syncRows();
+        });
+    }
+
     function say(message) {
         var toast = $('toast');
         toast.textContent = message;

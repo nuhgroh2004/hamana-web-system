@@ -14,7 +14,7 @@
             </button>
             <button type="button" role="tab" id="t-riwayat" data-tab="riwayat" aria-selected="false" aria-controls="p-riwayat" tabindex="-1">
                 <svg class="i" viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 105.5-5.5A5.5 5.5 0 004 4.2M2.5 2.5v2.2h2.2M8 5v3l2 1.2"/></svg>
-                Riwayat <span class="cnt" id="c-riwayat">0</span>
+                Riwayat
             </button>
         </div>
 

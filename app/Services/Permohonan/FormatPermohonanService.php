@@ -40,7 +40,17 @@ class FormatPermohonanService
                 ];
             })->values()->toArray();
 
-        $surat = $r->attachments->firstWhere('kind', PermohonanAttachment::KIND_SURAT_DOKTER);
+        $surat = $r->attachments
+            ->where('kind', PermohonanAttachment::KIND_SURAT_DOKTER)
+            ->map(function ($att) {
+                return [
+                    'id' => $att->id,
+                    'name' => $att->file_name,
+                    'size' => $att->file_size,
+                    'url' => $att->url,
+                    'type' => $att->mime_type,
+                ];
+            })->values()->toArray();
 
         $jam = [
             $formData['jam_keluar'] ?? $formData['waktu_mulai'] ?? $formData['jam'] ?? '',
@@ -62,13 +72,7 @@ class FormatPermohonanService
             'ket' => $keperluan,
             'jam' => $jam,
             'files' => $files,
-            'surat' => $surat ? [
-                'id' => $surat->id,
-                'name' => $surat->file_name,
-                'size' => $surat->file_size,
-                'url' => $surat->url,
-                'type' => $surat->mime_type,
-            ] : null,
+            'surat' => $surat,
             'alasan' => $r->rejection_reason,
             'auto' => (bool) $r->rejected_by_system,
             'ap' => [

@@ -38,6 +38,21 @@ function initFormAbsensi() {
             .catch(function () {});
     }
 
+    if (window.PermohonanAPI) {
+        window.PermohonanAPI.initEditForm(root, 'form-absensi').then(function (ed) {
+            if (!ed) return;
+
+            if ($('draft')) $('draft').textContent = 'Simpan Perubahan';
+
+            var saved = (ed.form_data && ed.form_data.ttd) || ed.signature_applicant;
+
+            if (saved) {
+                sig = saved;
+                window.PermohonanAPI.applySelectedSig(root, saved);
+            }
+        });
+    }
+
     // Area alasan menyesuaikan tinggi isinya.
     var reason = $('als');
 

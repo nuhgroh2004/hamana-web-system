@@ -48,7 +48,7 @@ class PermohonanLifecycleTest extends TestCase
         $this->actingAs($user)
             ->putJson('/api/permohonan/'.$request->id, [
                 'tanggal_pengajuan' => '2026-12-01',
-                'keperluan' => 'Kontrol ulang',
+                'form_data' => ['keperluan' => 'Kontrol ulang', 'tgl_mulai' => '2026-12-01'],
             ])
             ->assertOk()
             ->assertJsonPath('data.kep', 'Kontrol ulang')
@@ -58,6 +58,26 @@ class PermohonanLifecycleTest extends TestCase
 
         $this->assertTrue($fresh->submitted_at->gte(now()->subMinute()));
         $this->assertFalse($fresh->isExpired());
+    }
+
+    public function test_owner_can_load_a_single_request_for_the_edit_form(): void
+    {
+        $user = User::factory()->create();
+        $request = $this->makeRequest($user, [
+            'form_data' => ['keperluan' => 'Kontrol dokter', 'tgl_mulai' => '2026-12-02'],
+        ]);
+
+        $this->actingAs($user)
+            ->getJson('/api/permohonan/'.$request->id)
+            ->assertOk()
+            ->assertJsonPath('data.id', (string) $request->id)
+            ->assertJsonPath('data.form_data.tgl_mulai', '2026-12-02');
+
+        $other = User::factory()->create();
+
+        $this->actingAs($other)
+            ->getJson('/api/permohonan/'.$request->id)
+            ->assertForbidden();
     }
 
     public function test_cancel_is_only_allowed_within_two_days_after_approval(): void
@@ -84,7 +104,7 @@ class PermohonanLifecycleTest extends TestCase
             ->assertStatus(422);
     }
 
-    public function test_surat_dokter_upload_is_stored_as_a_single_replaced_attachment(): void
+    public function test_surat_dokter_upload_allows_multiple_attachments(): void
     {
         Storage::fake('public');
 
@@ -93,22 +113,22 @@ class PermohonanLifecycleTest extends TestCase
 
         $this->actingAs($user)
             ->post('/api/permohonan/'.$request->id.'/lampiran', [
-                'file' => UploadedFile::fake()->image('surat-lama.jpg'),
+                'file' => UploadedFile::fake()->image('surat-1.jpg'),
                 'kind' => PermohonanAttachment::KIND_SURAT_DOKTER,
             ])
             ->assertOk()
-            ->assertJsonPath('data.surat.name', 'surat-lama.jpg')
+            ->assertJsonPath('data.surat.0.name', 'surat-1.jpg')
             ->assertJsonPath('data.files', []);
 
         $this->actingAs($user)
             ->post('/api/permohonan/'.$request->id.'/lampiran', [
-                'file' => UploadedFile::fake()->image('surat-baru.jpg'),
+                'file' => UploadedFile::fake()->image('surat-2.png'),
                 'kind' => PermohonanAttachment::KIND_SURAT_DOKTER,
             ])
             ->assertOk()
-            ->assertJsonPath('data.surat.name', 'surat-baru.jpg');
+            ->assertJsonPath('data.surat.1.name', 'surat-2.png');
 
-        $this->assertSame(1, $request->attachments()->where('kind', PermohonanAttachment::KIND_SURAT_DOKTER)->count());
+        $this->assertSame(2, $request->attachments()->where('kind', PermohonanAttachment::KIND_SURAT_DOKTER)->count());
     }
 
     public function test_owner_can_download_the_request_pdf(): void

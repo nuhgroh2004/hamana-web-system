@@ -1,4 +1,4 @@
-const permohonanSayaRoots = new WeakSet();
+﻿const permohonanSayaRoots = new WeakSet();
 
 function initPermohonanSaya() {
     const root = document.getElementById('permohonan-saya');
@@ -8,227 +8,6 @@ function initPermohonanSaya() {
     }
 
     permohonanSayaRoots.add(root);
-
-    // ---- alert ----
-    window.Alert = (function () {
-        var SVG = {
-            ok: '<circle class="bg" cx="42" cy="42" r="38"/><circle class="rg" cx="42" cy="42" r="38"/><path class="ck" d="M26 43l11 11 21-23"/>',
-            er: '<circle class="bg" cx="42" cy="42" r="38"/><circle class="rg" cx="42" cy="42" r="38"/><path class="x1" d="M31 31l22 22"/><path class="x2" d="M53 31L31 53"/>',
-            q: '<circle class="bg" cx="42" cy="42" r="38"/><circle class="rg" cx="42" cy="42" r="38"/><path class="qm" d="M33.5 34a8.5 8.5 0 1112 7.7c-2.4 1.1-3.5 2.6-3.5 5.3M42 56v.01"/>',
-            lo: '<circle class="bg" cx="42" cy="42" r="38"/><circle class="rg" cx="42" cy="42" r="38"/><path class="qm" d="M37 29h-6a3 3 0 00-3 3v20a3 3 0 003 3h6M40 42h19M52 34.5l7.5 7.5-7.5 7.5"/>',
-            w: '<path class="tri" d="M42 12L77 71H7z"/><path class="qm" d="M42 33v17M42 60v.01"/>',
-        };
-        var COL = ['#2da44e', '#0969da', '#8250df', '#d4a72c', '#bf3989', '#fb8500'];
-
-        function esc(v) {
-            return String(v == null ? '' : v)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;');
-        }
-
-        function confetti(box) {
-            for (var i = 0; i < 26; i++) {
-                var a = Math.random() * Math.PI * 2,
-                    d = 60 + Math.random() * 100,
-                    s = 6 + Math.random() * 5,
-                    e = document.createElement('i');
-
-                e.className = 'cf';
-                e.style.cssText =
-                    '--dx:' +
-                    Math.cos(a) * d +
-                    'px;--dy:' +
-                    (Math.sin(a) * d - 20) +
-                    'px;--r:' +
-                    (360 + Math.random() * 540) +
-                    'deg;--s:' +
-                    s +
-                    'px;--c:' +
-                    COL[i % COL.length] +
-                    ';--d:' +
-                    (0.3 + Math.random() * 0.12) +
-                    's;--rd:' +
-                    (Math.random() < 0.4 ? '50%' : '2px');
-                box.appendChild(e);
-            }
-        }
-
-        function show(o) {
-            return new Promise(function (done) {
-                var prev = document.activeElement,
-                    ov = document.createElement('div'),
-                    kind = o.kind,
-                    icon = o.icon || (kind === 'q' && o.danger ? 'w' : kind),
-                    cls = kind === 'q' && o.danger ? 'er' : kind;
-
-                ov.className = 'ov2';
-                ov.innerHTML =
-                    '<div class="dlg' +
-                    (kind === 'er' ? ' shake' : '') +
-                    '" role="alertdialog" aria-modal="true" aria-labelledby="ad-t" aria-describedby="ad-m"' +
-                    (o.ms ? ' style="--ms:' + o.ms + 'ms"' : '') +
-                    '>' +
-                    '<div class="icw ' +
-                    cls +
-                    '"><svg class="ic" viewBox="0 0 84 84" aria-hidden="true">' +
-                    SVG[icon] +
-                    '</svg></div>' +
-                    '<h2 class="t" id="ad-t">' +
-                    esc(o.title) +
-                    '</h2><p class="m" id="ad-m">' +
-                    esc(o.message) +
-                    '</p>' +
-                    '<div class="f">' +
-                    o.buttons +
-                    '</div>' +
-                    (o.ms ? '<div class="bar"></div>' : '') +
-                    '</div>';
-                root.appendChild(ov);
-                document.body.style.overflow = 'hidden';
-
-                var dlg = ov.firstChild,
-                    first = ov.querySelector('[data-f]') || ov.querySelector('[data-r]'),
-                    timer,
-                    left = o.ms,
-                    t0;
-
-                if (kind === 'ok') {
-                    confetti(ov.querySelector('.icw'));
-                }
-
-                first.focus();
-
-                function end(v) {
-                    clearTimeout(timer);
-                    document.removeEventListener('keydown', key, true);
-                    ov.classList.add('out');
-                    setTimeout(function () {
-                        ov.remove();
-                        document.body.style.overflow = '';
-
-                        if (prev && prev.focus) {
-                            prev.focus();
-                        }
-
-                        done(v);
-                    }, 180);
-                }
-
-                function run() {
-                    t0 = Date.now();
-                    timer = setTimeout(function () {
-                        end(true);
-                    }, left);
-                }
-
-                function key(e) {
-                    if (e.key === 'Escape') {
-                        e.preventDefault();
-                        end(false);
-                    } else if (e.key === 'Tab') {
-                        e.preventDefault();
-
-                        var b = [].slice.call(ov.querySelectorAll('[data-r]')),
-                            i = b.indexOf(document.activeElement);
-
-                        b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus();
-                    }
-                }
-
-                document.addEventListener('keydown', key, true);
-                ov.addEventListener('click', function (e) {
-                    if (e.target === ov) {
-                        end(false);
-                    }
-
-                    var b = e.target.closest('[data-r]');
-
-                    if (b) {
-                        end(b.dataset.r === '1');
-                    }
-                });
-
-                if (o.ms) {
-                    run();
-                }
-            });
-        }
-
-        return {
-            confirm: function (o) {
-                o = o || {};
-
-                return show({
-                    kind: 'q',
-                    icon: o.icon,
-                    danger: o.danger,
-                    title: o.title || 'Apakah Anda yakin?',
-                    message: o.message || 'Lanjutkan proses ini?',
-                    buttons:
-                        '<button type="button" class="btn" data-r="0"' +
-                        (o.danger ? ' data-f' : '') +
-                        '>' +
-                        esc(o.no || 'Tidak') +
-                        '</button>' +
-                        '<button type="button" class="btn ' +
-                        (o.danger ? 'dgb' : 'go') +
-                        '" data-r="1"' +
-                        (o.danger ? '' : ' data-f') +
-                        '>' +
-                        esc(o.yes || 'Ya') +
-                        '</button>',
-                });
-            },
-            success: function (m, t) {
-                return show({
-                    kind: 'ok',
-                    ms: 3000,
-                    title: t || 'Berhasil',
-                    message: m || 'Proses berhasil dilakukan.',
-                    buttons: '<button type="button" class="btn go" data-r="1">OK</button>',
-                });
-            },
-            save: function (o) {
-                o = o || {};
-
-                return this.confirm({
-                    title: o.title || 'Simpan data?',
-                    message: o.message || 'Data yang Anda isi akan disimpan.',
-                    yes: o.yes || 'Ya, simpan',
-                    no: o.no || 'Tidak',
-                });
-            },
-            update: function (o) {
-                o = o || {};
-
-                return this.confirm({
-                    title: o.title || 'Ubah data?',
-                    message: o.message || 'Perubahan yang Anda buat akan menggantikan data sebelumnya.',
-                    yes: o.yes || 'Ya, ubah',
-                    no: o.no || 'Tidak',
-                });
-            },
-            logout: function (o) {
-                o = o || {};
-
-                return this.confirm({
-                    icon: 'lo',
-                    title: o.title || 'Keluar dari akun?',
-                    message: o.message || 'Anda harus masuk kembali untuk mengakses halaman ini.',
-                    yes: o.yes || 'Ya, keluar',
-                    no: o.no || 'Batal',
-                });
-            },
-            error: function (m, t) {
-                return show({
-                    kind: 'er',
-                    title: t || 'Gagal',
-                    message: m || 'Terjadi kesalahan. Silakan coba lagi.',
-                    buttons: '<button type="button" class="btn dgb" data-r="1">Tutup</button>',
-                });
-            },
-        };
-    })();
 
     (function () {
         var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -535,7 +314,9 @@ function initPermohonanSaya() {
                 esc(r.jenis) +
                 '</div></td>' +
                 '<td class="s2" data-l="Surat Dokter">' +
-                (r.surat ? '<div class="fl z">' + link(r.surat) + '</div>' : '<span class="mu">-</span>') +
+                (r.surat && r.surat.length
+                    ? '<div class="fl z">' + r.surat.map(link).join('') + '</div>'
+                    : '<span class="mu">-</span>') +
                 '' +
                 ubtns(r, 'upsd', 'camsd', false, 'ubs') +
                 '</td>' +
@@ -587,7 +368,6 @@ function initPermohonanSaya() {
 
             $('c-draft').textContent = d.length;
             $('c-menunggu').textContent = m.length;
-            $('c-riwayat').textContent = h.length;
             $('p-draft').innerHTML = d.length
                 ? d.map(draftCard).join('')
                 : '<div class="emp2">Tidak ada draft permohonan.</div>';
@@ -689,101 +469,13 @@ function initPermohonanSaya() {
             return { el: ov, close: close };
         }
 
-        function preview(r, from) {
-            var content;
-
-            if (window.PermohonanPreview) {
-                content =
-                    '<div class="pvw"><div class="fit"><div class="paper">' +
-                    window.PermohonanPreview.render(r) +
-                    '</div></div></div>';
-            } else {
-                content =
-                    '<dl class="dl"><dt>Jenis</dt><dd>' +
-                    esc(r.jenis) +
-                    '</dd><dt>Status</dt><dd>' +
-                    badge(r) +
-                    '</dd></dl>';
-            }
-
-            var stop = null;
-            var m = mdl(
-                'Detail Permohonan — ' + (r.jenis || ''),
-                content,
-                '<button type="button" class="btn" data-pdf="' + esc(r.id) + '"><svg class="i" viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M5.5 8h5M5.5 11h5"/></svg> Download PDF</button>' +
-                    '<button type="button" class="btn go" data-c>Tutup</button>',
-                from,
-                function () {
-                    if (stop) {
-                        stop();
-                    }
-                },
-            );
-
-            m.el.querySelector('.md').classList.add('lg');
-
-            if (window.PermohonanAPI && window.PermohonanAPI.fitPaper) {
-                stop = window.PermohonanAPI.fitPaper(m.el.querySelector('.pvw'));
-            }
-
-            var pdfBtn = m.el.querySelector('[data-pdf]');
-
-            if (pdfBtn) {
-                pdfBtn.onclick = function () {
-                    download(r);
-                };
-            }
-
-            m.el.querySelector('.go').focus();
+        function preview(r) {
+            download(r);
             emit('permohonan-preview', r);
         }
 
-        function edit(r, from) {
-            var m = mdl(
-                'Edit Permohonan',
-                '<div class="fg"><label for="e-tgl">Tanggal</label><input class="fld" type="date" id="e-tgl" value="' +
-                    esc(r.tgl) +
-                    '"><p class="er" id="e1"></p></div>' +
-                    '<div class="fg"><label for="e-kep">Keperluan</label><textarea class="fld" id="e-kep" maxlength="500">' +
-                    esc(r.kep) +
-                    '</textarea><p class="er" id="e2"></p></div>',
-                '<button type="button" class="btn" data-c>Batal</button><button type="button" class="btn go" id="e-sv">Simpan</button>',
-                from,
-            );
-
-            m.el.querySelector('#e-kep').focus();
-            m.el.querySelector('#e-sv').onclick = function () {
-                var t = m.el.querySelector('#e-tgl').value,
-                    k = m.el.querySelector('#e-kep').value.trim();
-
-                m.el.querySelector('#e1').textContent = t ? '' : 'Tanggal wajib diisi.';
-                m.el.querySelector('#e2').textContent = k ? '' : 'Keperluan wajib diisi.';
-
-                if (!t || !k) {
-                    return;
-                }
-
-                if (!window.PermohonanAPI) return;
-
-                var btn = m.el.querySelector('#e-sv');
-
-                btn.disabled = true;
-
-                window.PermohonanAPI.updatePermohonan(r.id, { tanggal_pengajuan: t, keperluan: k })
-                    .then(function () {
-                        m.close();
-                        return reloadData();
-                    })
-                    .then(function () {
-                        emit('permohonan-edit', r);
-                        Alert.success('Permohonan berhasil diperbarui.');
-                    })
-                    .catch(function (e) {
-                        btn.disabled = false;
-                        var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal memperbarui permohonan.';
-                        Alert.error(msg);
-                    });
-            };
+        function edit(r) {
+            window.location.href = '/modul/' + encodeURIComponent(r.form_type) + '?edit=' + encodeURIComponent(r.id);
         }
 
         // ---- aksi ----
@@ -876,7 +568,7 @@ function initPermohonanSaya() {
             if (a === 'up' || a === 'upsd') {
                 curUp = r.id;
                 curKind = a === 'up' ? 'lamp' : 'sd';
-                $('fin').multiple = a === 'up';
+                $('fin').multiple = true;
                 $('fin').click();
             } else if (a === 'cam' || a === 'camsd') {
                 camera(r, a === 'camsd', b);
@@ -898,10 +590,6 @@ function initPermohonanSaya() {
         function addFiles(r, list, sd) {
             var bad = [],
                 good = [];
-
-            if (sd) {
-                list = list.slice(0, 1);
-            }
 
             list.forEach(function (f) {
                 var e = (f.name.split('.').pop() || '').toLowerCase(),

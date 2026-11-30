@@ -147,6 +147,7 @@ Route::middleware('auth')->group(function () {
         Route::get('user-context', [PermohonanController::class, 'getUserContext'])->name('user-context');
         Route::get('karyawan-aktif', [PermohonanController::class, 'getActiveEmployees'])->name('karyawan-aktif');
         Route::get('permohonan-saya', [PermohonanController::class, 'indexSaya'])->name('permohonan-saya');
+        Route::get('permohonan/{permohonan}', [PermohonanController::class, 'show'])->name('permohonan.show');
         Route::post('permohonan', [PermohonanController::class, 'store'])->name('permohonan.store');
         Route::put('permohonan/{permohonan}', [PermohonanController::class, 'update'])->name('permohonan.update');
         Route::post('permohonan/{permohonan}/lampiran', [PermohonanController::class, 'uploadAttachment'])->name('permohonan.lampiran');

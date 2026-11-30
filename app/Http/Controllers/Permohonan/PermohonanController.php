@@ -69,6 +69,17 @@ class PermohonanController extends Controller
         ]);
     }
 
+    public function show(Request $request, PermohonanRequest $permohonan): JsonResponse
+    {
+        if ($permohonan->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $permohonan->load(['approver.employee', 'user.employee', 'attachments']);
+
+        return response()->json(['success' => true, 'data' => ($this->format)($permohonan)]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $request->validate([
@@ -116,9 +127,17 @@ class PermohonanController extends Controller
         }
 
         $data = $request->validate([
-            'tanggal_pengajuan' => ['required', 'date'],
-            'keperluan' => ['required', 'string', 'max:500'],
+            'form_data' => ['nullable', 'array'],
+            'tanggal_pengajuan' => ['nullable', 'date'],
+            'status' => ['nullable', 'in:draft,menunggu'],
+            'approver_id' => ['nullable', 'exists:users,id'],
         ]);
+
+        if (($data['status'] ?? null) === PermohonanRequest::STATUS_MENUNGGU
+            && empty($data['approver_id'])
+            && ! $permohonan->approver_id) {
+            return response()->json(['success' => false, 'message' => 'Pilih atasan / approver.'], 422);
+        }
 
         $permohonan = ($this->updatePermohonan)($permohonan, $data);
         $permohonan->load(['approver.employee', 'user.employee', 'attachments']);
