@@ -12,6 +12,11 @@ class UndoPermohonanService
      */
     public function __invoke(PermohonanRequest $permohonan): PermohonanRequest
     {
+        $data = $permohonan->form_data ?? [];
+        if ($permohonan->form_type === PermohonanRequest::TYPE_CUTI) {
+            unset($data['atasan_tanggal']);
+        }
+
         $permohonan->update([
             'status' => PermohonanRequest::STATUS_MENUNGGU,
             'submitted_at' => now(),
@@ -20,6 +25,7 @@ class UndoPermohonanService
             'rejection_reason' => null,
             'rejected_by_system' => false,
             'signature_approver' => null,
+            'form_data' => $data,
         ]);
 
         return $permohonan;
