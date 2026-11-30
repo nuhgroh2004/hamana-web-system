@@ -142,6 +142,18 @@ class User extends Authenticatable
             return false;
         }
 
-        return in_array($slug, $this->permissionList(), true);
+        $list = $this->permissionList();
+
+        // Akses semua permohonan masuk juga membuka halaman Permohonan Masuk.
+        if ($slug === 'permohonan-masuk' && in_array('permohonan-masuk-semua', $list, true)) {
+            return true;
+        }
+
+        return in_array($slug, $list, true);
+    }
+
+    public function canViewAllIncomingRequests(): bool
+    {
+        return in_array('permohonan-masuk-semua', $this->permissionList(), true);
     }
 }

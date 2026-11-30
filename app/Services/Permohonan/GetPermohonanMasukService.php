@@ -20,8 +20,10 @@ class GetPermohonanMasukService
     {
         ($this->expire)();
 
+        $viewAll = $user->canViewAllIncomingRequests();
+
         $base = PermohonanRequest::query()
-            ->where('approver_id', $user->id)
+            ->when(! $viewAll, fn ($query) => $query->where('approver_id', $user->id))
             ->where('status', '!=', PermohonanRequest::STATUS_DRAFT);
 
         $search = trim((string) $request->input('q', ''));

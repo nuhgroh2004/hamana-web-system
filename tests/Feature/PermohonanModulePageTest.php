@@ -44,7 +44,7 @@ class PermohonanModulePageTest extends TestCase
         $approver = User::factory()->create([
             'email' => 'approver@hamana.co.id',
             'nik' => '9111.00.00.22',
-            'role' => 'admin',
+            'permissions' => ['dashboard', 'permohonan-masuk'],
         ]);
         $applicant = User::factory()->create([
             'email' => 'applicant@hamana.co.id',

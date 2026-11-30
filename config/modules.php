@@ -22,6 +22,7 @@ return [
                     ['label' => 'Izin Dinas Luar Kota', 'slug' => 'izin-dinas-luar-kota'],
                     ['label' => 'Form Absensi', 'slug' => 'form-absensi'],
                 ]],
+                ['label' => 'Akses Semua Permohonan Masuk', 'icon' => 'inbox', 'slug' => 'permohonan-masuk-semua', 'sidebar' => false],
                 ['label' => 'Data Pegawai', 'icon' => 'users', 'slug' => 'data-pegawai'],
                 ['label' => 'Rekrutmen', 'icon' => 'brief', 'children' => [
                     ['label' => 'Pelamar Baru', 'slug' => 'rekrutmen-pelamar-baru'],

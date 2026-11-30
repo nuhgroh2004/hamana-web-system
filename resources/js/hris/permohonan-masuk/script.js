@@ -127,9 +127,14 @@ function initPermohonanMasuk() {
         })[0];
     }
 
+    // Hanya approver yang ditunjuk yang boleh memberi keputusan.
+    function canAct(r) {
+        return r.mine && r.status === 'menunggu';
+    }
+
     // Keputusan approver masih bisa dibatalkan maksimal 2 hari (per tanggal).
     function canUndo(r) {
-        if (r.auto) return false;
+        if (!r.mine || r.auto) return false;
 
         var t = r.status === 'disetujui' ? r.approved_at : r.status === 'ditolak' ? r.rejected_at : null;
 
@@ -435,7 +440,7 @@ function initPermohonanMasuk() {
             dlong(r) +
             '</p></div>' +
             '<div class="ac">' +
-            (r.status === 'menunggu'
+            (canAct(r)
                 ? '<button type="button" class="btn dg" id="tolak"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>Tolak</button><button type="button" class="btn go" id="setuju"><svg class="i" viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>Setujui</button>'
                 : '') +
             (canUndo(r)

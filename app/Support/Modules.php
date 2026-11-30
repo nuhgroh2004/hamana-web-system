@@ -50,6 +50,12 @@ class Modules
             $items = [];
 
             foreach ($group['items'] ?? [] as $item) {
+                // Item yang hanya berupa izin (mis. akses semua permohonan masuk)
+                // tidak ditampilkan di sidebar.
+                if (($item['sidebar'] ?? true) === false) {
+                    continue;
+                }
+
                 // Item navigasi yang bukan halaman (mis. pintu masuk Pengaturan).
                 if (($item['permission'] ?? true) === false) {
                     if (! empty($item['settings']) && static::hasSettingsAccess($user)) {

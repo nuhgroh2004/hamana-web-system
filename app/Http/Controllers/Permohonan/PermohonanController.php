@@ -219,10 +219,17 @@ class PermohonanController extends Controller
     public function indexMasuk(Request $request): JsonResponse
     {
         $result = ($this->getPermohonanMasuk)($request->user(), $request);
+        $userId = $request->user()->id;
+
+        $items = $result['items']->map(function (array $item) use ($userId) {
+            $item['mine'] = ($item['ap']['id'] ?? null) === $userId;
+
+            return $item;
+        });
 
         return response()->json([
             'success' => true,
-            'data' => $result['items'],
+            'data' => $items,
             'meta' => $result['meta'],
         ]);
     }
@@ -235,7 +242,8 @@ class PermohonanController extends Controller
         $user = $request->user();
         $allowed = $user->isAdmin()
             || $permohonan->user_id === $user->id
-            || $permohonan->approver_id === $user->id;
+            || $permohonan->approver_id === $user->id
+            || $user->canViewAllIncomingRequests();
 
         abort_unless($allowed, 403);
 

@@ -231,6 +231,31 @@ class PermohonanLifecycleTest extends TestCase
         );
     }
 
+    public function test_view_all_permission_sees_every_request_but_cannot_decide_for_others(): void
+    {
+        $owner = User::factory()->create();
+        $approver = User::factory()->create();
+        $viewer = User::factory()->create([
+            'permissions' => ['dashboard', 'permohonan-masuk-semua'],
+        ]);
+        $request = $this->makeRequest($owner, ['approver_id' => $approver->id]);
+
+        $this->actingAs($viewer)
+            ->getJson('/api/permohonan-masuk')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', (string) $request->id)
+            ->assertJsonPath('data.0.mine', false);
+
+        $this->actingAs($viewer)
+            ->postJson('/api/permohonan-masuk/'.$request->id.'/approve')
+            ->assertForbidden();
+
+        $this->actingAs($approver)
+            ->getJson('/api/permohonan-masuk')
+            ->assertOk()
+            ->assertJsonPath('data.0.mine', true);
+    }
+
     public function test_owner_can_download_the_request_pdf(): void
     {
         $user = User::factory()->create();
