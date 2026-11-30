@@ -275,7 +275,7 @@ class Pengaturan extends Component
      */
     public function toggleGroup(int $userId, int $groupKey, bool $on): void
     {
-        $this->authorizeAdmin();
+        $this->authorizeAccessManager();
 
         $group = collect($this->buildGroups())->firstWhere('key', $groupKey);
 
@@ -301,7 +301,7 @@ class Pengaturan extends Component
      */
     public function toggleAccess(int $userId, string $slug): void
     {
-        $this->authorizeAdmin();
+        $this->authorizeAccessManager();
 
         $user = User::findOrFail($userId);
 
@@ -502,7 +502,6 @@ class Pengaturan extends Component
             'selectedUser' => $selectedUser,
             'moduleGroups' => $this->buildGroups(),
             'totalModules' => count(Modules::all()),
-            'canManage' => auth()->user()?->isAdmin() ?? false,
         ])->layout('components.layouts.app', [
             'title' => 'Pengaturan',
             'active' => 'pengaturan',
@@ -578,6 +577,14 @@ class Pengaturan extends Component
     protected function authorizeAdmin(): void
     {
         abort_unless(auth()->user()?->isAdmin(), 403);
+    }
+
+    /**
+     * Anyone who can open Hak Akses may turn page access on or off.
+     */
+    protected function authorizeAccessManager(): void
+    {
+        abort_unless(auth()->user()?->canAccess('hak-akses'), 403);
     }
 
     /**

@@ -207,13 +207,6 @@
                                     </div>
                                 @endif
 
-                                @if (! $canManage)
-                                    <span class="ha-bulk">
-                                        <x-master-komponen::icon name="shield" />
-                                        Hanya admin yang dapat mengubah
-                                    </span>
-                                @endif
-
                                 @unless ($locked)
                                     <div class="ha-modes" role="group" aria-label="Status mode hak akses">
                                         <div class="ha-mode{{ $selectedUser->permissions === null ? ' on' : '' }}"
@@ -270,7 +263,7 @@
                                         <input type="checkbox"
                                                wire:change="toggleGroup({{ $selectedUser->id }}, {{ $group['key'] }}, $event.target.checked)"
                                                @checked($allOn)
-                                               @disabled($locked || ! $canManage)
+                                               @disabled($locked)
                                                aria-label="Semua halaman {{ $group['label'] }}">
                                         <span class="ha-track"></span>
                                     </label>
@@ -293,7 +286,7 @@
                                                 <input type="checkbox"
                                                        wire:change="toggleAccess({{ $selectedUser->id }}, '{{ $page['slug'] }}')"
                                                        @checked($locked || in_array($page['slug'], $allowed, true))
-                                                       @disabled($locked || ! $canManage)
+                                                       @disabled($locked)
                                                        aria-label="Akses {{ $page['label'] }}">
                                                 <span class="ha-track"></span>
                                             </span>

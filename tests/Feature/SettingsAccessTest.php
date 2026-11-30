@@ -160,20 +160,28 @@ class SettingsAccessTest extends TestCase
             ->assertDontSee('Daftar Hitam Presensi');
     }
 
-    public function test_hak_akses_page_is_read_only_for_non_admin(): void
+    public function test_non_admin_with_hak_akses_can_toggle_page_access(): void
     {
-        $user = $this->makeUser([
+        $manager = $this->makeUser([
             'email' => 'settings-readonly@hamana.co.id',
             'nik' => '9111.00.00.07',
             'permissions' => ['bahasa', 'hak-akses'],
         ]);
+        $user = $this->makeUser([
+            'email' => 'settings-readonly-target@hamana.co.id',
+            'nik' => '9111.00.00.16',
+            'permissions' => null,
+        ]);
 
-        Livewire::actingAs($user)
+        Livewire::actingAs($manager)
             ->test(Pengaturan::class, ['panel' => 'hak-akses'])
-            ->assertSee('Hanya admin yang dapat mengubah')
-            ->assertSeeHtml('disabled')
+            ->assertDontSee('Hanya admin yang dapat mengubah')
             ->assertDontSee('Tambah Pengguna')
-            ->assertDontSee('Nonaktifkan semua');
+            ->call('selectUser', $user->id)
+            ->call('toggleAccess', $user->id, 'data-pegawai')
+            ->assertHasNoErrors();
+
+        $this->assertContains('data-pegawai', $user->fresh()->permissions);
     }
 
     public function test_hak_akses_page_shows_setting_group_for_admin(): void
