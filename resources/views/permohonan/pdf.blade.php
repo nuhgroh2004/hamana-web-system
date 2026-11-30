@@ -22,7 +22,7 @@
         @page { size: A4 portrait; margin: {{ $isFramed ? '10mm 12mm' : ($type === 'izin-cuti-atau-sakit' ? '11.64mm 13.76mm' : '12mm 14mm') }}; }
         * { box-sizing: border-box; }
         body { font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.45; color: #111; margin: 0; }
-        .frm { border: 1px solid #111; padding: 24px 28px; min-height: 266mm; }
+        .frm { border: 1px solid #111; padding: 24px 28px; min-height: 262mm; }
         .frm.dl { padding: 20px 24px; font-size: 11.5px; }
         .hd-tbl { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
         .hd-tbl td { vertical-align: middle; }
