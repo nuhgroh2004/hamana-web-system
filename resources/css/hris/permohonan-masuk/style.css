@@ -989,6 +989,34 @@
     }
 }
 
+/* Izinkan zoom + geser bebas ke segala arah saat pratinjau dibuka di mobile. */
+@media (max-width: 900px) {
+    html:has(#permohonan-masuk .wrap.show-detail),
+    body:has(#permohonan-masuk .wrap.show-detail) {
+        height: auto;
+        min-height: 100%;
+        overflow: auto;
+    }
+
+    body:has(#permohonan-masuk .wrap.show-detail) .shell {
+        position: static;
+        inset: auto;
+        min-height: 100dvh;
+        padding-top: var(--hh);
+        overflow: visible;
+    }
+
+    body:has(#permohonan-masuk .wrap.show-detail) main {
+        overflow: visible;
+    }
+
+    body:has(#permohonan-masuk .wrap.show-detail) #permohonan-masuk .cv {
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y pinch-zoom;
+    }
+}
+
 @media print {
     @page {
         size: A4;

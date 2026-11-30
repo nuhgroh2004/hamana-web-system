@@ -1,30 +1,30 @@
 /* Formulir Permintaan Cuti / Sakit — kertas A4 yang otomatis diskalakan. */
 
-#izin-cuti-atau-sakit .pg {
+:is(#izin-cuti-atau-sakit, .pv.ct) .pg {
     max-width: 794px;
     margin: 0 auto;
     padding: 0 0 8px;
 }
 
-#izin-cuti-atau-sakit .stage {
+:is(#izin-cuti-atau-sakit, .pv.ct) .stage {
     width: 100%;
     margin-bottom: 12px;
 }
 
-#izin-cuti-atau-sakit .fit {
+:is(#izin-cuti-atau-sakit, .pv.ct) .fit {
     margin: 0 auto;
 }
 
-#izin-cuti-atau-sakit [hidden] {
+:is(#izin-cuti-atau-sakit, .pv.ct) [hidden] {
     display: none !important;
 }
 
-#izin-cuti-atau-sakit :is(button, input, select, textarea) {
+:is(#izin-cuti-atau-sakit, .pv.ct) :is(button, input, select, textarea) {
     font: inherit;
     color: inherit;
 }
 
-#izin-cuti-atau-sakit svg.i {
+:is(#izin-cuti-atau-sakit, .pv.ct) svg.i {
     width: 16px;
     height: 16px;
     fill: none;
@@ -36,7 +36,7 @@
 }
 
 /* ===== Kertas A4 (794 x 1123 px) ===== */
-#izin-cuti-atau-sakit .paper {
+:is(#izin-cuti-atau-sakit, .pv.ct) .paper {
     width: 794px;
     min-height: 1123px;
     padding: 44px 52px;
@@ -56,7 +56,7 @@
     color-scheme: light;
 }
 
-#izin-cuti-atau-sakit .hd {
+:is(#izin-cuti-atau-sakit, .pv.ct) .hd {
     position: relative;
     display: flex;
     align-items: center;
@@ -65,7 +65,7 @@
     margin-bottom: 24px;
 }
 
-#izin-cuti-atau-sakit .hd img {
+:is(#izin-cuti-atau-sakit, .pv.ct) .hd img {
     position: absolute;
     left: 0;
     top: 50%;
@@ -74,7 +74,7 @@
     width: auto;
 }
 
-#izin-cuti-atau-sakit .hd h1 {
+:is(#izin-cuti-atau-sakit, .pv.ct) .hd h1 {
     margin: 0;
     font-size: 18px;
     font-weight: 700;
@@ -82,13 +82,13 @@
     text-align: center;
 }
 
-#izin-cuti-atau-sakit .cb {
+:is(#izin-cuti-atau-sakit, .pv.ct) .cb {
     display: grid;
     grid-template-columns: 1fr 1fr;
     margin-bottom: 8px;
 }
 
-#izin-cuti-atau-sakit .cbx {
+:is(#izin-cuti-atau-sakit, .pv.ct) .cbx {
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -97,15 +97,15 @@
     width: max-content;
 }
 
-#izin-cuti-atau-sakit .cbx input,
-#izin-cuti-atau-sakit .rdo input {
+:is(#izin-cuti-atau-sakit, .pv.ct) .cbx input,
+:is(#izin-cuti-atau-sakit, .pv.ct) .rdo input {
     width: 16px;
     height: 16px;
     margin: 0;
     accent-color: #111;
 }
 
-#izin-cuti-atau-sakit .rw {
+:is(#izin-cuti-atau-sakit, .pv.ct) .rw {
     display: grid;
     grid-template-columns: 150px 12px minmax(0, 1fr);
     align-items: end;
@@ -113,25 +113,25 @@
     margin: 12px 0;
 }
 
-#izin-cuti-atau-sakit .rw.p {
+:is(#izin-cuti-atau-sakit, .pv.ct) .rw.p {
     grid-template-columns: 150px 12px minmax(0, 1fr) auto minmax(0, 1fr);
 }
 
-#izin-cuti-atau-sakit .rw.p .sm {
+:is(#izin-cuti-atau-sakit, .pv.ct) .rw.p .sm {
     padding: 0 2px 4px 14px;
 }
 
-#izin-cuti-atau-sakit .rw > label {
+:is(#izin-cuti-atau-sakit, .pv.ct) .rw > label {
     padding-bottom: 4px;
     white-space: nowrap;
 }
 
-#izin-cuti-atau-sakit .rw > span {
+:is(#izin-cuti-atau-sakit, .pv.ct) .rw > span {
     padding-bottom: 4px;
     text-align: center;
 }
 
-#izin-cuti-atau-sakit .u {
+:is(#izin-cuti-atau-sakit, .pv.ct) .u {
     width: 100%;
     min-width: 0;
     height: 30px;
@@ -146,24 +146,24 @@
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-#izin-cuti-atau-sakit .u:focus-visible {
+:is(#izin-cuti-atau-sakit, .pv.ct) .u:focus-visible {
     border-bottom-color: var(--blue);
     box-shadow: 0 1px 0 var(--blue);
 }
 
-#izin-cuti-atau-sakit .u::placeholder {
+:is(#izin-cuti-atau-sakit, .pv.ct) .u::placeholder {
     color: #777;
 }
 
-#izin-cuti-atau-sakit .u[readonly] {
+:is(#izin-cuti-atau-sakit, .pv.ct) .u[readonly] {
     cursor: default;
 }
 
-#izin-cuti-atau-sakit .u.c {
+:is(#izin-cuti-atau-sakit, .pv.ct) .u.c {
     text-align: center;
 }
 
-#izin-cuti-atau-sakit select.u {
+:is(#izin-cuti-atau-sakit, .pv.ct) select.u {
     appearance: none;
     -webkit-appearance: none;
     padding-right: 22px;
@@ -174,15 +174,15 @@
     background-size: 14px;
 }
 
-#izin-cuti-atau-sakit select.u:invalid {
+:is(#izin-cuti-atau-sakit, .pv.ct) select.u:invalid {
     color: #777;
 }
 
-#izin-cuti-atau-sakit select.u option {
+:is(#izin-cuti-atau-sakit, .pv.ct) select.u option {
     color: #111;
 }
 
-#izin-cuti-atau-sakit textarea.u {
+:is(#izin-cuti-atau-sakit, .pv.ct) textarea.u {
     height: auto;
     min-height: 60px;
     resize: vertical;
@@ -190,25 +190,25 @@
     display: block;
 }
 
-#izin-cuti-atau-sakit .rd {
+:is(#izin-cuti-atau-sakit, .pv.ct) .rd {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 24px;
     margin: 14px 0 4px;
 }
 
-#izin-cuti-atau-sakit .rdo {
+:is(#izin-cuti-atau-sakit, .pv.ct) .rdo {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     cursor: pointer;
 }
 
-#izin-cuti-atau-sakit .kt {
+:is(#izin-cuti-atau-sakit, .pv.ct) .kt {
     margin: 22px 0 8px;
 }
 
-#izin-cuti-atau-sakit ol {
+:is(#izin-cuti-atau-sakit, .pv.ct) ol {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -216,64 +216,64 @@
     gap: 12px;
 }
 
-#izin-cuti-atau-sakit ol li {
+:is(#izin-cuti-atau-sakit, .pv.ct) ol li {
     display: grid;
     grid-template-columns: 18px minmax(0, 1fr);
     gap: 2px;
 }
 
-#izin-cuti-atau-sakit ol li > div {
+:is(#izin-cuti-atau-sakit, .pv.ct) ol li > div {
     display: grid;
     gap: 4px;
 }
 
-#izin-cuti-atau-sakit ol p {
+:is(#izin-cuti-atau-sakit, .pv.ct) ol p {
     margin: 0;
 }
 
-#izin-cuti-atau-sakit .sg {
+:is(#izin-cuti-atau-sakit, .pv.ct) .sg {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 56px;
     margin-top: 28px;
 }
 
-#izin-cuti-atau-sakit .col {
+:is(#izin-cuti-atau-sakit, .pv.ct) .col {
     display: flex;
     flex-direction: column;
     gap: 6px;
     min-width: 0;
 }
 
-#izin-cuti-atau-sakit .col .rw {
+:is(#izin-cuti-atau-sakit, .pv.ct) .col .rw {
     grid-template-columns: 62px 12px minmax(0, 1fr);
     margin: 4px 0;
 }
 
-#izin-cuti-atau-sakit .ttl {
+:is(#izin-cuti-atau-sakit, .pv.ct) .ttl {
     flex: 1;
     margin: 0;
     line-height: 1.6;
 }
 
-#izin-cuti-atau-sakit .sigw {
+:is(#izin-cuti-atau-sakit, .pv.ct) .sigw {
     position: relative;
     margin-top: 6px;
 }
 
-#izin-cuti-atau-sakit .sigb,
-#izin-cuti-atau-sakit .sigx {
+:is(#izin-cuti-atau-sakit, .pv.ct) .sigb,
+:is(#izin-cuti-atau-sakit, .pv.ct) .sigx {
     display: grid;
     place-items: center;
     width: 100%;
     height: 100px;
 }
 
-#izin-cuti-atau-sakit .sigx {
+:is(#izin-cuti-atau-sakit, .pv.ct) .sigx {
     margin-top: 6px;
 }
 
-#izin-cuti-atau-sakit .sigb {
+:is(#izin-cuti-atau-sakit, .pv.ct) .sigb {
     border: 1.5px solid var(--err);
     border-radius: 2px;
     background: #fff;
@@ -284,27 +284,27 @@
     transition: background 0.15s;
 }
 
-#izin-cuti-atau-sakit .sigb:hover {
+:is(#izin-cuti-atau-sakit, .pv.ct) .sigb:hover {
     background: var(--hov);
 }
 
-#izin-cuti-atau-sakit .sigb:focus-visible {
+:is(#izin-cuti-atau-sakit, .pv.ct) .sigb:focus-visible {
     outline: 2px solid var(--blue);
     outline-offset: 1px;
 }
 
-#izin-cuti-atau-sakit .sigb.ok {
+:is(#izin-cuti-atau-sakit, .pv.ct) .sigb.ok {
     border-color: transparent;
 }
 
-#izin-cuti-atau-sakit .sigb svg,
-#izin-cuti-atau-sakit .sigb img {
+:is(#izin-cuti-atau-sakit, .pv.ct) .sigb svg,
+:is(#izin-cuti-atau-sakit, .pv.ct) .sigb img {
     max-width: 100%;
     max-height: 90px;
     object-fit: contain;
 }
 
-#izin-cuti-atau-sakit .par {
+:is(#izin-cuti-atau-sakit, .pv.ct) .par {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: end;
@@ -312,11 +312,11 @@
     margin-top: 4px;
 }
 
-#izin-cuti-atau-sakit .par > span {
+:is(#izin-cuti-atau-sakit, .pv.ct) .par > span {
     padding-bottom: 4px;
 }
 
-#izin-cuti-atau-sakit .mn {
+:is(#izin-cuti-atau-sakit, .pv.ct) .mn {
     position: absolute;
     left: 0;
     right: 0;
@@ -329,7 +329,7 @@
     overflow: hidden;
 }
 
-#izin-cuti-atau-sakit .mn b {
+:is(#izin-cuti-atau-sakit, .pv.ct) .mn b {
     display: block;
     padding: 8px 12px;
     background: var(--bg2);
@@ -337,7 +337,7 @@
     font-size: 13px;
 }
 
-#izin-cuti-atau-sakit .mn button {
+:is(#izin-cuti-atau-sakit, .pv.ct) .mn button {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -349,11 +349,11 @@
     cursor: pointer;
 }
 
-#izin-cuti-atau-sakit .mn button:hover {
+:is(#izin-cuti-atau-sakit, .pv.ct) .mn button:hover {
     background: var(--hov);
 }
 
-#izin-cuti-atau-sakit .mn .th {
+:is(#izin-cuti-atau-sakit, .pv.ct) .mn .th {
     width: 64px;
     height: 30px;
     border: 1px solid var(--bd);
@@ -365,7 +365,7 @@
 }
 
 /* ===== Kartu lampiran (di luar kertas) ===== */
-#izin-cuti-atau-sakit .card {
+:is(#izin-cuti-atau-sakit, .pv.ct) .card {
     border: 1px solid var(--bd);
     border-radius: 6px;
     background: var(--bg);
@@ -373,7 +373,7 @@
     overflow: hidden;
 }
 
-#izin-cuti-atau-sakit .ch {
+:is(#izin-cuti-atau-sakit, .pv.ct) .ch {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -383,7 +383,7 @@
     border-bottom: 1px solid var(--bd);
 }
 
-#izin-cuti-atau-sakit .h {
+:is(#izin-cuti-atau-sakit, .pv.ct) .h {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -392,7 +392,7 @@
     font-weight: 600;
 }
 
-#izin-cuti-atau-sakit .bdg {
+:is(#izin-cuti-atau-sakit, .pv.ct) .bdg {
     padding: 0 8px;
     border: 1px solid var(--bd);
     border-radius: 2em;
@@ -404,19 +404,19 @@
     white-space: nowrap;
 }
 
-#izin-cuti-atau-sakit .cbd {
+:is(#izin-cuti-atau-sakit, .pv.ct) .cbd {
     padding: 16px;
     display: grid;
     gap: 12px;
 }
 
-#izin-cuti-atau-sakit .note {
+:is(#izin-cuti-atau-sakit, .pv.ct) .note {
     margin: 0;
     color: var(--mute);
     font-size: 13px;
 }
 
-#izin-cuti-atau-sakit .opt {
+:is(#izin-cuti-atau-sakit, .pv.ct) .opt {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -425,7 +425,7 @@
     max-width: 100%;
 }
 
-#izin-cuti-atau-sakit .opt input {
+:is(#izin-cuti-atau-sakit, .pv.ct) .opt input {
     width: 16px;
     height: 16px;
     margin: 0;
@@ -433,7 +433,7 @@
     flex: none;
 }
 
-#izin-cuti-atau-sakit .btn {
+:is(#izin-cuti-atau-sakit, .pv.ct) .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -450,62 +450,62 @@
     transition: background 0.15s, filter 0.15s;
 }
 
-#izin-cuti-atau-sakit .btn:hover:not(:disabled) {
+:is(#izin-cuti-atau-sakit, .pv.ct) .btn:hover:not(:disabled) {
     background: var(--hov);
 }
 
-#izin-cuti-atau-sakit .btn:disabled {
+:is(#izin-cuti-atau-sakit, .pv.ct) .btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-#izin-cuti-atau-sakit .btn:focus-visible {
+:is(#izin-cuti-atau-sakit, .pv.ct) .btn:focus-visible {
     outline: 2px solid var(--blue);
     outline-offset: 1px;
 }
 
-#izin-cuti-atau-sakit .btn.bl {
+:is(#izin-cuti-atau-sakit, .pv.ct) .btn.bl {
     background: var(--blue);
     border-color: var(--blue);
     color: #fff;
 }
 
-#izin-cuti-atau-sakit .btn.go {
+:is(#izin-cuti-atau-sakit, .pv.ct) .btn.go {
     background: var(--green);
     border-color: var(--green);
     color: #fff;
 }
 
-#izin-cuti-atau-sakit .btn.bl:hover:not(:disabled),
-#izin-cuti-atau-sakit .btn.go:hover:not(:disabled) {
+:is(#izin-cuti-atau-sakit, .pv.ct) .btn.bl:hover:not(:disabled),
+:is(#izin-cuti-atau-sakit, .pv.ct) .btn.go:hover:not(:disabled) {
     filter: brightness(1.1);
 }
 
-#izin-cuti-atau-sakit .btn.bl:hover:not(:disabled) {
+:is(#izin-cuti-atau-sakit, .pv.ct) .btn.bl:hover:not(:disabled) {
     background: var(--blue);
 }
 
-#izin-cuti-atau-sakit .btn.go:hover:not(:disabled) {
+:is(#izin-cuti-atau-sakit, .pv.ct) .btn.go:hover:not(:disabled) {
     background: var(--green);
 }
 
-#izin-cuti-atau-sakit .row {
+:is(#izin-cuti-atau-sakit, .pv.ct) .row {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
 }
 
-#izin-cuti-atau-sakit .fls {
+:is(#izin-cuti-atau-sakit, .pv.ct) .fls {
     border: 1px solid var(--bd);
     border-radius: 6px;
     overflow: hidden;
 }
 
-#izin-cuti-atau-sakit .fls:empty {
+:is(#izin-cuti-atau-sakit, .pv.ct) .fls:empty {
     display: none;
 }
 
-#izin-cuti-atau-sakit .fi {
+:is(#izin-cuti-atau-sakit, .pv.ct) .fi {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -513,11 +513,11 @@
     min-width: 0;
 }
 
-#izin-cuti-atau-sakit .fi + .fi {
+:is(#izin-cuti-atau-sakit, .pv.ct) .fi + .fi {
     border-top: 1px solid var(--bd);
 }
 
-#izin-cuti-atau-sakit .fi span {
+:is(#izin-cuti-atau-sakit, .pv.ct) .fi span {
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -525,12 +525,12 @@
     white-space: nowrap;
 }
 
-#izin-cuti-atau-sakit .fi small {
+:is(#izin-cuti-atau-sakit, .pv.ct) .fi small {
     color: var(--mute);
     flex: none;
 }
 
-#izin-cuti-atau-sakit .fi button {
+:is(#izin-cuti-atau-sakit, .pv.ct) .fi button {
     border: 0;
     background: transparent;
     cursor: pointer;
@@ -543,12 +543,12 @@
     flex: none;
 }
 
-#izin-cuti-atau-sakit .fi button:hover {
+:is(#izin-cuti-atau-sakit, .pv.ct) .fi button:hover {
     background: var(--hov);
     color: var(--err);
 }
 
-#izin-cuti-atau-sakit .em {
+:is(#izin-cuti-atau-sakit, .pv.ct) .em {
     margin: 0;
     padding: 16px;
     border: 1px dashed var(--bd);
@@ -558,23 +558,23 @@
     font-style: italic;
 }
 
-#izin-cuti-atau-sakit .err {
+:is(#izin-cuti-atau-sakit, .pv.ct) .err {
     margin: 0;
     color: var(--err);
     font-size: 12.5px;
 }
 
-#izin-cuti-atau-sakit .acts {
+:is(#izin-cuti-atau-sakit, .pv.ct) .acts {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
 }
 
-#izin-cuti-atau-sakit .acts .btn {
+:is(#izin-cuti-atau-sakit, .pv.ct) .acts .btn {
     height: 36px;
 }
 
-#izin-cuti-atau-sakit .toast {
+:is(#izin-cuti-atau-sakit, .pv.ct) .toast {
     position: fixed;
     left: 50%;
     bottom: calc(20px + env(safe-area-inset-bottom, 0px));
@@ -590,7 +590,7 @@
     z-index: 80;
 }
 
-#izin-cuti-atau-sakit .toast.on {
+:is(#izin-cuti-atau-sakit, .pv.ct) .toast.on {
     opacity: 1;
     transform: translate(-50%, 0);
 }

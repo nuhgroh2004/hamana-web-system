@@ -271,6 +271,7 @@
    Preview Surat A4 (.pv) — identik dengan kelima formulir asal
    ============================================================================ */
 :is(#permohonan-masuk, #permohonan-saya) .paper {
+    box-sizing: border-box;
     width: 794px;
     min-height: 1123px;
     padding: 44px 52px;
@@ -282,25 +283,43 @@
     color-scheme: light;
 }
 
-:is(#permohonan-masuk, #permohonan-saya) .paper:has(.pv.dk) {
-    padding: 28px 34px;
+:is(#permohonan-masuk, #permohonan-saya) .paper *,
+:is(#permohonan-masuk, #permohonan-saya) .paper *::before,
+:is(#permohonan-masuk, #permohonan-saya) .paper *::after {
+    box-sizing: border-box;
 }
 
-.pv {
+:is(#permohonan-masuk, #permohonan-saya) .paper:has(.pv.dk) {
+    display: flex;
+    flex-direction: column;
+    padding: 34px 40px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .paper:has(.pv.dl) {
+    padding: 28px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv {
     color: #111;
     font: 13px/1.45 Arial, Helvetica, sans-serif;
 }
 
-.pv .hd {
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv .hd {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 52px;
-    margin-bottom: 18px;
+    margin-bottom: 24px;
 }
 
-.pv .hd img {
+:is(#permohonan-masuk, #permohonan-saya) .pv .hd img {
     position: absolute;
     left: 0;
     top: 50%;
@@ -309,251 +328,542 @@
     width: auto;
 }
 
-.pv .hd h1 {
+:is(#permohonan-masuk, #permohonan-saya) .pv .hd h1 {
     margin: 0;
-    padding: 0;
     border: 0;
     font-size: 18px;
     font-weight: 700;
-    letter-spacing: 0.3px;
+    line-height: 1.25;
     text-align: center;
-    text-decoration: underline;
+    text-decoration: none;
     color: #111;
 }
 
-.pv .tt {
-    margin: 2px 0 18px;
-    font-size: 18px;
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .hd {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    min-height: 0;
+    margin-bottom: 22px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .hd img {
+    position: static;
+    transform: none;
+    align-self: flex-start;
+    height: 52px;
+    width: auto;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .hd h1 {
+    text-decoration: none;
+    font-size: 26px;
+    font-weight: 400;
+    margin-top: -4px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv .tt {
+    margin: 26px 0 20px;
+    padding: 0;
+    border: 0;
+    font-size: 16px;
     font-weight: 700;
+    line-height: 1.25;
     text-align: center;
     text-decoration: underline;
     color: #111;
 }
 
-.pv .jus {
-    margin: 0 0 14px;
+:is(#permohonan-masuk, #permohonan-saya) .pv .jus {
+    margin: 0 0 18px;
     text-align: justify;
     line-height: 1.55;
+    color: #111;
 }
 
-.pv .cb {
-    display: flex;
-    justify-content: center;
-    gap: 36px;
-    margin-bottom: 18px;
+:is(#permohonan-masuk, #permohonan-saya) .pv .cb {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 8px;
 }
 
-.pv .ck {
+:is(#permohonan-masuk, #permohonan-saya) .pv .rdo {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 13px;
+    gap: 10px;
+    font-weight: 700;
+    width: max-content;
 }
 
-.pv .rw {
+:is(#permohonan-masuk, #permohonan-saya) .pv .rdo {
+    font-weight: 400;
+    gap: 6px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv .rdx {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid #111;
+    border-radius: 50%;
+    flex: none;
+    position: relative;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv .rdx.on::after {
+    content: "";
+    position: absolute;
+    inset: 2.5px;
+    border-radius: 50%;
+    background: #111;
+}
+
+/* Kontrol pada pratinjau hanya tampilan, mengikuti form aslinya. */
+:is(#permohonan-masuk, #permohonan-saya) .pv.ct :is(input, textarea) {
+    pointer-events: none;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.ct .rdx {
+    width: 16px;
+    height: 16px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv .rw {
     display: grid;
-    grid-template-columns: 162px 10px minmax(0, 1fr);
+    grid-template-columns: 150px 12px minmax(0, 1fr);
     gap: 0 6px;
     align-items: end;
-    margin: 10px 0;
+    margin: 12px 0;
 }
 
-.pv .rw .lb {
+:is(#permohonan-masuk, #permohonan-saya) .pv .rw.p {
+    grid-template-columns: 150px 12px minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv .rw.p .sm {
+    padding: 0 2px 4px 14px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv .rw .lb {
+    padding-bottom: 4px;
     white-space: nowrap;
 }
 
-.pv .rw .cl {
+:is(#permohonan-masuk, #permohonan-saya) .pv .rw .cl {
+    padding-bottom: 4px;
     text-align: center;
 }
 
-.pv .rw .v {
-    min-height: 22px;
-    padding: 1px 4px 2px;
+:is(#permohonan-masuk, #permohonan-saya) .pv .rw .v {
+    height: 30px;
+    padding: 2px;
     border-bottom: 1px solid #111;
     overflow-wrap: anywhere;
 }
 
-.pv .note {
-    margin: 8px 0 0 178px;
-    font-size: 12.5px;
-    font-style: italic;
+:is(#permohonan-masuk, #permohonan-saya) .pv .rd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin: 14px 0 4px;
 }
 
-.pv .kt {
-    margin: 16px 0 6px;
-    font-weight: 700;
-    text-decoration: underline;
+:is(#permohonan-masuk, #permohonan-saya) .pv .kt {
+    margin: 22px 0 8px;
+    font-weight: 400;
+    text-decoration: none;
 }
 
-.pv ol.ket {
+:is(#permohonan-masuk, #permohonan-saya) .pv ol.ket {
     margin: 0;
     padding: 0;
     list-style: none;
+    display: grid;
+    gap: 12px;
 }
 
-.pv ol.ket li {
+:is(#permohonan-masuk, #permohonan-saya) .pv ol.ket li {
     display: grid;
     grid-template-columns: 18px minmax(0, 1fr);
-    gap: 6px;
-    margin-bottom: 8px;
-    text-align: justify;
+    gap: 2px;
 }
 
-.pv .sg,
-.pv .sg2 {
+:is(#permohonan-masuk, #permohonan-saya) .pv ol.ket li > div {
+    display: grid;
+    gap: 4px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv ol.ket .ta {
+    min-height: 60px;
+    padding: 4px 2px;
+    border-bottom: 1px solid #111;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv ol.ket p {
+    margin: 0;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv .sg {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 32px;
+    gap: 56px;
     margin-top: 28px;
-    align-items: end;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.kk .sg {
+    gap: 64px;
+    margin-top: 48px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.kk .rw .lb {
+    white-space: normal;
+    line-height: 1.3;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.kk .jus {
+    margin-bottom: 16px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv .sg .col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv .ttl {
+    flex: 1;
+    margin: 0;
+    line-height: 1.6;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv .cap {
+    margin: 0;
     text-align: center;
+    line-height: 1.45;
 }
 
-.pv .col .cap {
-    margin: 0 0 4px;
-    min-height: 34px;
-    line-height: 1.35;
-}
-
-.pv .col .sig {
-    height: 92px;
+:is(#permohonan-masuk, #permohonan-saya) .pv .sig {
+    height: 100px;
+    margin-top: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 4px 0;
 }
 
-.pv .col .sig img {
-    max-height: 88px;
+:is(#permohonan-masuk, #permohonan-saya) .pv .sig img {
+    max-height: 90px;
     max-width: 180px;
     object-fit: contain;
 }
 
-.pv .col .sig .ln {
-    display: block;
-    width: 180px;
-    height: 1px;
-    margin-top: 64px;
-    border-bottom: 1px solid #111;
+:is(#permohonan-masuk, #permohonan-saya) .pv .par {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 6px;
+    margin-top: 4px;
 }
 
-.pv .col .nm {
-    margin: 2px 0 0;
-    font-weight: 600;
+:is(#permohonan-masuk, #permohonan-saya) .pv .par > span {
+    padding-bottom: 4px;
 }
 
-.pv .col .dt {
-    margin: 2px 0 0;
-    font-size: 12px;
-    color: #333;
-}
-
-/* Varian berbingkai (Dinas Dalam Kota, Dinas Luar Kota, Form Absensi) */
-.pv.dk .frm {
-    border: 1.5px solid #111;
-    padding: 18px 22px 20px;
-}
-
-.pv.dk .hd {
-    margin-bottom: 10px;
-}
-
-.pv.dk .tt {
-    margin: 0 0 14px;
-    font-size: 16px;
-}
-
-.pv.dk .ib {
-    border: 1px solid #111;
-    padding: 6px 10px;
-    margin-bottom: 12px;
-}
-
-.pv.dk .ib p {
-    margin: 0 0 4px;
-    font-weight: 700;
-    font-size: 12.5px;
-}
-
-.pv.dk .ib .ck {
-    display: flex;
-    margin: 4px 0;
-}
-
-.pv.dk .ib .rw {
-    margin: 4px 0;
-    grid-template-columns: 110px 10px minmax(0, 1fr);
-}
-
-.pv.dk .tb {
+:is(#permohonan-masuk, #permohonan-saya) .pv .par .v {
     width: 100%;
-    border-collapse: collapse;
-    margin: 10px 0 12px;
-    font-size: 11.5px;
-}
-
-.pv.dk .tb th,
-.pv.dk .tb td {
-    border: 1px solid #111;
-    padding: 5px 6px;
-    vertical-align: top;
+    min-width: 0;
+    height: 30px;
+    padding: 2px;
+    border-bottom: 1px solid #111;
+    text-align: center;
     overflow-wrap: anywhere;
 }
 
-.pv.dk .tb th {
-    background: #f6f8fa;
-    font-weight: 700;
-    text-align: center;
-    vertical-align: middle;
+/* Varian berbingkai (Dinas Dalam Kota, Dinas Luar Kota, Form Absensi) */
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .frm {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #111;
+    padding: 30px 34px;
 }
 
-.pv.dk .tb td.n {
-    text-align: center;
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .frm {
+    padding: 34px 40px;
 }
 
-.pv.dk .kv {
-    margin: 8px 0 10px;
-}
-
-.pv.dk .ln2 {
-    display: inline-block;
-    min-width: 140px;
-    border-bottom: 1px solid #111;
-    padding: 0 4px;
-}
-
-.pv.dk .kt2 {
-    margin: 10px 0 14px;
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .frm {
+    padding: 24px 28px;
     font-size: 11.5px;
 }
 
-.pv.dk .kt2 ul {
-    margin: 4px 0 0;
-    padding-left: 18px;
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .hd {
+    margin-bottom: 12px;
 }
 
-.pv.dk .kt2 li {
-    margin-bottom: 3px;
-    text-align: justify;
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .hd {
+    margin-bottom: 22px;
 }
 
-.pv.dk .no {
-    margin: -8px 0 14px;
-    text-align: center;
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .tt {
+    margin: 16px 0 14px;
+    font-size: 14px;
 }
 
-.pv.dk .nj {
-    margin: 10px 0 12px;
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .tt {
+    margin: 10px 0 6px;
+    font-size: 14px;
 }
 
-.pv.dk .sh {
-    margin: 10px 0 4px;
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .ib {
+    border: 1px solid #111;
+    padding: 6px 14px;
+    margin-bottom: 14px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .ib .rw {
+    grid-template-columns: 66px 12px minmax(0, 1fr);
+    margin: 6px 0;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .ib .rw .v,
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .rw .v,
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .nj .rw .v {
+    border-bottom-style: dotted;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .ib {
+    padding: 6px 14px 10px;
+    margin-bottom: 26px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .ib p {
+    margin: 0 0 4px;
     font-weight: 700;
 }
 
-.pv.dk .tg {
-    margin: 14px 0 6px;
-    text-align: right;
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .ib .rdo {
+    display: flex;
+    margin: 10px 0 10px 24px;
+    font-size: 13px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .rw {
+    grid-template-columns: 70px 12px minmax(0, 1fr);
+    margin: 6px 0;
+    font-size: 12px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .rw .cl {
+    text-align: left;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .rw.top {
+    align-items: start;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .rw.top .v {
+    min-height: 60px;
+    white-space: pre-wrap;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .tb {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 10px;
+    font-size: 11px;
+    table-layout: fixed;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .tb th,
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .tb td {
+    border: 1px solid #111;
+    padding: 4px 6px;
+    min-height: 22px;
+    height: 24px;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .tb td {
+    height: 26px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .tb th {
+    background: #fff;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.3;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .tb td.n {
+    text-align: center;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .kv {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 14px;
+    font-size: 11px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .kbox {
+    display: inline-flex;
+    align-items: center;
+    width: 150px;
+    height: 24px;
+    border: 1px solid #111;
+    background: #fff;
+    padding: 0 6px;
+    font-size: 11px;
+    color: #111;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .kv i {
+    font-size: 10px;
+    color: #555;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .ln2 {
+    display: inline-block;
+    min-width: 140px;
+    border-bottom: 1px dotted #111;
+    padding: 0 4px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .kt2 {
+    border: 1px solid #111;
+    padding: 8px 14px;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .kt2 ul {
+    margin: 4px 0 0;
+    padding-left: 16px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .kt2 li {
+    margin: 2px 0;
+    text-align: justify;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .sg2 {
+    margin-top: auto;
+    padding-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .sg2 {
+    padding-top: 60px;
+    gap: 80px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .sg2 .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dd .sg2 .col {
+    align-items: flex-start;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dd .sg2 .sig {
+    width: 72%;
+    height: 100px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .sg2 .by {
+    margin: 0;
+    font-size: 14px;
+    align-self: flex-start;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .sg2 .col .cap {
+    align-self: flex-start;
+    text-align: left;
+    margin-left: 18px;
+    font-size: 12px;
+    line-height: 1.35;
+    min-height: 36px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dk .sg2 .ul {
+    width: 72%;
+    min-height: 24px;
+    margin-top: 4px;
+    padding: 2px;
+    border-bottom: 1px dotted #111;
+    text-align: left;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.fa .sg2 .ul {
+    width: 100%;
+    align-self: stretch;
+    text-align: center;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .no {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .no .ln2 {
+    width: 190px;
+    text-align: left;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .nj {
+    width: 64%;
+    margin: 0 auto 9px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .nj .rw {
+    grid-template-columns: 60px 12px minmax(0, 1fr);
+    margin: 3px 0;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .sh {
+    margin: 0 0 6px;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .tb + .jus {
+    margin-top: 14px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .sg + .sh {
+    margin-top: 16px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .tb + .tb {
+    margin-top: 12px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .jus {
+    margin: 0 0 10px;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .tg {
+    margin: 0 0 4px;
+    text-align: left;
+}
+
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .sg {
+    margin-top: 0;
+    gap: 48px;
 }
 
 /* ---- kamera (dipakai form permohonan) ---- */

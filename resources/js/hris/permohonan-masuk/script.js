@@ -770,23 +770,9 @@ function initPermohonanMasuk() {
             return;
         }
 
-        // Full -> arahkan ke tab baru dengan pembuka PDF bawaan browser
-        if (e.target.closest('#full')) {
+        // Full / Download PDF -> tab baru, dibuka pembaca PDF bawaan browser
+        if (e.target.closest('#full') || e.target.closest('#pdf')) {
             window.open('/permohonan/' + encodeURIComponent(r.id) + '/pdf', '_blank', 'noopener');
-        } else if (e.target.closest('#pdf')) {
-            var pa = $('pa'),
-                t = document.title;
-
-            pa.innerHTML = paper(r);
-            document.title = r.jenis + ' - ' + r.nama;
-            document.body.classList.add('printing');
-            emit('permohonan-pdf', r);
-            setTimeout(function () {
-                window.print();
-                document.body.classList.remove('printing');
-                pa.innerHTML = '';
-                document.title = t;
-            }, 50);
         }
     });
 
