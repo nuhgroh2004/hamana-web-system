@@ -51,23 +51,7 @@
         </section>
 
         <aside class="hero" aria-hidden="true">
-            <div class="lap">
-                <div class="bez">
-                    <div class="scr">
-                        <div class="sb"><p>Ruang kerja HWI</p><i></i><i></i><i></i><i></i><i></i><i></i><i style="margin-top:28px"></i><i></i><i></i></div>
-                        <div class="ct">
-                            <h3>Halo, Nuhgroh</h3>
-                            <p>Ada yang bisa dibantu hari ini?</p>
-                            <div class="cards">
-                                <div class="cd c1">Ajukan cuti tahunan Anda<span class="av a1"></span></div>
-                                <div class="cd c2">Lihat slip gaji bulan ini<div class="tile">SLIP GAJI<br>OKT 2026</div><small>Payroll · Slip Gaji</small></div>
-                                <div class="cd c3">Rekap kehadiran bulan ini<span class="av a3"></span></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="base"></div>
-            </div>
+            <img src="{{ asset('assets/hero-login.png') }}" alt="">
         </aside>
     </main>
 </div>
