@@ -142,7 +142,7 @@ function setupBomPr(root) {
             width: 50,
         },
         layout: 'fitData',
-        height: 'calc(100vh - 260px)',
+        height: '100%',
         minHeight: 320,
         resizableRows: true,
         resizableRowGuide: true,
