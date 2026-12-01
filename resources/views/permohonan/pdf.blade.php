@@ -23,6 +23,9 @@
         * { box-sizing: border-box; }
         body { font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.45; color: #111; margin: 0; }
         .frm { border: 1px solid #111; padding: 24px 28px; min-height: 262mm; }
+        .frm.dd { position: relative; }
+        .frm.dd .sg-tbl { position: absolute; right: 28px; bottom: 24px; left: 28px; width: auto; height: 150px; margin-top: 0; }
+        .frm.dd .dd-approved > * { position: relative; left: 150px; }
         .frm.dl { padding: 20px 24px; font-size: 11.5px; }
         .hd-tbl { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
         .hd-tbl td { vertical-align: middle; }
@@ -141,7 +144,7 @@
     </style>
 </head>
 <body>
-@if ($isFramed)<div class="frm dk {{ $type === 'izin-dinas-luar-kota' ? 'dl' : '' }}">@endif
+@if ($isFramed)<div class="frm dk {{ $type === 'izin-dinas-luar-kota' ? 'dl' : '' }} {{ $type === 'izin-dinas-dalam-kota' ? 'dd' : '' }}">@endif
 
 @if ($type === 'izin-cuti-atau-sakit')
     @php
@@ -342,14 +345,14 @@
             <li>Formulir tugas luar dianggap tidak sah apabila tidak ada persetujuan dari atasan langsung/ pemberi tugas</li>
         </ul>
     </div>
-    <table class="sg-tbl" style="margin-top:44px">
+    <table class="sg-tbl">
         <tr>
             <td>
                 <p class="cap-left" style="font-size:13px">Dibuat oleh,</p>
                 <div class="sig-box">@if (! empty($r['signature_applicant']))<img src="{{ $r['signature_applicant'] }}" alt="TTD">@endif</div>
                 <div class="ul-nm" style="margin:2px 0 0;text-align:left">{{ $d['nama_jelas'] ?? $r['nama'] ?? '' }}</div>
             </td>
-            <td>
+            <td class="dd-approved">
                 <p class="cap-left" style="font-size:13px">Disetujui oleh,</p>
                 <div class="sig-box">@if (! empty($r['signature_approver']))<img src="{{ $r['signature_approver'] }}" alt="TTD">@endif</div>
                 <div class="ul-nm" style="margin:2px 0 0;text-align:left">{{ $approverName }}</div>
