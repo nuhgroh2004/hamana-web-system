@@ -446,12 +446,12 @@
     <table class="sg-tbl" style="margin-top:60px">
         <tr>
             <td>
-                <p class="cap-left" style="min-height:32px;margin-left:14px">Diajukan oleh,</p>
+                <p class="cap-left" style="min-height:40px;margin-left:14px">Diajukan oleh,</p>
                 <div class="sig-box">@if (! empty($r['signature_applicant']))<img src="{{ $r['signature_applicant'] }}" alt="TTD">@endif</div>
                 <div class="ul-nm" style="width:100%">{{ $d['pengaju_nama'] ?? $r['nama'] ?? '' }}</div>
             </td>
             <td>
-                <p class="cap-left" style="min-height:32px;margin-left:14px">Disetujui oleh,<br>Kepala Bagian</p>
+                <p class="cap-left" style="min-height:40px;margin-left:14px">Disetujui oleh,<br>Kepala Bagian</p>
                 <div class="sig-box">@if (! empty($r['signature_approver']))<img src="{{ $r['signature_approver'] }}" alt="TTD">@endif</div>
                 <div class="ul-nm" style="width:100%">{{ $approverName }}</div>
             </td>
