@@ -174,6 +174,7 @@ Route::middleware('auth')->group(function () {
             Route::post('projects/{project}/types/{type}/customers', [BomProjectCustomerController::class, 'store'])->name('customers.store');
             Route::put('projects/{project}/types/{type}/customers/{customer}', [BomProjectCustomerController::class, 'update'])->name('customers.update');
             Route::delete('projects/{project}/types/{type}/customers/{customer}', [BomProjectCustomerController::class, 'destroy'])->name('customers.destroy');
+            Route::put('projects/{project}/types/{type}/customers/{customer}/sheet', [BomProjectCustomerController::class, 'saveSheet'])->name('customers.sheet');
         });
 
         // Tanda Tangan

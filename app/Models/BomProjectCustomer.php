@@ -14,6 +14,14 @@ class BomProjectCustomer extends Model
         'bom_project_type_id',
         'nama',
         'deskripsi',
+        'sheet',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'sheet' => 'array',
     ];
 
     public function type(): BelongsTo

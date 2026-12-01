@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BomProjectCustomer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -50,7 +51,29 @@ class BomProjectTest extends TestCase
             'project' => $project['id'],
             'type' => $type['id'],
             'customer' => $customer['id'],
-        ]))->assertOk()->assertSee('BOM-PR PT Maju Bersama');
+        ]))->assertOk()
+            ->assertSee('BOM-PR PT Maju Bersama')
+            ->assertSee('id="bom-pr-grid"', false);
+
+        $sheetRoute = route('api.bom.customers.sheet', [
+            'project' => $project['id'],
+            'type' => $type['id'],
+            'customer' => $customer['id'],
+        ]);
+
+        $this->putJson($sheetRoute, [
+            'sheet' => [
+                'rows' => [['', '', 'No'], ['1', 'SB.1', 'Part']],
+                'widths' => ['c0' => 60, 'c1' => 60],
+                'heights' => ['1' => 40],
+            ],
+        ])->assertOk();
+
+        $this->assertSame('No', BomProjectCustomer::find($customer['id'])->sheet['rows'][0][2]);
+
+        $this->putJson($sheetRoute, ['sheet' => ['rows' => 'bukan array']])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('sheet.rows');
 
         $this->getJson(route('api.bom.projects.index'))
             ->assertOk()

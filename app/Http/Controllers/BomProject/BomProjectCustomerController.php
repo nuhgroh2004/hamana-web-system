@@ -75,6 +75,31 @@ class BomProjectCustomerController extends Controller
         return response()->json(null, 204);
     }
 
+    public function saveSheet(
+        BomProject $project,
+        BomProjectType $type,
+        BomProjectCustomer $customer,
+        Request $request,
+    ): JsonResponse {
+        $this->ensureCustomerBelongsToType($project, $type, $customer);
+
+        $data = $request->validate([
+            'sheet' => ['required', 'array'],
+            'sheet.rows' => ['required', 'array', 'max:5000'],
+            'sheet.rows.*' => ['array', 'max:30'],
+            'sheet.rows.*.*' => ['nullable', 'string', 'max:2000'],
+            'sheet.widths' => ['nullable', 'array', 'max:30'],
+            'sheet.widths.*' => ['nullable', 'integer', 'min:20', 'max:2000'],
+            'sheet.heights' => ['nullable', 'array', 'max:5000'],
+            'sheet.heights.*' => ['nullable', 'integer', 'min:20', 'max:500'],
+        ]);
+
+        $customer->sheet = $data['sheet'];
+        $customer->save();
+
+        return response()->json(['saved_at' => now()->toIso8601String()]);
+    }
+
     private function ensureTypeBelongsToProject(BomProject $project, BomProjectType $type): void
     {
         abort_unless((int) $type->bom_project_id === (int) $project->id, 404);

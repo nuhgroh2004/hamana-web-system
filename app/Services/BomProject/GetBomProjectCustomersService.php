@@ -12,7 +12,9 @@ class GetBomProjectCustomersService
      */
     public function handle(BomProjectType $type): array
     {
+        // Jangan ikut memuat kolom sheet yang bisa besar.
         return $type->customers()
+            ->select('id', 'bom_project_type_id', 'nama', 'deskripsi', 'created_at', 'updated_at')
             ->orderBy('nama')
             ->get()
             ->map(fn (BomProjectCustomer $customer) => [
