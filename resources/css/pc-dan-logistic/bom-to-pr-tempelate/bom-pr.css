@@ -1,15 +1,25 @@
-/* Halaman ini memakai seluruh tinggi main: judul + toolbar sebaris, grid mengisi sisanya. */
-main:has(#bom-pr) {
+/* Halaman BOM-PR & PR List memakai seluruh tinggi main: header sebaris, grid mengisi sisanya.
+   Di-scope ke id-nya agar halaman lain yang memakai kelas .bom-pr tidak ikut berubah. */
+main:has(#bom-pr),
+main:has(#pr-sheet) {
     display: flex;
     flex-direction: column;
     padding: 12px 16px 16px;
     overflow: hidden;
 }
 
-#bom-pr,
-.bom-pr .pg {
+main:has(#bom-pr) #bom-pr,
+main:has(#bom-pr) .bom-pr .pg,
+main:has(#pr-sheet) #pr-sheet,
+main:has(#pr-sheet) .bom-pr .pg {
     display: flex;
     flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+main:has(#bom-pr) .bom-pr-grid,
+main:has(#pr-sheet) .bom-pr-grid {
     flex: 1;
     min-height: 0;
 }
@@ -97,8 +107,6 @@ main:has(#bom-pr) {
 }
 
 .bom-pr-grid {
-    flex: 1;
-    min-height: 0;
     overflow: hidden;
     border: 1px solid var(--bd);
     border-radius: 6px;

@@ -1,15 +1,12 @@
 <x-layouts.app title="PR List" active="pr-list">
-    <a class="back" href="{{ route('pr-list.index') }}">
-        <x-master-komponen::icon name="arrow-left" />
-        Kembali ke PR List
-    </a>
-
     <div id="pr-sheet" class="bom-pr pr-list">
         <div class="pg">
             <div class="top">
-                <div>
-                    <p class="ds">Asian Standard / ASTD 209 / KPLM</p>
-                </div>
+                <a class="back" href="{{ route('pr-list.index') }}">
+                    <x-master-komponen::icon name="arrow-left" />
+                    Kembali ke PR List
+                </a>
+                <p class="ds">Asian Standard / ASTD 209 / KPLM</p>
             </div>
 
             <div id="sheet-0" class="bom-pr-grid pr-sheet" role="tabpanel" aria-labelledby="tab-0"></div>
