@@ -107,6 +107,12 @@
     text-align: center;
 }
 
+/* Tinggi baris hanya bisa diubah dari kolom nomor (1, 2, 3, ...). */
+.bom-pr .tabulator .tabulator-row .tabulator-row-resize-handle {
+    right: auto;
+    width: 50px;
+}
+
 @media (prefers-color-scheme: dark) {
     .bom-pr .tabulator .tabulator-cell.bom-pr-head {
         background: #1f4e9c;

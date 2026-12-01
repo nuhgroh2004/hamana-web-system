@@ -1,12 +1,12 @@
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
 
+const COLS = 14;
 const MIN_ROWS = 500;
-// Kolom B dihapus: sheet hanya berisi kolom A lalu C sampai N.
-const LETTERS = ['A', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N'];
-const COLS = LETTERS.length;
+const LETTERS = 'ABCDEFGHIJKLMN'.split('');
+// Header tabel dimulai dari kolom B sampai I.
 const HEAD_FIELDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
-const HEAD_ROW = ['', 'No', 'Kode Sage', 'Nama Part', 'Kode Drawing', 'Qty/ Unit', 'Uom', 'Line', 'Vendor', '', '', '', ''];
-const WIDTHS = [50, 60, 140, 260, 150, 90, 80, 140, 180, 100, 100, 100, 100];
+const HEAD_ROW = ['', 'No', 'Kode Sage', 'Nama Part', 'Kode Drawing', 'Qty/ Unit', 'Uom', 'Line', 'Vendor', '', '', '', '', ''];
+const WIDTHS = [50, 60, 140, 260, 150, 90, 80, 140, 180, 100, 100, 100, 100, 100];
 const initialized = new WeakSet();
 
 function blankRow() {
@@ -93,11 +93,12 @@ function setupBomPr(root) {
     var api = root.dataset.api;
     var saved = readSheet(root);
     var heights = Object.assign({}, (saved && saved.heights) || {});
-    var widths = (saved && saved.widths) || {};
+    var widths = Object.assign({}, (saved && saved.widths) || {});
     var dirty = false;
     var ready = false;
     var leaving = false;
     var pendingSave = null;
+    var lastCell = null;
 
     if (!grid || !api) {
         return;
@@ -111,7 +112,7 @@ function setupBomPr(root) {
             field: field,
             width: Number(widths[field]) || WIDTHS[i],
             minWidth: 40,
-            resizable: true,
+            resizable: 'header',
             headerSort: false,
             headerHozAlign: 'center',
             editor: 'input',
@@ -125,7 +126,7 @@ function setupBomPr(root) {
             formatter: 'rownum',
             headerSort: false,
             hozAlign: 'center',
-            resizable: true,
+            resizable: false,
             frozen: true,
             width: 50,
         },
@@ -135,11 +136,14 @@ function setupBomPr(root) {
         resizableRows: true,
         resizableRowGuide: true,
         selectableRange: true,
+        selectableRangeColumns: true,
+        selectableRangeRows: true,
+        selectableRangeClearCells: true,
         clipboard: true,
         clipboardCopyStyled: false,
         clipboardPasteParser: 'range',
         clipboardPasteAction: 'range',
-        editTriggerEvent: 'dblclick',
+        editTriggerEvent: 'click',
         rowFormatter: function (row) {
             var isHead = row.getPosition() === 2;
 
@@ -190,12 +194,6 @@ function setupBomPr(root) {
             rows.push(blankRow());
         }
 
-        Object.keys(heights).forEach(function (position) {
-            if (Number(position) > rows.length) {
-                delete heights[position];
-            }
-        });
-
         var sizes = {};
 
         LETTERS.forEach(function (_, i) {
@@ -229,6 +227,73 @@ function setupBomPr(root) {
         if (!empty) {
             table.addRow({}, false);
         }
+    }
+
+    function splitClipboard(text) {
+        var lines = text.replace(/\r\n?/g, '\n').split('\n');
+
+        while (lines.length && lines[lines.length - 1] === '') {
+            lines.pop();
+        }
+
+        return lines.map(function (line) {
+            return line.split('\t');
+        });
+    }
+
+    function writeMatrix(matrix, startRow, startCol) {
+        table.blockRedraw();
+
+        matrix.forEach(function (line, r) {
+            var row = table.getRowFromPosition(startRow + r);
+
+            if (!row) {
+                return;
+            }
+
+            line.forEach(function (value, c) {
+                var index = startCol + c;
+                var cell = index < COLS ? row.getCell('c' + index) : null;
+
+                if (cell) {
+                    cell.setValue(value);
+                }
+            });
+        });
+
+        table.restoreRedraw();
+        markDirty();
+        ensureBottomBlank();
+    }
+
+    function applyPaste(matrix) {
+        var range = table.modules.selectRange && table.modules.selectRange.activeRange;
+        var start = range ? range.getBounds().start : null;
+        var cell = start ? start.getComponent() : lastCell;
+
+        if (!cell || !cell.getColumn().getField()) {
+            return;
+        }
+
+        var startRow = cell.getRow().getPosition();
+        var startCol = Number(cell.getColumn().getField().slice(1));
+        var missing = startRow + matrix.length - 1 - table.getRows().length;
+
+        if (missing > 0) {
+            var extra = [];
+
+            for (var i = 0; i < missing; i++) {
+                extra.push({});
+            }
+
+            table.addData(extra).then(function () {
+                writeMatrix(matrix, startRow, startCol);
+            });
+
+            return;
+        }
+
+        writeMatrix(matrix, startRow, startCol);
     }
 
     function save() {
@@ -353,7 +418,15 @@ function setupBomPr(root) {
         ensureBottomBlank();
     });
 
-    table.on('columnResized', markDirty);
+    table.on('columnResized', function (column) {
+        var field = column.getField();
+
+        if (field) {
+            widths[field] = Math.round(column.getWidth());
+        }
+
+        markDirty();
+    });
 
     table.on('rowResized', function (row) {
         if (!ready) {
@@ -364,7 +437,68 @@ function setupBomPr(root) {
         markDirty();
     });
 
+    table.on('cellMouseDown', function (e, cell) {
+        lastCell = cell;
+
+        // Fokuskan grid agar tombol Delete/Backspace menghapus blok sel terpilih.
+        if (!table.modules.edit || !table.modules.edit.currentCell) {
+            table.rowManager.element.focus();
+        }
+    });
+
+    grid.addEventListener('copy', function (event) {
+        // Saat mengetik di sel, biarkan copy teks bawaan editor.
+        if (table.modules.edit && table.modules.edit.currentCell) {
+            return;
+        }
+
+        var range = table.modules.selectRange && table.modules.selectRange.activeRange;
+
+        if (!range || !event.clipboardData) {
+            return;
+        }
+
+        var text = range.getStructuredCells().map(function (cells) {
+            return cells.map(function (cell) {
+                var value = cell.getValue();
+
+                return value == null ? '' : String(value);
+            }).join('\t');
+        }).join('\n');
+
+        event.clipboardData.setData('text/plain', text);
+        event.preventDefault();
+        event.stopPropagation();
+    });
+
+    grid.addEventListener('paste', function (event) {
+        var text = event.clipboardData ? event.clipboardData.getData('text/plain') : '';
+
+        // Satu nilai tanpa tab/baris baru: biarkan editor sel menanganinya.
+        if (!text || (text.indexOf('\t') === -1 && text.indexOf('\n') === -1)) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (table.modules.edit && table.modules.edit.currentCell) {
+            table.modules.edit.cancelEdit();
+        }
+
+        applyPaste(splitClipboard(text));
+    });
+
     table.on('tableBuilt', function () {
+        LETTERS.forEach(function (_, i) {
+            var field = 'c' + i;
+            var column = table.getColumn(field);
+
+            if (column && widths[field]) {
+                column.setWidth(Number(widths[field]));
+            }
+        });
+
         Object.keys(heights).forEach(function (position) {
             var row = table.getRowFromPosition(Number(position));
 
