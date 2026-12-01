@@ -47,3 +47,4 @@ import './payroll/data-transaksi/data-lembur/script';
 import './payroll/data-transaksi/data-rapel/script';
 import './payroll/data-transaksi/data-kehadiran/script';
 import './pc-dan-logistic/bom-to-pr-tempelate/script';
+import './pc-dan-logistic/bom-to-pr-tempelate/bom-pr';

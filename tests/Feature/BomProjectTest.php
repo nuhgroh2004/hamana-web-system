@@ -46,6 +46,12 @@ class BomProjectTest extends TestCase
             ->assertOk()
             ->assertSee('Nama Customer');
 
+        $this->get(route('bom.pr', [
+            'project' => $project['id'],
+            'type' => $type['id'],
+            'customer' => $customer['id'],
+        ]))->assertOk()->assertSee('BOM-PR PT Maju Bersama');
+
         $this->getJson(route('api.bom.projects.index'))
             ->assertOk()
             ->assertJsonFragment(['nama' => 'Panel Listrik']);

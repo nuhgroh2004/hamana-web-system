@@ -63,6 +63,10 @@ Route::middleware('auth')->group(function () {
         ->middleware('module.access:bom-project')
         ->name('bom.customers');
 
+    Route::get('/pc-logistic/bom/{project}/type/{type}/customer/{customer}', [BomProjectPageController::class, 'pr'])
+        ->middleware('module.access:bom-project')
+        ->name('bom.pr');
+
     Route::get('/modul/{module}', PermohonanPageController::class)
         ->middleware('module.access')
         ->name('module');

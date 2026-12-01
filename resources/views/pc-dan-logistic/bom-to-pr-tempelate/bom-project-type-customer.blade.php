@@ -5,7 +5,8 @@
     </a>
 
     <div id="bom-project-type-customer" class="bom" data-kind="customer" data-noun="customer" data-cols="6"
-        data-api="{{ route('api.bom.customers.index', ['project' => $project, 'type' => $type]) }}">
+        data-api="{{ route('api.bom.customers.index', ['project' => $project, 'type' => $type]) }}"
+        data-row-url="{{ route('bom.pr', ['project' => $project, 'type' => $type, 'customer' => '__id__']) }}">
         <div class="pg">
             <div class="top">
                 <div class="tt">
