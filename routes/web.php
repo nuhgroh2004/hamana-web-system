@@ -67,6 +67,14 @@ Route::middleware('auth')->group(function () {
         ->middleware('module.access:bom-project')
         ->name('bom.pr');
 
+    Route::view('/pc-logistic/pr-list', 'pc-dan-logistic.pr-list.index')
+        ->middleware('module.access:pr-list')
+        ->name('pr-list.index');
+
+    Route::view('/pc-logistic/pr-list/{id}', 'pc-dan-logistic.pr-list.show')
+        ->middleware('module.access:pr-list')
+        ->name('pr-list.show');
+
     Route::get('/modul/{module}', PermohonanPageController::class)
         ->middleware('module.access')
         ->name('module');

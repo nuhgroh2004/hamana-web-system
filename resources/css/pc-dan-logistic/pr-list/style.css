@@ -1,0 +1,7 @@
+.pr-list tbody tr[data-href] {
+    cursor: pointer;
+}
+
+.pr-list tbody tr[data-href]:hover {
+    background: var(--hov);
+}

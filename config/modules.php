@@ -87,6 +87,7 @@ return [
             'separator' => true,
             'items' => [
                 ['label' => 'BOM', 'label_after' => 'Template PR', 'icon' => 'brief', 'slug' => 'bom-project', 'route' => 'bom.index'],
+                ['label' => 'PR List', 'icon' => 'req', 'slug' => 'pr-list', 'route' => 'pr-list.index'],
             ],
         ],
         [
