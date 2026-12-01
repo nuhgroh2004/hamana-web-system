@@ -58,6 +58,8 @@
         'trash-can' => 'trash-can.svg',
         'save' => 'save.svg',
         'x-lg' => 'x-lg.svg',
+        'undo' => 'undo.svg',
+        'redo' => 'redo.svg',
     ];
 
     $fillIcons = [];

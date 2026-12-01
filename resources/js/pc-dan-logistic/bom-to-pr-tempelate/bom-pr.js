@@ -99,6 +99,11 @@ function setupBomPr(root) {
     var leaving = false;
     var pendingSave = null;
     var lastCell = null;
+    var undoBtn = root.querySelector('#bom-pr-undo');
+    var redoBtn = root.querySelector('#bom-pr-redo');
+    var undoStack = [];
+    var redoStack = [];
+    var bulk = false;
 
     if (!grid || !api) {
         return;
@@ -116,6 +121,9 @@ function setupBomPr(root) {
             headerSort: false,
             headerHozAlign: 'center',
             editor: 'input',
+            // Klik sel langsung memilih seluruh isi agar Ctrl+C / Delete / paste
+            // bekerja pada satu sel tanpa harus menekan Enter dulu.
+            editorParams: { selectContents: true },
         };
     });
 
@@ -174,6 +182,69 @@ function setupBomPr(root) {
 
         dirty = true;
         setStatus('Belum disimpan', 'dirty');
+    }
+
+    function syncButtons() {
+        if (undoBtn) {
+            undoBtn.disabled = !undoStack.length;
+        }
+
+        if (redoBtn) {
+            redoBtn.disabled = !redoStack.length;
+        }
+    }
+
+    function record(edits) {
+        if (!edits.length) {
+            return;
+        }
+
+        undoStack.push(edits);
+        redoStack.length = 0;
+
+        if (undoStack.length > 200) {
+            undoStack.shift();
+        }
+
+        syncButtons();
+    }
+
+    function applyEdits(edits, key) {
+        bulk = true;
+        table.blockRedraw();
+
+        edits.forEach(function (edit) {
+            edit.cell.setValue(edit[key]);
+        });
+
+        table.restoreRedraw();
+        bulk = false;
+
+        markDirty();
+        ensureBottomBlank();
+        syncButtons();
+    }
+
+    function undo() {
+        var edits = undoStack.pop();
+
+        if (!edits) {
+            return;
+        }
+
+        redoStack.push(edits);
+        applyEdits(edits, 'from');
+    }
+
+    function redo() {
+        var edits = redoStack.pop();
+
+        if (!edits) {
+            return;
+        }
+
+        undoStack.push(edits);
+        applyEdits(edits, 'to');
     }
 
     function payload() {
@@ -242,6 +313,9 @@ function setupBomPr(root) {
     }
 
     function writeMatrix(matrix, startRow, startCol) {
+        var edits = [];
+
+        bulk = true;
         table.blockRedraw();
 
         matrix.forEach(function (line, r) {
@@ -255,13 +329,24 @@ function setupBomPr(root) {
                 var index = startCol + c;
                 var cell = index < COLS ? row.getCell('c' + index) : null;
 
-                if (cell) {
-                    cell.setValue(value);
+                if (!cell) {
+                    return;
+                }
+
+                var from = cell.getValue();
+                var next = value == null ? '' : String(value);
+
+                if (from !== next) {
+                    cell.setValue(next);
+                    edits.push({ cell: cell, from: from, to: next });
                 }
             });
         });
 
         table.restoreRedraw();
+        bulk = false;
+
+        record(edits);
         markDirty();
         ensureBottomBlank();
     }
@@ -409,6 +494,14 @@ function setupBomPr(root) {
         leave(url.href);
     };
 
+    table.on('cellEdited', function (cell) {
+        if (!ready || bulk) {
+            return;
+        }
+
+        record([{ cell: cell, from: cell.getOldValue(), to: cell.getValue() }]);
+    });
+
     table.on('dataChanged', function () {
         if (!ready) {
             return;
@@ -469,25 +562,111 @@ function setupBomPr(root) {
         event.clipboardData.setData('text/plain', text);
         event.preventDefault();
         event.stopPropagation();
-    });
+    }, true);
 
     grid.addEventListener('paste', function (event) {
         var text = event.clipboardData ? event.clipboardData.getData('text/plain') : '';
+        var editing = table.modules.edit && table.modules.edit.currentCell;
 
-        // Satu nilai tanpa tab/baris baru: biarkan editor sel menanganinya.
-        if (!text || (text.indexOf('\t') === -1 && text.indexOf('\n') === -1)) {
+        if (!text) {
+            return;
+        }
+
+        // Satu nilai saat editor terbuka: biarkan editor sel menanganinya.
+        if (editing && text.indexOf('\t') === -1 && text.indexOf('\n') === -1) {
             return;
         }
 
         event.preventDefault();
         event.stopPropagation();
 
-        if (table.modules.edit && table.modules.edit.currentCell) {
+        if (editing) {
             table.modules.edit.cancelEdit();
         }
 
         applyPaste(splitClipboard(text));
-    });
+    }, true);
+
+    grid.addEventListener('keydown', function (event) {
+        var editing = table.modules.edit && table.modules.edit.currentCell;
+
+        if (event.key === 'Delete' || event.key === 'Backspace') {
+            if (editing) {
+                return;
+            }
+
+            var range = table.modules.selectRange && table.modules.selectRange.activeRange;
+
+            if (!range) {
+                return;
+            }
+
+            var edits = [];
+
+            bulk = true;
+            table.blockRedraw();
+
+            range.getCells().forEach(function (cell) {
+                var from = cell.getValue();
+
+                if (from !== '' && from != null) {
+                    cell.setValue('');
+                    edits.push({ cell: cell, from: from, to: '' });
+                }
+            });
+
+            table.restoreRedraw();
+            bulk = false;
+
+            if (edits.length) {
+                record(edits);
+                markDirty();
+                ensureBottomBlank();
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+        }
+
+        if (!(event.ctrlKey || event.metaKey)) {
+            return;
+        }
+
+        var key = String(event.key).toLowerCase();
+
+        if (key !== 'z' && key !== 'y') {
+            return;
+        }
+
+        if (editing) {
+            var input = document.activeElement;
+
+            // Sedang mengetik: biarkan undo teks bawaan browser.
+            if (!input || input.value !== editing.getValue()) {
+                return;
+            }
+
+            table.modules.edit.cancelEdit();
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (key === 'y' || event.shiftKey) {
+            redo();
+        } else {
+            undo();
+        }
+    }, true);
+
+    if (undoBtn) {
+        undoBtn.addEventListener('click', undo);
+    }
+
+    if (redoBtn) {
+        redoBtn.addEventListener('click', redo);
+    }
 
     table.on('tableBuilt', function () {
         LETTERS.forEach(function (_, i) {

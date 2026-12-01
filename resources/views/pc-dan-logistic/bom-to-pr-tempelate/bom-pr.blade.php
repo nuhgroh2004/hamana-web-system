@@ -10,7 +10,17 @@
         <div class="pg">
             <div class="top">
                 <div>
-                    <h1>BOM-PR {{ $customer->nama }}</h1>
+                    <div class="ttl">
+                        <h1>BOM-PR {{ $customer->nama }}</h1>
+                        <div class="tools">
+                            <button type="button" class="tool" id="bom-pr-undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+                                <x-master-komponen::icon name="undo" />
+                            </button>
+                            <button type="button" class="tool" id="bom-pr-redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+                                <x-master-komponen::icon name="redo" />
+                            </button>
+                        </div>
+                    </div>
                     <p class="ds">{{ $project->nama }} / {{ $type->nama }}</p>
                 </div>
                 <span class="status" id="bom-pr-status">Tersimpan</span>

@@ -21,6 +21,40 @@
     line-height: 1.25;
 }
 
+.bom-pr .ttl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bom-pr .tools {
+    display: flex;
+    gap: 4px;
+}
+
+.bom-pr .tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg2);
+    color: var(--fg);
+}
+
+.bom-pr .tool:hover:not(:disabled) {
+    border-color: var(--blue);
+    color: var(--blue);
+}
+
+.bom-pr .tool:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
 .bom-pr .ds {
     margin: 2px 0 0;
     color: var(--mute);
