@@ -11,7 +11,9 @@
         }
     };
     $isFramed = in_array($type, ['izin-dinas-dalam-kota', 'izin-dinas-luar-kota', 'form-absensi'], true);
-    $approverName = $d['atasan_nama'] ?? $d['pemberi_nama'] ?? ($r['ap']['n'] ?? '');
+    $approverName = trim((string) ($d['atasan_nama'] ?? ''))
+        ?: trim((string) ($d['pemberi_nama'] ?? ''))
+        ?: ($r['ap']['n'] ?? '');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -26,6 +28,7 @@
         .frm.dd { position: relative; }
         .frm.dd .sg-tbl { position: absolute; right: 28px; bottom: 24px; left: 28px; width: auto; height: 150px; margin-top: 0; }
         .frm.dd .dd-approved > * { position: relative; left: 150px; }
+        .frm.dd .dd-approved .ul-nm { width: 100%; white-space: nowrap; }
         .frm.dl { padding: 20px 24px; font-size: 11.5px; }
         .hd-tbl { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
         .hd-tbl td { vertical-align: middle; }
@@ -132,6 +135,8 @@
         .par-tbl td { padding: 0 2px; vertical-align: bottom; }
         .par-br { width: 10px; text-align: center; padding-bottom: 4px; }
         .par-nm { height: 30px; border-bottom: 1px solid #111; text-align: center; padding: 2px 4px; }
+        .kk-par .par-br { width: 5%; }
+        .kk-par .par-nm { width: 90%; white-space: nowrap; }
         .dl .par-br { width: 5%; }
         .dl .par-nm { width: 90%; white-space: nowrap; }
         .ul-nm { width: 72%; margin: 4px auto 0; border-bottom: 1px dotted #111; text-align: center; padding: 2px; min-height: 20px; }
@@ -287,13 +292,13 @@
             <td>
                 <p class="cap">Karyawan,</p>
                 <div class="sig-box">@if (! empty($r['signature_applicant']))<img src="{{ $r['signature_applicant'] }}" alt="TTD">@endif</div>
-                <table class="par-tbl"><tr><td class="par-br">(</td><td class="par-nm">{{ $d['nama_jelas'] ?? $r['nama'] ?? '' }}</td><td class="par-br">)</td></tr></table>
+                <table class="par-tbl kk-par"><tr><td class="par-br">(</td><td class="par-nm">{{ $d['nama_jelas'] ?? $r['nama'] ?? '' }}</td><td class="par-br">)</td></tr></table>
                 <p class="cap" style="margin-top:6px">Pemohon Izin</p>
             </td>
             <td>
                 <p class="cap">Atasan Langsung,</p>
                 <div class="sig-box">@if (! empty($r['signature_approver']))<img src="{{ $r['signature_approver'] }}" alt="TTD">@endif</div>
-                <table class="par-tbl"><tr><td class="par-br">(</td><td class="par-nm">{{ $approverName }}</td><td class="par-br">)</td></tr></table>
+                <table class="par-tbl kk-par"><tr><td class="par-br">(</td><td class="par-nm">{{ $approverName }}</td><td class="par-br">)</td></tr></table>
                 <p class="cap" style="margin-top:6px">Pemberi Izin</p>
             </td>
         </tr>
@@ -399,7 +404,7 @@
             <td>
                 <p class="cap">Pemberi Tugas,</p>
                 <div class="sig-box" style="height:68px">@if (! empty($r['signature_approver']))<img src="{{ $r['signature_approver'] }}" alt="TTD" style="max-height:66px">@endif</div>
-                <table class="par-tbl"><tr><td class="par-br">(</td><td class="par-nm">{{ $d['pemberi_nama'] ?? $approverName }}</td><td class="par-br">)</td></tr></table>
+                <table class="par-tbl"><tr><td class="par-br">(</td><td class="par-nm">{{ trim((string) ($d['pemberi_nama'] ?? '')) ?: $approverName }}</td><td class="par-br">)</td></tr></table>
             </td>
             <td>
                 <p class="cap">Penerima Tugas,</p>

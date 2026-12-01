@@ -200,7 +200,7 @@
             '</ul></div>' +
             '<div class="sg2">' +
             '<div class="col"><p class="by">Dibuat oleh,</p>' + sigBox(r.signature_applicant) + '<div class="ul">' + esc(d.nama_jelas || r.nama || '') + '</div></div>' +
-            '<div class="col"><p class="by">Disetujui oleh,</p>' + sigBox(r.signature_approver) + '<div class="ul">' + esc(d.atasan_nama || (r.ap && r.ap.n) || '') + '</div></div>' +
+            '<div class="col dd-approved"><p class="by">Disetujui oleh,</p>' + sigBox(r.signature_approver) + '<div class="ul">' + esc(d.atasan_nama || (r.ap && r.ap.n) || '') + '</div></div>' +
             '</div></div></div>';
     }
 
