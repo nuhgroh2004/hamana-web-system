@@ -1,11 +1,12 @@
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
 
-const COLS = 14;
 const MIN_ROWS = 500;
-const LETTERS = 'ABCDEFGHIJKLMN'.split('');
-const HEAD_FIELDS = ['c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'];
-const HEAD_ROW = ['', '', 'No', 'Kode Sage', 'Nama Part', 'Kode Drawing', 'Qty/ Unit', 'Uom', 'Line', 'Vendor', '', '', '', ''];
-const WIDTHS = [50, 50, 60, 140, 260, 150, 90, 80, 140, 180, 100, 100, 100, 100];
+// Kolom B dihapus: sheet hanya berisi kolom A lalu C sampai N.
+const LETTERS = ['A', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N'];
+const COLS = LETTERS.length;
+const HEAD_FIELDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
+const HEAD_ROW = ['', 'No', 'Kode Sage', 'Nama Part', 'Kode Drawing', 'Qty/ Unit', 'Uom', 'Line', 'Vendor', '', '', '', ''];
+const WIDTHS = [50, 60, 140, 260, 150, 90, 80, 140, 180, 100, 100, 100, 100];
 const initialized = new WeakSet();
 
 function blankRow() {
