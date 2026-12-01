@@ -13,6 +13,9 @@
                     <div class="ttl">
                         <h1>BOM-PR {{ $customer->nama }}</h1>
                         <div class="tools">
+                            <button type="button" class="tool" id="bom-pr-save" title="Simpan" aria-label="Simpan">
+                                <x-master-komponen::icon name="save" />
+                            </button>
                             <button type="button" class="tool" id="bom-pr-undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
                                 <x-master-komponen::icon name="undo" />
                             </button>

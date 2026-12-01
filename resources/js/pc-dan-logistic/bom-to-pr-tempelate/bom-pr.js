@@ -101,9 +101,12 @@ function setupBomPr(root) {
     var lastCell = null;
     var undoBtn = root.querySelector('#bom-pr-undo');
     var redoBtn = root.querySelector('#bom-pr-redo');
+    var saveBtn = root.querySelector('#bom-pr-save');
     var undoStack = [];
     var redoStack = [];
     var bulk = false;
+    var revision = 0;
+    var saveTimer = null;
 
     if (!grid || !api) {
         return;
@@ -181,7 +184,29 @@ function setupBomPr(root) {
         }
 
         dirty = true;
+        revision++;
         setStatus('Belum disimpan', 'dirty');
+        scheduleSave();
+    }
+
+    function scheduleSave() {
+        clearTimeout(saveTimer);
+
+        saveTimer = setTimeout(function () {
+            saveTimer = null;
+
+            if (!dirty) {
+                return;
+            }
+
+            // Jangan simpan saat masih mengetik di sel; tunggu edit selesai.
+            if (table.modules.edit && table.modules.edit.currentCell) {
+                scheduleSave();
+                return;
+            }
+
+            save().catch(function () {});
+        }, 1500);
     }
 
     function syncButtons() {
@@ -386,13 +411,20 @@ function setupBomPr(root) {
             return pendingSave;
         }
 
+        var rev = revision;
+
         setStatus('Menyimpan...', 'saving');
 
         pendingSave = window.axios
             .put(api, { sheet: payload() })
             .then(function () {
-                dirty = false;
-                setStatus('Tersimpan', '');
+                // Ada edit baru selama menyimpan: jangan tandai bersih.
+                if (revision === rev) {
+                    dirty = false;
+                    setStatus('Tersimpan', '');
+                } else {
+                    scheduleSave();
+                }
             })
             .catch(function (error) {
                 dirty = true;
@@ -659,6 +691,19 @@ function setupBomPr(root) {
             undo();
         }
     }, true);
+
+    if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+            clearTimeout(saveTimer);
+            saveTimer = null;
+
+            save()
+                .then(function () {
+                    window.Alert.success('BOM-PR berhasil disimpan.');
+                })
+                .catch(function () {});
+        });
+    }
 
     if (undoBtn) {
         undoBtn.addEventListener('click', undo);
