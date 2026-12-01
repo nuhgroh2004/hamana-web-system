@@ -583,6 +583,11 @@
     overflow-wrap: anywhere;
 }
 
+:is(#permohonan-masuk, #permohonan-saya) .pv.dl .par .v {
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
 /* Varian berbingkai (Dinas Dalam Kota, Dinas Luar Kota, Form Absensi) */
 :is(#permohonan-masuk, #permohonan-saya) .pv.dk .frm {
     flex: 1;

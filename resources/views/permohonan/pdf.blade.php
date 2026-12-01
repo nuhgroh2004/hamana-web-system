@@ -129,6 +129,8 @@
         .par-tbl td { padding: 0 2px; vertical-align: bottom; }
         .par-br { width: 10px; text-align: center; padding-bottom: 4px; }
         .par-nm { height: 30px; border-bottom: 1px solid #111; text-align: center; padding: 2px 4px; }
+        .dl .par-br { width: 5%; }
+        .dl .par-nm { width: 90%; white-space: nowrap; }
         .ul-nm { width: 72%; margin: 4px auto 0; border-bottom: 1px dotted #111; text-align: center; padding: 2px; min-height: 20px; }
         .sub-rw td { height: 44px; padding: 0 2px 10px; font-size: 13px; vertical-align: bottom; }
         .sub-rw .rw-lb,
