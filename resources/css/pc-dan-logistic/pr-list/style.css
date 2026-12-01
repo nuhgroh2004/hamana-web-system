@@ -5,3 +5,45 @@
 .pr-list tbody tr[data-href]:hover {
     background: var(--hov);
 }
+
+/* Tab sheet di bawah grid, mirip tab workbook Excel. */
+.pr-list .pr-sheet[hidden] {
+    display: none;
+}
+
+.pr-list .pr-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-top: 8px;
+}
+
+.pr-list .pr-tabs button {
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg2);
+    color: var(--mute);
+    cursor: pointer;
+}
+
+.pr-list .pr-tabs button[aria-selected='true'] {
+    border-color: var(--blue);
+    background: var(--bg);
+    color: var(--fg);
+    font-weight: 600;
+}
+
+/* Header sheet tertentu diberi warna kuning. */
+.pr-list .tabulator .tabulator-cell.bom-pr-head.pr-yellow {
+    background: #ffd966;
+    color: #000;
+}
+
+/* Kolom F sheet 1: teks turun ke bawah, tidak dipotong elipsis. */
+.pr-list .tabulator .tabulator-cell.pr-wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+}

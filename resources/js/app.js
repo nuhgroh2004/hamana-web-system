@@ -49,3 +49,4 @@ import './payroll/data-transaksi/data-kehadiran/script';
 import './pc-dan-logistic/bom-to-pr-tempelate/script';
 import './pc-dan-logistic/bom-to-pr-tempelate/bom-pr';
 import './pc-dan-logistic/pr-list/script';
+import './pc-dan-logistic/pr-list/sheet';
