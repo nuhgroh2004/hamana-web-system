@@ -50,4 +50,7 @@ import './pc-dan-logistic/bom-to-pr-tempelate/script';
 import './pc-dan-logistic/bom-to-pr-tempelate/bom-pr';
 import './pc-dan-logistic/bom-to-pr-tempelate/menu';
 import './pc-dan-logistic/pr-list/script';
-import './pc-dan-logistic/pr-list/sheet';
+import './pc-dan-logistic/pr-list/part-fabrikasi';
+import './pc-dan-logistic/pr-list/comon-part';
+import './pc-dan-logistic/pr-list/material';
+import './pc-dan-logistic/pr-list/painting';

@@ -53,6 +53,9 @@
 @import './pc-dan-logistic/bom-to-pr-tempelate/bom-pr.css';
 @import './pc-dan-logistic/bom-to-pr-tempelate/menu.css';
 @import './pc-dan-logistic/pr-list/style.css';
+@import './pc-dan-logistic/pr-list/comon-part.css';
+@import './pc-dan-logistic/pr-list/material.css';
+@import './pc-dan-logistic/pr-list/painting.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

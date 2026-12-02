@@ -1,11 +1,12 @@
-<x-layouts.app title="PR List" active="pr-list">
-    <div id="pr-sheet" class="bom-pr pr-list">
+<x-layouts.app title="PR List BOM Material" active="pr-list">
+    <div id="pr-sheet" class="bom-pr pr-list" data-pr="material">
         <div class="pg">
             <div class="top">
-                <a class="back" href="{{ route('pr-list.index') }}">
+                <a class="back" href="{{ $customer ? route('pr-list.customer', $customer) : route('pr-list.index') }}">
                     <x-master-komponen::icon name="arrow-left" />
-                    Kembali ke PR List
+                    Kembali ke PR List{{ $customer ? ' ' . $customer->nama : '' }}
                 </a>
+                <h1>BOM Material</h1>
                 <p class="ds">Asian Standard / ASTD 209 / KPLM</p>
             </div>
 

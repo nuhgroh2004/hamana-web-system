@@ -138,7 +138,7 @@ function build(panel, index) {
 function init() {
     var root = document.getElementById('pr-sheet');
 
-    if (!root) {
+    if (!root || root.dataset.pr !== 'part-fabrikasi') {
         return;
     }
 

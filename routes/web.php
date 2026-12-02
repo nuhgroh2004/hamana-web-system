@@ -92,10 +92,25 @@ Route::middleware('auth')->group(function () {
         ->middleware('module.access:pr-list')
         ->name('pr-list.customer');
 
-    Route::view('/pc-logistic/pr-list/{id}', 'pc-dan-logistic.pr-list.show')
+    Route::get('/pc-logistic/pr-list/{id}/fabrikasi', [PrListPageController::class, 'fabrikasi'])
         ->whereNumber('id')
         ->middleware('module.access:pr-list')
-        ->name('pr-list.show');
+        ->name('pr-list.part-fabrikasi');
+
+    Route::get('/pc-logistic/pr-list/{id}/comon-part', [PrListPageController::class, 'comonPart'])
+        ->whereNumber('id')
+        ->middleware('module.access:pr-list')
+        ->name('pr-list.comon-part');
+
+    Route::get('/pc-logistic/pr-list/{id}/material', [PrListPageController::class, 'material'])
+        ->whereNumber('id')
+        ->middleware('module.access:pr-list')
+        ->name('pr-list.material');
+
+    Route::get('/pc-logistic/pr-list/{id}/painting', [PrListPageController::class, 'painting'])
+        ->whereNumber('id')
+        ->middleware('module.access:pr-list')
+        ->name('pr-list.painting');
 
     Route::get('/modul/{module}', PermohonanPageController::class)
         ->middleware('module.access')
