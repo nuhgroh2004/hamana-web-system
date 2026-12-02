@@ -97,6 +97,20 @@ class ProjectPageController extends Controller
         ]);
     }
 
+    /**
+     * BOM Painting page (belum tersedia).
+     */
+    public function painting(Project $project, ProjectType $type, ProjectCustomer $customer): View
+    {
+        $this->ensureCustomer($project, $type, $customer);
+
+        return view('pc-dan-logistic.bom-to-pr-tempelate.bom-painting', [
+            'project' => $project,
+            'type' => $type,
+            'customer' => $customer,
+        ]);
+    }
+
     private function ensureCustomer(Project $project, ProjectType $type, ProjectCustomer $customer): void
     {
         abort_unless((int) $type->project_id === (int) $project->id, 404);

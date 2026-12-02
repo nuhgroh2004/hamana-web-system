@@ -80,6 +80,10 @@ Route::middleware('auth')->group(function () {
         ->middleware('module.access:project')
         ->name('project.material');
 
+    Route::get('/pc-logistic/project/{project}/type/{type}/customer/{customer}/painting', [ProjectPageController::class, 'painting'])
+        ->middleware('module.access:project')
+        ->name('project.painting');
+
     Route::get('/pc-logistic/pr-list', [PrListPageController::class, 'index'])
         ->middleware('module.access:pr-list')
         ->name('pr-list.index');

@@ -34,6 +34,10 @@
                             <td class="no">3</td>
                             <td class="nm">BOM Material</td>
                         </tr>
+                        <tr data-href="{{ route('project.painting', ['project' => $project, 'type' => $type, 'customer' => $customer]) }}" tabindex="0">
+                            <td class="no">4</td>
+                            <td class="nm">BOM Painting</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
