@@ -226,6 +226,10 @@ Route::middleware('auth')->group(function () {
             ->middleware('module.access:pr-list')
             ->name('pr-list.customers.sheet');
 
+        Route::post('sage/stock-units', [ProjectPageController::class, 'stockUnits'])
+            ->middleware('module.access:project')
+            ->name('sage.stock-units');
+
         // Tanda Tangan
         Route::get('tanda-tangan', [TandaTanganController::class, 'show'])->name('tanda-tangan.show');
         Route::post('tanda-tangan', [TandaTanganController::class, 'store'])->name('tanda-tangan.store');

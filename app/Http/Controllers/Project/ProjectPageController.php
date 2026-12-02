@@ -7,6 +7,11 @@ use App\Models\Project;
 use App\Models\ProjectCustomer;
 use App\Models\ProjectType;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class ProjectPageController extends Controller
 {
@@ -109,6 +114,61 @@ class ProjectPageController extends Controller
             'type' => $type,
             'customer' => $customer,
         ]);
+    }
+
+    /**
+     * Satuan (STOCKUNIT) untuk kolom C BOM Part Fabrikasi, dibaca dari Sage 300.
+     * Sage hanya di-SELECT, tidak pernah ditulis.
+     */
+    public function stockUnits(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'items' => ['required', 'array', 'max:5000'],
+            'items.*' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $items = [];
+
+        foreach ($data['items'] as $item) {
+            $key = mb_strtoupper(trim((string) $item));
+
+            if ($key !== '') {
+                $items[$key] = true;
+            }
+        }
+
+        $items = array_keys($items);
+        $start = microtime(true);
+        $units = [];
+
+        try {
+            // 1000 parameter per query, aman di bawah batas SQL Server.
+            foreach (array_chunk($items, 1000) as $chunk) {
+                $rows = DB::connection('sage')
+                    ->table('ICITEM')
+                    ->select('FMTITEMNO', 'STOCKUNIT')
+                    ->whereIn('FMTITEMNO', $chunk)
+                    ->get();
+
+                foreach ($rows as $row) {
+                    $units[mb_strtoupper(trim((string) $row->FMTITEMNO))] = trim((string) $row->STOCKUNIT);
+                }
+            }
+        } catch (Throwable $e) {
+            Log::warning('Sage 300 gagal dibaca: '.$e->getMessage());
+
+            return response()->json([
+                'message' => 'Tidak bisa menghubungi Sage 300. Satuan tidak diubah.',
+            ], 502);
+        }
+
+        Log::info('Sage 300 stock unit', [
+            'items' => count($items),
+            'matched' => count($units),
+            'ms' => (int) round((microtime(true) - $start) * 1000),
+        ]);
+
+        return response()->json(['units' => (object) $units]);
     }
 
     private function ensureCustomer(Project $project, ProjectType $type, ProjectCustomer $customer): void

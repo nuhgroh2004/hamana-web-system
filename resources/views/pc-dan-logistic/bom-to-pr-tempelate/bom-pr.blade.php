@@ -1,6 +1,7 @@
 <x-layouts.app title="BOM Part Fabrikasi {{ $customer->nama }}" active="project">
     <div id="bom-pr" class="bom-pr"
         data-api="{{ route('api.project.customers.sheet', ['project' => $project, 'type' => $type, 'customer' => $customer]) }}"
+        data-units-api="{{ route('api.sage.stock-units') }}"
         data-sheet="{{ json_encode($customer->sheet) }}">
         <div class="pg">
             <div class="top">

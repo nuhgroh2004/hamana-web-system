@@ -91,6 +91,7 @@ function setupBomPr(root) {
     var grid = root.querySelector('#bom-pr-grid');
     var status = root.querySelector('#bom-pr-status');
     var api = root.dataset.api;
+    var unitsApi = root.dataset.unitsApi;
     var saved = readSheet(root);
     var heights = Object.assign({}, (saved && saved.heights) || {});
     var widths = Object.assign({}, (saved && saved.widths) || {});
@@ -107,6 +108,8 @@ function setupBomPr(root) {
     var bulk = false;
     var revision = 0;
     var saveTimer = null;
+    // null = Sage belum dibaca / gagal; Set = item yang tidak ditemukan.
+    var missingItems = null;
 
     if (!grid || !api) {
         return;
@@ -159,16 +162,99 @@ function setupBomPr(root) {
         editTriggerEvent: 'dblclick',
         rowFormatter: function (row) {
             var isHead = row.getPosition() === 2;
+            var data = row.getData();
+            var key = itemKey(data.c2);
+            // Item yang tidak ada di Sage 300 ditandai merah di kolom C dan G.
+            var miss = missingItems !== null && key !== '' && missingItems.has(key);
 
             row.getCells().forEach(function (cell) {
                 var field = cell.getField();
+                var el = cell.getElement();
 
                 if (HEAD_FIELDS.indexOf(field) > -1) {
-                    cell.getElement().classList.toggle('bom-pr-head', isHead);
+                    el.classList.toggle('bom-pr-head', isHead);
                 }
+
+                el.classList.toggle('bom-miss', miss && (field === 'c2' || field === 'c6'));
             });
         },
     });
+
+    function itemKey(value) {
+        return String(value == null ? '' : value).trim().toUpperCase();
+    }
+
+    // Item kolom C mulai baris 3 -> STOCKUNIT Sage 300 di kolom G.
+    function fillUnits() {
+        if (!unitsApi) {
+            return;
+        }
+
+        var seen = {};
+        var items = [];
+
+        table.getRows().forEach(function (row) {
+            var key = row.getPosition() < 3 ? '' : itemKey(row.getData().c2);
+
+            if (key !== '' && !seen[key]) {
+                seen[key] = true;
+                items.push(key);
+            }
+        });
+
+        if (!items.length) {
+            return;
+        }
+
+        window.axios
+            .post(unitsApi, { items: items })
+            .then(function (response) {
+                var units = (response.data && response.data.units) || {};
+                var missing = new Set();
+                var changed = false;
+
+                bulk = true;
+                table.blockRedraw();
+
+                table.getRows().forEach(function (row) {
+                    var key = row.getPosition() < 3 ? '' : itemKey(row.getData().c2);
+
+                    if (key === '') {
+                        return;
+                    }
+
+                    if (!Object.prototype.hasOwnProperty.call(units, key)) {
+                        missing.add(key);
+                        return;
+                    }
+
+                    var next = units[key] == null ? '' : String(units[key]);
+
+                    if (String(row.getData().c6 == null ? '' : row.getData().c6) !== next) {
+                        row.getCell('c6').setValue(next);
+                        changed = true;
+                    }
+                });
+
+                table.restoreRedraw();
+                bulk = false;
+
+                missingItems = missing;
+                table.getRows().forEach(function (row) {
+                    row.reformat();
+                });
+
+                if (changed) {
+                    markDirty();
+                }
+            })
+            .catch(function (error) {
+                var body = error && error.response && error.response.data;
+                var message = body && body.message ? body.message : 'Tidak bisa menghubungi Sage 300. Satuan tidak diisi.';
+
+                window.Alert.error(message);
+            });
+    }
 
     function setStatus(text, state) {
         if (!status) {
@@ -534,6 +620,7 @@ function setupBomPr(root) {
         }
 
         record([{ cell: cell, from: cell.getOldValue(), to: cell.getValue() }]);
+        cell.getRow().reformat();
     });
 
     table.on('dataChanged', function () {
@@ -752,6 +839,7 @@ function setupBomPr(root) {
 
         ready = true;
         setStatus('Tersimpan', '');
+        fillUnits();
     });
 
     window.addEventListener('beforeunload', function (event) {

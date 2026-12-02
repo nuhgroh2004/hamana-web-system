@@ -112,6 +112,20 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
+        // Sage 300. Hanya dipakai untuk membaca data (SELECT).
+        // Driver PDO ODBC dipakai karena server ini tidak punya pdo_sqlsrv;
+        // koneksinya dirakit di AppServiceProvider::boot().
+        'sage' => [
+            'driver' => 'odbc',
+            'host' => env('SAGE_DB_HOST', 'localhost'),
+            'port' => env('SAGE_DB_PORT', '1433'),
+            'database' => env('SAGE_DB_DATABASE', 'HWTID2'),
+            'username' => env('SAGE_DB_USERNAME', 'sa'),
+            'password' => env('SAGE_DB_PASSWORD', ''),
+            'odbc_driver' => env('SAGE_ODBC_DRIVER', 'SQL Server'),
+            'prefix' => '',
+        ],
+
     ],
 
     /*
