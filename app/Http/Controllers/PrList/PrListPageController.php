@@ -5,6 +5,7 @@ namespace App\Http\Controllers\PrList;
 use App\Http\Controllers\Controller;
 use App\Models\ProjectCustomer;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PrListPageController extends Controller
@@ -47,6 +48,21 @@ class PrListPageController extends Controller
     public function painting(Request $request): View
     {
         return $this->sheet($request, 'painting');
+    }
+
+    public function saveSheet(ProjectCustomer $customer, Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'pr_sheet' => ['required', 'array', 'max:3'],
+            'pr_sheet.*' => ['array', 'max:5000'],
+            'pr_sheet.*.*' => ['array', 'max:30'],
+            'pr_sheet.*.*.*' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $customer->pr_sheet = $data['pr_sheet'];
+        $customer->save();
+
+        return response()->json(['saved_at' => now()->toIso8601String()]);
     }
 
     /**

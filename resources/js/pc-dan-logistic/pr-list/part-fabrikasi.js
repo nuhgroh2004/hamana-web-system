@@ -22,25 +22,16 @@ const WIDTHS = {
     VALUE: 220,
 };
 
-// Data contoh; nanti diganti dari backend.
-const SHEETS = [
-    [
-        ['RQNHSEQ', 'DATE', 'RQNNUMBER', 'EXPARRIVAL', 'DESCRIPTIO', 'COMMENT', 'REQUESTBY', 'STCODE'],
-        [1, '23/04/2026', '*** NEW ***', '30/04/2026', 'Description PR', 'Note:\nTanggal kedatangan akan di informasikan kembali sesuai kebutuhan dari produksi', 'Logistik', 'TG03'],
-    ],
-    [
-        ['RQNHSEQ', 'RQNLREV', 'RQNLSEQ', 'RQNCSEQ', 'ITEMNO', 'LOCATION', 'ORDERUNIT', 'OQORDERED', 'UNITCOST'],
-        [1, 1, 1, 1, 'CB.G0.G01.00025', 'TG03', 'TUBE', 20, 0],
-        [1, 1, 1, 1, 'CB.G0.G01.00025', 'TG03', 'TUBE', 20, 0],
-    ],
-    [
-        ['RQNHSEQ', 'OPTFIELD', 'VALUE'],
-        [1, 'T-Model Carrier', 'T-Model Carrier'],
-    ],
+// Baris 1 tiap sheet adalah header; data mulai baris 2.
+const HEADERS = [
+    ['RQNHSEQ', 'DATE', 'RQNNUMBER', 'EXPARRIVAL', 'DESCRIPTIO', 'COMMENT', 'REQUESTBY', 'STCODE'],
+    ['RQNHSEQ', 'RQNLREV', 'RQNLSEQ', 'RQNCSEQ', 'ITEMNO', 'LOCATION', 'ORDERUNIT', 'OQORDERED', 'UNITCOST'],
+    ['RQNHSEQ', 'OPTFIELD', 'VALUE'],
 ];
 
 // Kolom (indeks 0 = A) baris 1 yang diberi warna kuning per sheet.
 const YELLOW = [[0, 2], [0], [0, 1]];
+const initialized = new WeakSet();
 
 function columns(head) {
     return head.map(function (title, i) {
@@ -59,6 +50,12 @@ function columns(head) {
             cssClass: wrap ? 'pr-wrap' : undefined,
             variableHeight: wrap || undefined,
         };
+    });
+}
+
+function blankRow(row) {
+    return row.every(function (value) {
+        return String(value == null ? '' : value).trim() === '';
     });
 }
 
@@ -86,12 +83,78 @@ function data(rows, width) {
     return out;
 }
 
-function build(panel, index) {
-    var rows = SHEETS[index];
+function readJson(value) {
+    try {
+        return JSON.parse(value || 'null');
+    } catch (e) {
+        return null;
+    }
+}
 
-    return new Tabulator(panel, {
-        data: data(rows, rows[0].length),
-        columns: columns(rows[0]),
+// Nomor PR per vendor BOM: vendor di kolom I (indeks 8), data mulai baris 3.
+// Nama vendor dianggap sama bila hanya beda huruf besar/kecil.
+function requisitionRows(root) {
+    var sheet = readJson(root.dataset.sheet);
+    var rows = (sheet && sheet.rows) || [];
+    var seen = {};
+    var out = [];
+
+    for (var i = 2; i < rows.length; i++) {
+        var vendor = String((rows[i] && rows[i][8]) || '').trim();
+        var key = vendor.toLowerCase();
+
+        if (vendor === '' || seen[key]) {
+            continue;
+        }
+
+        seen[key] = true;
+        out.push([out.length + 1, '', '*** NEW ***', '', '', '', 'Logistik', 'TG03']);
+    }
+
+    return out;
+}
+
+function sheetRows(root, index) {
+    var saved = readJson(root.dataset.prSheet);
+
+    if (saved && Array.isArray(saved[index])) {
+        return saved[index];
+    }
+
+    return [HEADERS[index]].concat(index === 0 ? requisitionRows(root) : []);
+}
+
+function trimRows(rows) {
+    var end = rows.length;
+
+    while (end > 1 && blankRow(rows[end - 1])) {
+        end--;
+    }
+
+    return rows.slice(0, end);
+}
+
+function tableRows(table, width) {
+    return trimRows(
+        table.getData().map(function (row) {
+            var out = [];
+
+            for (var i = 0; i < width; i++) {
+                var value = row['c' + i];
+                out.push(value == null ? '' : String(value));
+            }
+
+            return out;
+        }),
+    );
+}
+
+function build(panel, index, rows, onChange) {
+    var head = HEADERS[index];
+
+    var table = new Tabulator(panel, {
+        data: data(rows, head.length),
+        columns: columns(head),
         rowHeader: {
             formatter: 'rownum',
             headerSort: false,
@@ -115,7 +178,7 @@ function build(panel, index) {
         clipboardPasteAction: 'range',
         editTriggerEvent: 'click',
         rowFormatter: function (row) {
-            var head = row.getPosition() === 1;
+            var isHead = row.getPosition() === 1;
             var yellow = YELLOW[index] || [];
 
             row.getCells().forEach(function (cell) {
@@ -128,23 +191,157 @@ function build(panel, index) {
 
                 var el = cell.getElement();
 
-                el.classList.toggle('bom-pr-head', head);
-                el.classList.toggle('pr-yellow', head && yellow.indexOf(Number(field.slice(1))) > -1);
+                el.classList.toggle('bom-pr-head', isHead);
+                el.classList.toggle('pr-yellow', isHead && yellow.indexOf(Number(field.slice(1))) > -1);
             });
         },
     });
+
+    table.on('dataChanged', onChange);
+
+    return table;
 }
 
 function init() {
     var root = document.getElementById('pr-sheet');
 
-    if (!root || root.dataset.pr !== 'part-fabrikasi') {
+    if (!root || root.dataset.pr !== 'part-fabrikasi' || initialized.has(root)) {
         return;
     }
 
+    initialized.add(root);
+
     var tabs = root.querySelectorAll('.pr-tabs [data-sheet]');
     var panels = root.querySelectorAll('.pr-sheet');
+    var status = root.querySelector('#pr-status');
+    var api = root.dataset.api;
+    var sheets = HEADERS.map(function (_, index) {
+        return sheetRows(root, index);
+    });
     var tables = [];
+    var dirty = false;
+    var ready = false;
+    var revision = 0;
+    var pending = null;
+    var timer = null;
+
+    function setStatus(text, state) {
+        if (!status) {
+            return;
+        }
+
+        status.textContent = text;
+        status.classList.toggle('dirty', state === 'dirty');
+        status.classList.toggle('saving', state === 'saving');
+    }
+
+    function editing() {
+        return tables.some(function (table) {
+            return table && table.modules.edit && table.modules.edit.currentCell;
+        });
+    }
+
+    function payload() {
+        return {
+            pr_sheet: HEADERS.map(function (_, index) {
+                return tables[index] ? tableRows(tables[index], HEADERS[index].length) : trimRows(sheets[index]);
+            }),
+        };
+    }
+
+    function save() {
+        if (!api || pending) {
+            return pending;
+        }
+
+        var rev = revision;
+
+        setStatus('Menyimpan...', 'saving');
+
+        pending = window.axios
+            .put(api, payload())
+            .then(function () {
+                // Ada edit baru selama menyimpan: jangan tandai bersih.
+                if (revision === rev) {
+                    dirty = false;
+                    setStatus('Tersimpan', '');
+                } else {
+                    schedule();
+                }
+            })
+            .catch(function (error) {
+                dirty = true;
+                setStatus('Belum disimpan', 'dirty');
+
+                var body = error && error.response && error.response.data;
+                var message = body && body.message ? body.message : 'Sheet PR gagal disimpan.';
+
+                window.Alert.error(message);
+            })
+            .finally(function () {
+                pending = null;
+            });
+
+        return pending;
+    }
+
+    function schedule() {
+        clearTimeout(timer);
+
+        timer = setTimeout(function () {
+            timer = null;
+
+            if (!dirty) {
+                return;
+            }
+
+            // Jangan simpan saat masih mengetik di sel; tunggu edit selesai.
+            if (editing()) {
+                schedule();
+                return;
+            }
+
+            save();
+        }, 1500);
+    }
+
+    function markDirty() {
+        if (!ready) {
+            return;
+        }
+
+        dirty = true;
+        revision++;
+        setStatus('Belum disimpan', 'dirty');
+        schedule();
+    }
+
+    function flush() {
+        try {
+            var meta = document.querySelector('meta[name="csrf-token"]');
+
+            // short: keepalive dibatasi ~64 KB, cukup untuk sheet PR saat ini.
+            fetch(api, {
+                method: 'PUT',
+                keepalive: true,
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': meta ? meta.getAttribute('content') || '' : '',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify(payload()),
+            }).catch(function () {});
+        } catch (e) {
+            // Halaman sudah ditutup; tidak ada tempat menampilkan error.
+        }
+    }
+
+    window.addEventListener('pagehide', function () {
+        if (root.isConnected && ready && dirty) {
+            flush();
+        }
+    });
 
     function show(index) {
         tabs.forEach(function (tab) {
@@ -158,7 +355,7 @@ function init() {
         if (tables[index]) {
             tables[index].redraw(true);
         } else {
-            tables[index] = build(panels[index], index);
+            tables[index] = build(panels[index], index, sheets[index], markDirty);
         }
     }
 
@@ -169,6 +366,8 @@ function init() {
     });
 
     show(0);
+    ready = true;
+    setStatus('Tersimpan', '');
 }
 
 if (document.readyState === 'loading') {
@@ -176,3 +375,5 @@ if (document.readyState === 'loading') {
 } else {
     init();
 }
+
+document.addEventListener('livewire:navigated', init);

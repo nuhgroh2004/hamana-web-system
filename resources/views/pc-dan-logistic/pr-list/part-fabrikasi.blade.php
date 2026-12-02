@@ -1,5 +1,8 @@
 <x-layouts.app title="PR List BOM Part Fabrikasi" active="pr-list">
-    <div id="pr-sheet" class="bom-pr pr-list" data-pr="part-fabrikasi">
+    <div id="pr-sheet" class="bom-pr pr-list" data-pr="part-fabrikasi"
+        data-api="{{ $customer ? route('api.pr-list.customers.sheet', $customer) : '' }}"
+        data-sheet="{{ json_encode($customer?->sheet) }}"
+        data-pr-sheet="{{ json_encode($customer?->pr_sheet) }}">
         <div class="pg">
             <div class="top">
                 <a class="back" href="{{ $customer ? route('pr-list.customer', $customer) : route('pr-list.index') }}">
@@ -8,6 +11,7 @@
                 </a>
                 <h1>BOM Part Fabrikasi</h1>
                 <p class="ds">Asian Standard / ASTD 209 / KPLM</p>
+                <span class="status" id="pr-status">Tersimpan</span>
             </div>
 
             <div id="sheet-0" class="bom-pr-grid pr-sheet" role="tabpanel" aria-labelledby="tab-0"></div>

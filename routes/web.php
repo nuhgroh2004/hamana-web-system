@@ -222,6 +222,10 @@ Route::middleware('auth')->group(function () {
             Route::put('projects/{project}/types/{type}/customers/{customer}/sheet', [ProjectCustomerController::class, 'saveSheet'])->name('customers.sheet');
         });
 
+        Route::put('pr-list/customers/{customer}/sheet', [PrListPageController::class, 'saveSheet'])
+            ->middleware('module.access:pr-list')
+            ->name('pr-list.customers.sheet');
+
         // Tanda Tangan
         Route::get('tanda-tangan', [TandaTanganController::class, 'show'])->name('tanda-tangan.show');
         Route::post('tanda-tangan', [TandaTanganController::class, 'store'])->name('tanda-tangan.store');

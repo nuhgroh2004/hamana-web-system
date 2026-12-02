@@ -15,6 +15,7 @@ class ProjectCustomer extends Model
         'nama',
         'deskripsi',
         'sheet',
+        'pr_sheet',
     ];
 
     /**
@@ -22,6 +23,7 @@ class ProjectCustomer extends Model
      */
     protected $casts = [
         'sheet' => 'array',
+        'pr_sheet' => 'array',
     ];
 
     public function type(): BelongsTo
