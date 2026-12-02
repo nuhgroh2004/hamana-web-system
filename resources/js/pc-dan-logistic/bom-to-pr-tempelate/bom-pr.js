@@ -111,6 +111,8 @@ function setupBomPr(root) {
     var saveTimer = null;
     // null = Sage belum dibaca / gagal; Set = item yang ditemukan di Sage.
     var knownItems = null;
+    // Kode yang sudah dicek dan tidak ada di Sage, agar tidak ditanya berulang.
+    var unknownItems = new Set();
     var missScope = (String(api).match(/customers\/(\d+)\/sheet/) || [])[1] || '';
     var missTimer = null;
 
@@ -252,7 +254,10 @@ function setupBomPr(root) {
     function scheduleMissing() {
         clearTimeout(missTimer);
 
-        missTimer = setTimeout(publishMissingItems, 300);
+        missTimer = setTimeout(function () {
+            publishMissingItems();
+            checkNewItems();
+        }, 300);
     }
 
     // Item kolom C mulai baris 3 -> STOCKUNIT Sage 300 di kolom G.
@@ -321,6 +326,14 @@ function setupBomPr(root) {
                 bulk = false;
 
                 knownItems = known;
+
+                // Kode yang tidak dikembalikan Sage saat muat sudah divalidasi.
+                items.forEach(function (key) {
+                    if (!known.has(key)) {
+                        unknownItems.add(key);
+                    }
+                });
+
                 publishMissingItems();
                 table.getRows().forEach(function (row) {
                     row.reformat();
@@ -335,6 +348,52 @@ function setupBomPr(root) {
                 var message = body && body.message ? body.message : 'Tidak bisa menghubungi Sage 300. Satuan tidak diisi.';
 
                 window.Alert.error(message);
+            });
+    }
+
+    // Kode baru yang diketik belum ada di hasil muat, jadi tanya Sage sekali
+    // supaya kode yang sebenarnya valid tidak tetap merah sampai muat ulang.
+    function checkNewItems() {
+        if (!unitsApi || knownItems === null) {
+            return;
+        }
+
+        var seen = {};
+        var items = [];
+
+        table.getRows().forEach(function (row) {
+            var key = rowKey(row);
+
+            if (key !== '' && !knownItems.has(key) && !unknownItems.has(key) && !seen[key]) {
+                seen[key] = true;
+                items.push(key);
+            }
+        });
+
+        if (!items.length) {
+            return;
+        }
+
+        window.axios
+            .post(unitsApi, { items: items })
+            .then(function (response) {
+                var units = (response.data && response.data.units) || {};
+
+                items.forEach(function (key) {
+                    if (Object.prototype.hasOwnProperty.call(units, key)) {
+                        knownItems.add(key);
+                    } else {
+                        unknownItems.add(key);
+                    }
+                });
+
+                table.getRows().forEach(function (row) {
+                    row.reformat();
+                });
+                publishMissingItems();
+            })
+            .catch(function () {
+                // Gagal cek: kode tetap merah sampai dicoba lagi.
             });
     }
 
