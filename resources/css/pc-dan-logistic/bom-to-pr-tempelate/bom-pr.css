@@ -158,7 +158,7 @@ main:has(#pr-sheet) .bom-pr-grid {
     text-align: center;
 }
 
-/* Item yang tidak ada di Sage 300: kolom C dan G berlatar merah. */
+/* Item yang tidak ada di Sage 300: kolom C, D, dan G berlatar merah. */
 .bom-pr .tabulator .tabulator-cell.bom-miss {
     background: #ff4d4d;
     color: #fff;

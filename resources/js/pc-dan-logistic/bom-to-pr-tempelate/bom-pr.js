@@ -164,7 +164,7 @@ function setupBomPr(root) {
             var isHead = row.getPosition() === 2;
             var data = row.getData();
             var key = itemKey(data.c2);
-            // Item yang tidak ada di Sage 300 ditandai merah di kolom C dan G.
+            // Item yang tidak ada di Sage 300 ditandai merah di kolom C, D, dan G.
             var miss = missingItems !== null && key !== '' && missingItems.has(key);
 
             row.getCells().forEach(function (cell) {
@@ -175,7 +175,7 @@ function setupBomPr(root) {
                     el.classList.toggle('bom-pr-head', isHead);
                 }
 
-                el.classList.toggle('bom-miss', miss && (field === 'c2' || field === 'c6'));
+                el.classList.toggle('bom-miss', miss && (field === 'c2' || field === 'c3' || field === 'c6'));
             });
         },
     });
@@ -210,6 +210,7 @@ function setupBomPr(root) {
             .post(unitsApi, { items: items })
             .then(function (response) {
                 var units = (response.data && response.data.units) || {};
+                var names = (response.data && response.data.names) || {};
                 var missing = new Set();
                 var changed = false;
 
@@ -226,6 +227,14 @@ function setupBomPr(root) {
                     if (!Object.prototype.hasOwnProperty.call(units, key)) {
                         missing.add(key);
                         return;
+                    }
+
+                    var name = names[key] == null ? '' : String(names[key]);
+
+                    // Nama part hanya ditimpa kalau Sage punya DESC-nya.
+                    if (name !== '' && String(row.getData().c3 == null ? '' : row.getData().c3) !== name) {
+                        row.getCell('c3').setValue(name);
+                        changed = true;
                     }
 
                     var next = units[key] == null ? '' : String(units[key]);

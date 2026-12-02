@@ -140,18 +140,22 @@ class ProjectPageController extends Controller
         $items = array_keys($items);
         $start = microtime(true);
         $units = [];
+        $names = [];
 
         try {
             // 1000 parameter per query, aman di bawah batas SQL Server.
             foreach (array_chunk($items, 1000) as $chunk) {
                 $rows = DB::connection('sage')
                     ->table('ICITEM')
-                    ->select('FMTITEMNO', 'STOCKUNIT')
+                    ->select('FMTITEMNO', 'STOCKUNIT', 'DESC')
                     ->whereIn('FMTITEMNO', $chunk)
                     ->get();
 
                 foreach ($rows as $row) {
-                    $units[mb_strtoupper(trim((string) $row->FMTITEMNO))] = trim((string) $row->STOCKUNIT);
+                    $key = mb_strtoupper(trim((string) $row->FMTITEMNO));
+
+                    $units[$key] = trim((string) $row->STOCKUNIT);
+                    $names[$key] = $this->sageText($row->DESC);
                 }
             }
         } catch (Throwable $e) {
@@ -168,7 +172,20 @@ class ProjectPageController extends Controller
             'ms' => (int) round((microtime(true) - $start) * 1000),
         ]);
 
-        return response()->json(['units' => (object) $units]);
+        return response()->json([
+            'units' => (object) $units,
+            'names' => (object) $names,
+        ]);
+    }
+
+    // Sage 300 menyimpan teks sebagai Windows-1252 (mis. "ø"), JSON butuh UTF-8.
+    private function sageText(mixed $value): string
+    {
+        $text = trim((string) $value);
+
+        return mb_check_encoding($text, 'UTF-8')
+            ? $text
+            : mb_convert_encoding($text, 'UTF-8', 'Windows-1252');
     }
 
     private function ensureCustomer(Project $project, ProjectType $type, ProjectCustomer $customer): void
