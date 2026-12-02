@@ -58,8 +58,8 @@ function initialRows(saved) {
     return rows;
 }
 
-function toObject(row) {
-    var out = {};
+function toObject(row, index) {
+    var out = { _row: index + 1 };
 
     for (var i = 0; i < COLS; i++) {
         out['c' + i] = row[i];
@@ -108,8 +108,8 @@ function setupBomPr(root) {
     var bulk = false;
     var revision = 0;
     var saveTimer = null;
-    // null = Sage belum dibaca / gagal; Set = item yang tidak ditemukan.
-    var missingItems = null;
+    // null = Sage belum dibaca / gagal; Set = item yang ditemukan di Sage.
+    var knownItems = null;
 
     if (!grid || !api) {
         return;
@@ -147,6 +147,8 @@ function setupBomPr(root) {
         layout: 'fitData',
         height: '100%',
         minHeight: 320,
+        // Baris 1 dan 2 (judul + header) tetap terlihat saat sheet di-scroll.
+        frozenRows: 2,
         resizableRows: true,
         resizableRowGuide: true,
         selectableRange: true,
@@ -161,11 +163,13 @@ function setupBomPr(root) {
         // kalau editor terbuka saat drag dimulai, Tabulator tidak mau melebarkan blok.
         editTriggerEvent: 'dblclick',
         rowFormatter: function (row) {
-            var isHead = row.getPosition() === 2;
             var data = row.getData();
+            var meta = data._row;
+            var isHead = meta === 2;
             var key = itemKey(data.c2);
-            // Item yang tidak ada di Sage 300 ditandai merah di kolom C, D, dan G.
-            var miss = missingItems !== null && key !== '' && missingItems.has(key);
+            // Kode yang tidak ada di Sage 300 ditandai merah di kolom C, D, dan G.
+            // Kode kosong / baris judul-header tidak diwarnai.
+            var miss = knownItems !== null && !(meta != null && meta <= 2) && key !== '' && !knownItems.has(key);
 
             row.getCells().forEach(function (cell) {
                 var field = cell.getField();
@@ -184,6 +188,13 @@ function setupBomPr(root) {
         return String(value == null ? '' : value).trim().toUpperCase();
     }
 
+    function rowKey(row) {
+        var data = row.getData();
+
+        // Baris 1 dan 2 adalah judul/header, bukan kode item.
+        return data._row != null && data._row <= 2 ? '' : itemKey(data.c2);
+    }
+
     // Item kolom C mulai baris 3 -> STOCKUNIT Sage 300 di kolom G.
     function fillUnits() {
         if (!unitsApi) {
@@ -194,7 +205,7 @@ function setupBomPr(root) {
         var items = [];
 
         table.getRows().forEach(function (row) {
-            var key = row.getPosition() < 3 ? '' : itemKey(row.getData().c2);
+            var key = rowKey(row);
 
             if (key !== '' && !seen[key]) {
                 seen[key] = true;
@@ -211,23 +222,24 @@ function setupBomPr(root) {
             .then(function (response) {
                 var units = (response.data && response.data.units) || {};
                 var names = (response.data && response.data.names) || {};
-                var missing = new Set();
+                var known = new Set();
                 var changed = false;
 
                 bulk = true;
                 table.blockRedraw();
 
                 table.getRows().forEach(function (row) {
-                    var key = row.getPosition() < 3 ? '' : itemKey(row.getData().c2);
+                    var key = rowKey(row);
 
                     if (key === '') {
                         return;
                     }
 
                     if (!Object.prototype.hasOwnProperty.call(units, key)) {
-                        missing.add(key);
                         return;
                     }
+
+                    known.add(key);
 
                     var name = names[key] == null ? '' : String(names[key]);
 
@@ -248,7 +260,7 @@ function setupBomPr(root) {
                 table.restoreRedraw();
                 bulk = false;
 
-                missingItems = missing;
+                knownItems = known;
                 table.getRows().forEach(function (row) {
                     row.reformat();
                 });
@@ -331,6 +343,18 @@ function setupBomPr(root) {
         syncButtons();
     }
 
+    function reformatRows(edits) {
+        var rows = new Set();
+
+        edits.forEach(function (edit) {
+            rows.add(edit.cell.getRow());
+        });
+
+        rows.forEach(function (row) {
+            row.reformat();
+        });
+    }
+
     function applyEdits(edits, key) {
         bulk = true;
         table.blockRedraw();
@@ -342,6 +366,7 @@ function setupBomPr(root) {
         table.restoreRedraw();
         bulk = false;
 
+        reformatRows(edits);
         markDirty();
         ensureBottomBlank();
         syncButtons();
@@ -468,6 +493,7 @@ function setupBomPr(root) {
         table.restoreRedraw();
         bulk = false;
 
+        reformatRows(edits);
         record(edits);
         markDirty();
         ensureBottomBlank();
@@ -766,6 +792,7 @@ function setupBomPr(root) {
             bulk = false;
 
             if (edits.length) {
+                reformatRows(edits);
                 record(edits);
                 markDirty();
                 ensureBottomBlank();
