@@ -124,8 +124,8 @@ function setupBomPr(root) {
             headerSort: false,
             headerHozAlign: 'center',
             editor: 'input',
-            // Klik sel langsung memilih seluruh isi agar Ctrl+C / Delete / paste
-            // bekerja pada satu sel tanpa harus menekan Enter dulu.
+            // Saat editor terbuka (klik-ganda / Enter) isinya langsung terpilih,
+            // jadi mengetik mengganti nilai lama tanpa perlu menghapus dulu.
             editorParams: { selectContents: true },
         };
     });
@@ -154,7 +154,9 @@ function setupBomPr(root) {
         clipboardCopyStyled: false,
         clipboardPasteParser: 'range',
         clipboardPasteAction: 'range',
-        editTriggerEvent: 'click',
+        // Edit lewat klik-ganda seperti Excel. Klik tunggal hanya memilih sel/blok;
+        // kalau editor terbuka saat drag dimulai, Tabulator tidak mau melebarkan blok.
+        editTriggerEvent: 'dblclick',
         rowFormatter: function (row) {
             var isHead = row.getPosition() === 2;
 
@@ -535,7 +537,7 @@ function setupBomPr(root) {
     });
 
     table.on('dataChanged', function () {
-        if (!ready) {
+        if (!ready || bulk) {
             return;
         }
 
@@ -570,6 +572,14 @@ function setupBomPr(root) {
             table.rowManager.element.focus();
         }
     });
+
+    // Shift/Ctrl+klik hanya memperluas blok, bukan menyeret sorotan teks browser.
+    grid.addEventListener('click', function (event) {
+        if (event.shiftKey || event.ctrlKey || event.metaKey) {
+            event.stopPropagation();
+            window.getSelection().removeAllRanges();
+        }
+    }, true);
 
     grid.addEventListener('copy', function (event) {
         // Saat mengetik di sel, biarkan copy teks bawaan editor.
@@ -619,7 +629,16 @@ function setupBomPr(root) {
         applyPaste(splitClipboard(text));
     }, true);
 
-    grid.addEventListener('keydown', function (event) {
+    document.addEventListener('keydown', function (event) {
+        var active = document.activeElement;
+        var inGrid = grid.contains(active);
+
+        // Klik di area kosong sheet memindahkan fokus ke <body>. Tetap arahkan
+        // Delete/undo ke blok terpilih, tapi jangan bajak input di luar sheet.
+        if (!grid.isConnected || !(inGrid || active === document.body || active === document.documentElement)) {
+            return;
+        }
+
         var editing = table.modules.edit && table.modules.edit.currentCell;
 
         if (event.key === 'Delete' || event.key === 'Backspace') {
