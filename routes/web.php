@@ -16,6 +16,7 @@ use App\Http\Controllers\Pegawai\WizardPegawaiController;
 use App\Http\Controllers\Permohonan\PermohonanController;
 use App\Http\Controllers\Permohonan\PermohonanPageController;
 use App\Http\Controllers\Permohonan\TandaTanganController;
+use App\Http\Controllers\PrList\PrListPageController;
 use App\Http\Controllers\Profile\AnggotaKeluargaController;
 use App\Http\Controllers\Profile\CiriFisikController;
 use App\Http\Controllers\Profile\DataPribadiController;
@@ -79,11 +80,16 @@ Route::middleware('auth')->group(function () {
         ->middleware('module.access:project')
         ->name('project.material');
 
-    Route::view('/pc-logistic/pr-list', 'pc-dan-logistic.pr-list.index')
+    Route::get('/pc-logistic/pr-list', [PrListPageController::class, 'index'])
         ->middleware('module.access:pr-list')
         ->name('pr-list.index');
 
+    Route::get('/pc-logistic/pr-list/customer/{customer}', [PrListPageController::class, 'customer'])
+        ->middleware('module.access:pr-list')
+        ->name('pr-list.customer');
+
     Route::view('/pc-logistic/pr-list/{id}', 'pc-dan-logistic.pr-list.show')
+        ->whereNumber('id')
         ->middleware('module.access:pr-list')
         ->name('pr-list.show');
 

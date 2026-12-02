@@ -17,13 +17,19 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr data-href="{{ route('pr-list.show', 1) }}" tabindex="0" role="link">
-                            <td class="no">1</td>
-                            <td class="nm">Asian Standard</td>
-                            <td>ASTD 209</td>
-                            <td>KPLM</td>
-                            <td class="tg">01/12/2026 10:24</td>
-                        </tr>
+                        @forelse ($customers as $customer)
+                            <tr data-href="{{ route('pr-list.customer', $customer) }}" tabindex="0" role="link">
+                                <td class="no">{{ $loop->iteration }}</td>
+                                <td class="nm">{{ $customer->type->project->nama }}</td>
+                                <td>{{ $customer->type->nama }}</td>
+                                <td>{{ $customer->nama }}</td>
+                                <td class="tg">{{ $customer->created_at?->format('d/m/Y H:i') }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td class="empty" colspan="5">Belum ada PR List.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
