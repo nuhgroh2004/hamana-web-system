@@ -126,6 +126,27 @@ function requisitionRows(root) {
     });
 }
 
+// Kolom G BOM (Uom) per kode Sage, mulai baris 3.
+function bomUnits(root) {
+    var sheet = readJson(root.dataset.sheet);
+    var rows = (sheet && sheet.rows) || [];
+    var units = {};
+
+    for (var i = 2; i < rows.length; i++) {
+        var row = rows[i] || [];
+        var key = String(row[2] || '')
+            .trim()
+            .toUpperCase();
+        var unit = String(row[6] || '').trim();
+
+        if (key !== '' && unit !== '') {
+            units[key] = unit;
+        }
+    }
+
+    return units;
+}
+
 // Sheet Requisition_Lines: satu baris per part BOM; B/C/D = nomor urut dalam PR.
 function lineRows(root) {
     var out = [];
@@ -141,9 +162,9 @@ function lineRows(root) {
                 seq,
                 row[2] || '', // Kode Sage
                 'TG03',
-                '',
+                row[6] || '', // Uom dari BOM kolom G
                 row[5] || '', // Qty/ Unit
-                '',
+                0, // UNITCOST
             ]);
         });
     });
@@ -151,31 +172,76 @@ function lineRows(root) {
     return out;
 }
 
-// Sheet Requisition_Header_Opt__Fields: satu baris per part seperti Requisition_Lines,
-// kolom A = nomor PR; B/C diisi user.
+// Sheet Requisition_Header_Opt__Fields: satu baris per nomor PR, kolom A = nomor PR.
 function headerOptionRows(root) {
-    var out = [];
-
-    bomGroups(root).forEach(function (group, i) {
-        group.rows.forEach(function () {
-            out.push([i + 1, '', '']);
-        });
+    return requisitionRows(root).map(function (row) {
+        return [row[0], '', ''];
     });
+}
 
-    return out;
+// Isi G dari Uom BOM dan I default 0 untuk baris yang belum punya nilai.
+function fillLineDefaults(root, rows) {
+    var units = bomUnits(root);
+
+    for (var i = 1; i < rows.length; i++) {
+        var row = rows[i] || (rows[i] = []);
+        var key = String(row[4] == null ? '' : row[4])
+            .trim()
+            .toUpperCase();
+
+        if (units[key]) {
+            row[6] = units[key];
+        }
+
+        if (String(row[8] == null ? '' : row[8]).trim() === '') {
+            row[8] = 0;
+        }
+    }
+}
+
+// Kolom A Header Opt Fields mengikuti kolom A sheet Requisitions, satu baris per PR.
+function fillHeaderPr(root, rows) {
+    var saved = readJson(root.dataset.prSheet);
+    var source =
+        saved && Array.isArray(saved[0]) && saved[0].length > 1
+            ? saved[0]
+            : [HEADERS[0]].concat(requisitionRows(root));
+
+    for (var i = 1; i < rows.length && i < source.length; i++) {
+        rows[i] = (rows[i] || []).slice();
+        rows[i][0] = source[i][0] == null ? '' : source[i][0];
+    }
 }
 
 function sheetRows(root, index) {
     var saved = readJson(root.dataset.prSheet);
-    var generated =
-        index === 0 ? requisitionRows(root) : index === 1 ? lineRows(root) : headerOptionRows(root);
+    var pick = saved && Array.isArray(saved[index]) && saved[index].length > 1 ? saved[index] : null;
 
-    // Sheet tersimpan yang hanya berisi header berasal dari versi lama; generate ulang.
-    if (saved && Array.isArray(saved[index]) && saved[index].length > 1) {
-        return saved[index];
+    // Sheet Header Opt Fields versi lama berisi satu baris per part; sekarang per PR.
+    if (index === 2 && pick) {
+        var prCount =
+            saved && Array.isArray(saved[0]) && saved[0].length > 1
+                ? saved[0].length
+                : requisitionRows(root).length + 1;
+
+        if (pick.length !== prCount) {
+            pick = null;
+        }
     }
 
-    return [HEADERS[index]].concat(generated);
+    var rows =
+        pick ||
+        [HEADERS[index]].concat(
+            index === 0 ? requisitionRows(root) : index === 1 ? lineRows(root) : headerOptionRows(root),
+        );
+
+    if (index === 1) {
+        fillLineDefaults(root, rows);
+    } else if (index === 2) {
+        fillHeaderPr(root, rows);
+    }
+
+    return rows;
 }
 
 function trimRows(rows) {
@@ -420,6 +486,31 @@ function init() {
     });
 
     show(0);
+
+    // Nomor PR di Header Opt Fields ikut berubah saat kolom A Requisitions diedit.
+    tables[0].on('cellEdited', function (cell) {
+        if (cell.getColumn().getField() !== 'c0') {
+            return;
+        }
+
+        var pos = cell.getRow().getPosition();
+
+        if (!tables[2]) {
+            if (sheets[2][pos - 1]) {
+                sheets[2][pos - 1] = sheets[2][pos - 1].slice();
+                sheets[2][pos - 1][0] = cell.getValue();
+            }
+
+            return;
+        }
+
+        var target = tables[2].getRowFromPosition(pos);
+
+        if (target) {
+            target.getCell('c0').setValue(cell.getValue());
+        }
+    });
+
     ready = true;
     setStatus('Tersimpan', '');
 }
