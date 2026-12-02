@@ -83,6 +83,12 @@ class ProjectCustomerController extends Controller
     ): JsonResponse {
         $this->ensureCustomerBelongsToType($project, $type, $customer);
 
+        $user = $request->user();
+        $full = (bool) $user?->canAccess('project-bom-edit');
+        $drawing = (bool) $user?->canAccess('project-bom-engineering');
+
+        abort_unless($full || $drawing, 403, 'Anda hanya dapat melihat BOM Part Fabrikasi.');
+
         $data = $request->validate([
             'sheet' => ['required', 'array'],
             'sheet.rows' => ['required', 'array', 'max:5000'],
@@ -93,6 +99,23 @@ class ProjectCustomerController extends Controller
             'sheet.heights' => ['nullable', 'array', 'max:5000'],
             'sheet.heights.*' => ['nullable', 'integer', 'min:20', 'max:500'],
         ]);
+
+        // Engineering hanya boleh mengubah kolom E (Kode Drawing).
+        if (! $full) {
+            $before = $customer->sheet['rows'] ?? [];
+            $after = $data['sheet']['rows'];
+
+            for ($i = 0, $rows = max(count($before), count($after)); $i < $rows; $i++) {
+                $old = $before[$i] ?? [];
+                $new = $after[$i] ?? [];
+
+                for ($c = 0, $cols = max(count($old), count($new)); $c < $cols; $c++) {
+                    if ($c !== 4 && trim((string) ($old[$c] ?? '')) !== trim((string) ($new[$c] ?? ''))) {
+                        abort(403, 'Engineering hanya boleh mengubah Kode Drawing.');
+                    }
+                }
+            }
+        }
 
         $customer->sheet = $data['sheet'];
         $customer->save();

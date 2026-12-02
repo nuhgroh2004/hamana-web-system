@@ -6,6 +6,9 @@ export function createItemSync(options) {
     var missScope = options.missScope;
     var state = options.state;
     var markDirty = options.markDirty;
+    // Hak edit: tanpa hak penuh, data dari Sage tidak ditulis ke sel.
+    var canSync = options.canSync !== false;
+    var canSyncDrawing = options.canSyncDrawing !== false;
     var knownItems = null;
     var unknownItems = new Set();
     var itemInfo = new Map();
@@ -61,6 +64,10 @@ export function createItemSync(options) {
     // Isi Kode Drawing yang masih kosong dari Nama Part; yang sudah terisi
     // dibiarkan supaya ketidakcocokan lama tetap terlihat merah.
     function fillDrawings() {
+        if (!canSyncDrawing) {
+            return;
+        }
+
         var wasBulk = state.bulk;
         var changed = false;
 
@@ -283,7 +290,7 @@ export function createItemSync(options) {
 
                     var name = names[key] == null ? '' : String(names[key]);
 
-                    if (name !== '' && String(row.getData().c3 == null ? '' : row.getData().c3) !== name) {
+                    if (canSync && name !== '' && String(row.getData().c3 == null ? '' : row.getData().c3) !== name) {
                         row.getCell('c3').setValue(name);
                         syncDrawingTo(row, name);
                         changed = true;
@@ -293,7 +300,7 @@ export function createItemSync(options) {
 
                     itemInfo.set(key, { name: name, unit: next });
 
-                    if (String(row.getData().c6 == null ? '' : row.getData().c6) !== next) {
+                    if (canSync && String(row.getData().c6 == null ? '' : row.getData().c6) !== next) {
                         row.getCell('c6').setValue(next);
                         changed = true;
                     }
@@ -327,6 +334,10 @@ export function createItemSync(options) {
     }
 
     function applyInfo(row, info) {
+        if (!canSync) {
+            return;
+        }
+
         var name = info.name == null ? '' : String(info.name);
         var unit = info.unit == null ? '' : String(info.unit);
         var data = row.getData();

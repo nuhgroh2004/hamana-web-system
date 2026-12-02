@@ -34,7 +34,7 @@ const HEADERS = [
 const YELLOW = [[0, 2], [0], [0, 1]];
 const initialized = new WeakSet();
 
-function columns(head) {
+function columns(head, canEdit) {
     return head.map(function (title, i) {
         var wrap = title === 'COMMENT';
 
@@ -46,7 +46,7 @@ function columns(head) {
             resizable: 'header',
             headerSort: false,
             headerHozAlign: 'center',
-            editor: 'input',
+            editor: canEdit ? 'input' : false,
             editorParams: { selectContents: true },
             cssClass: wrap ? 'pr-wrap' : undefined,
             variableHeight: wrap || undefined,
@@ -276,12 +276,12 @@ function tableRows(table, width) {
     );
 }
 
-function build(panel, index, rows, onChange, isMiss) {
+function build(panel, index, rows, onChange, isMiss, canEdit) {
     var head = HEADERS[index];
 
     var table = new Tabulator(panel, {
         data: data(rows, head.length),
-        columns: columns(head),
+        columns: columns(head, canEdit),
         rowHeader: {
             formatter: 'rownum',
             headerSort: false,
@@ -302,7 +302,10 @@ function build(panel, index, rows, onChange, isMiss) {
         clipboard: true,
         clipboardCopyStyled: false,
         clipboardPasteParser: 'range',
-        clipboardPasteAction: 'range',
+        // Tanpa hak edit PR: copy tetap boleh, paste tidak mengubah apa pun.
+        clipboardPasteAction: canEdit ? 'range' : function () {
+            return [];
+        },
         editTriggerEvent: 'click',
         rowFormatter: function (row) {
             var isHead = row.getPosition() === 1;
@@ -347,6 +350,7 @@ function init() {
     var panels = root.querySelectorAll('.pr-sheet');
     var status = root.querySelector('#pr-status');
     var api = root.dataset.api;
+    var canEdit = root.dataset.prAccess === 'edit';
     var sheets = HEADERS.map(function (_, index) {
         return sheetRows(root, index);
     });
@@ -400,7 +404,7 @@ function init() {
 
     // Samakan kode (E) dan Uom (G) Requisition_Lines dengan BOM terbaru.
     function applyRows() {
-        if (!missing.rows.length) {
+        if (!canEdit || !missing.rows.length) {
             return;
         }
 
@@ -587,7 +591,7 @@ function init() {
                 return index === 1
                     ? isMissing(row.getData().c4) || isMissingLine(row)
                     : badPrs.has(norm(row.getData().c0));
-            });
+            }, canEdit);
 
             if (index === 1) {
                 tables[1].on('cellEdited', function (cell) {

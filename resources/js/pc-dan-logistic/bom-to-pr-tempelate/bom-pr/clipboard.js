@@ -9,6 +9,8 @@ export function bindClipboard(options) {
     var syncDrawing = options.syncDrawing;
     var markDirty = options.markDirty;
     var ensureBottomBlank = options.ensureBottomBlank;
+    var canEdit = options.canEdit;
+    var canWrite = options.canWrite;
 
     function splitClipboard(text) {
         var lines = text.replace(/\r\n?/g, '\n').split('\n');
@@ -39,7 +41,7 @@ export function bindClipboard(options) {
                 var index = startCol + c;
                 var cell = index < COLS ? row.getCell('c' + index) : null;
 
-                if (!cell) {
+                if (!cell || !canWrite('c' + index)) {
                     return;
                 }
 
@@ -131,6 +133,13 @@ export function bindClipboard(options) {
         var editing = table.modules.edit && table.modules.edit.currentCell;
 
         if (!text) {
+            return;
+        }
+
+        // Tanpa hak edit: hentikan paste sebelum modul clipboard Tabulator.
+        if (!canEdit) {
+            event.preventDefault();
+            event.stopPropagation();
             return;
         }
 

@@ -39,9 +39,28 @@ function setupBomPr(root) {
     var redoBtn = root.querySelector('#bom-pr-redo');
     var saveBtn = root.querySelector('#bom-pr-save');
     var itemSync = null;
+    var access = root.dataset.bomAccess === 'full' || root.dataset.bomAccess === 'drawing'
+        ? root.dataset.bomAccess
+        : 'view';
+    // Kolom yang boleh ditulis: semua untuk edit penuh, hanya E untuk Engineering.
+    var writable = access === 'full'
+        ? LETTERS.map(function (_, i) {
+              return 'c' + i;
+          })
+        : access === 'drawing'
+          ? ['c4']
+          : [];
+
+    function canWrite(field) {
+        return writable.indexOf(field) > -1;
+    }
 
     if (!grid || !api) {
         return;
+    }
+
+    if (saveBtn && access === 'view') {
+        saveBtn.disabled = true;
     }
 
     var columns = LETTERS.map(function (letter, i) {
@@ -55,7 +74,7 @@ function setupBomPr(root) {
             resizable: 'header',
             headerSort: false,
             headerHozAlign: 'center',
-            editor: 'input',
+            editor: canWrite(field) ? 'input' : false,
             editorParams: { selectContents: true },
         };
     });
@@ -84,7 +103,11 @@ function setupBomPr(root) {
         clipboard: true,
         clipboardCopyStyled: false,
         clipboardPasteParser: 'range',
-        clipboardPasteAction: 'range',
+        // Mode lihat/Engineering: paste bawaan dimatikan; Engineering ditangani
+        // bindClipboard yang hanya menulis kolom E.
+        clipboardPasteAction: access === 'full' ? 'range' : function () {
+            return [];
+        },
         editTriggerEvent: 'dblclick',
         rowFormatter: function (row) {
             var data = row.getData();
@@ -146,6 +169,9 @@ function setupBomPr(root) {
         missScope: (String(api).match(/customers\/(\d+)\/sheet/) || [])[1] || '',
         state: state,
         markDirty: persistence.markDirty,
+        // Non-admin tanpa hak edit hanya membaca; Nama/Uom dari Sage tidak ditulis.
+        canSync: access === 'full',
+        canSyncDrawing: access !== 'view',
     });
 
     var history = createHistory({
@@ -168,6 +194,8 @@ function setupBomPr(root) {
         syncDrawing: itemSync.syncDrawing,
         markDirty: persistence.markDirty,
         ensureBottomBlank: ensureBottomBlank,
+        canEdit: access !== 'view',
+        canWrite: canWrite,
     });
 
     bindKeyboard({
@@ -177,6 +205,8 @@ function setupBomPr(root) {
         history: history,
         markDirty: persistence.markDirty,
         ensureBottomBlank: ensureBottomBlank,
+        canEdit: access !== 'view',
+        canWrite: canWrite,
     });
 
     if (undoBtn) {

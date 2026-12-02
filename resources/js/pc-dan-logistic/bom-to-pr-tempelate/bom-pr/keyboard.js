@@ -5,6 +5,8 @@ export function bindKeyboard(options) {
     var history = options.history;
     var markDirty = options.markDirty;
     var ensureBottomBlank = options.ensureBottomBlank;
+    var canEdit = options.canEdit;
+    var canWrite = options.canWrite;
 
     grid.addEventListener('click', function (event) {
         if (event.shiftKey || event.ctrlKey || event.metaKey) {
@@ -41,6 +43,11 @@ export function bindKeyboard(options) {
 
             range.getCells().forEach(function (cell) {
                 var from = cell.getValue();
+                var field = cell.getColumn().getField();
+
+                if (!field || !canWrite(field)) {
+                    return;
+                }
 
                 if (from !== '' && from != null) {
                     cell.setValue('');
@@ -64,6 +71,10 @@ export function bindKeyboard(options) {
         }
 
         if (!(event.ctrlKey || event.metaKey)) {
+            return;
+        }
+
+        if (!canEdit) {
             return;
         }
 

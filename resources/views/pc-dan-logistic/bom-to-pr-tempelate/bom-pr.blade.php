@@ -1,7 +1,14 @@
 <x-layouts.app title="BOM Part Fabrikasi {{ $customer->nama }}" active="project">
+    @php
+        $bomUser = auth()->user();
+        $bomAccess = $bomUser?->canAccess('project-bom-edit')
+            ? 'full'
+            : ($bomUser?->canAccess('project-bom-engineering') ? 'drawing' : 'view');
+    @endphp
     <div id="bom-pr" class="bom-pr"
         data-api="{{ route('api.project.customers.sheet', ['project' => $project, 'type' => $type, 'customer' => $customer]) }}"
         data-units-api="{{ route('api.sage.stock-units') }}"
+        data-bom-access="{{ $bomAccess }}"
         data-sheet="{{ json_encode($customer->sheet) }}">
         <div class="pg">
             <div class="top">

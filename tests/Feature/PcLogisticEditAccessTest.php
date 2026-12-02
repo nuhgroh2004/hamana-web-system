@@ -1,0 +1,157 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\Pengaturan;
+use App\Models\Project;
+use App\Models\ProjectCustomer;
+use App\Models\ProjectType;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class PcLogisticEditAccessTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    private function customer(): ProjectCustomer
+    {
+        $project = Project::create(['nama' => 'Proyek Uji']);
+        $type = ProjectType::create(['project_id' => $project->id, 'nama' => 'Fabrikasi']);
+
+        return ProjectCustomer::create([
+            'project_type_id' => $type->id,
+            'nama' => 'Customer Uji',
+            'sheet' => [
+                'rows' => [
+                    ['', '', 'Kode Sage', 'Nama Part', 'Kode Drawing'],
+                    ['', '', 'SB.1', 'Part satu (DRW-1)', 'DRW-1'],
+                ],
+                'widths' => [],
+                'heights' => [],
+            ],
+            'pr_sheet' => [['h'], ['r']],
+        ]);
+    }
+
+    private function user(array $permissions): User
+    {
+        return User::factory()->create(['permissions' => $permissions]);
+    }
+
+    private function sheetRoute(ProjectCustomer $customer): string
+    {
+        return route('api.project.customers.sheet', [
+            'project' => $customer->type->project_id,
+            'type' => $customer->project_type_id,
+            'customer' => $customer->id,
+        ]);
+    }
+
+    private function prRoute(ProjectCustomer $customer): string
+    {
+        return route('api.pr-list.customers.sheet', $customer);
+    }
+
+    private function payload(?string $name = null, ?string $drawing = null): array
+    {
+        return ['sheet' => [
+            'rows' => [
+                ['', '', 'Kode Sage', 'Nama Part', 'Kode Drawing'],
+                ['', '', 'SB.1', $name ?? 'Part satu (DRW-1)', $drawing ?? 'DRW-1'],
+            ],
+            'widths' => ['c0' => 50],
+            'heights' => [],
+        ]];
+    }
+
+    public function test_user_without_edit_right_can_only_view_the_bom(): void
+    {
+        $customer = $this->customer();
+
+        $this->actingAs($this->user(['project']))
+            ->putJson($this->sheetRoute($customer), $this->payload('Nama lain', 'DRW-9'))
+            ->assertForbidden();
+    }
+
+    public function test_engineering_user_can_only_change_the_drawing_column(): void
+    {
+        $customer = $this->customer();
+        $user = $this->user(['project', 'project-bom-engineering']);
+
+        $this->actingAs($user)
+            ->putJson($this->sheetRoute($customer), $this->payload(null, 'DRW-9'))
+            ->assertOk();
+
+        $this->assertSame('DRW-9', $customer->fresh()->sheet['rows'][1][4]);
+
+        $this->actingAs($user)
+            ->putJson($this->sheetRoute($customer), $this->payload('Nama diubah', 'DRW-9'))
+            ->assertForbidden();
+    }
+
+    public function test_full_bom_editor_and_admin_can_change_any_column(): void
+    {
+        $customer = $this->customer();
+
+        $this->actingAs($this->user(['project', 'project-bom-edit']))
+            ->putJson($this->sheetRoute($customer), $this->payload('Nama baru', 'DRW-9'))
+            ->assertOk();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->putJson($this->sheetRoute($customer), $this->payload('Nama admin', 'DRW-10'))
+            ->assertOk();
+    }
+
+    public function test_pr_edit_requires_its_own_permission(): void
+    {
+        $customer = $this->customer();
+        $payload = ['pr_sheet' => [[['h']], [['r']]]];
+
+        $this->actingAs($this->user(['pr-list']))
+            ->putJson($this->prRoute($customer), $payload)
+            ->assertForbidden();
+
+        $this->actingAs($this->user(['pr-list', 'pr-list-fabrikasi-edit']))
+            ->putJson($this->prRoute($customer), $payload)
+            ->assertOk();
+    }
+
+    public function test_group_switch_grants_pages_but_not_edit_rights(): void
+    {
+        $user = $this->user([]);
+
+        Livewire::actingAs(User::factory()->create(['role' => 'admin']))
+            ->test(Pengaturan::class)
+            ->call('toggleGroup', $user->id, 2, true);
+
+        $permissions = $user->fresh()->permissionList();
+
+        $this->assertContains('project', $permissions);
+        $this->assertContains('pr-list', $permissions);
+        $this->assertNotContains('project-bom-edit', $permissions);
+        $this->assertNotContains('project-bom-engineering', $permissions);
+        $this->assertNotContains('pr-list-fabrikasi-edit', $permissions);
+    }
+
+    public function test_page_attribute_reflects_the_granted_edit_level(): void
+    {
+        $customer = $this->customer();
+        $route = route('project.part-fabrikasi', [
+            'project' => $customer->type->project_id,
+            'type' => $customer->project_type_id,
+            'customer' => $customer->id,
+        ]);
+
+        $this->actingAs($this->user(['project', 'project-bom-engineering']))
+            ->get($route)
+            ->assertOk()
+            ->assertSee('data-bom-access="drawing"', false);
+
+        $this->actingAs($this->user(['project']))
+            ->get($route)
+            ->assertOk()
+            ->assertSee('data-bom-access="view"', false);
+    }
+}

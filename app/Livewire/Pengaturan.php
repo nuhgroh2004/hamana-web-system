@@ -350,6 +350,7 @@ class Pengaturan extends Component
             }
 
             $pages = [];
+            $groupSlugs = [];
 
             foreach ($group['items'] ?? [] as $item) {
                 if (! empty($item['children'])) {
@@ -366,6 +367,7 @@ class Pengaturan extends Component
 
                         if ($this->matchesModule($page, $needle)) {
                             $pages[] = $page;
+                            $groupSlugs[] = $page['slug'];
                         }
                     }
 
@@ -384,6 +386,11 @@ class Pengaturan extends Component
 
                 if ($this->matchesModule($page, $needle)) {
                     $pages[] = $page;
+
+                    // Item seperti hak edit hanya dicentang sendiri, bukan lewat saklar grup.
+                    if (($item['group'] ?? true) !== false) {
+                        $groupSlugs[] = $page['slug'];
+                    }
                 }
             }
 
@@ -395,8 +402,8 @@ class Pengaturan extends Component
                 'key' => $groupKey,
                 'label' => $group['label'] ?? 'Lainnya',
                 'pages' => $pages,
-                'slugs' => array_column($pages, 'slug'),
-                'total' => count($pages),
+                'slugs' => $groupSlugs,
+                'total' => count($groupSlugs),
             ];
         }
 

@@ -88,6 +88,11 @@ return [
             'items' => [
                 ['label' => 'Project', 'icon' => 'brief', 'slug' => 'project', 'route' => 'project.index'],
                 ['label' => 'PR List', 'icon' => 'req', 'slug' => 'pr-list', 'route' => 'pr-list.index'],
+                // Hak edit (bukan halaman): tampil di Hak Akses, tidak di sidebar,
+                // dan tidak ikut saklar grup (harus dicentang satu per satu).
+                ['label' => 'Edit BOM Part Fabrikasi', 'slug' => 'project-bom-edit', 'sidebar' => false, 'group' => false],
+                ['label' => 'Edit BOM Part Fabrikasi (Engineering, hanya Kode Drawing)', 'slug' => 'project-bom-engineering', 'sidebar' => false, 'group' => false],
+                ['label' => 'Edit PR Fabrikasi', 'slug' => 'pr-list-fabrikasi-edit', 'sidebar' => false, 'group' => false],
             ],
         ],
         [

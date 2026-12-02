@@ -52,6 +52,12 @@ class PrListPageController extends Controller
 
     public function saveSheet(ProjectCustomer $customer, Request $request): JsonResponse
     {
+        abort_unless(
+            $request->user()?->canAccess('pr-list-fabrikasi-edit'),
+            403,
+            'Anda hanya dapat melihat PR List.',
+        );
+
         $data = $request->validate([
             'pr_sheet' => ['required', 'array', 'max:3'],
             'pr_sheet.*' => ['array', 'max:5000'],
