@@ -449,12 +449,42 @@ function handleGlobalClick(event) {
     }
 }
 
+/* Konfirmasi logout, lalu tampilkan hasilnya sebelum pindah ke halaman login. */
+function handleLogoutSubmit(event) {
+    const form = event.target.closest('form[data-logout]');
+
+    if (!form || !window.Alert || !window.axios) {
+        return;
+    }
+
+    event.preventDefault();
+
+    window.Alert.logout().then(function (ok) {
+        if (!ok) {
+            return;
+        }
+
+        window.axios
+            .post(form.action)
+            .then(function () {
+                return window.Alert.success('Anda berhasil keluar.', 'Logout berhasil');
+            })
+            .then(function () {
+                window.location.href = form.dataset.login || '/login';
+            })
+            .catch(function () {
+                window.Alert.error('Logout gagal. Silakan coba lagi.');
+            });
+    });
+}
+
 function bindGlobalListeners() {
     if (globalListenersBound) {
         return;
     }
 
     document.addEventListener('click', handleGlobalClick);
+    document.addEventListener('submit', handleLogoutSubmit);
 
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && mobileQuery.matches) {
