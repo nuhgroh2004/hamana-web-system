@@ -1,0 +1,285 @@
+import { publishMissing } from '../../sage-missing';
+
+export function createItemSync(options) {
+    var table = options.table;
+    var unitsApi = options.unitsApi;
+    var missScope = options.missScope;
+    var state = options.state;
+    var markDirty = options.markDirty;
+    var knownItems = null;
+    var unknownItems = new Set();
+    var itemInfo = new Map();
+    var missTimer = null;
+
+    function itemKey(value) {
+        return String(value == null ? '' : value).trim().toUpperCase();
+    }
+
+    function rowKey(row) {
+        var data = row.getData();
+
+        return data._row != null && data._row <= 2 ? '' : itemKey(data.c2);
+    }
+
+    function isMissing(row) {
+        var key = rowKey(row);
+
+        return knownItems !== null && key !== '' && !knownItems.has(key);
+    }
+
+    function publishMissingItems() {
+        if (knownItems === null) {
+            return;
+        }
+
+        var codes = [];
+        var lines = [];
+        var entries = [];
+        var groups = new Map();
+        var line = 0;
+
+        table.getRows().forEach(function (row) {
+            var data = row.getData();
+
+            if (data._row == null || data._row <= 2) {
+                return;
+            }
+
+            var vendor = String(data.c8 == null ? '' : data.c8).trim().toLowerCase();
+
+            if (vendor === '') {
+                return;
+            }
+
+            if (!groups.has(vendor)) {
+                groups.set(vendor, []);
+            }
+
+            groups.get(vendor).push(row);
+        });
+
+        groups.forEach(function (rows) {
+            rows.forEach(function (row) {
+                line++;
+
+                var key = rowKey(row);
+                var data = row.getData();
+
+                if (key !== '') {
+                    entries.push([line, key, String(data.c6 == null ? '' : data.c6).trim()]);
+                }
+
+                if (key !== '' && !knownItems.has(key)) {
+                    if (codes.indexOf(key) === -1) {
+                        codes.push(key);
+                    }
+
+                    lines.push(line);
+                }
+            });
+        });
+
+        publishMissing(missScope, codes, lines, entries);
+    }
+
+    function checkNewItems() {
+        if (!unitsApi || knownItems === null) {
+            return;
+        }
+
+        var seen = {};
+        var items = [];
+
+        table.getRows().forEach(function (row) {
+            var key = rowKey(row);
+
+            if (key !== '' && !knownItems.has(key) && !unknownItems.has(key) && !seen[key]) {
+                seen[key] = true;
+                items.push(key);
+            }
+        });
+
+        if (!items.length) {
+            return;
+        }
+
+        window.axios
+            .post(unitsApi, { items: items })
+            .then(function (response) {
+                var units = (response.data && response.data.units) || {};
+                var names = (response.data && response.data.names) || {};
+
+                items.forEach(function (key) {
+                    if (Object.prototype.hasOwnProperty.call(units, key)) {
+                        knownItems.add(key);
+                        itemInfo.set(key, {
+                            name: names[key] == null ? '' : String(names[key]),
+                            unit: units[key] == null ? '' : String(units[key]),
+                        });
+                    } else {
+                        unknownItems.add(key);
+                    }
+                });
+
+                table.getRows().forEach(function (row) {
+                    var key = rowKey(row);
+
+                    if (key !== '' && items.indexOf(key) > -1 && itemInfo.has(key)) {
+                        applyInfo(row, itemInfo.get(key));
+                    }
+                });
+
+                table.getRows().forEach(function (row) {
+                    row.reformat();
+                });
+                publishMissingItems();
+            })
+            .catch(function () {
+                // Gagal cek: kode tetap merah sampai dicoba lagi.
+            });
+    }
+
+    function scheduleMissing() {
+        clearTimeout(missTimer);
+
+        missTimer = setTimeout(function () {
+            publishMissingItems();
+            checkNewItems();
+        }, 300);
+    }
+
+    function fillUnits() {
+        if (!unitsApi) {
+            return;
+        }
+
+        var seen = {};
+        var items = [];
+
+        table.getRows().forEach(function (row) {
+            var key = rowKey(row);
+
+            if (key !== '' && !seen[key]) {
+                seen[key] = true;
+                items.push(key);
+            }
+        });
+
+        if (!items.length) {
+            return;
+        }
+
+        window.axios
+            .post(unitsApi, { items: items })
+            .then(function (response) {
+                var units = (response.data && response.data.units) || {};
+                var names = (response.data && response.data.names) || {};
+                var known = new Set();
+                var changed = false;
+
+                state.bulk = true;
+                table.blockRedraw();
+
+                table.getRows().forEach(function (row) {
+                    var key = rowKey(row);
+
+                    if (key === '' || !Object.prototype.hasOwnProperty.call(units, key)) {
+                        return;
+                    }
+
+                    known.add(key);
+
+                    var name = names[key] == null ? '' : String(names[key]);
+
+                    if (name !== '' && String(row.getData().c3 == null ? '' : row.getData().c3) !== name) {
+                        row.getCell('c3').setValue(name);
+                        changed = true;
+                    }
+
+                    var next = units[key] == null ? '' : String(units[key]);
+
+                    itemInfo.set(key, { name: name, unit: next });
+
+                    if (String(row.getData().c6 == null ? '' : row.getData().c6) !== next) {
+                        row.getCell('c6').setValue(next);
+                        changed = true;
+                    }
+                });
+
+                table.restoreRedraw();
+                state.bulk = false;
+                knownItems = known;
+
+                items.forEach(function (key) {
+                    if (!known.has(key)) {
+                        unknownItems.add(key);
+                    }
+                });
+
+                publishMissingItems();
+                table.getRows().forEach(function (row) {
+                    row.reformat();
+                });
+
+                if (changed) {
+                    markDirty();
+                }
+            })
+            .catch(function (error) {
+                var body = error && error.response && error.response.data;
+                var message = body && body.message ? body.message : 'Tidak bisa menghubungi Sage 300. Satuan tidak diisi.';
+
+                window.Alert.error(message);
+            });
+    }
+
+    function applyInfo(row, info) {
+        var name = info.name == null ? '' : String(info.name);
+        var unit = info.unit == null ? '' : String(info.unit);
+        var data = row.getData();
+        var wasBulk = state.bulk;
+        var changed = false;
+
+        state.bulk = true;
+
+        if (name !== '' && String(data.c3 == null ? '' : data.c3) !== name) {
+            row.getCell('c3').setValue(name);
+            changed = true;
+        }
+
+        if (String(data.c6 == null ? '' : data.c6) !== unit) {
+            row.getCell('c6').setValue(unit);
+            changed = true;
+        }
+
+        state.bulk = wasBulk;
+
+        if (changed) {
+            row.reformat();
+            markDirty();
+            scheduleMissing();
+        }
+    }
+
+    function syncCode(row) {
+        var key = rowKey(row);
+
+        if (key === '') {
+            return;
+        }
+
+        if (itemInfo.has(key)) {
+            applyInfo(row, itemInfo.get(key));
+        } else {
+            scheduleMissing();
+        }
+    }
+
+    return {
+        fillUnits: fillUnits,
+        isMissing: isMissing,
+        rowKey: rowKey,
+        scheduleMissing: scheduleMissing,
+        syncCode: syncCode,
+    };
+}

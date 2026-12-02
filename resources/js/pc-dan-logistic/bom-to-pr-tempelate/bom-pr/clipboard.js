@@ -1,0 +1,149 @@
+import { COLS } from './data';
+
+export function bindClipboard(options) {
+    var grid = options.grid;
+    var table = options.table;
+    var state = options.state;
+    var history = options.history;
+    var syncCode = options.syncCode;
+    var markDirty = options.markDirty;
+    var ensureBottomBlank = options.ensureBottomBlank;
+
+    function splitClipboard(text) {
+        var lines = text.replace(/\r\n?/g, '\n').split('\n');
+
+        while (lines.length && lines[lines.length - 1] === '') {
+            lines.pop();
+        }
+
+        return lines.map(function (line) {
+            return line.split('\t');
+        });
+    }
+
+    function writeMatrix(matrix, startRow, startCol) {
+        var edits = [];
+
+        state.bulk = true;
+        table.blockRedraw();
+
+        matrix.forEach(function (line, r) {
+            var row = table.getRowFromPosition(startRow + r);
+
+            if (!row) {
+                return;
+            }
+
+            line.forEach(function (value, c) {
+                var index = startCol + c;
+                var cell = index < COLS ? row.getCell('c' + index) : null;
+
+                if (!cell) {
+                    return;
+                }
+
+                var from = cell.getValue();
+                var next = value == null ? '' : String(value);
+
+                if (from !== next) {
+                    cell.setValue(next);
+                    edits.push({ cell: cell, from: from, to: next });
+                }
+            });
+        });
+
+        table.restoreRedraw();
+        state.bulk = false;
+
+        edits.forEach(function (edit) {
+            if (edit.cell.getColumn().getField() === 'c2') {
+                syncCode(edit.cell.getRow());
+            }
+        });
+
+        history.reformatRows(edits);
+        history.record(edits);
+        markDirty();
+        ensureBottomBlank();
+    }
+
+    function applyPaste(matrix) {
+        var range = table.modules.selectRange && table.modules.selectRange.activeRange;
+        var start = range ? range.getBounds().start : null;
+        var cell = start ? start.getComponent() : state.lastCell;
+
+        if (!cell || !cell.getColumn().getField()) {
+            return;
+        }
+
+        var startRow = cell.getRow().getPosition();
+        var startCol = Number(cell.getColumn().getField().slice(1));
+        var missing = startRow + matrix.length - 1 - table.getRows().length;
+
+        if (missing > 0) {
+            var extra = [];
+
+            for (var i = 0; i < missing; i++) {
+                extra.push({});
+            }
+
+            table.addData(extra).then(function () {
+                writeMatrix(matrix, startRow, startCol);
+            });
+
+            return;
+        }
+
+        writeMatrix(matrix, startRow, startCol);
+    }
+
+    grid.addEventListener('copy', function (event) {
+        if (table.modules.edit && table.modules.edit.currentCell) {
+            return;
+        }
+
+        var range = table.modules.selectRange && table.modules.selectRange.activeRange;
+
+        if (!range || !event.clipboardData) {
+            return;
+        }
+
+        var text = range.getStructuredCells().map(function (cells) {
+            return cells.map(function (cell) {
+                var value = cell.getValue();
+
+                return value == null ? '' : String(value);
+            }).join('\t');
+        }).join('\n');
+
+        event.clipboardData.setData('text/plain', text);
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
+
+    grid.addEventListener('paste', function (event) {
+        var text = event.clipboardData ? event.clipboardData.getData('text/plain') : '';
+        var editing = table.modules.edit && table.modules.edit.currentCell;
+
+        if (!text) {
+            return;
+        }
+
+        if (editing && text.indexOf('\t') === -1 && text.indexOf('\n') === -1) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (editing) {
+            table.modules.edit.cancelEdit();
+        }
+
+        applyPaste(splitClipboard(text));
+    }, true);
+
+    return {
+        applyPaste: applyPaste,
+    };
+}
