@@ -1,6 +1,7 @@
 <x-layouts.app title="PR List BOM Part Fabrikasi" active="pr-list">
     <div id="pr-sheet" class="bom-pr pr-list" data-pr="part-fabrikasi"
         data-api="{{ $customer ? route('api.pr-list.customers.sheet', $customer) : '' }}"
+        data-pr-access="{{ auth()->user()?->canAccess('pr-list-fabrikasi-edit') ? 'edit' : 'view' }}"
         data-sheet="{{ json_encode($customer?->sheet) }}"
         data-pr-sheet="{{ json_encode($customer?->pr_sheet) }}">
         <div class="pg">
@@ -9,7 +10,7 @@
                     <x-master-komponen::icon name="arrow-left" />
                     Kembali ke PR List{{ $customer ? ' ' . $customer->nama : '' }}
                 </a>
-                <h1>BOM Part Fabrikasi</h1>
+                <h1>PR BOM Part Fabrikasi</h1>
                 <p class="ds">Asian Standard / ASTD 209 / KPLM</p>
                 <span class="status" id="pr-status">Tersimpan</span>
             </div>
