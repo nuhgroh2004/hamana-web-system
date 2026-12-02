@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\BomProjectCustomer;
+use App\Models\ProjectCustomer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -20,22 +20,22 @@ class BomProjectTest extends TestCase
     {
         $this->actingAs($this->admin());
 
-        $project = $this->postJson(route('api.bom.projects.store'), [
+        $project = $this->postJson(route('api.project.projects.store'), [
             'nama' => 'Panel Listrik',
             'deskripsi' => 'Daftar komponen panel.',
         ])->assertCreated()->json('data');
 
-        $this->get('/pc-logistic/bom')->assertOk()->assertSee('BOM Project');
+        $this->get('/pc-logistic/project')->assertOk()->assertSee('Project');
 
-        $type = $this->postJson(route('api.bom.types.store', ['project' => $project['id']]), [
+        $type = $this->postJson(route('api.project.types.store', ['project' => $project['id']]), [
             'nama' => 'Elektrikal',
         ])->assertCreated()->json('data');
 
-        $this->get(route('bom.types', ['project' => $project['id']]))
+        $this->get(route('project.types', ['project' => $project['id']]))
             ->assertOk()
             ->assertSee('Nama Type');
 
-        $customer = $this->postJson(route('api.bom.customers.store', [
+        $customer = $this->postJson(route('api.project.customers.store', [
             'project' => $project['id'],
             'type' => $type['id'],
         ]), [
@@ -43,19 +43,19 @@ class BomProjectTest extends TestCase
             'deskripsi' => 'Customer proyek.',
         ])->assertCreated()->json('data');
 
-        $this->get(route('bom.customers', ['project' => $project['id'], 'type' => $type['id']]))
+        $this->get(route('project.customers', ['project' => $project['id'], 'type' => $type['id']]))
             ->assertOk()
             ->assertSee('Nama Customer');
 
-        $this->get(route('bom.pr', [
+        $this->get(route('project.part-fabrikasi', [
             'project' => $project['id'],
             'type' => $type['id'],
             'customer' => $customer['id'],
         ]))->assertOk()
-            ->assertSee('BOM-PR PT Maju Bersama')
+            ->assertSee('BOM Part Fabrikasi PT Maju Bersama')
             ->assertSee('id="bom-pr-grid"', false);
 
-        $sheetRoute = route('api.bom.customers.sheet', [
+        $sheetRoute = route('api.project.customers.sheet', [
             'project' => $project['id'],
             'type' => $type['id'],
             'customer' => $customer['id'],
@@ -69,60 +69,60 @@ class BomProjectTest extends TestCase
             ],
         ])->assertOk();
 
-        $this->assertSame('No', BomProjectCustomer::find($customer['id'])->sheet['rows'][0][2]);
+        $this->assertSame('No', ProjectCustomer::find($customer['id'])->sheet['rows'][0][2]);
 
         $this->putJson($sheetRoute, ['sheet' => ['rows' => 'bukan array']])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('sheet.rows');
 
-        $this->getJson(route('api.bom.projects.index'))
+        $this->getJson(route('api.project.projects.index'))
             ->assertOk()
             ->assertJsonFragment(['nama' => 'Panel Listrik']);
-        $this->getJson(route('api.bom.types.index', ['project' => $project['id']]))
+        $this->getJson(route('api.project.types.index', ['project' => $project['id']]))
             ->assertOk()
             ->assertJsonFragment(['nama' => 'Elektrikal']);
-        $this->getJson(route('api.bom.customers.index', [
+        $this->getJson(route('api.project.customers.index', [
             'project' => $project['id'],
             'type' => $type['id'],
         ]))->assertOk()->assertJsonFragment(['nama' => 'PT Maju Bersama']);
 
-        $this->putJson(route('api.bom.projects.update', ['project' => $project['id']]), [
+        $this->putJson(route('api.project.projects.update', ['project' => $project['id']]), [
             'nama' => 'Panel Baru',
         ])->assertOk()->assertJsonPath('data.nama', 'Panel Baru');
 
-        $this->putJson(route('api.bom.types.update', [
+        $this->putJson(route('api.project.types.update', [
             'project' => $project['id'],
             'type' => $type['id'],
         ]), ['nama' => 'Mekanikal'])->assertOk()->assertJsonPath('data.nama', 'Mekanikal');
 
-        $this->putJson(route('api.bom.customers.update', [
+        $this->putJson(route('api.project.customers.update', [
             'project' => $project['id'],
             'type' => $type['id'],
             'customer' => $customer['id'],
         ]), ['nama' => 'PT Baru', 'deskripsi' => ''])->assertOk()->assertJsonPath('data.nama', 'PT Baru');
 
-        $this->deleteJson(route('api.bom.customers.destroy', [
+        $this->deleteJson(route('api.project.customers.destroy', [
             'project' => $project['id'],
             'type' => $type['id'],
             'customer' => $customer['id'],
         ]))->assertNoContent();
 
-        $this->deleteJson(route('api.bom.types.destroy', [
+        $this->deleteJson(route('api.project.types.destroy', [
             'project' => $project['id'],
             'type' => $type['id'],
         ]))->assertNoContent();
 
-        $this->deleteJson(route('api.bom.projects.destroy', ['project' => $project['id']]))
+        $this->deleteJson(route('api.project.projects.destroy', ['project' => $project['id']]))
             ->assertNoContent();
 
-        $this->assertDatabaseMissing('bom_projects', ['id' => $project['id']]);
+        $this->assertDatabaseMissing('projects', ['id' => $project['id']]);
     }
 
     public function test_project_name_is_required(): void
     {
         $this->actingAs($this->admin());
 
-        $this->postJson(route('api.bom.projects.store'), ['nama' => ''])
+        $this->postJson(route('api.project.projects.store'), ['nama' => ''])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('nama');
     }
@@ -131,9 +131,10 @@ class BomProjectTest extends TestCase
     {
         $user = User::factory()->create(['permissions' => ['dashboard']]);
 
-        $this->actingAs($user)->get('/pc-logistic/bom')->assertForbidden();
+        $this->actingAs($user)->get('/pc-logistic/project')->assertForbidden();
         $this->actingAs($user)
-            ->postJson(route('api.bom.projects.store'), ['nama' => 'Panel'])
+            ->postJson(route('api.project.projects.store'), ['nama' => 'Panel'])
             ->assertForbidden();
     }
 }
+
