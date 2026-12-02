@@ -113,6 +113,8 @@ function setupBomPr(root) {
     var knownItems = null;
     // Kode yang sudah dicek dan tidak ada di Sage, agar tidak ditanya berulang.
     var unknownItems = new Set();
+    // Nama part + Uom terakhir dari Sage per kode, untuk sinkron kolom D dan G.
+    var itemInfo = new Map();
     var missScope = (String(api).match(/customers\/(\d+)\/sheet/) || [])[1] || '';
     var missTimer = null;
 
@@ -209,6 +211,7 @@ function setupBomPr(root) {
 
         var codes = [];
         var lines = [];
+        var entries = [];
         var groups = new Map();
         var line = 0;
 
@@ -237,6 +240,12 @@ function setupBomPr(root) {
                 line++;
 
                 var key = rowKey(row);
+                var data = row.getData();
+
+                if (key !== '') {
+                    // Kode + Uom per baris supaya sheet PR ikut berubah.
+                    entries.push([line, key, String(data.c6 == null ? '' : data.c6).trim()]);
+                }
 
                 if (key !== '' && !knownItems.has(key)) {
                     if (codes.indexOf(key) === -1) {
@@ -248,7 +257,7 @@ function setupBomPr(root) {
             });
         });
 
-        publishMissing(missScope, codes, lines);
+        publishMissing(missScope, codes, lines, entries);
     }
 
     function scheduleMissing() {
@@ -316,6 +325,8 @@ function setupBomPr(root) {
 
                     var next = units[key] == null ? '' : String(units[key]);
 
+                    itemInfo.set(key, { name: name, unit: next });
+
                     if (String(row.getData().c6 == null ? '' : row.getData().c6) !== next) {
                         row.getCell('c6').setValue(next);
                         changed = true;
@@ -378,12 +389,26 @@ function setupBomPr(root) {
             .post(unitsApi, { items: items })
             .then(function (response) {
                 var units = (response.data && response.data.units) || {};
+                var names = (response.data && response.data.names) || {};
 
                 items.forEach(function (key) {
                     if (Object.prototype.hasOwnProperty.call(units, key)) {
                         knownItems.add(key);
+                        itemInfo.set(key, {
+                            name: names[key] == null ? '' : String(names[key]),
+                            unit: units[key] == null ? '' : String(units[key]),
+                        });
                     } else {
                         unknownItems.add(key);
+                    }
+                });
+
+                // Isi Nama Part + Uom untuk baris yang memakai kode yang baru dicek.
+                table.getRows().forEach(function (row) {
+                    var key = rowKey(row);
+
+                    if (key !== '' && items.indexOf(key) > -1 && itemInfo.has(key)) {
+                        applyInfo(row, itemInfo.get(key));
                     }
                 });
 
@@ -395,6 +420,51 @@ function setupBomPr(root) {
             .catch(function () {
                 // Gagal cek: kode tetap merah sampai dicoba lagi.
             });
+    }
+
+    // Tulis Nama Part (D) + Uom (G) dari Sage ke baris tanpa memicu undo/simpan ganda.
+    function applyInfo(row, info) {
+        var name = info.name == null ? '' : String(info.name);
+        var unit = info.unit == null ? '' : String(info.unit);
+        var data = row.getData();
+        var wasBulk = bulk;
+        var changed = false;
+
+        bulk = true;
+
+        // Nama part hanya ditimpa kalau Sage punya DESC-nya.
+        if (name !== '' && String(data.c3 == null ? '' : data.c3) !== name) {
+            row.getCell('c3').setValue(name);
+            changed = true;
+        }
+
+        if (String(data.c6 == null ? '' : data.c6) !== unit) {
+            row.getCell('c6').setValue(unit);
+            changed = true;
+        }
+
+        bulk = wasBulk;
+
+        if (changed) {
+            row.reformat();
+            markDirty();
+            scheduleMissing();
+        }
+    }
+
+    // Kolom C berubah: D dan G mengikuti kode Sage yang baru.
+    function syncCode(row) {
+        var key = rowKey(row);
+
+        if (key === '') {
+            return;
+        }
+
+        if (itemInfo.has(key)) {
+            applyInfo(row, itemInfo.get(key));
+        } else {
+            scheduleMissing();
+        }
     }
 
     function setStatus(text, state) {
@@ -506,6 +576,10 @@ function setupBomPr(root) {
             var row = table.getRowFromPosition(edit.row);
 
             if (row) {
+                if (edit.field === 'c2') {
+                    syncCode(row);
+                }
+
                 row.reformat();
             }
         });
@@ -635,6 +709,13 @@ function setupBomPr(root) {
 
         table.restoreRedraw();
         bulk = false;
+
+        // Kolom C yang ikut ter-paste juga menyegarkan Nama Part + Uom.
+        edits.forEach(function (edit) {
+            if (edit.cell.getColumn().getField() === 'c2') {
+                syncCode(edit.cell.getRow());
+            }
+        });
 
         reformatRows(edits);
         record(edits);
@@ -799,6 +880,10 @@ function setupBomPr(root) {
 
         record([{ cell: cell, from: cell.getOldValue(), to: cell.getValue() }]);
         cell.getRow().reformat();
+
+        if (cell.getColumn().getField() === 'c2') {
+            syncCode(cell.getRow());
+        }
     });
 
     table.on('dataChanged', function () {

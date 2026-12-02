@@ -5,9 +5,10 @@ let channel = null;
 let channelName = '';
 
 function normalise(value) {
-    // Payload { codes, lines }; array saja = format lama (hanya kode).
+    // Payload { codes, lines, rows }; array saja = format lama (hanya kode).
     var codes = Array.isArray(value) ? value : (value && value.codes) || [];
     var lines = Array.isArray(value) ? [] : (value && value.lines) || [];
+    var rows = Array.isArray(value) ? [] : (value && value.rows) || [];
 
     return {
         codes: new Set(
@@ -26,6 +27,18 @@ function normalise(value) {
                     return line > 0;
                 }),
         ),
+        // [nomor baris PR, kode Sage, Uom] untuk menyegarkan sheet PR.
+        rows: (Array.isArray(rows) ? rows : [])
+            .map(function (row) {
+                return [
+                    Number(row && row[0]),
+                    String((row && row[1]) == null ? '' : row[1]).trim(),
+                    String((row && row[2]) == null ? '' : row[2]).trim(),
+                ];
+            })
+            .filter(function (row) {
+                return row[0] > 0 && row[1] !== '';
+            }),
     };
 }
 
@@ -52,9 +65,13 @@ export function readMissing(scope) {
     }
 }
 
-export function publishMissing(scope, codes, lines) {
-    var data = normalise({ codes: codes, lines: lines });
-    var payload = { codes: Array.from(data.codes), lines: Array.from(data.lines) };
+export function publishMissing(scope, codes, lines, rows) {
+    var data = normalise({ codes: codes, lines: lines, rows: rows });
+    var payload = {
+        codes: Array.from(data.codes),
+        lines: Array.from(data.lines),
+        rows: data.rows,
+    };
 
     try {
         localStorage.setItem(PREFIX + ':' + scope, JSON.stringify(payload));

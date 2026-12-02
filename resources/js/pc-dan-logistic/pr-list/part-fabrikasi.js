@@ -395,6 +395,51 @@ function init() {
         return missing.lines.has(row.getPosition() - 1);
     }
 
+    // Samakan kode (E) dan Uom (G) Requisition_Lines dengan BOM terbaru.
+    function applyRows() {
+        if (!missing.rows.length) {
+            return;
+        }
+
+        var table = tables[1];
+
+        missing.rows.forEach(function (entry) {
+            var line = entry[0];
+            var code = entry[1];
+            var unit = entry[2];
+
+            if (table) {
+                var target = table.getRowFromPosition(line + 1);
+
+                if (!target) {
+                    return;
+                }
+
+                if (norm(target.getData().c4) !== norm(code)) {
+                    target.getCell('c4').setValue(code);
+                }
+
+                if (String(target.getData().c6 == null ? '' : target.getData().c6).trim() !== unit) {
+                    target.getCell('c6').setValue(unit);
+                }
+
+                return;
+            }
+
+            var row = sheets[1][line];
+
+            if (!row) {
+                return;
+            }
+
+            if (norm(row[4]) !== norm(code) || String(row[6] == null ? '' : row[6]).trim() !== unit) {
+                row = sheets[1][line] = row.slice();
+                row[4] = code;
+                row[6] = unit;
+            }
+        });
+    }
+
     // Nomor PR yang punya minimal satu baris dengan kode Sage tidak dikenal.
     function refreshBadPrs() {
         var rows = tables[1]
@@ -554,11 +599,13 @@ function init() {
         });
     });
 
+    applyRows();
     refreshBadPrs();
 
     // Kode merah dari BOM Part Fabrikasi ikut tampil di sini tanpa muat ulang.
     watchMissing(missScope, function (next) {
         missing = next;
+        applyRows();
         refreshMissing();
     });
 
