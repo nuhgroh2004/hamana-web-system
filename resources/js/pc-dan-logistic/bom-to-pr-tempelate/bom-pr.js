@@ -431,7 +431,7 @@ function setupBomPr(root) {
                 setStatus('Belum disimpan', 'dirty');
 
                 var body = error && error.response && error.response.data;
-                var message = body && body.message ? body.message : 'BOM-PR gagal disimpan.';
+                var message = body && body.message ? body.message : 'BOM Part Fabrikasi gagal disimpan.';
 
                 window.Alert.error(message);
                 throw error;
@@ -473,8 +473,8 @@ function setupBomPr(root) {
         }
 
         window.Alert.save({
-            title: 'Simpan BOM-PR?',
-            message: 'Perubahan BOM-PR belum disimpan. Simpan sebelum meninggalkan halaman?',
+            title: 'Simpan BOM Part Fabrikasi?',
+            message: 'Perubahan BOM Part Fabrikasi belum disimpan. Simpan sebelum meninggalkan halaman?',
             yes: 'Ya, simpan',
             no: 'Tidak, tinggalkan',
         }).then(function (ok) {
@@ -486,7 +486,7 @@ function setupBomPr(root) {
 
             save()
                 .then(function () {
-                    window.Alert.success('BOM-PR berhasil disimpan.').then(function () {
+                    window.Alert.success('BOM Part Fabrikasi berhasil disimpan.').then(function () {
                         window.location.href = href;
                     });
                 })
@@ -699,7 +699,7 @@ function setupBomPr(root) {
 
             save()
                 .then(function () {
-                    window.Alert.success('BOM-PR berhasil disimpan.');
+                    window.Alert.success('BOM Part Fabrikasi berhasil disimpan.');
                 })
                 .catch(function () {});
         });

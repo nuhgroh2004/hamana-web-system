@@ -1,24 +1,24 @@
 <?php
 
-namespace App\Http\Controllers\BomProject;
+namespace App\Http\Controllers\Project;
 
 use App\Http\Controllers\Controller;
-use App\Models\BomProject;
-use App\Services\BomProject\CreateBomProjectService;
-use App\Services\BomProject\DeleteBomProjectService;
-use App\Services\BomProject\GetBomProjectsService;
-use App\Services\BomProject\UpdateBomProjectService;
+use App\Models\Project;
+use App\Services\Project\CreateProjectService;
+use App\Services\Project\DeleteProjectService;
+use App\Services\Project\GetProjectsService;
+use App\Services\Project\UpdateProjectService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class BomProjectController extends Controller
+class ProjectController extends Controller
 {
-    public function index(GetBomProjectsService $getProjects): JsonResponse
+    public function index(GetProjectsService $getProjects): JsonResponse
     {
         return response()->json(['data' => $getProjects->handle()]);
     }
 
-    public function store(Request $request, CreateBomProjectService $createProject): JsonResponse
+    public function store(Request $request, CreateProjectService $createProject): JsonResponse
     {
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
@@ -32,8 +32,8 @@ class BomProjectController extends Controller
 
     public function update(
         Request $request,
-        BomProject $project,
-        UpdateBomProjectService $updateProject,
+        Project $project,
+        UpdateProjectService $updateProject,
     ): JsonResponse {
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
@@ -45,14 +45,14 @@ class BomProjectController extends Controller
         ]);
     }
 
-    public function destroy(BomProject $project, DeleteBomProjectService $deleteProject): JsonResponse
+    public function destroy(Project $project, DeleteProjectService $deleteProject): JsonResponse
     {
         $deleteProject->handle($project);
 
         return response()->json(null, 204);
     }
 
-    private function payload(BomProject $project): array
+    private function payload(Project $project): array
     {
         return [
             'id' => $project->id,

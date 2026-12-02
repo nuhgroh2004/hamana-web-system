@@ -1,23 +1,23 @@
 <?php
 
-namespace App\Services\BomProject;
+namespace App\Services\Project;
 
-use App\Models\BomProjectCustomer;
-use App\Models\BomProjectType;
+use App\Models\ProjectCustomer;
+use App\Models\ProjectType;
 
-class GetBomProjectCustomersService
+class GetProjectCustomersService
 {
     /**
      * Return every customer of the given type.
      */
-    public function handle(BomProjectType $type): array
+    public function handle(ProjectType $type): array
     {
         // Jangan ikut memuat kolom sheet yang bisa besar.
         return $type->customers()
-            ->select('id', 'bom_project_type_id', 'nama', 'deskripsi', 'created_at', 'updated_at')
+            ->select('id', 'project_type_id', 'nama', 'deskripsi', 'created_at', 'updated_at')
             ->orderBy('nama')
             ->get()
-            ->map(fn (BomProjectCustomer $customer) => [
+            ->map(fn (ProjectCustomer $customer) => [
                 'id' => $customer->id,
                 'nama' => $customer->nama,
                 'deskripsi' => $customer->deskripsi,

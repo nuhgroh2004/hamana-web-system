@@ -1,21 +1,21 @@
 <?php
 
-namespace App\Services\BomProject;
+namespace App\Services\Project;
 
-use App\Models\BomProject;
-use App\Models\BomProjectType;
+use App\Models\Project;
+use App\Models\ProjectType;
 
-class GetBomProjectTypesService
+class GetProjectTypesService
 {
     /**
      * Return every type of the given project.
      */
-    public function handle(BomProject $project): array
+    public function handle(Project $project): array
     {
         return $project->types()
             ->orderBy('nama')
             ->get()
-            ->map(fn (BomProjectType $type) => [
+            ->map(fn (ProjectType $type) => [
                 'id' => $type->id,
                 'nama' => $type->nama,
             ])

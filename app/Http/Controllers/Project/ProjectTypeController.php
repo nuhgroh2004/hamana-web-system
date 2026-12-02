@@ -1,28 +1,28 @@
 <?php
 
-namespace App\Http\Controllers\BomProject;
+namespace App\Http\Controllers\Project;
 
 use App\Http\Controllers\Controller;
-use App\Models\BomProject;
-use App\Models\BomProjectType;
-use App\Services\BomProject\CreateBomProjectTypeService;
-use App\Services\BomProject\DeleteBomProjectTypeService;
-use App\Services\BomProject\GetBomProjectTypesService;
-use App\Services\BomProject\UpdateBomProjectTypeService;
+use App\Models\Project;
+use App\Models\ProjectType;
+use App\Services\Project\CreateProjectTypeService;
+use App\Services\Project\DeleteProjectTypeService;
+use App\Services\Project\GetProjectTypesService;
+use App\Services\Project\UpdateProjectTypeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class BomProjectTypeController extends Controller
+class ProjectTypeController extends Controller
 {
-    public function index(BomProject $project, GetBomProjectTypesService $getTypes): JsonResponse
+    public function index(Project $project, GetProjectTypesService $getTypes): JsonResponse
     {
         return response()->json(['data' => $getTypes->handle($project)]);
     }
 
     public function store(
-        BomProject $project,
+        Project $project,
         Request $request,
-        CreateBomProjectTypeService $createType,
+        CreateProjectTypeService $createType,
     ): JsonResponse {
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
@@ -34,10 +34,10 @@ class BomProjectTypeController extends Controller
     }
 
     public function update(
-        BomProject $project,
-        BomProjectType $type,
+        Project $project,
+        ProjectType $type,
         Request $request,
-        UpdateBomProjectTypeService $updateType,
+        UpdateProjectTypeService $updateType,
     ): JsonResponse {
         $this->ensureTypeBelongsToProject($project, $type);
 
@@ -51,9 +51,9 @@ class BomProjectTypeController extends Controller
     }
 
     public function destroy(
-        BomProject $project,
-        BomProjectType $type,
-        DeleteBomProjectTypeService $deleteType,
+        Project $project,
+        ProjectType $type,
+        DeleteProjectTypeService $deleteType,
     ): JsonResponse {
         $this->ensureTypeBelongsToProject($project, $type);
 
@@ -62,12 +62,12 @@ class BomProjectTypeController extends Controller
         return response()->json(null, 204);
     }
 
-    private function ensureTypeBelongsToProject(BomProject $project, BomProjectType $type): void
+    private function ensureTypeBelongsToProject(Project $project, ProjectType $type): void
     {
-        abort_unless((int) $type->bom_project_id === (int) $project->id, 404);
+        abort_unless((int) $type->project_id === (int) $project->id, 404);
     }
 
-    private function payload(BomProjectType $type): array
+    private function payload(ProjectType $type): array
     {
         return [
             'id' => $type->id,

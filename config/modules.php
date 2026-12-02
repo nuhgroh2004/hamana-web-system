@@ -86,7 +86,7 @@ return [
             'label' => 'PC & Logistic System',
             'separator' => true,
             'items' => [
-                ['label' => 'BOM', 'label_after' => 'Template PR', 'icon' => 'brief', 'slug' => 'bom-project', 'route' => 'bom.index'],
+                ['label' => 'Project', 'icon' => 'brief', 'slug' => 'project', 'route' => 'project.index'],
                 ['label' => 'PR List', 'icon' => 'req', 'slug' => 'pr-list', 'route' => 'pr-list.index'],
             ],
         ],

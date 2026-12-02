@@ -1,10 +1,10 @@
-<x-layouts.app title="BOM Project" active="bom-project">
+<x-layouts.app title="Project" active="project">
     <div id="bom-project" class="bom" data-kind="project" data-noun="project" data-cols="4"
-        data-api="{{ route('api.bom.projects.index') }}"
-        data-row-url="{{ route('bom.types', ['project' => '__id__']) }}">
+        data-api="{{ route('api.project.projects.index') }}"
+        data-row-url="{{ route('project.types', ['project' => '__id__']) }}">
         <div class="pg">
             <div class="top">
-                <h1>BOM Project</h1>
+                <h1>Project</h1>
                 <button type="button" class="btn go add" id="add" title="Tambah project" aria-label="Tambah project">
                     <x-master-komponen::icon name="plus-lg" />
                 </button>

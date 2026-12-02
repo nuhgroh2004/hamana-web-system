@@ -1,19 +1,19 @@
 <?php
 
-namespace App\Services\BomProject;
+namespace App\Services\Project;
 
-use App\Models\BomProject;
+use App\Models\Project;
 
-class CreateBomProjectService
+class CreateProjectService
 {
     /**
      * Create a BOM project.
      */
-    public function handle(array $data): BomProject
+    public function handle(array $data): Project
     {
         $deskripsi = trim((string) ($data['deskripsi'] ?? ''));
 
-        return BomProject::query()->create([
+        return Project::query()->create([
             'nama' => trim((string) $data['nama']),
             'deskripsi' => $deskripsi === '' ? null : $deskripsi,
         ]);

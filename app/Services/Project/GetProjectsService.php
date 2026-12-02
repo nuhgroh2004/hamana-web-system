@@ -1,20 +1,20 @@
 <?php
 
-namespace App\Services\BomProject;
+namespace App\Services\Project;
 
-use App\Models\BomProject;
+use App\Models\Project;
 
-class GetBomProjectsService
+class GetProjectsService
 {
     /**
      * Return every BOM project ordered by name.
      */
     public function handle(): array
     {
-        return BomProject::query()
+        return Project::query()
             ->orderBy('nama')
             ->get()
-            ->map(fn (BomProject $project) => [
+            ->map(fn (Project $project) => [
                 'id' => $project->id,
                 'nama' => $project->nama,
                 'deskripsi' => $project->deskripsi,

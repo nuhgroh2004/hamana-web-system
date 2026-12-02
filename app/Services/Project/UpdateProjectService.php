@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Services\BomProject;
+namespace App\Services\Project;
 
-use App\Models\BomProject;
+use App\Models\Project;
 
-class UpdateBomProjectService
+class UpdateProjectService
 {
     /**
      * Update a BOM project.
      */
-    public function handle(BomProject $project, array $data): BomProject
+    public function handle(Project $project, array $data): Project
     {
         $deskripsi = trim((string) ($data['deskripsi'] ?? ''));
 

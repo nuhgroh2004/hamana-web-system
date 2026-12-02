@@ -1,14 +1,14 @@
-<x-layouts.app title="BOM-PR {{ $customer->nama }}" active="bom-project">
+<x-layouts.app title="BOM Part Fabrikasi {{ $customer->nama }}" active="project">
     <div id="bom-pr" class="bom-pr"
-        data-api="{{ route('api.bom.customers.sheet', ['project' => $project, 'type' => $type, 'customer' => $customer]) }}"
+        data-api="{{ route('api.project.customers.sheet', ['project' => $project, 'type' => $type, 'customer' => $customer]) }}"
         data-sheet="{{ json_encode($customer->sheet) }}">
         <div class="pg">
             <div class="top">
-                <a class="back" href="{{ route('bom.customers', ['project' => $project, 'type' => $type]) }}">
+                <a class="back" href="{{ route('project.customer', ['project' => $project, 'type' => $type, 'customer' => $customer]) }}">
                     <x-master-komponen::icon name="arrow-left" />
-                    Kembali ke Customer
+                    Kembali ke BOM {{ $customer->nama }}
                 </a>
-                <h1>BOM-PR {{ $customer->nama }}</h1>
+                <h1>BOM Part Fabrikasi {{ $customer->nama }}</h1>
                 <div class="tools">
                     <button type="button" class="tool" id="bom-pr-save" title="Simpan" aria-label="Simpan">
                         <x-master-komponen::icon name="save" />

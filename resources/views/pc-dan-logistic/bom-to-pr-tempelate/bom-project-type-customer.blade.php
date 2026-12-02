@@ -1,16 +1,16 @@
-<x-layouts.app title="BOM Project / Type / Customer" active="bom-project">
-    <a class="back" href="{{ route('bom.types', ['project' => $project]) }}">
+<x-layouts.app title="Project / Type / Customer" active="project">
+    <a class="back" href="{{ route('project.types', ['project' => $project]) }}">
         <x-master-komponen::icon name="arrow-left" />
         Kembali ke Type
     </a>
 
     <div id="bom-project-type-customer" class="bom" data-kind="customer" data-noun="customer" data-cols="6"
-        data-api="{{ route('api.bom.customers.index', ['project' => $project, 'type' => $type]) }}"
-        data-row-url="{{ route('bom.pr', ['project' => $project, 'type' => $type, 'customer' => '__id__']) }}">
+        data-api="{{ route('api.project.customers.index', ['project' => $project, 'type' => $type]) }}"
+        data-row-url="{{ route('project.customer', ['project' => $project, 'type' => $type, 'customer' => '__id__']) }}">
         <div class="pg">
             <div class="top">
                 <div class="tt">
-                    <h1>BOM Project / Type / Customer</h1>
+                    <h1>Project / Type / Customer</h1>
                     <p class="ds">{{ $project->nama }} / {{ $type->nama }}</p>
                 </div>
                 <button type="button" class="btn go add" id="add" title="Tambah customer" aria-label="Tambah customer">

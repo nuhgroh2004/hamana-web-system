@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Services\BomProject;
+namespace App\Services\Project;
 
-use App\Models\BomProjectCustomer;
-use App\Models\BomProjectType;
+use App\Models\ProjectCustomer;
+use App\Models\ProjectType;
 
-class CreateBomProjectCustomerService
+class CreateProjectCustomerService
 {
     /**
      * Create a customer under the given type.
      */
-    public function handle(BomProjectType $type, array $data): BomProjectCustomer
+    public function handle(ProjectType $type, array $data): ProjectCustomer
     {
         $deskripsi = trim((string) ($data['deskripsi'] ?? ''));
 

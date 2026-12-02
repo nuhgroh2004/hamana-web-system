@@ -1,24 +1,24 @@
 <?php
 
-namespace App\Http\Controllers\BomProject;
+namespace App\Http\Controllers\Project;
 
 use App\Http\Controllers\Controller;
-use App\Models\BomProject;
-use App\Models\BomProjectCustomer;
-use App\Models\BomProjectType;
-use App\Services\BomProject\CreateBomProjectCustomerService;
-use App\Services\BomProject\DeleteBomProjectCustomerService;
-use App\Services\BomProject\GetBomProjectCustomersService;
-use App\Services\BomProject\UpdateBomProjectCustomerService;
+use App\Models\Project;
+use App\Models\ProjectCustomer;
+use App\Models\ProjectType;
+use App\Services\Project\CreateProjectCustomerService;
+use App\Services\Project\DeleteProjectCustomerService;
+use App\Services\Project\GetProjectCustomersService;
+use App\Services\Project\UpdateProjectCustomerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class BomProjectCustomerController extends Controller
+class ProjectCustomerController extends Controller
 {
     public function index(
-        BomProject $project,
-        BomProjectType $type,
-        GetBomProjectCustomersService $getCustomers,
+        Project $project,
+        ProjectType $type,
+        GetProjectCustomersService $getCustomers,
     ): JsonResponse {
         $this->ensureTypeBelongsToProject($project, $type);
 
@@ -26,10 +26,10 @@ class BomProjectCustomerController extends Controller
     }
 
     public function store(
-        BomProject $project,
-        BomProjectType $type,
+        Project $project,
+        ProjectType $type,
         Request $request,
-        CreateBomProjectCustomerService $createCustomer,
+        CreateProjectCustomerService $createCustomer,
     ): JsonResponse {
         $this->ensureTypeBelongsToProject($project, $type);
 
@@ -44,11 +44,11 @@ class BomProjectCustomerController extends Controller
     }
 
     public function update(
-        BomProject $project,
-        BomProjectType $type,
-        BomProjectCustomer $customer,
+        Project $project,
+        ProjectType $type,
+        ProjectCustomer $customer,
         Request $request,
-        UpdateBomProjectCustomerService $updateCustomer,
+        UpdateProjectCustomerService $updateCustomer,
     ): JsonResponse {
         $this->ensureCustomerBelongsToType($project, $type, $customer);
 
@@ -63,10 +63,10 @@ class BomProjectCustomerController extends Controller
     }
 
     public function destroy(
-        BomProject $project,
-        BomProjectType $type,
-        BomProjectCustomer $customer,
-        DeleteBomProjectCustomerService $deleteCustomer,
+        Project $project,
+        ProjectType $type,
+        ProjectCustomer $customer,
+        DeleteProjectCustomerService $deleteCustomer,
     ): JsonResponse {
         $this->ensureCustomerBelongsToType($project, $type, $customer);
 
@@ -76,9 +76,9 @@ class BomProjectCustomerController extends Controller
     }
 
     public function saveSheet(
-        BomProject $project,
-        BomProjectType $type,
-        BomProjectCustomer $customer,
+        Project $project,
+        ProjectType $type,
+        ProjectCustomer $customer,
         Request $request,
     ): JsonResponse {
         $this->ensureCustomerBelongsToType($project, $type, $customer);
@@ -100,22 +100,22 @@ class BomProjectCustomerController extends Controller
         return response()->json(['saved_at' => now()->toIso8601String()]);
     }
 
-    private function ensureTypeBelongsToProject(BomProject $project, BomProjectType $type): void
+    private function ensureTypeBelongsToProject(Project $project, ProjectType $type): void
     {
-        abort_unless((int) $type->bom_project_id === (int) $project->id, 404);
+        abort_unless((int) $type->project_id === (int) $project->id, 404);
     }
 
     private function ensureCustomerBelongsToType(
-        BomProject $project,
-        BomProjectType $type,
-        BomProjectCustomer $customer,
+        Project $project,
+        ProjectType $type,
+        ProjectCustomer $customer,
     ): void {
         $this->ensureTypeBelongsToProject($project, $type);
 
-        abort_unless((int) $customer->bom_project_type_id === (int) $type->id, 404);
+        abort_unless((int) $customer->project_type_id === (int) $type->id, 404);
     }
 
-    private function payload(BomProjectCustomer $customer): array
+    private function payload(ProjectCustomer $customer): array
     {
         return [
             'id' => $customer->id,

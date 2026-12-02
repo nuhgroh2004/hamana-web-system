@@ -1,16 +1,16 @@
-<x-layouts.app title="BOM Project / Type" active="bom-project">
-    <a class="back" href="{{ route('bom.index') }}">
+<x-layouts.app title="Project / Type" active="project">
+    <a class="back" href="{{ route('project.index') }}">
         <x-master-komponen::icon name="arrow-left" />
-        Kembali ke BOM Project
+        Kembali ke Project
     </a>
 
     <div id="bom-project-type" class="bom" data-kind="type" data-noun="type" data-cols="3"
-        data-api="{{ route('api.bom.types.index', ['project' => $project]) }}"
-        data-row-url="{{ route('bom.customers', ['project' => $project, 'type' => '__id__']) }}">
+        data-api="{{ route('api.project.types.index', ['project' => $project]) }}"
+        data-row-url="{{ route('project.customers', ['project' => $project, 'type' => '__id__']) }}">
         <div class="pg">
             <div class="top">
                 <div class="tt">
-                    <h1>BOM Project / Type</h1>
+                    <h1>Project / Type</h1>
                     <p class="ds">{{ $project->nama }}</p>
                 </div>
                 <button type="button" class="btn go add" id="add" title="Tambah type" aria-label="Tambah type">

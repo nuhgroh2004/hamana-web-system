@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class BomProject extends Model
+class Project extends Model
 {
     /**
      * @var list<string>
@@ -17,6 +17,6 @@ class BomProject extends Model
 
     public function types(): HasMany
     {
-        return $this->hasMany(BomProjectType::class);
+        return $this->hasMany(ProjectType::class);
     }
 }
