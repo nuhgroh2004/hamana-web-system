@@ -104,7 +104,7 @@ function setupBomPr(root) {
                 el.classList.toggle(
                     'bom-miss',
                     (miss && (field === 'c2' || field === 'c3' || field === 'c6')) ||
-                        (badDrawing && (field === 'c2' || field === 'c4')),
+                        (badDrawing && (field === 'c2' || field === 'c3' || field === 'c4')),
                 );
             });
         },
