@@ -91,37 +91,91 @@ function readJson(value) {
     }
 }
 
-// Nomor PR per vendor BOM: vendor di kolom I (indeks 8), data mulai baris 3.
-// Nama vendor dianggap sama bila hanya beda huruf besar/kecil.
-function requisitionRows(root) {
+// Kelompokkan baris BOM per vendor (kolom I, indeks 8), mulai baris 3.
+// Urutan kelompok = kemunculan pertama; huruf besar/kecil tidak dibedakan.
+function bomGroups(root) {
     var sheet = readJson(root.dataset.sheet);
     var rows = (sheet && sheet.rows) || [];
-    var seen = {};
-    var out = [];
+    var groups = [];
+    var index = {};
 
     for (var i = 2; i < rows.length; i++) {
-        var vendor = String((rows[i] && rows[i][8]) || '').trim();
+        var row = rows[i] || [];
+        var vendor = String(row[8] || '').trim();
         var key = vendor.toLowerCase();
 
-        if (vendor === '' || seen[key]) {
+        if (vendor === '') {
             continue;
         }
 
-        seen[key] = true;
-        out.push([out.length + 1, '', '*** NEW ***', '', '', '', 'Logistik', 'TG03']);
+        if (index[key] === undefined) {
+            index[key] = groups.length;
+            groups.push({ rows: [] });
+        }
+
+        groups[index[key]].rows.push(row);
     }
+
+    return groups;
+}
+
+// Sheet Requisitions: satu nomor PR per kelompok vendor.
+function requisitionRows(root) {
+    return bomGroups(root).map(function (_, i) {
+        return [i + 1, '', '*** NEW ***', '', '', '', 'Logistik', 'TG03'];
+    });
+}
+
+// Sheet Requisition_Lines: satu baris per part BOM; B/C/D = nomor urut dalam PR.
+function lineRows(root) {
+    var out = [];
+
+    bomGroups(root).forEach(function (group, i) {
+        group.rows.forEach(function (row, n) {
+            var seq = n + 1;
+
+            out.push([
+                i + 1,
+                seq,
+                seq,
+                seq,
+                row[2] || '', // Kode Sage
+                'TG03',
+                '',
+                row[5] || '', // Qty/ Unit
+                '',
+            ]);
+        });
+    });
+
+    return out;
+}
+
+// Sheet Requisition_Header_Opt__Fields: satu baris per part seperti Requisition_Lines,
+// kolom A = nomor PR; B/C diisi user.
+function headerOptionRows(root) {
+    var out = [];
+
+    bomGroups(root).forEach(function (group, i) {
+        group.rows.forEach(function () {
+            out.push([i + 1, '', '']);
+        });
+    });
 
     return out;
 }
 
 function sheetRows(root, index) {
     var saved = readJson(root.dataset.prSheet);
+    var generated =
+        index === 0 ? requisitionRows(root) : index === 1 ? lineRows(root) : headerOptionRows(root);
 
-    if (saved && Array.isArray(saved[index])) {
+    // Sheet tersimpan yang hanya berisi header berasal dari versi lama; generate ulang.
+    if (saved && Array.isArray(saved[index]) && saved[index].length > 1) {
         return saved[index];
     }
 
-    return [HEADERS[index]].concat(index === 0 ? requisitionRows(root) : []);
+    return [HEADERS[index]].concat(generated);
 }
 
 function trimRows(rows) {
