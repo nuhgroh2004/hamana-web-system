@@ -6,6 +6,7 @@ export function bindClipboard(options) {
     var state = options.state;
     var history = options.history;
     var syncCode = options.syncCode;
+    var syncDrawing = options.syncDrawing;
     var markDirty = options.markDirty;
     var ensureBottomBlank = options.ensureBottomBlank;
 
@@ -56,8 +57,12 @@ export function bindClipboard(options) {
         state.bulk = false;
 
         edits.forEach(function (edit) {
-            if (edit.cell.getColumn().getField() === 'c2') {
+            var field = edit.cell.getColumn().getField();
+
+            if (field === 'c2') {
                 syncCode(edit.cell.getRow());
+            } else if (field === 'c3') {
+                syncDrawing(edit.cell.getRow());
             }
         });
 

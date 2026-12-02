@@ -27,6 +27,93 @@ export function createItemSync(options) {
         return knownItems !== null && key !== '' && !knownItems.has(key);
     }
 
+    // Kode drawing = teks dalam kurung terakhir pada Nama Part (D).
+    function drawingCode(name) {
+        var found = String(name == null ? '' : name).match(/\(([^()]+)\)/g);
+
+        return found ? found[found.length - 1].slice(1, -1).trim() : '';
+    }
+
+    function drawingRaw(row) {
+        return drawingCode(row.getData().c3);
+    }
+
+    // Nama Part baru dari Sage: Kode Drawing (E) ikut teks dalam kurungnya.
+    function syncDrawingTo(row, name) {
+        var raw = drawingCode(name);
+
+        if (raw === '' || itemKey(row.getData().c4) === itemKey(raw)) {
+            return false;
+        }
+
+        row.getCell('c4').setValue(raw);
+
+        return true;
+    }
+
+    // Kode Drawing (E) berbeda dari yang tertulis di Nama Part (D).
+    function isDrawingBad(row) {
+        var expected = drawingRaw(row);
+
+        return expected !== '' && itemKey(row.getData().c4) !== itemKey(expected);
+    }
+
+    // Isi Kode Drawing yang masih kosong dari Nama Part; yang sudah terisi
+    // dibiarkan supaya ketidakcocokan lama tetap terlihat merah.
+    function fillDrawings() {
+        var wasBulk = state.bulk;
+        var changed = false;
+
+        state.bulk = true;
+
+        table.getRows().forEach(function (row) {
+            var raw = drawingRaw(row);
+
+            if (raw === '' || String(row.getData().c4 == null ? '' : row.getData().c4).trim() !== '') {
+                return;
+            }
+
+            row.getCell('c4').setValue(raw);
+            changed = true;
+        });
+
+        state.bulk = wasBulk;
+
+        if (changed) {
+            table.getRows().forEach(function (row) {
+                row.reformat();
+            });
+            markDirty();
+            scheduleMissing();
+        }
+    }
+
+    // Nama Part berubah: Kode Drawing mengikuti teks dalam kurung.
+    function syncDrawing(row) {
+        var raw = drawingRaw(row);
+        var wasBulk = state.bulk;
+        var changed = false;
+
+        if (raw === '') {
+            return;
+        }
+
+        state.bulk = true;
+
+        if (String(row.getData().c4 == null ? '' : row.getData().c4) !== raw) {
+            row.getCell('c4').setValue(raw);
+            changed = true;
+        }
+
+        state.bulk = wasBulk;
+
+        if (changed) {
+            row.reformat();
+            markDirty();
+            scheduleMissing();
+        }
+    }
+
     function publishMissingItems() {
         if (knownItems === null) {
             return;
@@ -35,6 +122,7 @@ export function createItemSync(options) {
         var codes = [];
         var lines = [];
         var entries = [];
+        var drawing = [];
         var groups = new Map();
         var line = 0;
 
@@ -76,10 +164,14 @@ export function createItemSync(options) {
 
                     lines.push(line);
                 }
+
+                if (isDrawingBad(row)) {
+                    drawing.push(line);
+                }
             });
         });
 
-        publishMissing(missScope, codes, lines, entries);
+        publishMissing(missScope, codes, lines, entries, drawing);
     }
 
     function checkNewItems() {
@@ -193,6 +285,7 @@ export function createItemSync(options) {
 
                     if (name !== '' && String(row.getData().c3 == null ? '' : row.getData().c3) !== name) {
                         row.getCell('c3').setValue(name);
+                        syncDrawingTo(row, name);
                         changed = true;
                     }
 
@@ -244,6 +337,7 @@ export function createItemSync(options) {
 
         if (name !== '' && String(data.c3 == null ? '' : data.c3) !== name) {
             row.getCell('c3').setValue(name);
+            syncDrawingTo(row, name);
             changed = true;
         }
 
@@ -276,10 +370,13 @@ export function createItemSync(options) {
     }
 
     return {
+        fillDrawings: fillDrawings,
         fillUnits: fillUnits,
+        isDrawingBad: isDrawingBad,
         isMissing: isMissing,
         rowKey: rowKey,
         scheduleMissing: scheduleMissing,
         syncCode: syncCode,
+        syncDrawing: syncDrawing,
     };
 }

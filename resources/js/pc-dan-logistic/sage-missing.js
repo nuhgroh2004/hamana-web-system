@@ -5,10 +5,11 @@ let channel = null;
 let channelName = '';
 
 function normalise(value) {
-    // Payload { codes, lines, rows }; array saja = format lama (hanya kode).
+    // Payload { codes, lines, rows, drawing }; array saja = format lama (hanya kode).
     var codes = Array.isArray(value) ? value : (value && value.codes) || [];
     var lines = Array.isArray(value) ? [] : (value && value.lines) || [];
     var rows = Array.isArray(value) ? [] : (value && value.rows) || [];
+    var drawing = Array.isArray(value) ? [] : (value && value.drawing) || [];
 
     return {
         codes: new Set(
@@ -39,6 +40,14 @@ function normalise(value) {
             .filter(function (row) {
                 return row[0] > 0 && row[1] !== '';
             }),
+        // Nomor baris yang Kode Drawing-nya tidak cocok dengan Nama Part.
+        drawing: new Set(
+            (Array.isArray(drawing) ? drawing : [])
+                .map(Number)
+                .filter(function (line) {
+                    return line > 0;
+                }),
+        ),
     };
 }
 
@@ -65,12 +74,13 @@ export function readMissing(scope) {
     }
 }
 
-export function publishMissing(scope, codes, lines, rows) {
-    var data = normalise({ codes: codes, lines: lines, rows: rows });
+export function publishMissing(scope, codes, lines, rows, drawing) {
+    var data = normalise({ codes: codes, lines: lines, rows: rows, drawing: drawing });
     var payload = {
         codes: Array.from(data.codes),
         lines: Array.from(data.lines),
         rows: data.rows,
+        drawing: Array.from(data.drawing),
     };
 
     try {

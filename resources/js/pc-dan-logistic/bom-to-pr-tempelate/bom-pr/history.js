@@ -5,6 +5,7 @@ export function createHistory(options) {
     var redoBtn = options.redoBtn;
     var markDirty = options.markDirty;
     var syncCode = options.syncCode;
+    var syncDrawing = options.syncDrawing;
     var ensureBottomBlank = options.ensureBottomBlank;
     var undoStack = [];
     var redoStack = [];
@@ -77,6 +78,8 @@ export function createHistory(options) {
             if (row) {
                 if (edit.field === 'c2') {
                     syncCode(row);
+                } else if (edit.field === 'c3') {
+                    syncDrawing(row);
                 }
 
                 row.reformat();

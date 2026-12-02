@@ -390,9 +390,12 @@ function init() {
         return key !== '' && missing.codes.has(key);
     }
 
-    // Baris BOM merah juga menandai baris PR yang sama (urutan per vendor).
+    // Baris BOM merah juga menandai baris PR yang sama (urutan per vendor):
+    // kode Sage tidak dikenal atau Kode Drawing tidak cocok dengan Nama Part.
     function isMissingLine(row) {
-        return missing.lines.has(row.getPosition() - 1);
+        var line = row.getPosition() - 1;
+
+        return missing.lines.has(line) || missing.drawing.has(line);
     }
 
     // Samakan kode (E) dan Uom (G) Requisition_Lines dengan BOM terbaru.
@@ -440,14 +443,17 @@ function init() {
         });
     }
 
-    // Nomor PR yang punya minimal satu baris dengan kode Sage tidak dikenal.
+    // Nomor PR yang punya minimal satu baris merah.
     function refreshBadPrs() {
         var rows = tables[1]
             ? tables[1].getRows().map(function (row) {
                   return { data: row.getData(), missing: isMissing(row.getData().c4) || isMissingLine(row) };
               })
             : sheets[1].map(function (row, i) {
-                  return { data: { c0: row[0], c4: row[4] }, missing: isMissing(row[4]) || missing.lines.has(i) };
+                  return {
+                      data: { c0: row[0], c4: row[4] },
+                      missing: isMissing(row[4]) || missing.lines.has(i) || missing.drawing.has(i),
+                  };
               });
 
         badPrs = new Set();

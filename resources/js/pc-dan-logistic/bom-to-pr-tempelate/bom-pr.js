@@ -90,6 +90,8 @@ function setupBomPr(root) {
             var data = row.getData();
             var isHead = data._row === 2;
             var miss = itemSync !== null && itemSync.isMissing(row);
+            // Kode Drawing beda dari teks dalam kurung di Nama Part.
+            var badDrawing = itemSync !== null && itemSync.isDrawingBad(row);
 
             row.getCells().forEach(function (cell) {
                 var field = cell.getField();
@@ -99,7 +101,11 @@ function setupBomPr(root) {
                     el.classList.toggle('bom-pr-head', isHead);
                 }
 
-                el.classList.toggle('bom-miss', miss && (field === 'c2' || field === 'c3' || field === 'c6'));
+                el.classList.toggle(
+                    'bom-miss',
+                    (miss && (field === 'c2' || field === 'c3' || field === 'c6')) ||
+                        (badDrawing && (field === 'c2' || field === 'c4')),
+                );
             });
         },
     });
@@ -149,6 +155,7 @@ function setupBomPr(root) {
         redoBtn: redoBtn,
         markDirty: persistence.markDirty,
         syncCode: itemSync.syncCode,
+        syncDrawing: itemSync.syncDrawing,
         ensureBottomBlank: ensureBottomBlank,
     });
 
@@ -158,6 +165,7 @@ function setupBomPr(root) {
         state: state,
         history: history,
         syncCode: itemSync.syncCode,
+        syncDrawing: itemSync.syncDrawing,
         markDirty: persistence.markDirty,
         ensureBottomBlank: ensureBottomBlank,
     });
@@ -189,6 +197,8 @@ function setupBomPr(root) {
 
         if (cell.getColumn().getField() === 'c2') {
             itemSync.syncCode(cell.getRow());
+        } else if (cell.getColumn().getField() === 'c3') {
+            itemSync.syncDrawing(cell.getRow());
         }
     });
 
@@ -250,6 +260,7 @@ function setupBomPr(root) {
 
         state.ready = true;
         persistence.setStatus('Tersimpan', '');
+        itemSync.fillDrawings();
         itemSync.fillUnits();
     });
 }
