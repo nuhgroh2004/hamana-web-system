@@ -389,12 +389,23 @@ function setupBomPr(root) {
         }
     }
 
+    // Simpan posisi baris + kolom, bukan komponen sel: Tabulator menghapus
+    // sel saat redraw/scroll sehingga komponen lama tidak bisa dipakai lagi.
     function record(edits) {
-        if (!edits.length) {
+        var plain = edits.map(function (edit) {
+            return {
+                row: edit.cell.getRow().getPosition(),
+                field: edit.cell.getColumn().getField(),
+                from: edit.from,
+                to: edit.to,
+            };
+        });
+
+        if (!plain.length) {
             return;
         }
 
-        undoStack.push(edits);
+        undoStack.push(plain);
         redoStack.length = 0;
 
         if (undoStack.length > 200) {
@@ -421,13 +432,25 @@ function setupBomPr(root) {
         table.blockRedraw();
 
         edits.forEach(function (edit) {
-            edit.cell.setValue(edit[key]);
+            var row = table.getRowFromPosition(edit.row);
+            var cell = row && edit.field ? row.getCell(edit.field) : null;
+
+            if (cell) {
+                cell.setValue(edit[key]);
+            }
         });
 
         table.restoreRedraw();
         bulk = false;
 
-        reformatRows(edits);
+        edits.forEach(function (edit) {
+            var row = table.getRowFromPosition(edit.row);
+
+            if (row) {
+                row.reformat();
+            }
+        });
+
         markDirty();
         ensureBottomBlank();
         syncButtons();
