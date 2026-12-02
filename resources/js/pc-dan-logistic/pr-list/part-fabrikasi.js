@@ -1,4 +1,5 @@
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
+import { readMissing, watchMissing } from '../sage-missing';
 
 const ROWS = 100;
 const WIDTHS = {
@@ -89,6 +90,12 @@ function readJson(value) {
     } catch (e) {
         return null;
     }
+}
+
+function norm(value) {
+    return String(value == null ? '' : value)
+        .trim()
+        .toUpperCase();
 }
 
 // Kelompokkan baris BOM per vendor (kolom I, indeks 8), mulai baris 3.
@@ -269,7 +276,7 @@ function tableRows(table, width) {
     );
 }
 
-function build(panel, index, rows, onChange) {
+function build(panel, index, rows, onChange, isMiss) {
     var head = HEADERS[index];
 
     var table = new Tabulator(panel, {
@@ -300,6 +307,10 @@ function build(panel, index, rows, onChange) {
         rowFormatter: function (row) {
             var isHead = row.getPosition() === 1;
             var yellow = YELLOW[index] || [];
+            var miss = !isHead && isMiss(row);
+            // Requisition_Lines: kolom E (kode) dan G (Uom) seperti BOM.
+            // Sheet per PR: seluruh baris karena satu baris mewakili satu PR.
+            var missFields = index === 1 ? ['c4', 'c6'] : null;
 
             row.getCells().forEach(function (cell) {
                 var field = cell.getColumn().getField();
@@ -313,6 +324,7 @@ function build(panel, index, rows, onChange) {
 
                 el.classList.toggle('bom-pr-head', isHead);
                 el.classList.toggle('pr-yellow', isHead && yellow.indexOf(Number(field.slice(1))) > -1);
+                el.classList.toggle('bom-miss', miss && (!missFields || missFields.indexOf(field) > -1));
             });
         },
     });
@@ -344,6 +356,9 @@ function init() {
     var revision = 0;
     var pending = null;
     var timer = null;
+    var missScope = (String(api).match(/customers\/(\d+)\/sheet/) || [])[1] || '';
+    var missing = readMissing(missScope);
+    var badPrs = new Set();
 
     function setStatus(text, state) {
         if (!status) {
@@ -367,6 +382,48 @@ function init() {
                 return tables[index] ? tableRows(tables[index], HEADERS[index].length) : trimRows(sheets[index]);
             }),
         };
+    }
+
+    function isMissing(value) {
+        var key = norm(value);
+
+        return key !== '' && missing.codes.has(key);
+    }
+
+    // Baris BOM merah juga menandai baris PR yang sama (urutan per vendor).
+    function isMissingLine(row) {
+        return missing.lines.has(row.getPosition() - 1);
+    }
+
+    // Nomor PR yang punya minimal satu baris dengan kode Sage tidak dikenal.
+    function refreshBadPrs() {
+        var rows = tables[1]
+            ? tables[1].getRows().map(function (row) {
+                  return { data: row.getData(), missing: isMissing(row.getData().c4) || isMissingLine(row) };
+              })
+            : sheets[1].map(function (row, i) {
+                  return { data: { c0: row[0], c4: row[4] }, missing: isMissing(row[4]) || missing.lines.has(i) };
+              });
+
+        badPrs = new Set();
+
+        rows.forEach(function (row) {
+            if (row.missing) {
+                badPrs.add(norm(row.data.c0));
+            }
+        });
+    }
+
+    function refreshMissing() {
+        refreshBadPrs();
+
+        tables.forEach(function (table) {
+            if (table) {
+                table.getRows().forEach(function (row) {
+                    row.reformat();
+                });
+            }
+        });
     }
 
     function save() {
@@ -475,7 +532,19 @@ function init() {
         if (tables[index]) {
             tables[index].redraw(true);
         } else {
-            tables[index] = build(panels[index], index, sheets[index], markDirty);
+            tables[index] = build(panels[index], index, sheets[index], markDirty, function (row) {
+                return index === 1
+                    ? isMissing(row.getData().c4) || isMissingLine(row)
+                    : badPrs.has(norm(row.getData().c0));
+            });
+
+            if (index === 1) {
+                tables[1].on('cellEdited', function (cell) {
+                    if (cell.getColumn().getField() === 'c4') {
+                        refreshMissing();
+                    }
+                });
+            }
         }
     }
 
@@ -483,6 +552,14 @@ function init() {
         tab.addEventListener('click', function () {
             show(Number(tab.dataset.sheet));
         });
+    });
+
+    refreshBadPrs();
+
+    // Kode merah dari BOM Part Fabrikasi ikut tampil di sini tanpa muat ulang.
+    watchMissing(missScope, function (next) {
+        missing = next;
+        refreshMissing();
     });
 
     show(0);

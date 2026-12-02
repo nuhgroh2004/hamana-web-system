@@ -1,4 +1,5 @@
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
+import { publishMissing } from '../sage-missing';
 
 const COLS = 14;
 const MIN_ROWS = 500;
@@ -110,6 +111,8 @@ function setupBomPr(root) {
     var saveTimer = null;
     // null = Sage belum dibaca / gagal; Set = item yang ditemukan di Sage.
     var knownItems = null;
+    var missScope = (String(api).match(/customers\/(\d+)\/sheet/) || [])[1] || '';
+    var missTimer = null;
 
     if (!grid || !api) {
         return;
@@ -195,6 +198,63 @@ function setupBomPr(root) {
         return data._row != null && data._row <= 2 ? '' : itemKey(data.c2);
     }
 
+    // Bagikan kode yang tidak ada di Sage supaya PR List ikut merah tanpa muat ulang.
+    // Nomor baris memakai urutan per vendor, sama dengan urutan sheet PR.
+    function publishMissingItems() {
+        if (knownItems === null) {
+            return;
+        }
+
+        var codes = [];
+        var lines = [];
+        var groups = new Map();
+        var line = 0;
+
+        table.getRows().forEach(function (row) {
+            var data = row.getData();
+
+            if (data._row == null || data._row <= 2) {
+                return;
+            }
+
+            var vendor = String(data.c8 == null ? '' : data.c8).trim().toLowerCase();
+
+            if (vendor === '') {
+                return;
+            }
+
+            if (!groups.has(vendor)) {
+                groups.set(vendor, []);
+            }
+
+            groups.get(vendor).push(row);
+        });
+
+        groups.forEach(function (rows) {
+            rows.forEach(function (row) {
+                line++;
+
+                var key = rowKey(row);
+
+                if (key !== '' && !knownItems.has(key)) {
+                    if (codes.indexOf(key) === -1) {
+                        codes.push(key);
+                    }
+
+                    lines.push(line);
+                }
+            });
+        });
+
+        publishMissing(missScope, codes, lines);
+    }
+
+    function scheduleMissing() {
+        clearTimeout(missTimer);
+
+        missTimer = setTimeout(publishMissingItems, 300);
+    }
+
     // Item kolom C mulai baris 3 -> STOCKUNIT Sage 300 di kolom G.
     function fillUnits() {
         if (!unitsApi) {
@@ -261,6 +321,7 @@ function setupBomPr(root) {
                 bulk = false;
 
                 knownItems = known;
+                publishMissingItems();
                 table.getRows().forEach(function (row) {
                     row.reformat();
                 });
@@ -666,6 +727,8 @@ function setupBomPr(root) {
         markDirty();
         ensureBottomBlank();
     });
+
+    table.on('dataChanged', scheduleMissing);
 
     table.on('columnResized', function (column) {
         var field = column.getField();
