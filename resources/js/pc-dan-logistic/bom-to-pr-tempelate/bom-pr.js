@@ -219,6 +219,7 @@ function setupBomPr(root) {
         ensureBottomBlank: ensureBottomBlank,
         canEdit: access !== 'view',
         canWrite: canWrite,
+        syncCode: itemSync.syncCode,
     });
 
     if (undoBtn) {

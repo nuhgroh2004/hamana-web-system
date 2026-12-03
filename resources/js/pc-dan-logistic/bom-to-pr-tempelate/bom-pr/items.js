@@ -366,10 +366,41 @@ export function createItemSync(options) {
         }
     }
 
+    // Kode Sage (C) kosong: Nama Part (D) dan Uom (G) ikut kosong karena
+    // keduanya diambil dari item Sage.
+    function clearLinked(row) {
+        var data = row.getData();
+
+        if (!canSync || (data._row != null && data._row <= 2)) {
+            return;
+        }
+
+        var wasBulk = state.bulk;
+        var changed = false;
+
+        state.bulk = true;
+
+        ['c3', 'c6'].forEach(function (field) {
+            if (String(data[field] == null ? '' : data[field]).trim() !== '') {
+                row.getCell(field).setValue('');
+                changed = true;
+            }
+        });
+
+        state.bulk = wasBulk;
+
+        if (changed) {
+            row.reformat();
+            markDirty();
+            scheduleMissing();
+        }
+    }
+
     function syncCode(row) {
         var key = rowKey(row);
 
         if (key === '') {
+            clearLinked(row);
             return;
         }
 

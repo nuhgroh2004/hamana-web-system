@@ -7,6 +7,7 @@ export function bindKeyboard(options) {
     var ensureBottomBlank = options.ensureBottomBlank;
     var canEdit = options.canEdit;
     var canWrite = options.canWrite;
+    var syncCode = options.syncCode;
 
     grid.addEventListener('click', function (event) {
         if (event.shiftKey || event.ctrlKey || event.metaKey) {
@@ -65,6 +66,18 @@ export function bindKeyboard(options) {
             if (edits.length) {
                 history.reformatRows(edits);
                 history.record(edits);
+
+                // Kode Sage dikosongkan lewat Delete: D dan G ikut kosong.
+                edits.forEach(function (edit) {
+                    if (
+                        syncCode &&
+                        edit.cell.getColumn().getField() === 'c2' &&
+                        String(edit.to == null ? '' : edit.to).trim() === ''
+                    ) {
+                        syncCode(edit.cell.getRow());
+                    }
+                });
+
                 markDirty();
                 ensureBottomBlank();
             }
