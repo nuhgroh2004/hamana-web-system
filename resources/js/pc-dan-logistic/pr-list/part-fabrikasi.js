@@ -1,5 +1,6 @@
 import { readMissing, watchMissing } from '../sage-missing';
 import { HEADERS, norm, sheetRows, tableRows, trimRows } from './part-fabrikasi/data';
+import { createExport } from './part-fabrikasi/export';
 import { createPersistence } from './part-fabrikasi/persistence';
 import { build } from './part-fabrikasi/table';
 import { createUnitMultiplier } from './part-fabrikasi/units';
@@ -67,6 +68,11 @@ function init() {
             return tables[1];
         },
         onChange: persistence.markDirty,
+    });
+
+    createExport({
+        root: root,
+        payload: payload,
     });
 
     function isMissing(value) {

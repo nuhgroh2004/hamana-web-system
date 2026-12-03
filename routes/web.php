@@ -226,6 +226,10 @@ Route::middleware('auth')->group(function () {
             ->middleware('module.access:pr-list')
             ->name('pr-list.customers.sheet');
 
+        Route::post('pr-list/customers/{customer}/sheet/export', [PrListPageController::class, 'exportSheet'])
+            ->middleware('module.access:pr-list')
+            ->name('pr-list.customers.sheet.export');
+
         Route::post('sage/stock-units', [ProjectPageController::class, 'stockUnits'])
             ->middleware('module.access:project')
             ->name('sage.stock-units');

@@ -58,6 +58,7 @@
         'trash-can' => 'trash-can.svg',
         'save' => 'save.svg',
         'x-lg' => 'x-lg.svg',
+        'download' => 'download.svg',
         'undo' => 'undo.svg',
         'redo' => 'redo.svg',
     ];

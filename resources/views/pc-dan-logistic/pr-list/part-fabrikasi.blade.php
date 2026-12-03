@@ -1,6 +1,7 @@
 <x-layouts.app title="PR List BOM Part Fabrikasi" active="pr-list">
     <div id="pr-sheet" class="bom-pr pr-list" data-pr="part-fabrikasi"
         data-api="{{ $customer ? route('api.pr-list.customers.sheet', $customer) : '' }}"
+        data-export="{{ $customer ? route('api.pr-list.customers.sheet.export', $customer) : '' }}"
         data-pr-access="{{ auth()->user()?->canAccess('pr-list-fabrikasi-edit') ? 'edit' : 'view' }}"
         data-sheet="{{ json_encode($customer?->sheet) }}"
         data-pr-sheet="{{ json_encode($customer?->pr_sheet) }}">
@@ -11,11 +12,17 @@
                     Kembali ke PR List{{ $customer ? ' ' . $customer->nama : '' }}
                 </a>
                 <h1>PR BOM Part Fabrikasi</h1>
-                <p class="ds">Asian Standard / ASTD 209 / KPLM</p>
+                <p class="ds">
+                    {{ $customer ? $customer->type->project->nama.' / '.$customer->type->nama.' / '.$customer->nama : '' }}
+                </p>
                 <label class="unit" for="pr-unit">Unit
                     <input type="number" id="pr-unit" min="1" step="1" inputmode="numeric" value="1">
                 </label>
                 <span class="status" id="pr-status">Tersimpan</span>
+                <button type="button" class="export" id="pr-export">
+                    <x-master-komponen::icon name="download" />
+                    Export
+                </button>
             </div>
 
             <div id="sheet-0" class="bom-pr-grid pr-sheet" role="tabpanel" aria-labelledby="tab-0"></div>

@@ -79,3 +79,26 @@
 .pr-list[data-pr='part-fabrikasi'] .top .unit input:disabled {
     opacity: 0.45;
 }
+
+/* Tombol ekspor di samping status penyimpanan. */
+.pr-list[data-pr='part-fabrikasi'] .top .export {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--green);
+    border-radius: 6px;
+    background: var(--green);
+    color: #fff;
+    font-size: 13px;
+}
+
+.pr-list[data-pr='part-fabrikasi'] .top .export:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.pr-list[data-pr='part-fabrikasi'] .top .export:disabled {
+    opacity: 0.45;
+    cursor: default;
+}

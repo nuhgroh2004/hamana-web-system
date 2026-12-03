@@ -118,6 +118,39 @@ class PcLogisticEditAccessTest extends TestCase
             ->assertOk();
     }
 
+    public function test_pr_viewer_can_export_the_three_sheets_as_xlsx(): void
+    {
+        $customer = $this->customer();
+        $customer->pr_sheet = [
+            [['RQNHSEQ', 'DATE'], ['1', '2026-01-01']],
+            [['RQNHSEQ', 'RQNLREV'], ['1', 'A']],
+            [['RQNHSEQ', 'OPTFIELD', 'VALUE'], ['1', 'Proyek', 'Asian STD']],
+        ];
+        $customer->save();
+
+        $response = $this->actingAs($this->user(['pr-list']))
+            ->post(route('api.pr-list.customers.sheet.export', $customer), [
+                'pr_sheet' => $customer->pr_sheet,
+            ]);
+
+        $response->assertOk();
+        $this->assertStringContainsString('spreadsheetml', $response->headers->get('content-type'));
+
+        $path = $response->baseResponse->getFile()->getPathname();
+        $zip = new \ZipArchive;
+
+        $this->assertTrue($zip->open($path) === true);
+
+        $workbook = $zip->getFromName('xl/workbook.xml');
+
+        foreach (['Requisitions', 'Requisition_Lines', 'Requisition_Header_Opt__Fields'] as $name) {
+            $this->assertStringContainsString('name="'.$name.'"', $workbook);
+        }
+
+        $zip->close();
+        @unlink($path);
+    }
+
     public function test_group_switch_grants_pages_but_not_edit_rights(): void
     {
         $user = $this->user([]);

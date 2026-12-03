@@ -4,9 +4,12 @@ namespace App\Http\Controllers\PrList;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProjectCustomer;
+use App\Services\PrList\ExportPrSheetService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PrListPageController extends Controller
 {
@@ -58,17 +61,38 @@ class PrListPageController extends Controller
             'Anda hanya dapat melihat PR List.',
         );
 
-        $data = $request->validate([
+        $customer->pr_sheet = $this->sheetPayload($request)['pr_sheet'];
+        $customer->save();
+
+        return response()->json(['saved_at' => now()->toIso8601String()]);
+    }
+
+    /**
+     * Ekspor isi sheet yang sedang tampil ke XLSX tiga sheet.
+     */
+    public function exportSheet(
+        ProjectCustomer $customer,
+        Request $request,
+        ExportPrSheetService $export,
+    ): BinaryFileResponse {
+        $path = $export->handle($this->sheetPayload($request)['pr_sheet']);
+
+        return response()
+            ->download($path, 'PR-BOM-Part-Fabrikasi-'.(Str::slug($customer->nama) ?: $customer->id).'.xlsx')
+            ->deleteFileAfterSend();
+    }
+
+    /**
+     * @return array{pr_sheet: array<int, array<int, array<int, string|null>>>}
+     */
+    private function sheetPayload(Request $request): array
+    {
+        return $request->validate([
             'pr_sheet' => ['required', 'array', 'max:3'],
             'pr_sheet.*' => ['array', 'max:5000'],
             'pr_sheet.*.*' => ['array', 'max:30'],
             'pr_sheet.*.*.*' => ['nullable', 'string', 'max:2000'],
         ]);
-
-        $customer->pr_sheet = $data['pr_sheet'];
-        $customer->save();
-
-        return response()->json(['saved_at' => now()->toIso8601String()]);
     }
 
     /**
