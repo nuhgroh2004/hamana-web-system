@@ -234,7 +234,13 @@ export function trimRows(rows) {
         end--;
     }
 
-    return rows.slice(0, end);
+    // Sheet baru berisi angka bawaan (mis. nomor urut); simpan selalu sebagai teks
+    // agar lolos validasi server walau tab-nya belum pernah dibuka.
+    return rows.slice(0, end).map(function (row) {
+        return row.map(function (value) {
+            return value == null ? '' : String(value);
+        });
+    });
 }
 
 export function tableRows(table, width) {
