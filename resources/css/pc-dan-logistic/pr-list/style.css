@@ -49,3 +49,10 @@
     overflow-wrap: anywhere;
     text-overflow: clip;
 }
+
+/* Baris 1 (judul kolom dari Sage) tetap di atas saat sheet di-scroll. */
+.pr-list[data-pr='part-fabrikasi'] .tabulator .tabulator-tableholder .tabulator-row:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+}

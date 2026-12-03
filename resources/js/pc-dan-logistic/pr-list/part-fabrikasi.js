@@ -32,11 +32,25 @@ const HEADERS = [
 
 // Kolom (indeks 0 = A) baris 1 yang diberi warna kuning per sheet.
 const YELLOW = [[0, 2], [0], [0, 1]];
+// Pilihan kolom B/C sheet Requisition_Header_Opt__Fields.
+const PROJECT_OPTIONS = [
+    '112 - Project',
+    'Asian STD',
+    'Double Carrier',
+    'General',
+    'H-Model Carrier',
+    'Non Stock',
+    'Parking Lift',
+    'T-Model Carrier',
+    'T-Model Floor',
+];
 const initialized = new WeakSet();
 
-function columns(head, canEdit) {
+function columns(head, canEdit, index) {
     return head.map(function (title, i) {
         var wrap = title === 'COMMENT';
+        // Sheet Header Opt Fields: B dan C diisi dari daftar pilihan yang sama.
+        var project = index === 2 && (i === 1 || i === 2);
 
         return {
             title: String.fromCharCode(65 + i),
@@ -46,8 +60,12 @@ function columns(head, canEdit) {
             resizable: 'header',
             headerSort: false,
             headerHozAlign: 'center',
-            editor: canEdit ? 'input' : false,
-            editorParams: { selectContents: true },
+            editor: canEdit ? (project ? 'list' : 'input') : false,
+            editorParams: project ? { values: PROJECT_OPTIONS } : { selectContents: true },
+            // Baris 1 adalah header sheet dan selalu terkunci.
+            editable: function (cell) {
+                return canEdit && cell.getRow().getPosition() > 1;
+            },
             cssClass: wrap ? 'pr-wrap' : undefined,
             variableHeight: wrap || undefined,
         };
@@ -281,7 +299,7 @@ function build(panel, index, rows, onChange, isMiss, canEdit) {
 
     var table = new Tabulator(panel, {
         data: data(rows, head.length),
-        columns: columns(head, canEdit),
+        columns: columns(head, canEdit, index),
         rowHeader: {
             formatter: 'rownum',
             headerSort: false,
@@ -293,13 +311,17 @@ function build(panel, index, rows, onChange, isMiss, canEdit) {
         layout: 'fitData',
         height: '100%',
         minHeight: 320,
+        // Baris 1 (judul kolom dari Sage) tetap terlihat saat sheet di-scroll,
+        // lihat aturan position: sticky di style.css. Render basic supaya baris
+        // pertama tidak dibuang virtual DOM saat di-scroll.
+        // shortcut: semua baris dirender sekaligus; tinjau lagi kalau jumlah baris jauh lebih besar.
+        renderVertical: 'basic',
         resizableRows: true,
         resizableRowGuide: true,
         selectableRange: true,
         selectableRangeColumns: true,
         selectableRangeRows: true,
-        // Delete bawaan Tabulator tidak mengecek izin per sel; hanya untuk edit.
-        selectableRangeClearCells: canEdit,
+        selectableRangeClearCells: false,
         clipboard: true,
         clipboardCopyStyled: false,
         clipboardPasteParser: 'range',
@@ -332,6 +354,63 @@ function build(panel, index, rows, onChange, isMiss, canEdit) {
             });
         },
     });
+
+    // Delete/Backspace bawaan Tabulator tidak mengecek sel yang terkunci;
+    // kosongkan sendiri dan lewati baris 1.
+    panel.addEventListener(
+        'keydown',
+        function (event) {
+            if (!canEdit || (event.key !== 'Delete' && event.key !== 'Backspace')) {
+                return;
+            }
+
+            if (table.modules.edit && table.modules.edit.currentCell) {
+                return;
+            }
+
+            var range = table.modules.selectRange && table.modules.selectRange.activeRange;
+
+            if (!range) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+            table.blockRedraw();
+
+            range.getCells().forEach(function (cell) {
+                if (cell.row.getPosition() < 2) {
+                    return;
+                }
+
+                var field = cell.column.getField();
+
+                if (field && cell.getValue() !== '') {
+                    cell.setValue('');
+                }
+            });
+
+            table.restoreRedraw();
+        },
+        true,
+    );
+
+    // Kolom B dan C sheet Header Opt Fields selalu berisi nilai yang sama.
+    if (index === 2) {
+        table.on('cellEdited', function (cell) {
+            var field = cell.getColumn().getField();
+
+            if (cell.getRow().getPosition() < 2 || (field !== 'c1' && field !== 'c2')) {
+                return;
+            }
+
+            var other = cell.getRow().getCell(field === 'c1' ? 'c2' : 'c1');
+
+            if (other && other.getValue() !== cell.getValue()) {
+                other.setValue(cell.getValue());
+            }
+        });
+    }
 
     table.on('dataChanged', onChange);
 
