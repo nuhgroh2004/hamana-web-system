@@ -12,6 +12,9 @@
                 </a>
                 <h1>PR BOM Part Fabrikasi</h1>
                 <p class="ds">Asian Standard / ASTD 209 / KPLM</p>
+                <label class="unit" for="pr-unit">Unit
+                    <input type="number" id="pr-unit" min="1" step="1" inputmode="numeric" value="1">
+                </label>
                 <span class="status" id="pr-status">Tersimpan</span>
             </div>
 

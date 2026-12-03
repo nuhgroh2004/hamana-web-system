@@ -56,3 +56,26 @@
     top: 0;
     z-index: 12;
 }
+
+/* Input jumlah unit di samping judul tipe BOM. */
+.pr-list[data-pr='part-fabrikasi'] .top .unit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--mute);
+    font-size: 13px;
+}
+
+.pr-list[data-pr='part-fabrikasi'] .top .unit input {
+    width: 64px;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg2);
+    color: var(--fg);
+}
+
+.pr-list[data-pr='part-fabrikasi'] .top .unit input:disabled {
+    opacity: 0.45;
+}
