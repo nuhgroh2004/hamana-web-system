@@ -4,7 +4,8 @@ import { data, HEADERS, PROJECT_OPTIONS, WIDTHS, YELLOW } from './data';
 function columns(head, canEdit, index) {
     return head.map(function (title, i) {
         var wrap = title === 'COMMENT';
-        var project = index === 2 && (i === 1 || i === 2);
+        var fixed = index === 2 && i === 1;
+        var project = index === 2 && i === 2;
 
         return {
             title: String.fromCharCode(65 + i),
@@ -14,7 +15,7 @@ function columns(head, canEdit, index) {
             resizable: 'header',
             headerSort: false,
             headerHozAlign: 'center',
-            editor: canEdit ? (project ? 'list' : 'input') : false,
+            editor: canEdit && !fixed ? (project ? 'list' : 'input') : false,
             editorParams: project ? { values: PROJECT_OPTIONS } : { selectContents: true },
             editable: function (cell) {
                 return canEdit && cell.getRow().getPosition() > 1;
@@ -117,22 +118,6 @@ export function build(panel, index, rows, onChange, isMiss, canEdit) {
         },
         true,
     );
-
-    if (index === 2) {
-        table.on('cellEdited', function (cell) {
-            var field = cell.getColumn().getField();
-
-            if (cell.getRow().getPosition() < 2 || (field !== 'c1' && field !== 'c2')) {
-                return;
-            }
-
-            var other = cell.getRow().getCell(field === 'c1' ? 'c2' : 'c1');
-
-            if (other && other.getValue() !== cell.getValue()) {
-                other.setValue(cell.getValue());
-            }
-        });
-    }
 
     table.on('dataChanged', onChange);
 

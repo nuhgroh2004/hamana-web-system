@@ -197,6 +197,18 @@ function fillHeaderPr(root, rows) {
     }
 }
 
+// Kolom B sheet Requisition_Header_Opt__Fields selalu "PRMONITOR".
+function fillMonitor(rows) {
+    for (var i = 1; i < rows.length; i++) {
+        if (!rows[i] || rows[i][1] === 'PRMONITOR') {
+            continue;
+        }
+
+        rows[i] = rows[i].slice();
+        rows[i][1] = 'PRMONITOR';
+    }
+}
+
 export function sheetRows(root, index) {
     var saved = readJson(root.dataset.prSheet);
     var pick = saved && Array.isArray(saved[index]) && saved[index].length > 1 ? saved[index] : null;
@@ -222,6 +234,7 @@ export function sheetRows(root, index) {
         fillLineDefaults(root, rows);
     } else if (index === 2) {
         fillHeaderPr(root, rows);
+        fillMonitor(rows);
     }
 
     return rows;
