@@ -9,6 +9,7 @@ use App\Models\ProjectType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Livewire\Livewire;
+use OpenSpout\Reader\XLSX\Reader;
 use Tests\TestCase;
 
 class PcLogisticEditAccessTest extends TestCase
@@ -118,7 +119,7 @@ class PcLogisticEditAccessTest extends TestCase
             ->assertOk();
     }
 
-    public function test_pr_viewer_can_export_the_three_sheets_as_xlsx(): void
+    public function test_pr_viewer_can_export_the_sheets_as_xlsx(): void
     {
         $customer = $this->customer();
         $customer->pr_sheet = [
@@ -143,12 +144,49 @@ class PcLogisticEditAccessTest extends TestCase
 
         $workbook = $zip->getFromName('xl/workbook.xml');
 
-        foreach (['Requisitions', 'Requisition_Lines', 'Requisition_Header_Opt__Fields'] as $name) {
+        $names = [
+            'Requisitions',
+            'Requisition_Lines',
+            'Requisition_Comments',
+            'Requisition_Header_Opt__Fields',
+            'Requisition_Detail_Opt__Fields',
+            'Requisition_Vendors',
+        ];
+
+        foreach ($names as $name) {
             $this->assertStringContainsString('name="'.$name.'"', $workbook);
         }
 
         $zip->close();
+
+        // Sheet tanpa data tetap berisi judul kolom template.
+        $reader = new Reader;
+        $reader->open($path);
+        $sheets = [];
+
+        foreach ($reader->getSheetIterator() as $sheet) {
+            $rows = [];
+
+            foreach ($sheet->getRowIterator() as $row) {
+                $rows[] = $row->toArray();
+            }
+
+            $sheets[$sheet->getName()] = $rows;
+        }
+
+        $reader->close();
         @unlink($path);
+
+        $this->assertSame(
+            ['RQNHSEQ', 'DATE', 'RQNNUMBER', 'EXPARRIVAL', 'DESCRIPTIO', 'COMMENT', 'REQUESTBY', 'STCODE'],
+            $sheets['Requisitions'][0],
+        );
+        $this->assertSame(['RQNHSEQ', 'VDCODE', 'CURRENCY', 'RATE', 'SPREAD', 'RATETYPE', 'RATEMATCH', 'RATEDATE', 'RATEOPER'], $sheets['Requisition_Vendors'][0]);
+        $this->assertCount(1, $sheets['Requisition_Vendors']);
+        $this->assertSame(['RQNHSEQ', 'DATE'], array_slice($sheets['Requisitions'][0], 0, 2));
+        $this->assertSame('1', (string) $sheets['Requisitions'][1][0]);
+        $this->assertSame('1', (string) $sheets['Requisition_Lines'][1][0]);
+        $this->assertSame('Asian STD', $sheets['Requisition_Header_Opt__Fields'][1][2]);
     }
 
     public function test_group_switch_grants_pages_but_not_edit_rights(): void

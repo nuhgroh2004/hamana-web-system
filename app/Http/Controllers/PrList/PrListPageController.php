@@ -68,7 +68,7 @@ class PrListPageController extends Controller
     }
 
     /**
-     * Ekspor isi sheet yang sedang tampil ke XLSX tiga sheet.
+     * Ekspor isi sheet yang sedang tampil ke XLSX sesuai template impor PR.
      */
     public function exportSheet(
         ProjectCustomer $customer,
