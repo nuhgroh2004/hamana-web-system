@@ -298,7 +298,8 @@ function build(panel, index, rows, onChange, isMiss, canEdit) {
         selectableRange: true,
         selectableRangeColumns: true,
         selectableRangeRows: true,
-        selectableRangeClearCells: true,
+        // Delete bawaan Tabulator tidak mengecek izin per sel; hanya untuk edit.
+        selectableRangeClearCells: canEdit,
         clipboard: true,
         clipboardCopyStyled: false,
         clipboardPasteParser: 'range',
@@ -482,7 +483,7 @@ function init() {
     }
 
     function save() {
-        if (!api || pending) {
+        if (!api || pending || !canEdit) {
             return pending;
         }
 
@@ -538,7 +539,7 @@ function init() {
     }
 
     function markDirty() {
-        if (!ready) {
+        if (!ready || !canEdit) {
             return;
         }
 
@@ -549,6 +550,10 @@ function init() {
     }
 
     function flush() {
+        if (!canEdit) {
+            return;
+        }
+
         try {
             var meta = document.querySelector('meta[name="csrf-token"]');
 
@@ -647,6 +652,13 @@ function init() {
 
     ready = true;
     setStatus('Tersimpan', '');
+
+    if (!canEdit) {
+        window.Alert.error(
+            'Anda hanya dapat melihat PR List. Hubungi admin jika perlu izin edit.',
+            'Mode lihat',
+        );
+    }
 }
 
 if (document.readyState === 'loading') {

@@ -8,6 +8,8 @@ export function createPersistence(options) {
     var state = options.state;
     var status = options.status;
     var saveBtn = options.saveBtn;
+    // Tanpa hak edit: jangan pernah menandai berubah atau mengirim simpan.
+    var canSave = options.canSave !== false;
     var pendingSave = null;
     var saveTimer = null;
 
@@ -41,7 +43,7 @@ export function createPersistence(options) {
     }
 
     function markDirty() {
-        if (!state.ready) {
+        if (!state.ready || !canSave) {
             return;
         }
 
@@ -84,7 +86,7 @@ export function createPersistence(options) {
     }
 
     function save() {
-        if (pendingSave) {
+        if (pendingSave || !canSave) {
             return pendingSave;
         }
 
@@ -120,6 +122,10 @@ export function createPersistence(options) {
     }
 
     function flush() {
+        if (!canSave) {
+            return;
+        }
+
         try {
             var meta = document.querySelector('meta[name="csrf-token"]');
 

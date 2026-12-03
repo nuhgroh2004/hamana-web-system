@@ -37,11 +37,15 @@ export function bindKeyboard(options) {
             }
 
             var edits = [];
+            // activeRange adalah objek Range internal: getCells() = sel mentah.
+            var cells = range.getCells().map(function (cell) {
+                return cell.getComponent ? cell.getComponent() : cell;
+            });
 
             state.bulk = true;
             table.blockRedraw();
 
-            range.getCells().forEach(function (cell) {
+            cells.forEach(function (cell) {
                 var from = cell.getValue();
                 var field = cell.getColumn().getField();
 

@@ -63,6 +63,14 @@ function setupBomPr(root) {
         saveBtn.disabled = true;
     }
 
+    if (access === 'view') {
+        [undoBtn, redoBtn].forEach(function (btn) {
+            if (btn) {
+                btn.disabled = true;
+            }
+        });
+    }
+
     var columns = LETTERS.map(function (letter, i) {
         var field = 'c' + i;
 
@@ -71,7 +79,7 @@ function setupBomPr(root) {
             field: field,
             width: Number(widths[field]) || WIDTHS[i],
             minWidth: 40,
-            resizable: 'header',
+            resizable: access === 'view' ? false : 'header',
             headerSort: false,
             headerHozAlign: 'center',
             editor: canWrite(field) ? 'input' : false,
@@ -94,12 +102,15 @@ function setupBomPr(root) {
         height: '100%',
         minHeight: 320,
         frozenRows: 2,
-        resizableRows: true,
+        resizableRows: access !== 'view',
         resizableRowGuide: true,
         selectableRange: true,
         selectableRangeColumns: true,
         selectableRangeRows: true,
-        selectableRangeClearCells: true,
+        // Delete bawaan Tabulator tidak mengecek izin per kolom; hanya edit
+        // penuh yang boleh memakainya. Engineering menghapus lewat keyboard.js
+        // yang dibatasi ke kolom E.
+        selectableRangeClearCells: access === 'full',
         clipboard: true,
         clipboardCopyStyled: false,
         clipboardPasteParser: 'range',
@@ -141,6 +152,7 @@ function setupBomPr(root) {
         state: state,
         status: status,
         saveBtn: saveBtn,
+        canSave: access !== 'view',
     });
 
     function ensureBottomBlank() {
@@ -244,6 +256,10 @@ function setupBomPr(root) {
     table.on('dataChanged', itemSync.scheduleMissing);
 
     table.on('columnResized', function (column) {
+        if (access === 'view') {
+            return;
+        }
+
         var field = column.getField();
 
         if (field) {
@@ -254,7 +270,7 @@ function setupBomPr(root) {
     });
 
     table.on('rowResized', function (row) {
-        if (!state.ready) {
+        if (!state.ready || access === 'view') {
             return;
         }
 
@@ -292,6 +308,19 @@ function setupBomPr(root) {
         persistence.setStatus('Tersimpan', '');
         itemSync.fillDrawings();
         itemSync.fillUnits();
+
+        // Beri tahu sejak masuk bahwa halaman ini dibatasi.
+        if (access === 'view') {
+            window.Alert.error(
+                'Anda hanya dapat melihat BOM Part Fabrikasi. Hubungi admin jika perlu izin edit.',
+                'Mode lihat',
+            );
+        } else if (access === 'drawing') {
+            window.Alert.error(
+                'Anda hanya dapat mengedit Kode Drawing (kolom E). Kolom lain hanya dapat dilihat.',
+                'Edit terbatas',
+            );
+        }
     });
 }
 
