@@ -51,6 +51,7 @@ class ExportPrSheetService
         $writer->openToFile($path);
 
         $first = true;
+        $ranges = [];
 
         foreach (self::SHEETS as $name => $headers) {
             // Writer sudah membuka satu sheet kosong; pakai itu untuk sheet pertama.
@@ -58,10 +59,12 @@ class ExportPrSheetService
             $first = false;
             $sheet->setName($name);
             $writer->addRow(Row::fromValues($headers));
+            $rows = 1;
 
             $source = self::SOURCES[$name] ?? null;
 
             if ($source === null) {
+                $ranges[$name] = $this->range($name, count($headers), $rows);
                 continue;
             }
 
@@ -74,12 +77,59 @@ class ExportPrSheetService
                 $writer->addRow(Row::fromValues(
                     $this->row($values, $headers, self::NUMERIC[$name] ?? []),
                 ));
+                $rows++;
             }
+
+            $ranges[$name] = $this->range($name, count($headers), $rows);
         }
 
         $writer->close();
+        $this->addDefinedNames($path, $ranges);
 
         return $path;
+    }
+
+    /**
+     * Template impor Sage memakai named range per sheet, bukan hanya nama sheet.
+     */
+    private function addDefinedNames(string $path, array $ranges): void
+    {
+        $zip = new \ZipArchive;
+
+        if ($zip->open($path) !== true) {
+            throw new \RuntimeException('Tidak dapat membuka berkas ekspor.');
+        }
+
+        $names = '';
+
+        foreach ($ranges as $name => $range) {
+            $names .= '<definedName name="'.htmlspecialchars($name, ENT_QUOTES | ENT_XML1).'">'
+                .htmlspecialchars($range, ENT_QUOTES | ENT_XML1)
+                .'</definedName>';
+        }
+
+        $xml = $zip->getFromName('xl/workbook.xml');
+        $zip->addFromString(
+            'xl/workbook.xml',
+            str_replace('</sheets>', '</sheets><definedNames>'.$names.'</definedNames>', $xml),
+        );
+        $zip->close();
+    }
+
+    /**
+     * @return string Contoh: Requisitions!$A$1:$H$5
+     */
+    private function range(string $name, int $columns, int $rows): string
+    {
+        $letter = '';
+
+        while ($columns > 0) {
+            $columns--;
+            $letter = chr(65 + $columns % 26).$letter;
+            $columns = intdiv($columns, 26);
+        }
+
+        return $name.'!$A$1:$'.$letter.'$'.$rows;
     }
 
     /**

@@ -155,6 +155,7 @@ class PcLogisticEditAccessTest extends TestCase
 
         foreach ($names as $name) {
             $this->assertStringContainsString('name="'.$name.'"', $workbook);
+            $this->assertStringContainsString('<definedName name="'.$name.'">', $workbook);
         }
 
         $zip->close();
