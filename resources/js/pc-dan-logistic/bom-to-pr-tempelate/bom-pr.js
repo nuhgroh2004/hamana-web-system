@@ -136,6 +136,8 @@ function setupBomPr(root) {
             var miss = itemSync !== null && itemSync.isMissing(row);
             // Kode Drawing beda dari teks dalam kurung di Nama Part.
             var badDrawing = itemSync !== null && itemSync.isDrawingBad(row);
+            // Uom beda dari STOCKUNIT item Sage.
+            var badUnit = itemSync !== null && itemSync.isUnitBad(row);
 
             row.getCells().forEach(function (cell) {
                 var field = cell.getField();
@@ -148,7 +150,8 @@ function setupBomPr(root) {
                 el.classList.toggle(
                     'bom-miss',
                     (miss && (field === 'c2' || field === 'c3' || field === 'c6')) ||
-                        (badDrawing && (field === 'c2' || field === 'c3' || field === 'c4')),
+                        (badDrawing && (field === 'c2' || field === 'c3' || field === 'c4')) ||
+                        (badUnit && field === 'c6'),
                 );
             });
         },

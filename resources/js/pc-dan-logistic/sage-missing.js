@@ -10,6 +10,7 @@ function normalise(value) {
     var lines = Array.isArray(value) ? [] : (value && value.lines) || [];
     var rows = Array.isArray(value) ? [] : (value && value.rows) || [];
     var drawing = Array.isArray(value) ? [] : (value && value.drawing) || [];
+    var units = Array.isArray(value) ? [] : (value && value.units) || [];
 
     return {
         codes: new Set(
@@ -48,6 +49,14 @@ function normalise(value) {
                     return line > 0;
                 }),
         ),
+        // Nomor baris yang Uom-nya tidak cocok dengan STOCKUNIT Sage.
+        units: new Set(
+            (Array.isArray(units) ? units : [])
+                .map(Number)
+                .filter(function (line) {
+                    return line > 0;
+                }),
+        ),
     };
 }
 
@@ -74,13 +83,14 @@ export function readMissing(scope) {
     }
 }
 
-export function publishMissing(scope, codes, lines, rows, drawing) {
-    var data = normalise({ codes: codes, lines: lines, rows: rows, drawing: drawing });
+export function publishMissing(scope, codes, lines, rows, drawing, units) {
+    var data = normalise({ codes: codes, lines: lines, rows: rows, drawing: drawing, units: units });
     var payload = {
         codes: Array.from(data.codes),
         lines: Array.from(data.lines),
         rows: data.rows,
         drawing: Array.from(data.drawing),
+        units: Array.from(data.units),
     };
 
     try {

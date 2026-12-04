@@ -87,6 +87,11 @@ function init() {
         return missing.lines.has(line) || missing.drawing.has(line);
     }
 
+    // Uom (G) beda dengan STOCKUNIT Sage: hanya kolom G yang merah.
+    function isUnitLine(row) {
+        return missing.units.has(row.getPosition() - 1);
+    }
+
     function applyRows() {
         if (!canEdit || !missing.rows.length) {
             return;
@@ -134,12 +139,19 @@ function init() {
     function refreshBadPrs() {
         var rows = tables[1]
             ? tables[1].getRows().map(function (row) {
-                  return { data: row.getData(), missing: isMissing(row.getData().c4) || isMissingLine(row) };
+                  return {
+                      data: row.getData(),
+                      missing: isMissing(row.getData().c4) || isMissingLine(row) || isUnitLine(row),
+                  };
               })
             : sheets[1].map(function (row, i) {
                   return {
                       data: { c0: row[0], c4: row[4] },
-                      missing: isMissing(row[4]) || missing.lines.has(i) || missing.drawing.has(i),
+                      missing:
+                          isMissing(row[4]) ||
+                          missing.lines.has(i) ||
+                          missing.drawing.has(i) ||
+                          missing.units.has(i),
                   };
               });
 
@@ -187,6 +199,7 @@ function init() {
                         : badPrs.has(norm(row.getData().c0));
                 },
                 canEdit,
+                index === 1 ? isUnitLine : null,
             );
 
             if (index === 1) {

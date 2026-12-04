@@ -26,7 +26,7 @@ function columns(head, canEdit, index) {
     });
 }
 
-export function build(panel, index, rows, onChange, isMiss, canEdit) {
+export function build(panel, index, rows, onChange, isMiss, canEdit, isUnit) {
     var head = HEADERS[index];
 
     var table = new Tabulator(panel, {
@@ -63,6 +63,7 @@ export function build(panel, index, rows, onChange, isMiss, canEdit) {
             var isHead = row.getPosition() === 1;
             var yellow = YELLOW[index] || [];
             var miss = !isHead && isMiss(row);
+            var unit = !isHead && isUnit ? isUnit(row) : false;
             var missFields = index === 1 ? ['c4', 'c6'] : null;
 
             row.getCells().forEach(function (cell) {
@@ -76,7 +77,10 @@ export function build(panel, index, rows, onChange, isMiss, canEdit) {
 
                 el.classList.toggle('bom-pr-head', isHead);
                 el.classList.toggle('pr-yellow', isHead && yellow.indexOf(Number(field.slice(1))) > -1);
-                el.classList.toggle('bom-miss', miss && (!missFields || missFields.indexOf(field) > -1));
+                el.classList.toggle(
+                    'bom-miss',
+                    (miss && (!missFields || missFields.indexOf(field) > -1)) || (unit && field === 'c6'),
+                );
             });
         },
     });

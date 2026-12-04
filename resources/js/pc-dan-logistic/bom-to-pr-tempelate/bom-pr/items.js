@@ -61,6 +61,19 @@ export function createItemSync(options) {
         return expected !== '' && itemKey(row.getData().c4) !== itemKey(expected);
     }
 
+    // Uom (G) berbeda dari STOCKUNIT item Sage untuk Kode Sage (C).
+    function isUnitBad(row) {
+        var key = rowKey(row);
+
+        if (key === '' || !itemInfo.has(key)) {
+            return false;
+        }
+
+        var expected = itemInfo.get(key).unit == null ? '' : String(itemInfo.get(key).unit);
+
+        return expected !== '' && itemKey(row.getData().c6) !== itemKey(expected);
+    }
+
     // Isi Kode Drawing yang masih kosong dari Nama Part; yang sudah terisi
     // dibiarkan supaya ketidakcocokan lama tetap terlihat merah.
     function fillDrawings() {
@@ -130,6 +143,7 @@ export function createItemSync(options) {
         var lines = [];
         var entries = [];
         var drawing = [];
+        var units = [];
         var groups = new Map();
         var line = 0;
 
@@ -175,10 +189,14 @@ export function createItemSync(options) {
                 if (isDrawingBad(row)) {
                     drawing.push(line);
                 }
+
+                if (isUnitBad(row)) {
+                    units.push(line);
+                }
             });
         });
 
-        publishMissing(missScope, codes, lines, entries, drawing);
+        publishMissing(missScope, codes, lines, entries, drawing, units);
     }
 
     function checkNewItems() {
@@ -300,7 +318,13 @@ export function createItemSync(options) {
 
                     itemInfo.set(key, { name: name, unit: next });
 
-                    if (canSync && String(row.getData().c6 == null ? '' : row.getData().c6) !== next) {
+                    // Uom yang sudah diisi dibiarkan; bedanya dari Sage ditandai
+                    // merah, bukan ditimpa saat halaman dimuat ulang.
+                    if (
+                        canSync &&
+                        String(row.getData().c6 == null ? '' : row.getData().c6).trim() === '' &&
+                        next !== ''
+                    ) {
                         row.getCell('c6').setValue(next);
                         changed = true;
                     }
@@ -352,6 +376,7 @@ export function createItemSync(options) {
             changed = true;
         }
 
+        // Kode Sage berganti: Uom ikut item baru, sama seperti Kode Drawing.
         if (String(data.c6 == null ? '' : data.c6) !== unit) {
             row.getCell('c6').setValue(unit);
             changed = true;
@@ -416,6 +441,7 @@ export function createItemSync(options) {
         fillUnits: fillUnits,
         isDrawingBad: isDrawingBad,
         isMissing: isMissing,
+        isUnitBad: isUnitBad,
         rowKey: rowKey,
         scheduleMissing: scheduleMissing,
         syncCode: syncCode,
