@@ -38,6 +38,7 @@ function setupBomPr(root) {
     var undoBtn = root.querySelector('#bom-pr-undo');
     var redoBtn = root.querySelector('#bom-pr-redo');
     var saveBtn = root.querySelector('#bom-pr-save');
+    var insertBtn = root.querySelector('#bom-pr-insert');
     var itemSync = null;
     var renumbering = false;
     var renumberTimer = null;
@@ -168,24 +169,61 @@ function setupBomPr(root) {
         canSave: access !== 'view',
     });
 
-    function ensureBottomBlank() {
-        var rows = table.getRows();
-        var last = rows[rows.length - 1];
-
-        if (!last) {
-            return;
-        }
-
-        var data = last.getData();
-        var empty = LETTERS.every(function (_, i) {
+    function isEmpty(data) {
+        return LETTERS.every(function (_, i) {
             var value = data['c' + i];
 
             return String(value == null ? '' : value).trim() === '';
         });
+    }
 
-        if (!empty) {
-            table.addRow({ _row: table.getRows().length + 1 }, false);
+    function ensureBottomBlank() {
+        var rows = table.getRows();
+        var last = rows[rows.length - 1];
+
+        if (last && !isEmpty(last.getData())) {
+            table.addRow({ _row: rows.length + 1 }, false);
         }
+    }
+
+    // Tambah baris kosong di bawah baris aktif; nomor baris sesudahnya ikut
+    // digeser supaya penanda baris tetap 1, 2, 3, ...
+    function insertRow() {
+        if (access !== 'full' || !state.ready) {
+            return;
+        }
+
+        var selectRange = table.modules.selectRange;
+        var cell = selectRange && selectRange.getActiveCell ? selectRange.getActiveCell() : null;
+        // getActiveCell() mengembalikan sel internal (pakai .row), bukan component.
+        var anchor = cell ? cell.row : state.lastCell ? state.lastCell.getRow() : null;
+        var rows = table.getRows();
+
+        if (!anchor) {
+            // Belum ada baris aktif: sisipkan setelah baris terakhir yang berisi.
+            anchor = rows[1];
+
+            for (var i = rows.length - 1; i >= 2; i--) {
+                if (!isEmpty(rows[i].getData())) {
+                    anchor = rows[i];
+                    break;
+                }
+            }
+        } else if (anchor.getData()._row != null && anchor.getData()._row <= 2) {
+            // Baris judul terpilih: sisipkan tepat setelah judul.
+            anchor = rows[1];
+        }
+
+        table.addRow({}, false, anchor);
+
+        table.getRows().forEach(function (row, i) {
+            var data = row.getData();
+
+            if (data._row !== i + 1) {
+                data._row = i + 1;
+                row.reformat();
+            }
+        });
     }
 
     // No (B) mengikuti Kode Sage (C): baris dengan C terisi bernomor urut,
@@ -281,6 +319,10 @@ function setupBomPr(root) {
 
     if (redoBtn) {
         redoBtn.addEventListener('click', history.redo);
+    }
+
+    if (insertBtn) {
+        insertBtn.addEventListener('click', insertRow);
     }
 
     table.on('cellEdited', function (cell) {

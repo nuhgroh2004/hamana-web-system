@@ -18,6 +18,11 @@
                 </a>
                 <h1>BOM Part Fabrikasi {{ $customer->nama }}</h1>
                 <div class="tools">
+                    @if ($bomAccess === 'full')
+                        <button type="button" class="tool" id="bom-pr-insert" title="Tambah baris di bawah baris aktif" aria-label="Tambah baris">
+                            <x-master-komponen::icon name="plus-lg" />
+                        </button>
+                    @endif
                     <button type="button" class="tool" id="bom-pr-save" title="Simpan" aria-label="Simpan">
                         <x-master-komponen::icon name="save" />
                     </button>
