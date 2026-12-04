@@ -140,6 +140,12 @@ main:has(#pr-sheet) .bom-pr-grid {
     text-align: center;
 }
 
+/* Tabulator membawa warna teks gelap bawaan; ikuti tema halaman. */
+.bom-pr .tabulator .tabulator-tableholder .tabulator-table {
+    background-color: var(--bg);
+    color: var(--fg);
+}
+
 .bom-pr .tabulator .tabulator-row,
 .bom-pr .tabulator .tabulator-row.tabulator-row-even {
     background: var(--bg);
@@ -461,6 +467,17 @@ main:has(#pr-sheet) .bom-pr-grid {
     .bom-pr .tabulator .tabulator-cell.bom-history {
         background: #6b5a00;
         color: #fff3bf;
+    }
+
+    /* Sorotan rentang sel: biru transparan, bukan biru muda dengan teks terang. */
+    .bom-pr .tabulator .tabulator-row .tabulator-cell.tabulator-range-selected {
+        background-color: rgba(68, 147, 248, 0.28);
+        color: var(--fg);
+    }
+
+    .bom-pr .tabulator .tabulator-header .tabulator-col.tabulator-range-highlight {
+        background-color: var(--bg2);
+        color: var(--fg);
     }
 }
 

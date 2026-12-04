@@ -282,6 +282,21 @@ main.dash-on #dash {
     color: var(--mute);
 }
 
+/* Teks badge memakai versi terang agar kontras di latar gelap. */
+@media (prefers-color-scheme: dark) {
+    #dash .bdg.w {
+        color: #e3b341;
+    }
+
+    #dash .bdg.o {
+        color: var(--ok);
+    }
+
+    #dash .bdg.x {
+        color: var(--err);
+    }
+}
+
 @media (max-width: 900px) {
     #dash .g2 {
         grid-template-columns: 1fr;

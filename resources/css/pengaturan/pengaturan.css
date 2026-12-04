@@ -241,6 +241,15 @@
 }
 
 @media (prefers-color-scheme: dark) {
+    #set-page .si.on::before {
+        background: var(--blue);
+    }
+
+    /* Biru tema gelap lebih terang, jadi teks putih sulit dibaca. */
+    #set-page .ubtn.primary {
+        color: #0d1117;
+    }
+
     #set-page .ustat.error {
         border-bottom-color: #6e2b2b;
         background: #3d1d1f;

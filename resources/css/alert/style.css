@@ -241,6 +241,13 @@
     filter: brightness(1.1);
 }
 
+/* Latar merah di tema gelap lebih terang, jadi teks putih sulit dibaca. */
+@media (prefers-color-scheme: dark) {
+    .alert-btn.dgb {
+        color: #0d1117;
+    }
+}
+
 .alert-bar {
     position: absolute;
     left: 0;

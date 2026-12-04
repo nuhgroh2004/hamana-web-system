@@ -549,3 +549,26 @@ main {
         --mpb: calc(48px + env(safe-area-inset-bottom, 0px));
     }
 }
+
+/* Warna komponen yang tidak memakai variabel, disesuaikan untuk tema gelap.
+   Diletakkan di akhir agar menang atas aturan terang di atasnya. */
+@media (prefers-color-scheme: dark) {
+    /* Logo berwarna navy dibuat putih agar terbaca di navbar gelap. */
+    header .logo {
+        filter: brightness(0) invert(1);
+    }
+
+    /* Penanda menu aktif dan titik notifikasi memakai biru terang. */
+    nav li.t.act > .row > a::before,
+    nav .sw li.act > a::before {
+        background: var(--blue);
+    }
+
+    header .dot::after {
+        background: var(--blue);
+    }
+
+    nav .lf .lo:hover {
+        color: var(--err);
+    }
+}
