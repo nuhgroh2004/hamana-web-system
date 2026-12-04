@@ -24,6 +24,9 @@
                         <button type="button" class="tool" id="bom-pr-insert" title="Tambah baris di bawah baris aktif" aria-label="Tambah baris">
                             <x-master-komponen::icon name="plus-lg" />
                         </button>
+                        <button type="button" class="tool" id="bom-pr-delete" title="Hapus baris aktif" aria-label="Hapus baris">
+                            <x-master-komponen::icon name="trash-can" />
+                        </button>
                     @endif
                     <button type="button" class="tool" id="bom-pr-save" title="Simpan" aria-label="Simpan">
                         <x-master-komponen::icon name="save" />

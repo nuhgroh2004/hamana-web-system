@@ -27,6 +27,7 @@ export function createComments(options) {
     if (!pop || !listEl || !form || !input || !toggle) {
         return {
             shiftRows: function () {},
+            deleteRow: function () {},
             openAt: function () {},
             close: function () {},
         };
@@ -305,5 +306,18 @@ export function createComments(options) {
         });
     }
 
-    return { shiftRows: shiftRows, openAt: openAt, close: close };
+    // Saat baris dihapus, komentar baris itu ikut hilang dan baris sesudahnya naik.
+    function deleteRow(rowNo) {
+        for (var i = comments.length - 1; i >= 0; i--) {
+            var row = Number(comments[i].row);
+
+            if (row === Number(rowNo)) {
+                comments.splice(i, 1);
+            } else if (row > Number(rowNo)) {
+                comments[i].row = row - 1;
+            }
+        }
+    }
+
+    return { shiftRows: shiftRows, deleteRow: deleteRow, openAt: openAt, close: close };
 }

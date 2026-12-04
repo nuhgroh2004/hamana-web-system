@@ -18,6 +18,7 @@ export function createCellHistory(options) {
         return {
             record: function () {},
             shiftRows: function () {},
+            deleteRow: function () {},
             openAt: function () {},
             close: function () {},
         };
@@ -166,6 +167,19 @@ export function createCellHistory(options) {
         });
     }
 
+    // Saat baris dihapus, history baris itu ikut hilang dan baris sesudahnya naik.
+    function deleteRow(rowNo) {
+        for (var i = log.length - 1; i >= 0; i--) {
+            var row = Number(log[i].row);
+
+            if (row === Number(rowNo)) {
+                log.splice(i, 1);
+            } else if (row > Number(rowNo)) {
+                log[i].row = row - 1;
+            }
+        }
+    }
+
     document.addEventListener('mousedown', function (event) {
         if (!pop.hidden && !pop.contains(event.target)) {
             close();
@@ -185,6 +199,7 @@ export function createCellHistory(options) {
     return {
         record: record,
         shiftRows: shiftRows,
+        deleteRow: deleteRow,
         openAt: openAt,
         close: close,
     };

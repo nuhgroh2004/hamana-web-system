@@ -44,6 +44,7 @@ function setupBomPr(root) {
     var redoBtn = root.querySelector('#bom-pr-redo');
     var saveBtn = root.querySelector('#bom-pr-save');
     var insertBtn = root.querySelector('#bom-pr-insert');
+    var deleteBtn = root.querySelector('#bom-pr-delete');
     var itemSync = null;
     var renumbering = false;
     var renumberTimer = null;
@@ -304,6 +305,63 @@ function setupBomPr(root) {
         persistence.markDirty();
     }
 
+    // Hapus baris aktif. Header (baris 1-2) dan baris tanpa sel aktif tidak dihapus.
+    function deleteRow() {
+        if (access !== 'full' || !state.ready) {
+            return;
+        }
+
+        var selectRange = table.modules.selectRange;
+        var cell = selectRange && selectRange.getActiveCell ? selectRange.getActiveCell() : null;
+        var position = cell
+            ? cell.row.getPosition()
+            : state.lastCell
+              ? state.lastCell.getRow().getPosition()
+              : 0;
+        var row = position ? table.getRowFromPosition(position) : null;
+
+        if (!row) {
+            return;
+        }
+
+        var rowNo = Number(row.getData()._row);
+
+        if (!rowNo || rowNo <= 2) {
+            return;
+        }
+
+        window.Alert.confirm({
+            title: 'Hapus baris ' + rowNo + '?',
+            message: 'Isi baris ini akan dihapus permanen.',
+            yes: 'Ya, hapus',
+            no: 'Batal',
+            danger: true,
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            commentsApi.deleteRow(rowNo);
+            cellHistory.deleteRow(rowNo);
+            table.deleteRow(row);
+            state.lastCell = null;
+
+            table.getRows().forEach(function (item, i) {
+                var itemData = item.getData();
+
+                if (itemData._row !== i + 1) {
+                    itemData._row = i + 1;
+                    item.reformat();
+                }
+            });
+
+            ensureBottomBlank();
+            persistence.markDirty();
+            // Dialog konfirmasi menahan spinner; alert hasil ini yang menutupnya.
+            window.Alert.success('Baris berhasil dihapus.');
+        });
+    }
+
     // No (B) mengikuti Kode Sage (C): baris dengan C terisi bernomor urut,
     // baris tanpa C dikosongkan.
     function renumber() {
@@ -402,6 +460,10 @@ function setupBomPr(root) {
 
     if (insertBtn) {
         insertBtn.addEventListener('click', insertRow);
+    }
+
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', deleteRow);
     }
 
     table.on('cellEdited', function (cell) {
