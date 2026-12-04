@@ -213,7 +213,8 @@ main:has(#pr-sheet) .bom-pr-grid {
 }
 
 .bom-comment-pop[hidden],
-.bom-comment-form[hidden] {
+.bom-comment-form[hidden],
+.bom-comment-toggle[hidden] {
     display: none;
 }
 
@@ -245,6 +246,7 @@ main:has(#pr-sheet) .bom-pr-grid {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-height: 0;
     overflow-y: auto;
 }
 
@@ -264,7 +266,7 @@ main:has(#pr-sheet) .bom-pr-grid {
 }
 
 .bom-comment-text {
-    margin: 2px 0 4px;
+    margin: 2px 0 6px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
@@ -278,26 +280,69 @@ main:has(#pr-sheet) .bom-pr-grid {
 .bom-comment-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
+/* Tombol aksi komentar dibuat seperti tombol kecil, bukan tautan teks. */
 .bom-comment-link {
-    padding: 0;
-    border: 0;
-    background: transparent;
+    padding: 2px 8px;
+    border: 1px solid var(--bd);
+    border-radius: 5px;
+    background: var(--bg);
     color: var(--blue);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
+}
+
+.bom-comment-link:hover {
+    border-color: var(--blue);
 }
 
 .bom-comment-link.danger {
     color: var(--warn);
 }
 
+.bom-comment-link.danger:hover {
+    border-color: var(--warn);
+}
+
+/* Form tambah/ubah baru muncul setelah tombol diklik. */
+.bom-comment-toggle {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px dashed var(--bd);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.bom-comment-toggle:hover {
+    background: var(--bg);
+    border-color: var(--blue);
+}
+
 .bom-comment-form {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--bd);
+}
+
+.bom-comment-form-label {
+    color: var(--mute);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.bom-comment-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
 }
 
 .bom-comment-input {
@@ -312,8 +357,17 @@ main:has(#pr-sheet) .bom-pr-grid {
     resize: vertical;
 }
 
+.bom-comment-cancel {
+    padding: 4px 10px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 12px;
+    font-weight: 600;
+}
+
 .bom-comment-send {
-    align-self: flex-end;
     padding: 4px 10px;
     border: 1px solid var(--blue);
     border-radius: 6px;

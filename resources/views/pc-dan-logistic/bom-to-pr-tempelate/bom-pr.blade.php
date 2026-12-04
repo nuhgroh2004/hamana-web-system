@@ -47,9 +47,14 @@
                     <button type="button" class="bom-comment-pop-close" aria-label="Tutup komentar">&times;</button>
                 </div>
                 <div class="bom-comment-list"></div>
-                <form class="bom-comment-form">
-                    <textarea class="bom-comment-input" rows="2" maxlength="2000" required placeholder="Tulis komentar..."></textarea>
-                    <button type="submit" class="bom-comment-send">Kirim</button>
+                <button type="button" class="bom-comment-toggle">Tambah komentar</button>
+                <form class="bom-comment-form" hidden>
+                    <span class="bom-comment-form-label">Komentar baru</span>
+                    <textarea class="bom-comment-input" rows="3" maxlength="2000" required placeholder="Tulis komentar..."></textarea>
+                    <div class="bom-comment-form-actions">
+                        <button type="button" class="bom-comment-cancel">Batal</button>
+                        <button type="submit" class="bom-comment-send">Kirim</button>
+                    </div>
                 </form>
             </div>
         </div>

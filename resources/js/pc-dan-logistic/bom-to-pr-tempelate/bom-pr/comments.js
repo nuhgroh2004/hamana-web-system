@@ -14,16 +14,19 @@ export function createComments(options) {
     var listEl = pop ? pop.querySelector('.bom-comment-list') : null;
     var form = pop ? pop.querySelector('.bom-comment-form') : null;
     var input = pop ? pop.querySelector('.bom-comment-input') : null;
+    var labelEl = pop ? pop.querySelector('.bom-comment-form-label') : null;
+    var toggle = pop ? pop.querySelector('.bom-comment-toggle') : null;
+    var cancelBtn = pop ? pop.querySelector('.bom-comment-cancel') : null;
+    var sendBtn = pop ? pop.querySelector('.bom-comment-send') : null;
     var titleEl = pop ? pop.querySelector('.bom-comment-pop-title') : null;
     var closeBtn = pop ? pop.querySelector('.bom-comment-pop-close') : null;
     var active = null;
     var lastRow = null;
+    var editing = null;
 
-    if (!pop || !listEl || !form || !input) {
+    if (!pop || !listEl || !form || !input || !toggle) {
         return { shiftRows: function () {} };
     }
-
-    form.hidden = !canComment;
 
     function isCommentCol(col) {
         return col === 4 || col === 5 || col === 6;
@@ -89,6 +92,39 @@ export function createComments(options) {
         return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     }
 
+    // Kembali ke mode daftar: form tambah/ubah tertutup.
+    function resetCompose() {
+        editing = null;
+        form.hidden = true;
+        toggle.hidden = !canComment;
+        input.value = '';
+
+        if (labelEl) {
+            labelEl.textContent = 'Komentar baru';
+        }
+
+        if (sendBtn) {
+            sendBtn.textContent = 'Kirim';
+        }
+    }
+
+    function startCompose(comment) {
+        editing = comment || null;
+        form.hidden = false;
+        toggle.hidden = true;
+        input.value = comment ? comment.text : '';
+
+        if (labelEl) {
+            labelEl.textContent = comment ? 'Ubah komentar' : 'Komentar baru';
+        }
+
+        if (sendBtn) {
+            sendBtn.textContent = comment ? 'Simpan' : 'Kirim';
+        }
+
+        input.focus();
+    }
+
     function item(comment) {
         var wrap = document.createElement('div');
         wrap.className = 'bom-comment-item';
@@ -116,7 +152,7 @@ export function createComments(options) {
             edit.className = 'bom-comment-link';
             edit.textContent = 'Ubah';
             edit.addEventListener('click', function () {
-                startEdit(wrap, comment);
+                startCompose(comment);
             });
 
             var remove = document.createElement('button');
@@ -133,63 +169,6 @@ export function createComments(options) {
         }
 
         return wrap;
-    }
-
-    function startEdit(wrap, comment) {
-        var textEl = wrap.querySelector('.bom-comment-text');
-        var actionsEl = wrap.querySelector('.bom-comment-actions');
-        var area = document.createElement('textarea');
-        area.className = 'bom-comment-input';
-        area.rows = 2;
-        area.maxLength = 2000;
-        area.value = comment.text;
-
-        // Saat mengubah komentar, form "komentar baru" disembunyikan agar tidak
-        // terlihat seperti membuka komentar baru.
-        form.hidden = true;
-
-        var actions = document.createElement('div');
-        actions.className = 'bom-comment-actions';
-
-        var save = document.createElement('button');
-        save.type = 'button';
-        save.className = 'bom-comment-send';
-        save.textContent = 'Simpan';
-
-        var cancel = document.createElement('button');
-        cancel.type = 'button';
-        cancel.className = 'bom-comment-link';
-        cancel.textContent = 'Batal';
-
-        actions.appendChild(save);
-        actions.appendChild(cancel);
-
-        textEl.replaceWith(area);
-
-        if (actionsEl) {
-            actionsEl.replaceWith(actions);
-        } else {
-            wrap.appendChild(actions);
-        }
-
-        area.focus();
-
-        save.addEventListener('click', function () {
-            var value = area.value.trim();
-
-            if (!value) {
-                window.Alert.error('Komentar tidak boleh kosong.');
-                return;
-            }
-
-            comment.text = value;
-            comment.updated_at = new Date().toISOString();
-            markDirty();
-            reformat(active ? active.row : lastRow);
-            render();
-        });
-
-        cancel.addEventListener('click', render);
     }
 
     function deleteComment(comment) {
@@ -210,6 +189,10 @@ export function createComments(options) {
                 comments.splice(index, 1);
             }
 
+            if (editing === comment) {
+                resetCompose();
+            }
+
             markDirty();
             reformat(active ? active.row : lastRow);
             render();
@@ -224,7 +207,6 @@ export function createComments(options) {
             return;
         }
 
-        form.hidden = !canComment;
         lastRow = active.row;
         titleEl.textContent =
             'Komentar ' + LETTERS[active.col] + ' baris ' + active.row;
@@ -258,10 +240,9 @@ export function createComments(options) {
         }
 
         active = { row: Number(data._row), col: col };
+        resetCompose();
         render();
         place(x, y);
-        input.value = '';
-        input.focus();
     }
 
     root.addEventListener('contextmenu', function (event) {
@@ -298,6 +279,16 @@ export function createComments(options) {
         closeBtn.addEventListener('click', close);
     }
 
+    if (toggle) {
+        toggle.addEventListener('click', function () {
+            startCompose(null);
+        });
+    }
+
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', resetCompose);
+    }
+
     form.addEventListener('submit', function (event) {
         event.preventDefault();
 
@@ -312,18 +303,23 @@ export function createComments(options) {
             return;
         }
 
-        comments.push({
-            id: newId(),
-            row: active.row,
-            col: active.col,
-            text: value,
-            user_id: userId,
-            user_name: userName,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-        });
+        if (editing) {
+            editing.text = value;
+            editing.updated_at = new Date().toISOString();
+        } else {
+            comments.push({
+                id: newId(),
+                row: active.row,
+                col: active.col,
+                text: value,
+                user_id: userId,
+                user_name: userName,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+            });
+        }
 
-        input.value = '';
+        resetCompose();
         markDirty();
         reformat(active.row);
         render();
