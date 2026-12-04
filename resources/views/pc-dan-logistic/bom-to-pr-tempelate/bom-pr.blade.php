@@ -9,6 +9,8 @@
         data-api="{{ route('api.project.customers.sheet', ['project' => $project, 'type' => $type, 'customer' => $customer]) }}"
         data-units-api="{{ route('api.sage.stock-units') }}"
         data-bom-access="{{ $bomAccess }}"
+        data-user-id="{{ auth()->id() }}"
+        data-user-name="{{ auth()->user()?->name }}"
         data-sheet="{{ json_encode($customer->sheet) }}">
         <div class="pg">
             <div class="top">
@@ -38,6 +40,18 @@
             </div>
 
             <div id="bom-pr-grid" class="bom-pr-grid"></div>
+
+            <div class="bom-comment-pop" id="bom-comment-pop" role="dialog" aria-label="Komentar sel" hidden>
+                <div class="bom-comment-pop-head">
+                    <strong class="bom-comment-pop-title">Komentar</strong>
+                    <button type="button" class="bom-comment-pop-close" aria-label="Tutup komentar">&times;</button>
+                </div>
+                <div class="bom-comment-list"></div>
+                <form class="bom-comment-form">
+                    <textarea class="bom-comment-input" rows="2" maxlength="2000" required placeholder="Tulis komentar..."></textarea>
+                    <button type="submit" class="bom-comment-send">Kirim</button>
+                </form>
+            </div>
         </div>
     </div>
 </x-layouts.app>

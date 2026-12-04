@@ -1,5 +1,6 @@
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
 import { bindClipboard } from './bom-pr/clipboard';
+import { createComments } from './bom-pr/comments';
 import { HEAD_FIELDS, initialRows, LETTERS, readSheet, toObject, WIDTHS } from './bom-pr/data';
 import { createHistory } from './bom-pr/history';
 import { createItemSync } from './bom-pr/items';
@@ -27,6 +28,7 @@ function setupBomPr(root) {
     var saved = readSheet(root);
     var heights = Object.assign({}, (saved && saved.heights) || {});
     var widths = Object.assign({}, (saved && saved.widths) || {});
+    var comments = saved && Array.isArray(saved.comments) ? saved.comments : [];
     var state = {
         bulk: false,
         dirty: false,
@@ -46,7 +48,7 @@ function setupBomPr(root) {
         ? root.dataset.bomAccess
         : 'view';
     // Kolom yang boleh ditulis: semua kecuali No (B, otomatis) untuk edit penuh,
-    // hanya E untuk Engineering.
+    // E-G (Kode Drawing, Qty/Unit, Uom) untuk Engineering.
     var writable = access === 'full'
         ? LETTERS.map(function (_, i) {
               return 'c' + i;
@@ -54,8 +56,22 @@ function setupBomPr(root) {
               return field !== 'c1';
           })
         : access === 'drawing'
-          ? ['c4']
+          ? ['c4', 'c5', 'c6']
           : [];
+
+    // Jumlah komentar untuk sel E/F/G, dipakai penanda kuning di rowFormatter.
+    function commentCount(data, field) {
+        var col = Number(String(field).slice(1));
+
+        if (col < 4 || col > 6) {
+            return 0;
+        }
+
+        return comments.reduce(function (total, comment) {
+            return total +
+                (Number(comment.row) === Number(data._row) && Number(comment.col) === col ? 1 : 0);
+        }, 0);
+    }
 
     function canWrite(field) {
         return writable.indexOf(field) > -1;
@@ -120,13 +136,13 @@ function setupBomPr(root) {
         selectableRangeRows: true,
         // Delete bawaan Tabulator tidak mengecek izin per kolom; hanya edit
         // penuh yang boleh memakainya. Engineering menghapus lewat keyboard.js
-        // yang dibatasi ke kolom E.
+        // yang dibatasi ke kolom E-G.
         selectableRangeClearCells: access === 'full',
         clipboard: true,
         clipboardCopyStyled: false,
         clipboardPasteParser: 'range',
         // Mode lihat/Engineering: paste bawaan dimatikan; Engineering ditangani
-        // bindClipboard yang hanya menulis kolom E.
+        // bindClipboard yang hanya menulis kolom E-G.
         clipboardPasteAction: access === 'full' ? 'range' : function () {
             return [];
         },
@@ -148,6 +164,17 @@ function setupBomPr(root) {
                     el.classList.toggle('bom-pr-head', isHead);
                 }
 
+                var count = commentCount(data, field);
+                el.classList.toggle('bom-comment', count > 0);
+
+                if (count > 0) {
+                    el.dataset.comments = count > 9 ? '9+' : String(count);
+                    el.title = count + ' komentar (klik kanan)';
+                } else {
+                    delete el.dataset.comments;
+                    el.removeAttribute('title');
+                }
+
                 el.classList.toggle(
                     'bom-miss',
                     (miss && (field === 'c2' || field === 'c3' || field === 'c6')) ||
@@ -163,10 +190,21 @@ function setupBomPr(root) {
         api: api,
         table: table,
         heights: heights,
+        comments: comments,
         state: state,
         status: status,
         saveBtn: saveBtn,
         canSave: access !== 'view',
+    });
+
+    var commentsApi = createComments({
+        root: root,
+        table: table,
+        comments: comments,
+        canComment: access !== 'view',
+        userId: root.dataset.userId,
+        userName: root.dataset.userName,
+        markDirty: persistence.markDirty,
     });
 
     function isEmpty(data) {
@@ -214,7 +252,10 @@ function setupBomPr(root) {
             anchor = rows[1];
         }
 
+        var anchorRow = Number(anchor.getData()._row);
         table.addRow({}, false, anchor);
+        // Geser komentar dulu supaya penanda kuning ikut benar saat reformat.
+        commentsApi.shiftRows(anchorRow);
 
         table.getRows().forEach(function (row, i) {
             var data = row.getData();
@@ -224,6 +265,8 @@ function setupBomPr(root) {
                 row.reformat();
             }
         });
+
+        persistence.markDirty();
     }
 
     // No (B) mengikuti Kode Sage (C): baris dengan C terisi bernomor urut,
@@ -418,7 +461,7 @@ function setupBomPr(root) {
             );
         } else if (access === 'drawing') {
             window.Alert.error(
-                'Anda hanya dapat mengedit Kode Drawing (kolom E). Kolom lain hanya dapat dilihat.',
+                'Anda hanya dapat mengedit Kode Drawing, Qty/Unit, dan Uom (kolom E–G). Kolom lain hanya dapat dilihat.',
                 'Edit terbatas',
             );
         }

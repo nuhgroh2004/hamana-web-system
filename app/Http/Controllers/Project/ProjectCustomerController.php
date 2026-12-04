@@ -98,9 +98,14 @@ class ProjectCustomerController extends Controller
             'sheet.widths.*' => ['nullable', 'integer', 'min:20', 'max:2000'],
             'sheet.heights' => ['nullable', 'array', 'max:5000'],
             'sheet.heights.*' => ['nullable', 'integer', 'min:20', 'max:500'],
+            'sheet.comments' => ['nullable', 'array', 'max:20000'],
+            'sheet.comments.*.id' => ['required', 'string', 'max:64', 'distinct'],
+            'sheet.comments.*.row' => ['required', 'integer', 'min:1', 'max:5000'],
+            'sheet.comments.*.col' => ['required', 'integer', 'in:4,5,6'],
+            'sheet.comments.*.text' => ['required', 'string', 'max:2000'],
         ]);
 
-        // Engineering hanya boleh mengubah kolom E (Kode Drawing).
+        // Engineering hanya boleh mengubah kolom E-G (Kode Drawing, Qty/Unit, Uom).
         if (! $full) {
             $before = $customer->sheet['rows'] ?? [];
             $after = $data['sheet']['rows'];
@@ -110,12 +115,77 @@ class ProjectCustomerController extends Controller
                 $new = $after[$i] ?? [];
 
                 for ($c = 0, $cols = max(count($old), count($new)); $c < $cols; $c++) {
-                    if ($c !== 4 && trim((string) ($old[$c] ?? '')) !== trim((string) ($new[$c] ?? ''))) {
-                        abort(403, 'Engineering hanya boleh mengubah Kode Drawing.');
+                    if (! in_array($c, [4, 5, 6], true)
+                        && trim((string) ($old[$c] ?? '')) !== trim((string) ($new[$c] ?? ''))) {
+                        abort(403, 'Engineering hanya boleh mengubah Kode Drawing, Qty/Unit, dan Uom.');
                     }
                 }
             }
         }
+
+        // Komentar: penulis ditentukan server; pengguna lain hanya boleh melihat.
+        $existing = [];
+
+        foreach (($customer->sheet['comments'] ?? []) as $comment) {
+            if (is_array($comment) && isset($comment['id'])) {
+                $existing[(string) $comment['id']] = $comment;
+            }
+        }
+
+        $incoming = $data['sheet']['comments'] ?? [];
+        $incomingIds = array_map('strval', array_column($incoming, 'id'));
+        $kept = [];
+        $now = now()->toIso8601String();
+
+        foreach ($incoming as $comment) {
+            $id = (string) $comment['id'];
+            $previous = $existing[$id] ?? null;
+
+            if ($previous === null) {
+                $kept[] = [
+                    'id' => $id,
+                    'row' => (int) $comment['row'],
+                    'col' => (int) $comment['col'],
+                    'text' => $comment['text'],
+                    'user_id' => $user->id,
+                    'user_name' => $user->name ?: $user->email,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+
+                continue;
+            }
+
+            $mine = (int) ($previous['user_id'] ?? 0) === (int) $user->id;
+
+            if (! $mine && (
+                (int) ($previous['col'] ?? 0) !== (int) $comment['col']
+                || trim((string) ($previous['text'] ?? '')) !== trim((string) $comment['text'])
+            )) {
+                abort(403, 'Komentar milik pengguna lain hanya dapat dilihat.');
+            }
+
+            $next = array_merge($previous, [
+                'row' => (int) $comment['row'],
+                'col' => (int) $comment['col'],
+                'text' => $comment['text'],
+            ]);
+
+            if ($mine) {
+                $next['updated_at'] = $now;
+            }
+
+            $kept[] = $next;
+        }
+
+        foreach ($existing as $id => $previous) {
+            if (! in_array((string) $id, $incomingIds, true)
+                && (int) ($previous['user_id'] ?? 0) !== (int) $user->id) {
+                abort(403, 'Komentar milik pengguna lain hanya dapat dilihat.');
+            }
+        }
+
+        $data['sheet']['comments'] = $kept;
 
         $customer->sheet = $data['sheet'];
         $customer->save();

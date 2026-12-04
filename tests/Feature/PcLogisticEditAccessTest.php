@@ -67,6 +67,19 @@ class PcLogisticEditAccessTest extends TestCase
         ]];
     }
 
+    private function commentPayload(string $id, string $text, int $row = 3): array
+    {
+        $payload = $this->payload();
+        $payload['sheet']['comments'] = [[
+            'id' => $id,
+            'row' => $row,
+            'col' => 4,
+            'text' => $text,
+        ]];
+
+        return $payload;
+    }
+
     public function test_user_without_edit_right_can_only_view_the_bom(): void
     {
         $customer = $this->customer();
@@ -90,6 +103,62 @@ class PcLogisticEditAccessTest extends TestCase
         $this->actingAs($user)
             ->putJson($this->sheetRoute($customer), $this->payload('Nama diubah', 'DRW-9'))
             ->assertForbidden();
+    }
+
+    public function test_engineering_user_can_change_drawing_qty_and_uom(): void
+    {
+        $customer = $this->customer();
+        $user = $this->user(['project', 'project-bom-engineering']);
+        $payload = $this->payload();
+        $payload['sheet']['rows'][1][4] = 'DRW-9';
+        $payload['sheet']['rows'][1][5] = '12';
+        $payload['sheet']['rows'][1][6] = 'PCS';
+
+        $this->actingAs($user)
+            ->putJson($this->sheetRoute($customer), $payload)
+            ->assertOk();
+
+        $this->assertSame(['DRW-9', '12', 'PCS'], array_slice($customer->fresh()->sheet['rows'][1], 4, 3));
+    }
+
+    public function test_comment_is_saved_with_its_author(): void
+    {
+        $customer = $this->customer();
+        $user = $this->user(['project', 'project-bom-engineering']);
+
+        $this->actingAs($user)
+            ->putJson($this->sheetRoute($customer), $this->commentPayload('c1', 'Tolong cek gambar'))
+            ->assertOk();
+
+        $comment = $customer->fresh()->sheet['comments'][0];
+        $this->assertSame($user->id, $comment['user_id']);
+        $this->assertSame('Tolong cek gambar', $comment['text']);
+    }
+
+    public function test_only_the_author_can_change_or_delete_a_comment(): void
+    {
+        $customer = $this->customer();
+        $author = $this->user(['project', 'project-bom-edit']);
+        $other = $this->user(['project', 'project-bom-edit']);
+
+        $this->actingAs($author)
+            ->putJson($this->sheetRoute($customer), $this->commentPayload('c1', 'Awal'))
+            ->assertOk();
+
+        $this->actingAs($other)
+            ->putJson($this->sheetRoute($customer), $this->commentPayload('c1', 'Diubah'))
+            ->assertForbidden();
+
+        // Komentar yang hilang dari payload berarti dihapus: bukan hak pengguna lain.
+        $this->actingAs($other)
+            ->putJson($this->sheetRoute($customer), $this->payload())
+            ->assertForbidden();
+
+        $this->actingAs($author)
+            ->putJson($this->sheetRoute($customer), $this->commentPayload('c1', 'Diubah'))
+            ->assertOk();
+
+        $this->assertSame('Diubah', $customer->fresh()->sheet['comments'][0]['text']);
     }
 
     public function test_full_bom_editor_and_admin_can_change_any_column(): void

@@ -5,6 +5,7 @@ export function createPersistence(options) {
     var api = options.api;
     var table = options.table;
     var heights = options.heights;
+    var comments = options.comments || [];
     var state = options.state;
     var status = options.status;
     var saveBtn = options.saveBtn;
@@ -82,6 +83,7 @@ export function createPersistence(options) {
             rows: rows,
             widths: sizes,
             heights: Object.assign({}, heights),
+            comments: comments,
         };
     }
 

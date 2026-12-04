@@ -177,6 +177,152 @@ main:has(#pr-sheet) .bom-pr-grid {
     width: 50px;
 }
 
+/* Penanda komentar di pojok kanan atas sel E/F/G. */
+.bom-pr .tabulator .tabulator-cell.bom-comment::after {
+    content: attr(data-comments);
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 13px;
+    padding: 0 3px;
+    border-bottom-left-radius: 4px;
+    background: #f2c200;
+    color: #222;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 13px;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* Popup komentar yang dibuka lewat klik kanan. */
+.bom-comment-pop {
+    position: fixed;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 300px;
+    max-width: calc(100vw - 16px);
+    max-height: 380px;
+    padding: 10px;
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    background: var(--bg2);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+}
+
+.bom-comment-pop[hidden],
+.bom-comment-form[hidden] {
+    display: none;
+}
+
+.bom-comment-pop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.bom-comment-pop-close {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--mute);
+    font-size: 18px;
+    line-height: 1;
+}
+
+.bom-comment-pop-close:hover {
+    background: var(--bg);
+    color: var(--fg);
+}
+
+.bom-comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+}
+
+.bom-comment-item {
+    padding-top: 8px;
+    border-top: 1px solid var(--bd);
+}
+
+.bom-comment-item:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.bom-comment-meta {
+    color: var(--mute);
+    font-size: 11px;
+}
+
+.bom-comment-text {
+    margin: 2px 0 4px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.bom-comment-empty {
+    margin: 0;
+    color: var(--mute);
+    font-size: 12px;
+}
+
+.bom-comment-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bom-comment-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.bom-comment-link.danger {
+    color: var(--warn);
+}
+
+.bom-comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.bom-comment-input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    font-size: 12px;
+    resize: vertical;
+}
+
+.bom-comment-send {
+    align-self: flex-end;
+    padding: 4px 10px;
+    border: 1px solid var(--blue);
+    border-radius: 6px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
 @media (prefers-color-scheme: dark) {
     .bom-pr .tabulator .tabulator-cell.bom-pr-head {
         background: #1f4e9c;
