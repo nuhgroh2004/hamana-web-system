@@ -387,7 +387,7 @@ class Pengaturan extends Component
                 if ($this->matchesModule($page, $needle)) {
                     $pages[] = $page;
 
-                    // Item seperti hak edit hanya dicentang sendiri, bukan lewat saklar grup.
+                    // Item bertanda group=false hanya dicentang sendiri, bukan lewat saklar grup.
                     if (($item['group'] ?? true) !== false) {
                         $groupSlugs[] = $page['slug'];
                     }

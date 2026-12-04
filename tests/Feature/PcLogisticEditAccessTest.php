@@ -295,7 +295,7 @@ class PcLogisticEditAccessTest extends TestCase
         $this->assertSame('Asian STD', $sheets['Requisition_Header_Opt__Fields'][1][2]);
     }
 
-    public function test_group_switch_grants_pages_but_not_edit_rights(): void
+    public function test_group_switch_grants_every_pc_logistic_permission(): void
     {
         $user = $this->user([]);
 
@@ -305,12 +305,19 @@ class PcLogisticEditAccessTest extends TestCase
 
         $permissions = $user->fresh()->permissionList();
 
-        $this->assertContains('project', $permissions);
-        $this->assertContains('pr-list', $permissions);
-        $this->assertNotContains('project-bom-edit', $permissions);
-        $this->assertNotContains('project-bom-engineering', $permissions);
-        $this->assertNotContains('pr-list-fabrikasi-edit', $permissions);
-        $this->assertNotContains('pr-list-status-edit', $permissions);
+        foreach ([
+            'project',
+            'pr-list',
+            'project-bom-edit',
+            'project-bom-engineering',
+            'project-create',
+            'project-edit',
+            'project-delete',
+            'pr-list-fabrikasi-edit',
+            'pr-list-status-edit',
+        ] as $slug) {
+            $this->assertContains($slug, $permissions);
+        }
     }
 
     public function test_page_attribute_reflects_the_granted_edit_level(): void

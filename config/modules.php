@@ -89,14 +89,14 @@ return [
                 ['label' => 'Project', 'icon' => 'brief', 'slug' => 'project', 'route' => 'project.index'],
                 ['label' => 'PR List', 'icon' => 'req', 'slug' => 'pr-list', 'route' => 'pr-list.index'],
                 // Hak edit (bukan halaman): tampil di Hak Akses, tidak di sidebar,
-                // dan tidak ikut saklar grup (harus dicentang satu per satu).
-                ['label' => 'Edit BOM Part Fabrikasi', 'slug' => 'project-bom-edit', 'sidebar' => false, 'group' => false],
-                ['label' => 'Edit BOM Part Fabrikasi (Engineering, hanya Kode Drawing)', 'slug' => 'project-bom-engineering', 'sidebar' => false, 'group' => false],
-                ['label' => 'Tambah Project, Type, dan Customer', 'slug' => 'project-create', 'sidebar' => false, 'group' => false],
-                ['label' => 'Edit Project, Type, dan Customer', 'slug' => 'project-edit', 'sidebar' => false, 'group' => false],
-                ['label' => 'Hapus Project, Type, dan Customer', 'slug' => 'project-delete', 'sidebar' => false, 'group' => false],
-                ['label' => 'Edit PR Fabrikasi', 'slug' => 'pr-list-fabrikasi-edit', 'sidebar' => false, 'group' => false],
-                ['label' => 'Ubah Status PR List (Sage)', 'slug' => 'pr-list-status-edit', 'sidebar' => false, 'group' => false],
+                // dan ikut saklar "aktifkan semua" grup ini.
+                ['label' => 'Edit BOM Part Fabrikasi', 'slug' => 'project-bom-edit', 'sidebar' => false],
+                ['label' => 'Edit BOM Part Fabrikasi (Engineering, hanya Kode Drawing)', 'slug' => 'project-bom-engineering', 'sidebar' => false],
+                ['label' => 'Tambah Project, Type, dan Customer', 'slug' => 'project-create', 'sidebar' => false],
+                ['label' => 'Edit Project, Type, dan Customer', 'slug' => 'project-edit', 'sidebar' => false],
+                ['label' => 'Hapus Project, Type, dan Customer', 'slug' => 'project-delete', 'sidebar' => false],
+                ['label' => 'Edit PR Fabrikasi', 'slug' => 'pr-list-fabrikasi-edit', 'sidebar' => false],
+                ['label' => 'Ubah Status PR List (Sage)', 'slug' => 'pr-list-status-edit', 'sidebar' => false],
             ],
         ],
         [
