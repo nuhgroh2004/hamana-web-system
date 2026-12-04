@@ -7,6 +7,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProjectCustomer extends Model
 {
+    /** @var array<string, string> */
+    public const PR_STATUSES = [
+        'belum' => 'Belum di input ke Sage',
+        'sudah' => 'Sudah di input ke Sage',
+    ];
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'pr_status' => 'belum',
+    ];
+
     /**
      * @var list<string>
      */
@@ -16,6 +29,7 @@ class ProjectCustomer extends Model
         'deskripsi',
         'sheet',
         'pr_sheet',
+        'pr_status',
     ];
 
     /**

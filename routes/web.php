@@ -222,6 +222,10 @@ Route::middleware('auth')->group(function () {
             Route::put('projects/{project}/types/{type}/customers/{customer}/sheet', [ProjectCustomerController::class, 'saveSheet'])->name('customers.sheet');
         });
 
+        Route::patch('pr-list/customers/{customer}/status', [PrListPageController::class, 'updateStatus'])
+            ->middleware('module.access:pr-list')
+            ->name('pr-list.customers.status');
+
         Route::put('pr-list/customers/{customer}/sheet', [PrListPageController::class, 'saveSheet'])
             ->middleware('module.access:pr-list')
             ->name('pr-list.customers.sheet');

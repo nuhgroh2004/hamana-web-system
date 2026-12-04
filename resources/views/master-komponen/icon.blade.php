@@ -62,6 +62,8 @@
         'download' => 'download.svg',
         'undo' => 'undo.svg',
         'redo' => 'redo.svg',
+        'chevron-down' => 'chevron-down.svg',
+        'check2' => 'check2.svg',
     ];
 
     $fillIcons = [];

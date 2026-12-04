@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Project;
 use App\Models\ProjectCustomer;
+use App\Models\ProjectType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -116,6 +118,141 @@ class BomProjectTest extends TestCase
             ->assertNoContent();
 
         $this->assertDatabaseMissing('projects', ['id' => $project['id']]);
+    }
+
+    public function test_project_create_needs_its_own_permission(): void
+    {
+        $project = Project::create(['nama' => 'Proyek']);
+        $type = ProjectType::create(['project_id' => $project->id, 'nama' => 'Tipe']);
+
+        $viewer = User::factory()->create(['permissions' => ['project']]);
+        $creator = User::factory()->create(['permissions' => ['project', 'project-create']]);
+
+        $this->actingAs($viewer)
+            ->get('/pc-logistic/project')
+            ->assertOk()
+            ->assertSee('data-can-create="0"', false);
+        $this->actingAs($creator)
+            ->get('/pc-logistic/project')
+            ->assertOk()
+            ->assertSee('data-can-create="1"', false);
+
+        $this->actingAs($viewer)
+            ->postJson(route('api.project.projects.store'), ['nama' => 'Baru'])
+            ->assertForbidden();
+        $this->actingAs($creator)
+            ->postJson(route('api.project.projects.store'), ['nama' => 'Baru'])
+            ->assertCreated();
+
+        $this->actingAs($viewer)
+            ->postJson(route('api.project.types.store', ['project' => $project->id]), ['nama' => 'Baru'])
+            ->assertForbidden();
+        $this->actingAs($creator)
+            ->postJson(route('api.project.types.store', ['project' => $project->id]), ['nama' => 'Baru'])
+            ->assertCreated();
+
+        $this->actingAs($viewer)
+            ->postJson(route('api.project.customers.store', [
+                'project' => $project->id,
+                'type' => $type->id,
+            ]), ['nama' => 'Baru'])
+            ->assertForbidden();
+        $this->actingAs($creator)
+            ->postJson(route('api.project.customers.store', [
+                'project' => $project->id,
+                'type' => $type->id,
+            ]), ['nama' => 'Baru'])
+            ->assertCreated();
+    }
+
+    public function test_project_edit_needs_its_own_permission(): void
+    {
+        $project = Project::create(['nama' => 'Proyek']);
+        $type = ProjectType::create(['project_id' => $project->id, 'nama' => 'Tipe']);
+        $customer = ProjectCustomer::create(['project_type_id' => $type->id, 'nama' => 'Customer']);
+
+        $viewer = User::factory()->create(['permissions' => ['project']]);
+        $editor = User::factory()->create(['permissions' => ['project', 'project-edit']]);
+
+        $this->actingAs($viewer)
+            ->putJson(route('api.project.projects.update', ['project' => $project->id]), ['nama' => 'Ubah'])
+            ->assertForbidden();
+        $this->actingAs($editor)
+            ->putJson(route('api.project.projects.update', ['project' => $project->id]), ['nama' => 'Ubah'])
+            ->assertOk();
+
+        $this->actingAs($viewer)
+            ->putJson(route('api.project.types.update', [
+                'project' => $project->id,
+                'type' => $type->id,
+            ]), ['nama' => 'Ubah'])
+            ->assertForbidden();
+        $this->actingAs($editor)
+            ->putJson(route('api.project.types.update', [
+                'project' => $project->id,
+                'type' => $type->id,
+            ]), ['nama' => 'Ubah'])
+            ->assertOk();
+
+        $this->actingAs($viewer)
+            ->putJson(route('api.project.customers.update', [
+                'project' => $project->id,
+                'type' => $type->id,
+                'customer' => $customer->id,
+            ]), ['nama' => 'Ubah'])
+            ->assertForbidden();
+        $this->actingAs($editor)
+            ->putJson(route('api.project.customers.update', [
+                'project' => $project->id,
+                'type' => $type->id,
+                'customer' => $customer->id,
+            ]), ['nama' => 'Ubah'])
+            ->assertOk();
+    }
+
+    public function test_project_delete_needs_its_own_permission(): void
+    {
+        $project = Project::create(['nama' => 'Proyek']);
+        $type = ProjectType::create(['project_id' => $project->id, 'nama' => 'Tipe']);
+        $customer = ProjectCustomer::create(['project_type_id' => $type->id, 'nama' => 'Customer']);
+
+        $viewer = User::factory()->create(['permissions' => ['project']]);
+        $deleter = User::factory()->create(['permissions' => ['project', 'project-delete']]);
+
+        $this->actingAs($viewer)
+            ->deleteJson(route('api.project.customers.destroy', [
+                'project' => $project->id,
+                'type' => $type->id,
+                'customer' => $customer->id,
+            ]))
+            ->assertForbidden();
+        $this->actingAs($deleter)
+            ->deleteJson(route('api.project.customers.destroy', [
+                'project' => $project->id,
+                'type' => $type->id,
+                'customer' => $customer->id,
+            ]))
+            ->assertNoContent();
+
+        $this->actingAs($viewer)
+            ->deleteJson(route('api.project.types.destroy', [
+                'project' => $project->id,
+                'type' => $type->id,
+            ]))
+            ->assertForbidden();
+        $this->actingAs($deleter)
+            ->deleteJson(route('api.project.types.destroy', [
+                'project' => $project->id,
+                'type' => $type->id,
+            ]))
+            ->assertNoContent();
+
+        $this->actingAs($viewer)
+            ->deleteJson(route('api.project.projects.destroy', ['project' => $project->id]))
+            ->assertForbidden();
+        $this->actingAs($deleter)
+            ->deleteJson(route('api.project.projects.destroy', ['project' => $project->id]))
+            ->assertNoContent();
     }
 
     public function test_project_name_is_required(): void

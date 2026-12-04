@@ -92,7 +92,11 @@ return [
                 // dan tidak ikut saklar grup (harus dicentang satu per satu).
                 ['label' => 'Edit BOM Part Fabrikasi', 'slug' => 'project-bom-edit', 'sidebar' => false, 'group' => false],
                 ['label' => 'Edit BOM Part Fabrikasi (Engineering, hanya Kode Drawing)', 'slug' => 'project-bom-engineering', 'sidebar' => false, 'group' => false],
+                ['label' => 'Tambah Project, Type, dan Customer', 'slug' => 'project-create', 'sidebar' => false, 'group' => false],
+                ['label' => 'Edit Project, Type, dan Customer', 'slug' => 'project-edit', 'sidebar' => false, 'group' => false],
+                ['label' => 'Hapus Project, Type, dan Customer', 'slug' => 'project-delete', 'sidebar' => false, 'group' => false],
                 ['label' => 'Edit PR Fabrikasi', 'slug' => 'pr-list-fabrikasi-edit', 'sidebar' => false, 'group' => false],
+                ['label' => 'Ubah Status PR List (Sage)', 'slug' => 'pr-list-status-edit', 'sidebar' => false, 'group' => false],
             ],
         ],
         [

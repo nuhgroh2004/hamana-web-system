@@ -1,3 +1,136 @@
+/* Dropdown status ala GitHub. */
+.pr-list .pr-status {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+}
+
+.pr-list .pr-status-btn,
+.pr-list .pr-status-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.pr-list .pr-status-btn {
+    cursor: pointer;
+}
+
+.pr-list .pr-status-btn:hover {
+    background: var(--hov);
+}
+
+.pr-list .pr-status-btn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -1px;
+}
+
+.pr-list .pr-status-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.pr-list .pr-status.saving {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.pr-list .pr-status-btn.sudah,
+.pr-list .pr-status-view.sudah {
+    border-color: var(--okbd);
+    background: var(--okbg);
+    color: var(--ok);
+}
+
+.pr-list .pr-status-btn.sudah:hover {
+    background: var(--okbd);
+}
+
+.pr-list .pr-status-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mute);
+}
+
+.pr-list .pr-status-dot.sudah,
+.pr-list .pr-status-btn.sudah .pr-status-dot,
+.pr-list .pr-status-view.sudah .pr-status-dot {
+    background: var(--ok);
+}
+
+.pr-list .pr-status-caret {
+    width: 12px;
+    height: 12px;
+    color: var(--mute);
+}
+
+.pr-list .pr-status-btn.sudah .pr-status-caret {
+    color: var(--ok);
+}
+
+.pr-list .pr-status-menu {
+    position: fixed;
+    z-index: 100;
+    padding: 4px;
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    background: var(--bg);
+    box-shadow: 0 8px 24px rgba(31, 35, 40, 0.15);
+}
+
+.pr-list .pr-status-menu[hidden] {
+    display: none;
+}
+
+.pr-list .pr-status-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--fg);
+    font-size: 12px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.pr-list .pr-status-opt:hover,
+.pr-list .pr-status-opt:focus-visible {
+    background: var(--hov);
+    outline: none;
+}
+
+.pr-list .pr-status-opt.on {
+    font-weight: 600;
+}
+
+.pr-list .pr-status-check {
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    visibility: hidden;
+}
+
+.pr-list .pr-status-opt.on .pr-status-check {
+    visibility: visible;
+}
+
 /* Baris daftar PR (index & customer) bisa diklik. */
 .pr-list tbody tr[data-href] {
     cursor: pointer;

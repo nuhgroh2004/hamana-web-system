@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PrListPageController extends Controller
@@ -20,6 +21,7 @@ class PrListPageController extends Controller
     {
         return view('pc-dan-logistic.pr-list.index', [
             'customers' => ProjectCustomer::with('type.project')->latest()->get(),
+            'canEditStatus' => (bool) auth()->user()?->canAccess('pr-list-status-edit'),
         ]);
     }
 
@@ -53,9 +55,26 @@ class PrListPageController extends Controller
         return $this->sheet($request, 'painting');
     }
 
-    public function saveSheet(ProjectCustomer $customer, Request $request): JsonResponse
+    public function updateStatus(ProjectCustomer $customer, Request $request): JsonResponse
     {
         abort_unless(
+            $request->user()?->canAccess('pr-list-status-edit'),
+            403,
+            'Anda tidak dapat mengubah status PR List.',
+        );
+
+        $data = $request->validate([
+            'status' => ['required', Rule::in(array_keys(ProjectCustomer::PR_STATUSES))],
+        ]);
+
+        $customer->pr_status = $data['status'];
+        $customer->save();
+
+        return response()->json(['status' => $customer->pr_status]);
+    }
+
+    public function saveSheet(ProjectCustomer $customer, Request $request): JsonResponse
+    {        abort_unless(
             $request->user()?->canAccess('pr-list-fabrikasi-edit'),
             403,
             'Anda hanya dapat melihat PR List.',

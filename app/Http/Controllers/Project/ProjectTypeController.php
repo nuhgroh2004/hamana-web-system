@@ -24,6 +24,8 @@ class ProjectTypeController extends Controller
         Request $request,
         CreateProjectTypeService $createType,
     ): JsonResponse {
+        abort_unless($request->user()?->canAccess('project-create'), 403);
+
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
         ]);
@@ -39,6 +41,8 @@ class ProjectTypeController extends Controller
         Request $request,
         UpdateProjectTypeService $updateType,
     ): JsonResponse {
+        abort_unless($request->user()?->canAccess('project-edit'), 403);
+
         $this->ensureTypeBelongsToProject($project, $type);
 
         $data = $request->validate([
@@ -53,8 +57,11 @@ class ProjectTypeController extends Controller
     public function destroy(
         Project $project,
         ProjectType $type,
+        Request $request,
         DeleteProjectTypeService $deleteType,
     ): JsonResponse {
+        abort_unless($request->user()?->canAccess('project-delete'), 403);
+
         $this->ensureTypeBelongsToProject($project, $type);
 
         $deleteType->handle($type);

@@ -20,6 +20,8 @@ class ProjectController extends Controller
 
     public function store(Request $request, CreateProjectService $createProject): JsonResponse
     {
+        abort_unless($request->user()?->canAccess('project-create'), 403);
+
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'deskripsi' => ['nullable', 'string', 'max:1000'],
@@ -35,6 +37,8 @@ class ProjectController extends Controller
         Project $project,
         UpdateProjectService $updateProject,
     ): JsonResponse {
+        abort_unless($request->user()?->canAccess('project-edit'), 403);
+
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'deskripsi' => ['nullable', 'string', 'max:1000'],
@@ -45,8 +49,10 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function destroy(Project $project, DeleteProjectService $deleteProject): JsonResponse
+    public function destroy(Project $project, Request $request, DeleteProjectService $deleteProject): JsonResponse
     {
+        abort_unless($request->user()?->canAccess('project-delete'), 403);
+
         $deleteProject->handle($project);
 
         return response()->json(null, 204);

@@ -31,6 +31,8 @@ class ProjectCustomerController extends Controller
         Request $request,
         CreateProjectCustomerService $createCustomer,
     ): JsonResponse {
+        abort_unless($request->user()?->canAccess('project-create'), 403);
+
         $this->ensureTypeBelongsToProject($project, $type);
 
         $data = $request->validate([
@@ -50,6 +52,8 @@ class ProjectCustomerController extends Controller
         Request $request,
         UpdateProjectCustomerService $updateCustomer,
     ): JsonResponse {
+        abort_unless($request->user()?->canAccess('project-edit'), 403);
+
         $this->ensureCustomerBelongsToType($project, $type, $customer);
 
         $data = $request->validate([
@@ -66,8 +70,11 @@ class ProjectCustomerController extends Controller
         Project $project,
         ProjectType $type,
         ProjectCustomer $customer,
+        Request $request,
         DeleteProjectCustomerService $deleteCustomer,
     ): JsonResponse {
+        abort_unless($request->user()?->canAccess('project-delete'), 403);
+
         $this->ensureCustomerBelongsToType($project, $type, $customer);
 
         $deleteCustomer->handle($customer);

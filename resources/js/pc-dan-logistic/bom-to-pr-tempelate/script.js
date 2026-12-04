@@ -35,6 +35,9 @@ function setupBomPage(root) {
         api = root.dataset.api,
         rowUrl = root.dataset.rowUrl || '',
         cols = root.dataset.cols || '4',
+        canCreate = root.dataset.canCreate === '1',
+        canEdit = root.dataset.canEdit === '1',
+        canDelete = root.dataset.canDelete === '1',
         rows = [],
         editing = null,
         iconEdit = ($('ic-edit') || {}).innerHTML || '',
@@ -96,19 +99,27 @@ function setupBomPage(root) {
     }
 
     function actions(r) {
-        return (
-            '<td class="ac">' +
-            '<button type="button" class="ib" data-edit="' +
-            r.id +
-            '" title="Edit" aria-label="Edit">' +
-            iconEdit +
-            '</button>' +
-            '<button type="button" class="ib rm" data-del="' +
-            r.id +
-            '" title="Hapus" aria-label="Hapus">' +
-            iconDel +
-            '</button></td>'
-        );
+        var html = '';
+
+        if (canEdit) {
+            html +=
+                '<button type="button" class="ib" data-edit="' +
+                r.id +
+                '" title="Edit" aria-label="Edit">' +
+                iconEdit +
+                '</button>';
+        }
+
+        if (canDelete) {
+            html +=
+                '<button type="button" class="ib rm" data-del="' +
+                r.id +
+                '" title="Hapus" aria-label="Hapus">' +
+                iconDel +
+                '</button>';
+        }
+
+        return '<td class="ac">' + html + '</td>';
     }
 
     function rowHtml(r, i) {
@@ -178,7 +189,9 @@ function setupBomPage(root) {
               cols +
               '">Belum ada ' +
               noun +
-              '. Klik tombol + untuk menambah.</td></tr>';
+              '.' +
+              (canCreate ? ' Klik tombol + untuk menambah.' : '') +
+              '</td></tr>';
     }
 
     function load() {
@@ -306,6 +319,10 @@ function setupBomPage(root) {
     add.addEventListener('click', function () {
         openDialog(null);
     });
+
+    if (!canCreate) {
+        add.hidden = true;
+    }
 
     $('x').addEventListener('click', closeDialog);
     $('bt').addEventListener('click', closeDialog);

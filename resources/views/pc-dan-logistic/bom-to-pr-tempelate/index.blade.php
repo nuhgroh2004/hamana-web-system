@@ -1,7 +1,10 @@
 <x-layouts.app title="Project" active="project">
     <div id="bom-project" class="bom" data-kind="project" data-noun="project" data-cols="4"
         data-api="{{ route('api.project.projects.index') }}"
-        data-row-url="{{ route('project.types', ['project' => '__id__']) }}">
+        data-row-url="{{ route('project.types', ['project' => '__id__']) }}"
+        data-can-create="{{ auth()->user()?->canAccess('project-create') ? '1' : '0' }}"
+        data-can-edit="{{ auth()->user()?->canAccess('project-edit') ? '1' : '0' }}"
+        data-can-delete="{{ auth()->user()?->canAccess('project-delete') ? '1' : '0' }}">
         <div class="pg">
             <div class="top">
                 <h1>Project</h1>

@@ -6,7 +6,10 @@
 
     <div id="bom-project-type-customer" class="bom" data-kind="customer" data-noun="customer" data-cols="6"
         data-api="{{ route('api.project.customers.index', ['project' => $project, 'type' => $type]) }}"
-        data-row-url="{{ route('project.customer', ['project' => $project, 'type' => $type, 'customer' => '__id__']) }}">
+        data-row-url="{{ route('project.customer', ['project' => $project, 'type' => $type, 'customer' => '__id__']) }}"
+        data-can-create="{{ auth()->user()?->canAccess('project-create') ? '1' : '0' }}"
+        data-can-edit="{{ auth()->user()?->canAccess('project-edit') ? '1' : '0' }}"
+        data-can-delete="{{ auth()->user()?->canAccess('project-delete') ? '1' : '0' }}">
         <div class="pg">
             <div class="top">
                 <div class="tt">

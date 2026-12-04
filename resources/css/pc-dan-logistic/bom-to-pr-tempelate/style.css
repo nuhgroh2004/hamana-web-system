@@ -106,6 +106,10 @@
     padding: 0;
 }
 
+.bom .btn[hidden] {
+    display: none;
+}
+
 .bom .tl {
     display: flex;
     flex-wrap: wrap;

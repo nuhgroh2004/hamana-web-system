@@ -188,6 +188,42 @@ class PcLogisticEditAccessTest extends TestCase
             ->assertOk();
     }
 
+    public function test_pr_status_requires_its_own_permission(): void
+    {
+        $customer = $this->customer();
+        $route = route('api.pr-list.customers.status', $customer);
+
+        $this->actingAs($this->user(['pr-list']))
+            ->patchJson($route, ['status' => 'sudah'])
+            ->assertForbidden();
+
+        $this->actingAs($this->user(['pr-list', 'pr-list-status-edit']))
+            ->patchJson($route, ['status' => 'sudah'])
+            ->assertOk();
+
+        $this->assertSame('sudah', $customer->fresh()->pr_status);
+
+        $this->actingAs($this->user(['pr-list', 'pr-list-status-edit']))
+            ->patchJson($route, ['status' => 'bukan-status'])
+            ->assertUnprocessable();
+    }
+
+    public function test_pr_status_dropdown_only_renders_for_editors(): void
+    {
+        $this->customer();
+
+        $this->actingAs($this->user(['pr-list']))
+            ->get(route('pr-list.index'))
+            ->assertOk()
+            ->assertSee('pr-status-view', false)
+            ->assertDontSee('pr-status-btn', false);
+
+        $this->actingAs($this->user(['pr-list', 'pr-list-status-edit']))
+            ->get(route('pr-list.index'))
+            ->assertOk()
+            ->assertSee('pr-status-btn', false);
+    }
+
     public function test_pr_viewer_can_export_the_sheets_as_xlsx(): void
     {
         $customer = $this->customer();
@@ -274,6 +310,7 @@ class PcLogisticEditAccessTest extends TestCase
         $this->assertNotContains('project-bom-edit', $permissions);
         $this->assertNotContains('project-bom-engineering', $permissions);
         $this->assertNotContains('pr-list-fabrikasi-edit', $permissions);
+        $this->assertNotContains('pr-list-status-edit', $permissions);
     }
 
     public function test_page_attribute_reflects_the_granted_edit_level(): void
