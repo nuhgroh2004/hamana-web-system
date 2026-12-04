@@ -89,9 +89,10 @@ export function bindClipboard(options) {
 
         if (missing > 0) {
             var extra = [];
+            var next = table.getRows().length + 1;
 
             for (var i = 0; i < missing; i++) {
-                extra.push({});
+                extra.push({ _row: next + i });
             }
 
             table.addData(extra).then(function () {

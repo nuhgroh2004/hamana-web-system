@@ -39,13 +39,18 @@ function setupBomPr(root) {
     var redoBtn = root.querySelector('#bom-pr-redo');
     var saveBtn = root.querySelector('#bom-pr-save');
     var itemSync = null;
+    var renumbering = false;
+    var renumberTimer = null;
     var access = root.dataset.bomAccess === 'full' || root.dataset.bomAccess === 'drawing'
         ? root.dataset.bomAccess
         : 'view';
-    // Kolom yang boleh ditulis: semua untuk edit penuh, hanya E untuk Engineering.
+    // Kolom yang boleh ditulis: semua kecuali No (B, otomatis) untuk edit penuh,
+    // hanya E untuk Engineering.
     var writable = access === 'full'
         ? LETTERS.map(function (_, i) {
               return 'c' + i;
+          }).filter(function (field) {
+              return field !== 'c1';
           })
         : access === 'drawing'
           ? ['c4']
@@ -91,7 +96,12 @@ function setupBomPr(root) {
         data: initialRows(saved && saved.rows).map(toObject),
         columns: columns,
         rowHeader: {
-            formatter: 'rownum',
+            // Seperti Excel: nomor baris absolut 1, 2, 3, ... untuk semua baris.
+            formatter: function (cell) {
+                var data = cell.getRow().getData();
+
+                return data._row != null ? String(data._row) : '';
+            },
             headerSort: false,
             hozAlign: 'center',
             resizable: false,
@@ -171,8 +181,48 @@ function setupBomPr(root) {
         });
 
         if (!empty) {
-            table.addRow({}, false);
+            table.addRow({ _row: table.getRows().length + 1 }, false);
         }
+    }
+
+    // No (B) mengikuti Kode Sage (C): baris dengan C terisi bernomor urut,
+    // baris tanpa C dikosongkan.
+    function renumber() {
+        var wasBulk = state.bulk;
+        var changed = false;
+        var next = 0;
+
+        renumbering = true;
+        state.bulk = true;
+
+        table.getRows().forEach(function (row) {
+            var data = row.getData();
+
+            if (data._row != null && data._row <= 2) {
+                return;
+            }
+
+            var value = String(data.c2 == null ? '' : data.c2).trim() === ''
+                ? ''
+                : String(++next);
+
+            if (String(data.c1 == null ? '' : data.c1) !== value) {
+                row.getCell('c1').setValue(value);
+                changed = true;
+            }
+        });
+
+        state.bulk = wasBulk;
+        renumbering = false;
+
+        if (changed) {
+            persistence.markDirty();
+        }
+    }
+
+    function scheduleRenumber() {
+        clearTimeout(renumberTimer);
+        renumberTimer = setTimeout(renumber, 0);
     }
 
     itemSync = createItemSync({
@@ -246,6 +296,10 @@ function setupBomPr(root) {
     });
 
     table.on('dataChanged', function () {
+        if (!renumbering) {
+            scheduleRenumber();
+        }
+
         if (!state.ready || state.bulk) {
             return;
         }
@@ -307,6 +361,7 @@ function setupBomPr(root) {
 
         state.ready = true;
         persistence.setStatus('Tersimpan', '');
+        renumber();
         itemSync.fillDrawings();
         itemSync.fillUnits();
 
