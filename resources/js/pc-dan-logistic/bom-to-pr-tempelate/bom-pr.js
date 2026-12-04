@@ -305,7 +305,7 @@ function setupBomPr(root) {
         persistence.markDirty();
     }
 
-    // Hapus baris aktif. Header (baris 1-2) dan baris tanpa sel aktif tidak dihapus.
+    // Hapus baris aktif. Header (baris 1-2) tidak pernah dihapus.
     function deleteRow() {
         if (access !== 'full' || !state.ready) {
             return;
@@ -321,6 +321,19 @@ function setupBomPr(root) {
         var row = position ? table.getRowFromPosition(position) : null;
 
         if (!row) {
+            // Belum ada baris aktif: pakai baris terakhir yang berisi, sama seperti tambah baris.
+            var rows = table.getRows();
+
+            for (var i = rows.length - 1; i >= 2; i--) {
+                if (!isEmpty(rows[i].getData())) {
+                    row = rows[i];
+                    break;
+                }
+            }
+        }
+
+        if (!row) {
+            window.Alert.error('Pilih baris yang ingin dihapus.', 'Belum ada baris');
             return;
         }
 

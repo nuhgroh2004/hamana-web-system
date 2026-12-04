@@ -54,6 +54,7 @@
         'arrow' => 'arrow-right.svg',
         'arrow-left' => 'arrow-left.svg',
         'plus-lg' => 'plus-lg.svg',
+        'dash-lg' => 'dash-lg.svg',
         'pencil' => 'pencil.svg',
         'trash-can' => 'trash-can.svg',
         'save' => 'save.svg',

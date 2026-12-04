@@ -25,7 +25,7 @@
                             <x-master-komponen::icon name="plus-lg" />
                         </button>
                         <button type="button" class="tool" id="bom-pr-delete" title="Hapus baris aktif" aria-label="Hapus baris">
-                            <x-master-komponen::icon name="trash-can" />
+                            <x-master-komponen::icon name="dash-lg" />
                         </button>
                     @endif
                     <button type="button" class="tool" id="bom-pr-save" title="Simpan" aria-label="Simpan">
