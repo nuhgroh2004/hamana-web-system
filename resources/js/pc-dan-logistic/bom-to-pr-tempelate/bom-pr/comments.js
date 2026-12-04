@@ -25,7 +25,11 @@ export function createComments(options) {
     var editing = null;
 
     if (!pop || !listEl || !form || !input || !toggle) {
-        return { shiftRows: function () {} };
+        return {
+            shiftRows: function () {},
+            openAt: function () {},
+            close: function () {},
+        };
     }
 
     function isCommentCol(col) {
@@ -42,21 +46,6 @@ export function createComments(options) {
         return isNaN(date.getTime())
             ? ''
             : date.toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
-    }
-
-    function findCell(element) {
-        var rowEl = element.closest('.tabulator-row');
-        var row = rowEl
-            ? table.getRows().find(function (candidate) {
-                  return candidate.getElement() === rowEl;
-              })
-            : null;
-
-        return row
-            ? row.getCells().find(function (cell) {
-                  return cell.getElement() === element;
-              }) || null
-            : null;
     }
 
     function reformat(rowNo) {
@@ -245,24 +234,6 @@ export function createComments(options) {
         place(x, y);
     }
 
-    root.addEventListener('contextmenu', function (event) {
-        var element = event.target.closest && event.target.closest('.tabulator-cell');
-
-        if (!element || !root.contains(element)) {
-            return;
-        }
-
-        var cell = findCell(element);
-
-        if (!cell) {
-            return;
-        }
-
-        event.preventDefault();
-        event.stopPropagation();
-        openAt(cell, event.clientX, event.clientY);
-    });
-
     document.addEventListener('mousedown', function (event) {
         if (!pop.hidden && !pop.contains(event.target)) {
             close();
@@ -334,5 +305,5 @@ export function createComments(options) {
         });
     }
 
-    return { shiftRows: shiftRows };
+    return { shiftRows: shiftRows, openAt: openAt, close: close };
 }

@@ -11,6 +11,7 @@ export function bindClipboard(options) {
     var ensureBottomBlank = options.ensureBottomBlank;
     var canEdit = options.canEdit;
     var canWrite = options.canWrite;
+    var recordCell = options.recordCell || function () {};
 
     function splitClipboard(text) {
         var lines = text.replace(/\r\n?/g, '\n').split('\n');
@@ -57,6 +58,12 @@ export function bindClipboard(options) {
 
         table.restoreRedraw();
         state.bulk = false;
+
+        // cellEdited tidak mencatat riwayat saat paste (state.bulk), jadi
+        // riwayat sel dicatat di sini.
+        edits.forEach(function (edit) {
+            recordCell(edit.cell, edit.from, edit.to);
+        });
 
         edits.forEach(function (edit) {
             var field = edit.cell.getColumn().getField();

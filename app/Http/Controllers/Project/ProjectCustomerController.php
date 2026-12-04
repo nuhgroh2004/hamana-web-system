@@ -103,6 +103,14 @@ class ProjectCustomerController extends Controller
             'sheet.comments.*.row' => ['required', 'integer', 'min:1', 'max:5000'],
             'sheet.comments.*.col' => ['required', 'integer', 'in:4,5,6'],
             'sheet.comments.*.text' => ['required', 'string', 'max:2000'],
+            'sheet.history' => ['nullable', 'array', 'max:20000'],
+            'sheet.history.*.row' => ['required', 'integer', 'min:1', 'max:5000'],
+            'sheet.history.*.col' => ['required', 'integer', 'in:5,6,7,8'],
+            'sheet.history.*.from' => ['nullable', 'string', 'max:2000'],
+            'sheet.history.*.to' => ['nullable', 'string', 'max:2000'],
+            'sheet.history.*.user_id' => ['nullable', 'integer'],
+            'sheet.history.*.user_name' => ['nullable', 'string', 'max:100'],
+            'sheet.history.*.at' => ['nullable', 'string', 'max:40'],
         ]);
 
         // Engineering hanya boleh mengubah kolom E-G (Kode Drawing, Qty/Unit, Uom).

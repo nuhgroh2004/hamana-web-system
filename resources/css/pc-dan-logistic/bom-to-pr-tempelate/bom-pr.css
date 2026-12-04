@@ -158,6 +158,12 @@ main:has(#pr-sheet) .bom-pr-grid {
     text-align: center;
 }
 
+/* Sel F-I yang pernah diubah: kuning, tapi merah (bom-miss) tetap menang. */
+.bom-pr .tabulator .tabulator-cell.bom-history {
+    background: #fff3bf;
+    color: #4a3b00;
+}
+
 /* Item yang tidak ada di Sage 300: kolom C, D, dan G berlatar merah. */
 .bom-pr .tabulator .tabulator-cell.bom-miss {
     background: #ff4d4d;
@@ -377,9 +383,84 @@ main:has(#pr-sheet) .bom-pr-grid {
     font-weight: 600;
 }
 
+/* Menu klik kanan: pilih Komentar atau History. */
+.bom-cell-menu {
+    position: fixed;
+    z-index: 1001;
+    display: flex;
+    flex-direction: column;
+    min-width: 130px;
+    padding: 4px;
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    background: var(--bg2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.bom-cell-menu[hidden],
+.bom-cell-menu-item[hidden] {
+    display: none;
+}
+
+.bom-cell-menu-item {
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--fg);
+    font-size: 12px;
+    text-align: left;
+}
+
+.bom-cell-menu-item:hover {
+    background: var(--bg);
+    color: var(--blue);
+}
+
+.bom-history-item {
+    padding-top: 8px;
+    border-top: 1px solid var(--bd);
+}
+
+.bom-history-item:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.bom-history-meta {
+    color: var(--mute);
+    font-size: 11px;
+}
+
+.bom-history-change {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: 3px;
+}
+
+.bom-history-value {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--bg);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.bom-history-arrow {
+    color: var(--mute);
+    font-size: 12px;
+}
+
 @media (prefers-color-scheme: dark) {
     .bom-pr .tabulator .tabulator-cell.bom-pr-head {
         background: #1f4e9c;
+    }
+
+    .bom-pr .tabulator .tabulator-cell.bom-history {
+        background: #6b5a00;
+        color: #fff3bf;
     }
 }
 

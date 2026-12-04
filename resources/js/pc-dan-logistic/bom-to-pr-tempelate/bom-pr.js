@@ -1,5 +1,7 @@
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
 import { bindClipboard } from './bom-pr/clipboard';
+import { createCellHistory } from './bom-pr/cell-history';
+import { createCellMenu } from './bom-pr/cell-menu';
 import { createComments } from './bom-pr/comments';
 import { HEAD_FIELDS, initialRows, LETTERS, readSheet, toObject, WIDTHS } from './bom-pr/data';
 import { createHistory } from './bom-pr/history';
@@ -29,6 +31,7 @@ function setupBomPr(root) {
     var heights = Object.assign({}, (saved && saved.heights) || {});
     var widths = Object.assign({}, (saved && saved.widths) || {});
     var comments = saved && Array.isArray(saved.comments) ? saved.comments : [];
+    var historyLog = saved && Array.isArray(saved.history) ? saved.history : [];
     var state = {
         bulk: false,
         dirty: false,
@@ -71,6 +74,19 @@ function setupBomPr(root) {
             return total +
                 (Number(comment.row) === Number(data._row) && Number(comment.col) === col ? 1 : 0);
         }, 0);
+    }
+
+    // Sel F-I yang pernah diubah (bukan sekadar diisi pertama kali) jadi kuning.
+    function hasHistory(data, field) {
+        var col = Number(String(field).slice(1));
+
+        if (col < 5 || col > 8) {
+            return false;
+        }
+
+        return historyLog.some(function (entry) {
+            return Number(entry.row) === Number(data._row) && Number(entry.col) === col;
+        });
     }
 
     function canWrite(field) {
@@ -175,6 +191,8 @@ function setupBomPr(root) {
                     el.removeAttribute('title');
                 }
 
+                el.classList.toggle('bom-history', hasHistory(data, field));
+
                 el.classList.toggle(
                     'bom-miss',
                     (miss && (field === 'c2' || field === 'c3' || field === 'c6')) ||
@@ -191,6 +209,7 @@ function setupBomPr(root) {
         table: table,
         heights: heights,
         comments: comments,
+        history: historyLog,
         state: state,
         status: status,
         saveBtn: saveBtn,
@@ -205,6 +224,21 @@ function setupBomPr(root) {
         userId: root.dataset.userId,
         userName: root.dataset.userName,
         markDirty: persistence.markDirty,
+    });
+
+    var cellHistory = createCellHistory({
+        root: root,
+        table: table,
+        log: historyLog,
+        userId: root.dataset.userId,
+        userName: root.dataset.userName,
+    });
+
+    createCellMenu({
+        root: root,
+        table: table,
+        comments: commentsApi,
+        history: cellHistory,
     });
 
     function isEmpty(data) {
@@ -254,8 +288,9 @@ function setupBomPr(root) {
 
         var anchorRow = Number(anchor.getData()._row);
         table.addRow({}, false, anchor);
-        // Geser komentar dulu supaya penanda kuning ikut benar saat reformat.
+        // Geser komentar/history dulu supaya penanda ikut benar saat reformat.
         commentsApi.shiftRows(anchorRow);
+        cellHistory.shiftRows(anchorRow);
 
         table.getRows().forEach(function (row, i) {
             var data = row.getData();
@@ -342,6 +377,7 @@ function setupBomPr(root) {
         ensureBottomBlank: ensureBottomBlank,
         canEdit: access !== 'view',
         canWrite: canWrite,
+        recordCell: cellHistory.record,
     });
 
     bindKeyboard({
@@ -373,7 +409,11 @@ function setupBomPr(root) {
             return;
         }
 
-        history.record([{ cell: cell, from: cell.getOldValue(), to: cell.getValue() }]);
+        var from = cell.getOldValue();
+        var to = cell.getValue();
+
+        history.record([{ cell: cell, from: from, to: to }]);
+        cellHistory.record(cell, from, to);
         cell.getRow().reformat();
 
         if (cell.getColumn().getField() === 'c2') {

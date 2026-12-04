@@ -57,6 +57,19 @@
                     </div>
                 </form>
             </div>
+
+            <div class="bom-cell-menu" id="bom-cell-menu" role="menu" hidden>
+                <button type="button" class="bom-cell-menu-item" data-action="comment" role="menuitem">Komentar</button>
+                <button type="button" class="bom-cell-menu-item" data-action="history" role="menuitem">History</button>
+            </div>
+
+            <div class="bom-comment-pop" id="bom-history-pop" role="dialog" aria-label="History sel" hidden>
+                <div class="bom-comment-pop-head">
+                    <strong class="bom-comment-pop-title bom-history-pop-title">History</strong>
+                    <button type="button" class="bom-comment-pop-close bom-history-pop-close" aria-label="Tutup history">&times;</button>
+                </div>
+                <div class="bom-comment-list bom-history-list"></div>
+            </div>
         </div>
     </div>
 </x-layouts.app>
