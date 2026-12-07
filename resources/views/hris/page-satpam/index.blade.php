@@ -1,7 +1,7 @@
 <div id="page-satpam">
     <div class="pg">
         <h1>Satpam</h1>
-        <p class="ds">Daftar izin keluar kantor karyawan.</p>
+        <p class="ds">Daftar permohonan keluar kantor, dinas dalam kota, dan cuti halfday.</p>
 
         <div class="tbar">
             <label class="srch">
@@ -30,8 +30,8 @@
                     <tr>
                         <th class="c1">Aksi</th>
                         <th>Nama</th>
-                        <th class="c3">Divisi</th>
-                        <th class="c4">Posisi</th>
+                        <th class="c3">Jabatan</th>
+                        <th class="c4">Jenis</th>
                         <th>Keperluan</th>
                         <th class="c6">Status</th>
                     </tr>

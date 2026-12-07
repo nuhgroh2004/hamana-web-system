@@ -155,6 +155,9 @@ Route::middleware('auth')->group(function () {
         Route::post('permohonan/{permohonan}/batal', [PermohonanController::class, 'cancel'])->name('permohonan.batal');
         Route::delete('permohonan/{permohonan}', [PermohonanController::class, 'destroy'])->name('permohonan.destroy');
         Route::get('permohonan-masuk', [PermohonanController::class, 'indexMasuk'])->name('permohonan-masuk');
+        Route::get('satpam-permohonan', [PermohonanController::class, 'indexSatpam'])
+            ->middleware('module.access:page-satpam')
+            ->name('satpam-permohonan');
         Route::post('permohonan-masuk/{permohonan}/approve', [PermohonanController::class, 'approve'])->name('permohonan-masuk.approve');
         Route::post('permohonan-masuk/{permohonan}/reject', [PermohonanController::class, 'reject'])->name('permohonan-masuk.reject');
         Route::post('permohonan-masuk/{permohonan}/undo', [PermohonanController::class, 'undo'])->name('permohonan-masuk.undo');

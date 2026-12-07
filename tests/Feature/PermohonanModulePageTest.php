@@ -39,6 +39,50 @@ class PermohonanModulePageTest extends TestCase
         }
     }
 
+    public function test_satpam_lists_exit_and_dinas_dalam_and_only_halfday_cuti(): void
+    {
+        $satpam = User::factory()->create([
+            'email' => 'satpam@hamana.co.id',
+            'nik' => '9111.00.00.24',
+            'permissions' => ['dashboard', 'page-satpam'],
+        ]);
+        $applicant = User::factory()->create();
+
+        $make = fn (string $type, array $data = [], string $status = PermohonanRequest::STATUS_MENUNGGU) => PermohonanRequest::create([
+            'user_id' => $applicant->id,
+            'form_type' => $type,
+            'status' => $status,
+            'tanggal_pengajuan' => now()->toDateString(),
+            'form_data' => $data,
+        ]);
+
+        $keluar = $make(PermohonanRequest::TYPE_KELUAR);
+        $dinas = $make(PermohonanRequest::TYPE_DINAS_DALAM);
+        $halfday = $make(PermohonanRequest::TYPE_CUTI, ['jenis' => ['Cuti Halfday']]);
+        $fullday = $make(PermohonanRequest::TYPE_CUTI, ['jenis' => ['Cuti Fullday']]);
+        $luar = $make(PermohonanRequest::TYPE_DINAS_LUAR);
+        $draft = $make(PermohonanRequest::TYPE_KELUAR, [], PermohonanRequest::STATUS_DRAFT);
+
+        $this->actingAs($satpam)
+            ->getJson('/api/satpam-permohonan')
+            ->assertOk()
+            ->assertJsonFragment(['id' => (string) $keluar->id])
+            ->assertJsonFragment(['id' => (string) $dinas->id])
+            ->assertJsonFragment(['id' => (string) $halfday->id])
+            ->assertJsonMissing(['id' => (string) $fullday->id])
+            ->assertJsonMissing(['id' => (string) $luar->id])
+            ->assertJsonMissing(['id' => (string) $draft->id]);
+
+        $this->actingAs($satpam)
+            ->get('/permohonan/'.$halfday->id.'/pdf')
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $this->actingAs($satpam)
+            ->get('/permohonan/'.$luar->id.'/pdf')
+            ->assertForbidden();
+    }
+
     public function test_permohonan_masuk_lists_ten_latest_requests_per_page(): void
     {
         $approver = User::factory()->create([

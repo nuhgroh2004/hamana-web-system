@@ -149,82 +149,6 @@
     font-size: 12.5px;
 }
 
-/* ---- modal detail ---- */
-#page-satpam .md-ov {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(1, 4, 9, 0.6);
-    animation: page-satpam-fade 0.2s ease-out both;
-}
-
-#page-satpam .md {
-    width: 100%;
-    max-width: 560px;
-    max-height: calc(100dvh - 40px);
-    display: flex;
-    flex-direction: column;
-    background: var(--bg);
-    border: 1px solid var(--bd);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
-    animation: page-satpam-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-#page-satpam .mh {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--bd);
-    background: var(--bg2);
-    font-weight: 600;
-}
-
-#page-satpam .mx {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    cursor: pointer;
-    color: var(--mute);
-}
-
-#page-satpam .mx:hover {
-    background: var(--hov);
-}
-
-#page-satpam .mb {
-    padding: 16px;
-    overflow: auto;
-}
-
-#page-satpam .mf {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: 12px 16px;
-    border-top: 1px solid var(--bd);
-}
-
-@keyframes page-satpam-fade {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
 @keyframes page-satpam-pop {
     from {
         opacity: 0;
@@ -654,24 +578,6 @@
     color: var(--mute);
 }
 
-/* ---- daftar detail pada modal ---- */
-#page-satpam .dl {
-    display: grid;
-    grid-template-columns: 110px 1fr;
-    gap: 10px 12px;
-    margin: 0;
-}
-
-#page-satpam .dl dt {
-    color: var(--mute);
-}
-
-#page-satpam .dl dd {
-    margin: 0;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
 @media (max-width: 900px) {
     /* Tabel berubah menjadi kartu agar tidak perlu digeser ke samping. */
     #page-satpam .rt thead {
@@ -803,14 +709,6 @@
         font-size: 13px;
     }
 
-    #page-satpam .dl {
-        grid-template-columns: 1fr;
-        gap: 2px;
-    }
-
-    #page-satpam .dl dd {
-        margin-bottom: 10px;
-    }
 }
 
 /* Layar sangat sempit: rapatkan tombol filter agar "Tahun: 2026" tidak terpotong. */

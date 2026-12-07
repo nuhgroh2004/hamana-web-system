@@ -63,6 +63,19 @@ class PermohonanRequest extends Model
         return $this->hasMany(PermohonanAttachment::class);
     }
 
+    /**
+     * Jenis permohonan yang perlu ditinjau satpam.
+     */
+    public function isSatpamVisible(): bool
+    {
+        if (in_array($this->form_type, [self::TYPE_KELUAR, self::TYPE_DINAS_DALAM], true)) {
+            return true;
+        }
+
+        return $this->form_type === self::TYPE_CUTI
+            && in_array('Cuti Halfday', (array) ($this->form_data['jenis'] ?? []), true);
+    }
+
     // Tenggat 2 hari dihitung dari saat dikirim (submitted_at), dengan data
     // lama yang belum punya submitted_at memakai created_at.
     public function isExpired(): bool

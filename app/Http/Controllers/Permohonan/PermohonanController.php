@@ -15,6 +15,7 @@ use App\Services\Permohonan\GeneratePermohonanPdfService;
 use App\Services\Permohonan\GetActiveEmployeesService;
 use App\Services\Permohonan\GetPermohonanMasukService;
 use App\Services\Permohonan\GetPermohonanSayaService;
+use App\Services\Permohonan\GetSatpamPermohonanService;
 use App\Services\Permohonan\GetUserContextService;
 use App\Services\Permohonan\GetSignatureService;
 use App\Services\Permohonan\RejectPermohonanService;
@@ -234,6 +235,14 @@ class PermohonanController extends Controller
         ]);
     }
 
+    public function indexSatpam(GetSatpamPermohonanService $getPermohonan): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'data' => $getPermohonan(),
+        ]);
+    }
+
     public function pdf(
         Request $request,
         PermohonanRequest $permohonan,
@@ -243,7 +252,8 @@ class PermohonanController extends Controller
         $allowed = $user->isAdmin()
             || $permohonan->user_id === $user->id
             || $permohonan->approver_id === $user->id
-            || $user->canViewAllIncomingRequests();
+            || $user->canViewAllIncomingRequests()
+            || ($user->canAccess('page-satpam') && $permohonan->isSatpamVisible());
 
         abort_unless($allowed, 403);
 

@@ -26,42 +26,8 @@ function initPageSatpam() {
             'Desember',
         ];
 
-        function D(off) {
-            var d = new Date();
-            d.setDate(d.getDate() - off);
-            return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-        }
-
-        // Data contoh (ganti dengan data dari server). st: disetujui | menunggu | ditolak
-        var OFF = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 400];
-        var AP1 = { n: 'DODDY AL FIQRI', r: 'Kepala Bagian' },
-            AP2 = { n: 'Fadhilah Fathul Janah', r: 'Atasan Langsung (Pemberi Izin)' };
-        var all = [
-            ['Budi Santoso', 'Produksi', 'Operator', 'Mengurus dokumen kendaraan di Samsat', 'disetujui', '09:30 – 11:30', AP1],
-            ['Siti Rahmawati', 'HRD', 'Officer', 'Mengantar anak ke dokter', 'disetujui', '10:00 – 12:00', AP2],
-            ['Andi Pratama', 'Logistik', 'Driver', 'Mengambil barang ke vendor', 'disetujui', '08:30 – 10:30', AP1],
-            ['Dewi Lestari', 'Finance', 'Supervisor', 'Keperluan keluarga', 'menunggu', '13:00 – 15:00', null],
-            ['Rudi Hartono', 'Maintenance', 'Foreman', 'Membeli suku cadang mesin', 'menunggu', '11:00 – 13:00', null],
-            ['Maya Anggraini', 'IT', 'Leader', 'Mengurus perpanjangan KTP', 'ditolak', '14:00 – 16:00', null],
-            ['Fajar Nugroho', 'Produksi', 'Operator', 'Pemeriksaan kesehatan di klinik', 'disetujui', '09:00 – 11:00', AP2],
-            ['Lina Marlina', 'Quality Control', 'Officer', 'Mengambil dokumen di kantor pusat', 'disetujui', '10:30 – 12:30', AP1],
-            ['Hendra Wijaya', 'Logistik', 'Head', 'Rapat dengan klien di luar kantor', 'disetujui', '13:30 – 16:00', AP1],
-            ['Rina Puspita', 'HRD', 'Intern', 'Keperluan kampus', 'menunggu', '15:00 – 17:00', null],
-            ['Agus Setiawan', 'Maintenance', 'Operator', 'Mengantar istri ke rumah sakit', 'disetujui', '08:00 – 10:00', AP2],
-            ['Yuni Kartika', 'Finance', 'Officer', 'Mengurus transaksi di bank', 'ditolak', '11:30 – 13:30', null],
-        ].map(function (r, i) {
-            return {
-                id: i,
-                nama: r[0],
-                div: r[1],
-                pos: r[2],
-                kep: r[3],
-                st: r[4],
-                jam: r[5],
-                ap: r[6],
-                tgl: D(OFF[i]),
-            };
-        });
+        // Diisi dari /api/satpam-permohonan (sumber yang sama dengan Permohonan Masuk).
+        var all = [];
 
         var SIZE = 10,
             page = 1,
@@ -73,9 +39,13 @@ function initPageSatpam() {
         }
 
         var tb = $('tb');
-        var EYE = '<svg class="i" viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>',
-            X = '<svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
-        var ST = { disetujui: ['ok', 'Disetujui'], menunggu: ['wr', 'Menunggu'], ditolak: ['er', 'Ditolak'] };
+        var EYE = '<svg class="i" viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>';
+        var ST = {
+            disetujui: ['ok', 'Disetujui'],
+            menunggu: ['wr', 'Menunggu'],
+            ditolak: ['er', 'Ditolak'],
+            batal: ['', 'Dibatalkan'],
+        };
 
         function esc(v) {
             return String(v == null ? '' : v)
@@ -84,13 +54,9 @@ function initPageSatpam() {
                 .replace(/</g, '&lt;');
         }
 
-        function fmt(s) {
-            var p = s.split('-');
-            return +p[2] + ' ' + MON[p[1] - 1] + ' ' + p[0];
-        }
-
         function badge(r) {
-            return '<span class="bdg ' + ST[r.st][0] + '">' + ST[r.st][1] + '</span>';
+            var s = ST[r.st] || ['', r.st || '-'];
+            return '<span class="bdg ' + s[0] + '">' + s[1] + '</span>';
         }
 
         function pad(n) {
@@ -98,7 +64,8 @@ function initPageSatpam() {
         }
 
         var todayISO = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
-        var f = { date: todayISO, m: String(now.getMonth() + 1), y: String(now.getFullYear()) };
+        // Tampilkan semua permohonan yang masuk; filter tanggal dipilih manual.
+        var f = { date: '', m: 'all', y: 'all' };
 
         function list() {
             var s = q.trim().toLowerCase();
@@ -109,7 +76,7 @@ function initPageSatpam() {
                     ? r.tgl === f.date
                     : (f.m === 'all' || +p[1] === +f.m) && (f.y === 'all' || +p[0] === +f.y);
 
-                return okd && (!s || r.nama.toLowerCase().indexOf(s) >= 0 || r.div.toLowerCase().indexOf(s) >= 0);
+                return okd && (!s || r.nama.toLowerCase().indexOf(s) >= 0 || r.jabatan.toLowerCase().indexOf(s) >= 0);
             });
         }
 
@@ -129,17 +96,17 @@ function initPageSatpam() {
                     return (
                         '<tr><td class="ak" data-l="Aksi"><button type="button" class="ib" data-v="' +
                         r.id +
-                        '" title="Lihat detail" aria-label="Lihat detail ' +
+                        '" title="Preview PDF" aria-label="Preview PDF ' +
                         esc(r.nama) +
                         '">' +
                         EYE +
                         '</button></td>' +
                         '<td class="nm" data-l="Nama">' +
                         esc(r.nama) +
-                        '</td><td class="dv" data-l="Divisi">' +
-                        esc(r.div) +
-                        '</td><td class="ps" data-l="Posisi">' +
-                        esc(r.pos) +
+                        '</td><td class="dv" data-l="Jabatan">' +
+                        esc(r.jabatan) +
+                        '</td><td class="ps" data-l="Jenis">' +
+                        esc(r.jenis) +
                         '</td>' +
                         '<td class="kp" data-l="Keperluan">' +
                         esc(r.kep) +
@@ -533,80 +500,21 @@ function initPageSatpam() {
 
         ['d', 'm', 'y'].forEach(paint);
 
-        // ---- detail ----
-        function view(r, from) {
-            var ov = document.createElement('div');
-            ov.className = 'md-ov';
-            ov.innerHTML =
-                '<div class="md" role="dialog" aria-modal="true" aria-label="Detail izin"><div class="mh"><span>Detail Izin</span><button type="button" class="mx" data-c aria-label="Tutup">' +
-                X +
-                '</button></div><div class="mb"><dl class="dl">' +
-                '<dt>Nama</dt><dd><b>' +
-                esc(r.nama) +
-                '</b></dd><dt>Divisi</dt><dd>' +
-                esc(r.div) +
-                '</dd><dt>Posisi</dt><dd>' +
-                esc(r.pos) +
-                '</dd><dt>Keperluan</dt><dd>' +
-                esc(r.kep) +
-                '</dd>' +
-                '<dt>Tanggal</dt><dd>' +
-                fmt(r.tgl) +
-                '</dd><dt>Jam Keluar</dt><dd>' +
-                esc(r.jam) +
-                '</dd><dt>Status</dt><dd>' +
-                badge(r) +
-                '</dd>' +
-                (r.ap
-                    ? '<dt>Disetujui oleh</dt><dd>' + esc(r.ap.n) + '<br><span class="mu">' + esc(r.ap.r) + '</span></dd>'
-                    : '') +
-                '</dl></div><div class="mf"><button type="button" class="btn go" data-c>Tutup</button></div></div>';
-            root.appendChild(ov);
-            document.body.style.overflow = 'hidden';
-            ov.querySelector('.go').focus();
-
-            function close() {
-                ov.remove();
-                document.body.style.overflow = '';
-                document.removeEventListener('keydown', k);
-
-                if (from && from.isConnected) {
-                    from.focus();
-                }
-            }
-
-            function k(e) {
-                if (e.key === 'Escape') {
-                    close();
-                }
-            }
-
-            document.addEventListener('keydown', k);
-            ov.addEventListener('click', function (e) {
-                if (e.target === ov || e.target.closest('[data-c]')) {
-                    close();
-                }
-            });
-            document.dispatchEvent(new CustomEvent('satpam-lihat', { detail: r }));
-        }
-
+        // ---- preview: PDF yang sama dengan Permohonan Masuk ----
         tb.addEventListener('click', function (e) {
             var b = e.target.closest('[data-v]');
 
-            if (!b) {
-                return;
-            }
-
-            var r = all.filter(function (x) {
-                return x.id === +b.dataset.v;
-            })[0];
-
-            if (r) {
-                view(r, b);
+            if (b) {
+                window.open('/permohonan/' + encodeURIComponent(b.dataset.v) + '/pdf', '_blank', 'noopener');
             }
         });
 
         render();
+
+        window.axios.get('/api/satpam-permohonan').then(function (res) {
+            all = (res.data && res.data.data) || [];
+            render();
+        });
     })();
 }
 
