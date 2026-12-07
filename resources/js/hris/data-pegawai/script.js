@@ -48,11 +48,15 @@ function initDataPegawai() {
         }, 2600);
     }
 
-    function fail(e) {
+    function failMsg(e) {
         var errors = e && e.response && e.response.data && e.response.data.errors;
         var first = errors ? Object.keys(errors)[0] : null;
 
-        say(first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || 'Data gagal diproses.');
+        return first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || 'Data gagal diproses.';
+    }
+
+    function fail(e) {
+        say(failMsg(e));
     }
 
     function emit(n, d) {
@@ -192,16 +196,31 @@ function initDataPegawai() {
 
     // ---- hapus pegawai ----
     function deleteEmployee(p) {
-        window.axios
-            .delete('/api/data-pegawai/' + p.id)
-            .then(function () {
-                return load();
-            })
-            .then(function () {
-                emit('pegawai-hapus', p);
-                say('Pegawai ' + p.nama + ' berhasil dihapus.');
-            })
-            .catch(fail);
+        window.Alert.confirm({
+            title: 'Hapus pegawai?',
+            message:
+                'Pegawai ' + p.nama + ' (' + p.nik + ') akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.',
+            yes: 'Ya, hapus',
+            no: 'Batal',
+            danger: true,
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            window.axios
+                .delete('/api/data-pegawai/' + p.id)
+                .then(function () {
+                    return load();
+                })
+                .then(function () {
+                    emit('pegawai-hapus', p);
+                    window.Alert.success('Pegawai ' + p.nama + ' berhasil dihapus.', 'Terhapus');
+                })
+                .catch(function (e) {
+                    window.Alert.error(failMsg(e), 'Gagal menghapus');
+                });
+        });
     }
 
     function editEmployee(p) {
