@@ -22,8 +22,6 @@ class Modules
         return [
             'permohonan-masuk',
             'permohonan-saya',
-            'bom-project',
-            'pr-list',
             \App\Models\PermohonanRequest::TYPE_CUTI,
             \App\Models\PermohonanRequest::TYPE_KELUAR,
             \App\Models\PermohonanRequest::TYPE_DINAS_DALAM,

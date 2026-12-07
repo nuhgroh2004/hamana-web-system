@@ -95,7 +95,7 @@
     <ul class="lf">
         <li class="sep"></li>
         <li class="t">
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout') }}" data-logout data-redirect="{{ route('login') }}">
                 @csrf
                 <button type="submit" class="lo">
                     <x-master-komponen::icon name="logout" />

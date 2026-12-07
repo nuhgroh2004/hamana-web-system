@@ -49,10 +49,6 @@
 @import './payroll/data-transaksi/data-lembur/style.css';
 @import './payroll/data-transaksi/data-rapel/style.css';
 @import './payroll/data-transaksi/data-kehadiran/style.css';
-@import './pc-dan-logistic/bom-to-pr-tempelate/style.css';
-@import './pc-dan-logistic/bom-to-pr-tempelate/bom-pr.css';
-@import './pc-dan-logistic/pr-list/style.css';
-
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source "../**/*.blade.php";
