@@ -113,9 +113,16 @@ export function createHistory(options) {
         applyEdits(edits, 'to');
     }
 
+    function clear() {
+        undoStack.length = 0;
+        redoStack.length = 0;
+        syncButtons();
+    }
+
     return {
         record: record,
         redo: redo,
+        clear: clear,
         reformatRows: reformatRows,
         syncButtons: syncButtons,
         undo: undo,

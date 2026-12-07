@@ -2,6 +2,7 @@
     "private": true,
     "scripts": {
         "build": "mix --production",
+        "test:js": "node --test tests/js/pr-sheet-sync.test.mjs",
         "watch": "concurrently -k \"npm run watch:assets\" \"browser-sync start --config bs-config.js\"",
         "watch:assets": "chokidar \"resources/css/**/*.css\" \"resources/js/**/*.js\" -c \"npm run build\" --initial --debounce 500"
     },

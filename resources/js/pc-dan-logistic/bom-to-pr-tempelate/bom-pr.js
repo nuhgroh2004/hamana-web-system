@@ -303,6 +303,8 @@ function setupBomPr(root) {
         });
 
         persistence.markDirty();
+        // Baris bergeser: undo lama tidak lagi menunjuk baris yang benar.
+        history.clear();
     }
 
     // Hapus baris aktif. Header (baris 1-2) tidak pernah dihapus.
@@ -370,6 +372,8 @@ function setupBomPr(root) {
 
             ensureBottomBlank();
             persistence.markDirty();
+            // Baris bergeser: undo lama tidak lagi menunjuk baris yang benar.
+            history.clear();
             // Dialog konfirmasi menahan spinner; alert hasil ini yang menutupnya.
             window.Alert.success('Baris berhasil dihapus.');
         });

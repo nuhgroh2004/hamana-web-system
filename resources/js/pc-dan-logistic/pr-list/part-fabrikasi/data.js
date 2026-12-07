@@ -83,6 +83,15 @@ export function norm(value) {
         .toUpperCase();
 }
 
+// Baris data sheet PR tersimpan (tanpa baris judul).
+function savedRows(root, index) {
+    var saved = readJson(root.dataset.prSheet);
+
+    return saved && Array.isArray(saved[index]) && saved[index].length > 1
+        ? saved[index].slice(1)
+        : [];
+}
+
 function bomGroups(root) {
     var sheet = readJson(root.dataset.sheet);
     var rows = (sheet && sheet.rows) || [];
@@ -109,9 +118,22 @@ function bomGroups(root) {
     return groups;
 }
 
+// Susunan baris selalu dari BOM; nilai yang diisi user dipertahankan per nomor PR.
+// shortcut: bila urutan vendor berubah, nilai ikut nomor PR (bukan nama vendor).
 function requisitionRows(root) {
+    var saved = savedRows(root, 0);
+
     return bomGroups(root).map(function (_, i) {
-        return [i + 1, '', '*** NEW ***', '', '', '', 'Logistik', 'TG03'];
+        var row = [i + 1, '', '*** NEW ***', '', '', '', 'Logistik', 'TG03'];
+        var previous = saved[i];
+
+        if (previous) {
+            for (var c = 1; c < row.length; c++) {
+                row[c] = previous[c] == null ? '' : previous[c];
+            }
+        }
+
+        return row;
     });
 }
 
@@ -135,23 +157,48 @@ function bomUnits(root) {
     return units;
 }
 
+function savedLineIndex(root) {
+    var index = {};
+
+    savedRows(root, 1).forEach(function (row) {
+        var key = norm(row[0]) + '|' + norm(row[4]);
+
+        if (norm(row[4]) !== '') {
+            (index[key] = index[key] || []).push(row);
+        }
+    });
+
+    return index;
+}
+
 function lineRows(root) {
     var out = [];
+    var saved = savedLineIndex(root);
+    var used = {};
 
     bomGroups(root).forEach(function (group, i) {
         group.rows.forEach(function (row, n) {
             var seq = n + 1;
+            var item = row[2] || '';
+            var key = (i + 1) + '|' + norm(item);
+            var previous = null;
+
+            if (norm(item) !== '' && saved[key]) {
+                used[key] = used[key] || 0;
+                previous = saved[key][used[key]] || null;
+                used[key]++;
+            }
 
             out.push([
                 i + 1,
                 seq,
                 seq,
                 seq,
-                row[2] || '',
-                'TG03',
+                item,
+                previous && previous[5] != null ? previous[5] : 'TG03',
                 row[6] || '',
-                row[5] || '',
-                0,
+                previous && previous[7] != null ? previous[7] : row[5] || '',
+                previous && previous[8] != null ? previous[8] : 0,
             ]);
         });
     });
@@ -160,8 +207,16 @@ function lineRows(root) {
 }
 
 function headerOptionRows(root) {
-    return requisitionRows(root).map(function (row) {
-        return [row[0], '', ''];
+    var saved = savedRows(root, 2);
+
+    return bomGroups(root).map(function (_, i) {
+        var previous = saved[i];
+
+        return [
+            i + 1,
+            previous && previous[1] != null ? previous[1] : '',
+            previous && previous[2] != null ? previous[2] : '',
+        ];
     });
 }
 
@@ -184,19 +239,6 @@ function fillLineDefaults(root, rows) {
     }
 }
 
-function fillHeaderPr(root, rows) {
-    var saved = readJson(root.dataset.prSheet);
-    var source =
-        saved && Array.isArray(saved[0]) && saved[0].length > 1
-            ? saved[0]
-            : [HEADERS[0]].concat(requisitionRows(root));
-
-    for (var i = 1; i < rows.length && i < source.length; i++) {
-        rows[i] = (rows[i] || []).slice();
-        rows[i][0] = source[i][0] == null ? '' : source[i][0];
-    }
-}
-
 // Kolom B sheet Requisition_Header_Opt__Fields selalu "PRMONITOR".
 function fillMonitor(rows) {
     for (var i = 1; i < rows.length; i++) {
@@ -210,30 +252,13 @@ function fillMonitor(rows) {
 }
 
 export function sheetRows(root, index) {
-    var saved = readJson(root.dataset.prSheet);
-    var pick = saved && Array.isArray(saved[index]) && saved[index].length > 1 ? saved[index] : null;
-
-    if (index === 2 && pick) {
-        var prCount =
-            saved && Array.isArray(saved[0]) && saved[0].length > 1
-                ? saved[0].length
-                : requisitionRows(root).length + 1;
-
-        if (pick.length !== prCount) {
-            pick = null;
-        }
-    }
-
-    var rows =
-        pick ||
-        [HEADERS[index]].concat(
-            index === 0 ? requisitionRows(root) : index === 1 ? lineRows(root) : headerOptionRows(root),
-        );
+    var rows = [HEADERS[index]].concat(
+        index === 0 ? requisitionRows(root) : index === 1 ? lineRows(root) : headerOptionRows(root),
+    );
 
     if (index === 1) {
         fillLineDefaults(root, rows);
     } else if (index === 2) {
-        fillHeaderPr(root, rows);
         fillMonitor(rows);
     }
 
