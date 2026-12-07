@@ -75,6 +75,29 @@
     font-size: 13px;
 }
 
+#profil-ciri-fisik .req {
+    color: var(--err);
+}
+
+#profil-ciri-fisik .sfx {
+    position: relative;
+}
+
+/* Ruang kanan untuk satuan (cm/kg) di dalam kolom. */
+#profil-ciri-fisik .sfx .fld {
+    padding-right: 44px;
+}
+
+#profil-ciri-fisik .sfx span {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--mute);
+    font-size: 13px;
+    pointer-events: none;
+}
+
 #profil-ciri-fisik .fld {
     width: 100%;
     min-height: 32px;

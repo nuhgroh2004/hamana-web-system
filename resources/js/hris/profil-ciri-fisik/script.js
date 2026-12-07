@@ -27,6 +27,11 @@ function initProfilCiriFisik() {
         return Array.prototype.slice.call(f.querySelectorAll('.fld'));
     }
 
+    // Simpan placeholder asli; mode baca-saja memakai "-" agar data kosong jelas.
+    fields().forEach(function (el) {
+        el.dataset.ph = el.placeholder;
+    });
+
     function say(m) {
         toast.textContent = m;
         toast.classList.add('on');
@@ -46,7 +51,7 @@ function initProfilCiriFisik() {
     function mode(on) {
         fields().forEach(function (el) {
             el.disabled = !on;
-            el.placeholder = on ? '' : '-';
+            el.placeholder = on ? el.dataset.ph : '-';
         });
         editBtn.hidden = on;
         bar.hidden = !on;
@@ -56,7 +61,10 @@ function initProfilCiriFisik() {
         last = d || {};
 
         fields().forEach(function (el) {
-            el.value = d[el.id] == null ? '' : d[el.id];
+            var v = d[el.id] == null ? '' : String(d[el.id]);
+
+            // Tinggi/berat tersimpan sebagai desimal ("170.00"): buang nol ekor di depan satuan.
+            el.value = el.id === 'tinggi_badan' || el.id === 'berat_badan' ? v.replace(/\.0+$/, '') : v;
             el.classList.remove('bad');
         });
     }
@@ -83,6 +91,13 @@ function initProfilCiriFisik() {
 
     document.getElementById('golongan_darah').addEventListener('input', function () {
         this.value = this.value.toUpperCase();
+    });
+
+    // Tinggi badan, berat badan, dan ukuran sepatu hanya menerima angka.
+    ['tinggi_badan', 'berat_badan', 'ukuran_sepatu'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', function () {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
     });
 
     saveBtn.onclick = function () {

@@ -16,15 +16,48 @@
 
         <form id="f" class="box" novalidate>
             <div class="gr">
-                <div><label class="lb" for="warna_kulit">Warna Kulit</label><input class="fld" id="warna_kulit" autocomplete="off"></div>
-                <div><label class="lb" for="golongan_darah">Golongan Darah</label><input class="fld" id="golongan_darah" autocomplete="off"></div>
-                <div><label class="lb" for="warna_rambut">Warna Rambut</label><input class="fld" id="warna_rambut" autocomplete="off"></div>
-                <div><label class="lb" for="ukuran_baju">Ukuran Baju</label><input class="fld" id="ukuran_baju" autocomplete="off"></div>
-                <div><label class="lb" for="warna_mata">Warna Mata</label><input class="fld" id="warna_mata" autocomplete="off"></div>
-                <div><label class="lb" for="ukuran_celana">Ukuran Celana</label><input class="fld" id="ukuran_celana" autocomplete="off"></div>
-                <div><label class="lb" for="tinggi_badan">Tinggi Badan</label><input class="fld" id="tinggi_badan" inputmode="decimal" autocomplete="off"></div>
-                <div><label class="lb" for="ukuran_sepatu">Ukuran Sepatu</label><input class="fld" id="ukuran_sepatu" inputmode="decimal" autocomplete="off"></div>
-                <div><label class="lb" for="berat_badan">Berat Badan</label><input class="fld" id="berat_badan" inputmode="decimal" autocomplete="off"></div>
+                <div>
+                    <label class="lb" for="warna_kulit">Warna Kulit <span class="req">*)</span></label>
+                    <input class="fld" id="warna_kulit" placeholder="Contoh: Sawo Matang" autocomplete="off">
+                </div>
+                <div>
+                    <label class="lb" for="golongan_darah">Golongan Darah <span class="req">*)</span></label>
+                    <input class="fld" id="golongan_darah" placeholder="Contoh: O" autocomplete="off">
+                </div>
+                <div>
+                    <label class="lb" for="warna_rambut">Warna Rambut <span class="req">*)</span></label>
+                    <input class="fld" id="warna_rambut" placeholder="Contoh: Hitam" autocomplete="off">
+                </div>
+                <div>
+                    <label class="lb" for="ukuran_baju">Ukuran Baju <span class="req">*)</span></label>
+                    <input class="fld" id="ukuran_baju" placeholder="Contoh: L" autocomplete="off">
+                </div>
+                <div>
+                    <label class="lb" for="warna_mata">Warna Mata <span class="req">*)</span></label>
+                    <input class="fld" id="warna_mata" placeholder="Contoh: Cokelat" autocomplete="off">
+                </div>
+                <div>
+                    <label class="lb" for="ukuran_celana">Ukuran Celana <span class="req">*)</span></label>
+                    <input class="fld" id="ukuran_celana" placeholder="Contoh: 32" autocomplete="off">
+                </div>
+                <div>
+                    <label class="lb" for="tinggi_badan">Tinggi Badan <span class="req">*)</span></label>
+                    <div class="sfx">
+                        <input class="fld" id="tinggi_badan" inputmode="numeric" placeholder="Contoh: 170" autocomplete="off">
+                        <span>cm</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="lb" for="ukuran_sepatu">Ukuran Sepatu <span class="req">*)</span></label>
+                    <input class="fld" id="ukuran_sepatu" inputmode="numeric" placeholder="Contoh: 42" autocomplete="off">
+                </div>
+                <div>
+                    <label class="lb" for="berat_badan">Berat Badan <span class="req">*)</span></label>
+                    <div class="sfx">
+                        <input class="fld" id="berat_badan" inputmode="numeric" placeholder="Contoh: 65" autocomplete="off">
+                        <span>kg</span>
+                    </div>
+                </div>
             </div>
         </form>
 
