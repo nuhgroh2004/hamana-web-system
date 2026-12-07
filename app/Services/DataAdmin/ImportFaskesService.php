@@ -6,20 +6,25 @@ use App\Models\FaskesBpjs;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use OpenSpout\Reader\XLSX\Reader;
+use Throwable;
 
 class ImportFaskesService
 {
     /**
-     * Import health facilities from a CSV file, updating rows by PPK code.
+     * Import health facilities from an XLSX file, updating rows by PPK code.
      */
     public function handle(UploadedFile $file): array
     {
-        [$header, $rows] = $this->readCsv($file);
+        @set_time_limit(0); // ribuan baris bisa melewati batas waktu PHP
+
+        [$header, $rows] = $this->readXlsx($file);
 
         $labels = [
             'namaprovinsi' => 'nama_provinsi',
             'kantorregional' => 'kantor_regional',
             'kantorcabang' => 'kantor_cabang',
+            'namadati2' => 'kabupaten_kota',
             'kabupatenkota' => 'kabupaten_kota',
             'kodeppk' => 'kode_ppk',
             'namappk' => 'nama_ppk',
@@ -56,8 +61,10 @@ class ImportFaskesService
                 };
 
                 $namaPpk = $value('nama_ppk');
+                $kodePpk = $this->upper($value('kode_ppk'));
 
-                if ($namaPpk === '') {
+                // Baris tanpa Kode PPK tidak bisa dicocokkan, jadi tidak disimpan.
+                if ($namaPpk === '' || $kodePpk === null) {
                     $skipped++;
 
                     continue;
@@ -68,15 +75,13 @@ class ImportFaskesService
                     'kantor_regional' => $this->upper($value('kantor_regional')),
                     'kantor_cabang' => $this->upper($value('kantor_cabang')),
                     'kabupaten_kota' => $this->upper($value('kabupaten_kota')),
-                    'kode_ppk' => $this->upper($value('kode_ppk')),
+                    'kode_ppk' => $kodePpk,
                     'nama_ppk' => $this->upper($namaPpk),
                     'alamat_ppk' => $this->optional($value('alamat_ppk')),
                     'telp_ppk' => $this->optional($value('telp_ppk')),
                 ];
 
-                $existing = $data['kode_ppk'] !== null
-                    ? FaskesBpjs::query()->where('kode_ppk', $data['kode_ppk'])->first()
-                    : null;
+                $existing = FaskesBpjs::query()->where('kode_ppk', $kodePpk)->first();
 
                 if ($existing) {
                     foreach ($data as $key => $item) {
@@ -104,42 +109,53 @@ class ImportFaskesService
     }
 
     /**
-     * Read the uploaded CSV into a header and data rows.
+     * Read the uploaded XLSX into a header and data rows.
      */
-    private function readCsv(UploadedFile $file): array
+    private function readXlsx(UploadedFile $file): array
     {
-        $content = (string) file_get_contents($file->getRealPath());
-        $content = preg_replace('/^\xEF\xBB\xBF/', '', $content) ?? $content;
+        $reader = new Reader;
 
-        $firstLine = strtok($content, "\r\n") ?: '';
-        $candidates = [
-            ',' => substr_count($firstLine, ','),
-            ';' => substr_count($firstLine, ';'),
-            "\t" => substr_count($firstLine, "\t"),
-        ];
-        arsort($candidates);
-        $delimiter = array_key_first($candidates) ?: ',';
-
-        $stream = fopen('php://temp', 'r+');
-        fwrite($stream, $content);
-        rewind($stream);
-
-        $header = fgetcsv($stream, 0, $delimiter) ?: [];
-        $rows = [];
-
-        while (($row = fgetcsv($stream, 0, $delimiter)) !== false) {
-            if (collect($row)->every(fn ($value) => trim((string) $value) === '')) {
-                continue;
-            }
-
-            $rows[] = $row;
+        try {
+            $reader->open($file->getRealPath());
+        } catch (Throwable) {
+            throw ValidationException::withMessages([
+                'file' => 'Berkas Excel tidak dapat dibaca. Gunakan format .xlsx.',
+            ]);
         }
 
-        fclose($stream);
+        $header = [];
+        $rows = [];
 
-        if ($header === [] || count($header) < 2) {
+        try {
+            foreach ($reader->getSheetIterator() as $sheet) {
+                $first = true;
+
+                foreach ($sheet->getRowIterator() as $row) {
+                    $values = array_map(fn ($value) => (string) ($value ?? ''), $row->toArray());
+
+                    if ($first) {
+                        $header = $values;
+                        $first = false;
+
+                        continue;
+                    }
+
+                    if (trim(implode('', $values)) === '') {
+                        continue;
+                    }
+
+                    $rows[] = $values;
+                }
+
+                break;
+            }
+        } finally {
+            $reader->close();
+        }
+
+        if (count($header) < 2) {
             throw ValidationException::withMessages([
-                'file' => 'File kosong atau format CSV tidak sesuai.',
+                'file' => 'File kosong atau format Excel tidak sesuai.',
             ]);
         }
 
@@ -163,7 +179,7 @@ class ImportFaskesService
     }
 
     /**
-     * Normalize a CSV header label.
+     * Normalize a header label.
      */
     private function normalizeHeader(string $header): string
     {

@@ -4,13 +4,68 @@ namespace App\Services\DataAdmin;
 
 use App\Models\FaskesBpjs;
 use Illuminate\Database\Eloquent\Builder;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\CellAlignment;
+use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Writer\XLSX\Options;
+use OpenSpout\Writer\XLSX\Writer;
 
 class ExportFaskesService
 {
     /**
-     * Build a CSV export of health facilities using the active filters.
+     * Columns use the same labels as the import sheet so an export can be
+     * imported back without renaming anything.
+     */
+    private const HEADERS = [
+        'NAMA PROVINSI',
+        'KANTOR REGIONAL',
+        'KANTOR CABANG',
+        'NAMA DATI2',
+        'KODE PPK',
+        'NAMA PPK',
+        'ALAMAT PPK',
+        'telpppk',
+    ];
+
+    /**
+     * Build an XLSX export of health facilities using the active filters.
+     *
+     * @param  array{search?: string, provinsi?: string, kabupaten?: string, tanpa_kode?: bool}  $filters
+     * @return string Path to the generated XLSX file.
      */
     public function handle(array $filters): string
+    {
+        $path = $this->temporaryPath();
+
+        $writer = new Writer(new Options);
+        $writer->openToFile($path);
+
+        $writer->addRow(Row::fromValues(self::HEADERS, (new Style)
+            ->setFontBold()
+            ->setCellAlignment(CellAlignment::CENTER)));
+
+        foreach ($this->query($filters)->cursor() as $faskes) {
+            $writer->addRow(Row::fromValues([
+                $faskes->nama_provinsi,
+                $faskes->kantor_regional,
+                $faskes->kantor_cabang,
+                $faskes->kabupaten_kota,
+                $faskes->kode_ppk,
+                $faskes->nama_ppk,
+                $faskes->alamat_ppk,
+                $faskes->telp_ppk,
+            ]));
+        }
+
+        $writer->close();
+
+        return $path;
+    }
+
+    /**
+     * Filtered facility query shared by the export.
+     */
+    private function query(array $filters): Builder
     {
         $query = FaskesBpjs::query();
 
@@ -40,40 +95,22 @@ class ExportFaskesService
             $query->where(fn (Builder $query) => $query->whereNull('kode_ppk')->orWhere('kode_ppk', ''));
         }
 
-        $stream = fopen('php://temp', 'r+');
-        fwrite($stream, "\xEF\xBB\xBF");
-        fputcsv($stream, [
-            'No',
-            'Nama Provinsi',
-            'Kantor Regional',
-            'Kantor Cabang',
-            'Kabupaten/Kota',
-            'Kode PPK',
-            'Nama PPK',
-            'Alamat PPK',
-            'Telp PPK',
-        ]);
+        return $query->orderBy('nama_provinsi')->orderBy('kabupaten_kota')->orderBy('nama_ppk');
+    }
 
-        $number = 1;
+    /**
+     * Reserve a temporary path for the XLSX writer.
+     */
+    private function temporaryPath(): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'faskes-');
 
-        foreach ($query->orderBy('nama_provinsi')->orderBy('kabupaten_kota')->orderBy('nama_ppk')->cursor() as $faskes) {
-            fputcsv($stream, [
-                $number++,
-                $faskes->nama_provinsi,
-                $faskes->kantor_regional,
-                $faskes->kantor_cabang,
-                $faskes->kabupaten_kota,
-                $faskes->kode_ppk,
-                $faskes->nama_ppk,
-                $faskes->alamat_ppk,
-                $faskes->telp_ppk,
-            ]);
+        if ($path === false) {
+            throw new \RuntimeException('Tidak dapat membuat berkas sementara untuk ekspor.');
         }
 
-        rewind($stream);
-        $csv = (string) stream_get_contents($stream);
-        fclose($stream);
+        @unlink($path);
 
-        return $csv;
+        return $path.'.xlsx';
     }
 }

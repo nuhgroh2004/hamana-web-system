@@ -6,6 +6,9 @@ use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Options;
+use OpenSpout\Writer\XLSX\Writer;
 use Tests\TestCase;
 
 class DataAdminApiTest extends TestCase
@@ -15,6 +18,38 @@ class DataAdminApiTest extends TestCase
     private function makeAdmin(): User
     {
         return User::factory()->create(['role' => 'admin']);
+    }
+
+    /**
+     * Build an XLSX upload with the faskes import headers.
+     */
+    private function faskesXlsx(array $rows): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'faskes-').'.xlsx';
+
+        $writer = new Writer(new Options);
+        $writer->openToFile($path);
+        $writer->addRow(Row::fromValues([
+            'NAMA PROVINSI',
+            'KANTOR REGIONAL',
+            'KANTOR CABANG',
+            'NAMA DATI2',
+            'KODE PPK',
+            'NAMA PPK',
+            'ALAMAT PPK',
+            'telpppk',
+        ]));
+
+        foreach ($rows as $row) {
+            $writer->addRow(Row::fromValues($row));
+        }
+
+        $writer->close();
+
+        $file = UploadedFile::fake()->createWithContent('faskes.xlsx', file_get_contents($path));
+        @unlink($path);
+
+        return $file;
     }
 
     private function makeKaryawan(): User
@@ -98,10 +133,11 @@ class DataAdminApiTest extends TestCase
             ->json('data');
 
         $this->actingAs($admin)
-            ->getJson('/api/data-admin/faskes')
+            ->getJson('/api/data-admin/faskes?search=1234U001')
             ->assertOk()
             ->assertJsonStructure(['data', 'meta', 'counts', 'options'])
-            ->assertJsonPath('counts.total', 1);
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.kode_ppk', '1234U001');
 
         $this->actingAs($admin)
             ->putJson('/api/data-admin/faskes/'.$created['id'], array_merge($payload, [
@@ -113,19 +149,21 @@ class DataAdminApiTest extends TestCase
         $this->actingAs($admin)
             ->get('/api/data-admin/faskes/export')
             ->assertOk()
-            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
         $this->actingAs($admin)
             ->post('/api/data-admin/faskes/import', [
-                'file' => UploadedFile::fake()->createWithContent(
-                    'faskes.csv',
-                    "Nama Provinsi,Kabupaten/Kota,Kode PPK,Nama PPK\nJAWA BARAT,KOTA BANDUNG,9999U001,KLINIK IMPORT\n",
-                ),
+                'file' => $this->faskesXlsx([
+                    ['JAWA BARAT', 'REGIONAL III', 'BANDUNG', 'KOTA BANDUNG', '9999U001', 'KLINIK IMPORT', 'JL CONTOH', '08123456789'],
+                    ['JAWA BARAT', 'REGIONAL III', 'BANDUNG', 'KOTA BANDUNG', '', 'TANPA KODE IMPORT', 'JL CONTOH', '08123456789'],
+                ]),
             ], ['Accept' => 'application/json'])
             ->assertOk()
-            ->assertJsonPath('hasil.ditambah', 1);
+            ->assertJsonPath('hasil.ditambah', 1)
+            ->assertJsonPath('hasil.dilewati', 1);
 
         $this->assertDatabaseHas('faskes_bpjs', ['kode_ppk' => '9999U001']);
+        $this->assertDatabaseMissing('faskes_bpjs', ['nama_ppk' => 'TANPA KODE IMPORT']);
 
         $this->actingAs($admin)
             ->deleteJson('/api/data-admin/faskes/'.$created['id'])

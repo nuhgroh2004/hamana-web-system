@@ -20,16 +20,6 @@ function initDataAdminFaskesBpjs() {
         ['telp_ppk', 'Telp PPK', 0],
     ];
     var UP = ['nama_provinsi', 'kantor_regional', 'kantor_cabang', 'kabupaten_kota', 'kode_ppk', 'nama_ppk'];
-    var HEAD = [
-        'Nama Provinsi',
-        'Kantor Regional',
-        'Kantor Cabang',
-        'Kabupaten/Kota',
-        'Kode PPK',
-        'Nama PPK',
-        'Alamat PPK',
-        'Telp PPK',
-    ];
 
     var SIZE = 10,
         q = '',
@@ -64,11 +54,15 @@ function initDataAdminFaskesBpjs() {
         }, 2600);
     }
 
-    function fail(e) {
+    function errMsg(e) {
         var errors = e && e.response && e.response.data && e.response.data.errors;
         var first = errors ? Object.keys(errors)[0] : null;
 
-        say(first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || 'Data gagal diproses.');
+        return first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || 'Data gagal diproses.';
+    }
+
+    function fail(e) {
+        say(errMsg(e));
     }
 
     function emit(n, d) {
@@ -694,20 +688,7 @@ function initDataAdminFaskesBpjs() {
         };
     }
 
-    // ---- export (CSV) ----
-    function download(name, text) {
-        var a = document.createElement('a');
-
-        a.href = URL.createObjectURL(new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8' }));
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () {
-            URL.revokeObjectURL(a.href);
-        }, 1000);
-    }
-
+    // ---- export (XLSX) ----
     document.getElementById('exp').onclick = function () {
         var p = new URLSearchParams();
 
@@ -732,25 +713,17 @@ function initDataAdminFaskesBpjs() {
         say('Data faskes sedang diekspor.');
     };
 
-    // ---- import (CSV) ----
+    // ---- import (XLSX) ----
     document.getElementById('imp').onclick = function () {
         open(
             'Import Data Faskes',
-            '<p>Unggah file CSV dengan kolom: <b style="color:var(--fg)">' +
-                HEAD.join(', ') +
-                '</b>. Baris dengan Kode PPK yang sudah ada akan diperbarui. Baris tanpa Nama PPK dilewati, dan baris tanpa Kode PPK tetap ditambahkan serta ditandai.</p><input type="file" id="i-file" accept=".csv,text/csv" hidden>',
-            '<button type="button" class="btn" id="i-tpl" style="margin-right:auto">Unduh template</button><button type="button" class="btn" data-close>Batal</button><button type="button" class="btn go" id="i-pick">Pilih file CSV</button>',
+            '<div class="imp"><input type="file" id="i-file" accept=".xlsx" hidden><button type="button" class="btn" id="i-pick">Pilih file Excel</button><span class="imp-n" id="i-name">Belum ada file dipilih</span></div>',
+            '<button type="button" class="btn go" id="i-save" disabled>Simpan</button>',
         );
 
-        document.getElementById('i-tpl').onclick = function () {
-            download(
-                'template-data-faskes-bpjs.csv',
-                HEAD.join(',') +
-                    '\r\nSULAWESI SELATAN,REGIONAL IX - MAKASSAR,PALOPO,KAB. TORAJA UTARA,0508U008,AGNES TJUNGADI (JSP),DIPONEGORO 13,81342594689',
-            );
-        };
-
-        var inp = document.getElementById('i-file');
+        var inp = document.getElementById('i-file'),
+            name = document.getElementById('i-name'),
+            save = document.getElementById('i-save');
 
         document.getElementById('i-pick').onclick = function () {
             inp.click();
@@ -759,33 +732,54 @@ function initDataAdminFaskesBpjs() {
         inp.onchange = function () {
             var f = inp.files[0];
 
+            name.textContent = f ? f.name : 'Belum ada file dipilih';
+            save.disabled = !f;
+        };
+
+        save.onclick = function () {
+            var f = inp.files[0];
+
             if (!f) {
                 return;
             }
 
-            var body = new FormData();
-            body.append('file', f);
+            window.Alert.save({
+                title: 'Import data faskes?',
+                message: 'Data dari file ' + f.name + ' akan diimpor ke daftar faskes.',
+                yes: 'Ya, import',
+                no: 'Batal',
+            }).then(function (ok) {
+                if (!ok) {
+                    return;
+                }
 
-            window.axios
-                .post('/api/data-admin/faskes/import', body)
-                .then(function (res) {
-                    var h = res.data.hasil || {};
+                var body = new FormData();
+                body.append('file', f);
 
-                    close();
-                    page = 1;
-                    return load().then(function () {
-                        emit('faskes-import', h);
-                        say(
-                            (h.ditambah || 0) +
-                                ' ditambahkan, ' +
-                                (h.diperbarui || 0) +
-                                ' diperbarui' +
-                                (h.dilewati ? ', ' + h.dilewati + ' dilewati' : '') +
-                                '.',
-                        );
+                window.axios
+                    .post('/api/data-admin/faskes/import', body)
+                    .then(function (res) {
+                        var h = res.data.hasil || {};
+
+                        page = 1;
+                        return load().then(function () {
+                            close();
+                            emit('faskes-import', h);
+                            window.Alert.success(
+                                (h.ditambah || 0) +
+                                    ' ditambahkan, ' +
+                                    (h.diperbarui || 0) +
+                                    ' diperbarui' +
+                                    (h.dilewati ? ', ' + h.dilewati + ' dilewati' : '') +
+                                    '.',
+                                'Import selesai',
+                            );
+                        });
+                    })
+                    .catch(function (e) {
+                        window.Alert.error(errMsg(e), 'Import gagal');
                     });
-                })
-                .catch(fail);
+            });
         };
     };
 

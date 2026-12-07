@@ -59,7 +59,7 @@ class FaskesBpjsController extends Controller
     public function import(Request $request, ImportFaskesService $importFaskes)
     {
         $request->validate([
-            'file' => ['required', 'file', 'mimes:csv,txt', 'max:10240'],
+            'file' => ['required', 'file', 'extensions:xlsx', 'max:10240'],
         ]);
 
         return response()->json([
@@ -69,12 +69,13 @@ class FaskesBpjsController extends Controller
 
     public function export(Request $request, ExportFaskesService $exportFaskes)
     {
-        $csv = $exportFaskes->handle($this->filters($request));
+        $path = $exportFaskes->handle($this->filters($request));
 
-        return response($csv, 200, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="data-faskes-bpjs-'.now()->format('Ymd-His').'.csv"',
-        ]);
+        return response()
+            ->download($path, 'data-faskes-bpjs-'.now()->format('Ymd-His').'.xlsx', [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ])
+            ->deleteFileAfterSend(true);
     }
 
     /**

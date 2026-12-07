@@ -165,6 +165,11 @@
     background: var(--hov);
 }
 
+#data-admin-data-faskes-bpjs .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 #data-admin-data-faskes-bpjs .btn.sm {
     height: 28px;
     padding: 0 10px;
@@ -471,6 +476,20 @@
 /* Pesan kesalahan di dalam modal tetap merah. */
 #data-admin-data-faskes-bpjs .db p.er {
     color: var(--err);
+}
+
+#data-admin-data-faskes-bpjs .imp {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+#data-admin-data-faskes-bpjs .imp-n {
+    overflow: hidden;
+    color: var(--mute);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 #data-admin-data-faskes-bpjs .f label {
