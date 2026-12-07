@@ -137,26 +137,6 @@ function requisitionRows(root) {
     });
 }
 
-function bomUnits(root) {
-    var sheet = readJson(root.dataset.sheet);
-    var rows = (sheet && sheet.rows) || [];
-    var units = {};
-
-    for (var i = 2; i < rows.length; i++) {
-        var row = rows[i] || [];
-        var key = String(row[2] || '')
-            .trim()
-            .toUpperCase();
-        var unit = String(row[6] || '').trim();
-
-        if (key !== '' && unit !== '') {
-            units[key] = unit;
-        }
-    }
-
-    return units;
-}
-
 function savedLineIndex(root) {
     var index = {};
 
@@ -189,6 +169,8 @@ function lineRows(root) {
                 used[key]++;
             }
 
+            // Uom dan Qty selalu dari BOM; hanya Location dan Unit Cost yang
+            // diisi user di sheet PR dan dipertahankan.
             out.push([
                 i + 1,
                 seq,
@@ -196,9 +178,9 @@ function lineRows(root) {
                 seq,
                 item,
                 previous && previous[5] != null ? previous[5] : 'TG03',
-                row[6] || '',
-                previous && previous[7] != null ? previous[7] : row[5] || '',
-                previous && previous[8] != null ? previous[8] : 0,
+                row[6] == null ? '' : row[6],
+                row[5] == null ? '' : row[5],
+                previous && String(previous[8] == null ? '' : previous[8]).trim() !== '' ? previous[8] : 0,
             ]);
         });
     });
@@ -220,25 +202,6 @@ function headerOptionRows(root) {
     });
 }
 
-function fillLineDefaults(root, rows) {
-    var units = bomUnits(root);
-
-    for (var i = 1; i < rows.length; i++) {
-        var row = rows[i] || (rows[i] = []);
-        var key = String(row[4] == null ? '' : row[4])
-            .trim()
-            .toUpperCase();
-
-        if (units[key]) {
-            row[6] = units[key];
-        }
-
-        if (String(row[8] == null ? '' : row[8]).trim() === '') {
-            row[8] = 0;
-        }
-    }
-}
-
 // Kolom B sheet Requisition_Header_Opt__Fields selalu "PRMONITOR".
 function fillMonitor(rows) {
     for (var i = 1; i < rows.length; i++) {
@@ -256,9 +219,7 @@ export function sheetRows(root, index) {
         index === 0 ? requisitionRows(root) : index === 1 ? lineRows(root) : headerOptionRows(root),
     );
 
-    if (index === 1) {
-        fillLineDefaults(root, rows);
-    } else if (index === 2) {
+    if (index === 2) {
         fillMonitor(rows);
     }
 

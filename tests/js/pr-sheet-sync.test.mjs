@@ -59,7 +59,7 @@ test('hapus baris menghapus line dan mengurutkan ulang nomor', () => {
     );
 });
 
-test('nilai yang sudah diisi user ikut pindah bersama itemnya', () => {
+test('Location dan Unit Cost isian user dipertahankan, Qty/Uom ikut BOM', () => {
     const saved = {
         prSheet: JSON.stringify([
             [['RQNHSEQ']],
@@ -76,12 +76,12 @@ test('nilai yang sudah diisi user ikut pindah bersama itemnya', () => {
     const rows = lines(base, saved.prSheet).slice(1);
 
     assert.deepEqual(
-        rows.map((row) => [row[0], row[1], row[4], row[5], row[7], row[8]]),
+        rows.map((row) => [row[0], row[1], row[4], row[5], row[6], row[7], row[8]]),
         [
-            [1, 1, 'A1', 'TG03', '11', '9'],
-            [1, 2, 'A2', 'GUDANG', '22', '8'],
-            [1, 3, 'A1', 'TG03', '4', 0],
-            [2, 1, 'B1', 'TG03', '33', '7'],
+            [1, 1, 'A1', 'TG03', 'PCE', '1', '9'],
+            [1, 2, 'A2', 'GUDANG', 'PCE', '2', '8'],
+            [1, 3, 'A1', 'TG03', 'PCE', '4', 0],
+            [2, 1, 'B1', 'TG03', 'PCE', '3', '7'],
         ],
     );
 });
@@ -103,4 +103,101 @@ test('baris PR tersimpan yang itemnya sudah tidak ada di BOM dibuang', () => {
         rows.map((row) => row[4]),
         ['A1', 'A2', 'A1', 'B1'],
     );
+});
+
+test('ganti Qty/Unit di BOM mengubah Qty sheet PR walau ada nilai lama', () => {
+    const saved = JSON.stringify([
+        [],
+        [
+            ['RQNHSEQ', 'RQNLREV', 'RQNLSEQ', 'RQNCSEQ', 'ITEMNO', 'LOCATION', 'ORDERUNIT', 'OQORDERED', 'UNITCOST'],
+            ['1', '1', '1', '1', 'A1', 'TG03', 'PCE', '11', '9'],
+        ],
+        [],
+    ]);
+    const edited = bom(base.rows.slice(2).map((row) => row.slice()));
+
+    edited.rows[2][5] = '42';
+
+    assert.deepEqual(
+        lines(edited, saved)
+            .slice(1)
+            .map((row) => row[7]),
+        ['42', '2', '4', '3'],
+    );
+});
+
+// Harapan independen: PR = grup vendor BOM sesuai kemunculan pertama.
+function expectedLines(sheet) {
+    const groups = [];
+    const seen = {};
+
+    sheet.rows.slice(2).forEach((row) => {
+        const vendor = String(row[8] == null ? '' : row[8]).trim();
+
+        if (vendor === '') {
+            return;
+        }
+
+        const key = vendor.toLowerCase();
+
+        if (seen[key] === undefined) {
+            seen[key] = groups.length;
+            groups.push([]);
+        }
+
+        groups[seen[key]].push(row);
+    });
+
+    return groups.flatMap((rows, group) =>
+        rows.map((row, n) => [group + 1, n + 1, n + 1, n + 1, row[2] || '', row[5] || '']),
+    );
+}
+
+function actualLines(sheet) {
+    return lines(sheet)
+        .slice(1)
+        .map((row) => [row[0], row[1], row[2], row[3], row[4], row[7]]);
+}
+
+const edits = {
+    'ganti Qty/Unit baris pertama': (rows) => {
+        rows[2][5] = '77';
+    },
+    'ganti Qty/Unit baris tengah': (rows) => {
+        rows[4][5] = '88';
+    },
+    'ganti Qty/Unit baris terakhir': (rows) => {
+        rows[5][5] = '99';
+    },
+    'ganti Uom': (rows) => {
+        rows[3][6] = 'SET';
+    },
+    'ganti Kode Sage': (rows) => {
+        rows[3][2] = 'A9';
+    },
+    'ganti vendor ke vendor yang sudah ada': (rows) => {
+        rows[5][8] = 'BBB';
+    },
+    'ganti vendor ke vendor baru': (rows) => {
+        rows[3][8] = 'CCC';
+    },
+    'kosongkan vendor': (rows) => {
+        rows[3][8] = '';
+    },
+    'tambah baris di tengah': (rows) => {
+        rows.splice(3, 0, ['', '5', 'A5', 'Part A5', 'D5', '5', 'PCE', 'E', 'AAA']);
+    },
+    'hapus baris': (rows) => {
+        rows.splice(2, 1);
+    },
+};
+
+test('audit: semua edit BOM tetap menaruh baris PR di grup yang benar', () => {
+    for (const [name, mutate] of Object.entries(edits)) {
+        const sheet = bom(base.rows.slice(2).map((row) => row.slice()));
+
+        mutate(sheet.rows);
+
+        assert.deepEqual(actualLines(sheet), expectedLines(sheet), name);
+    }
 });
