@@ -19,6 +19,7 @@ class GetAnggotaKeluargaService
                 'urutan' => $member->urutan,
                 'nama' => $member->nama,
                 'usia' => $member->usia,
+                'hidup' => $member->hidup,
                 'pekerjaan' => $member->pekerjaan,
                 'aktif' => (bool) $member->aktif,
             ])

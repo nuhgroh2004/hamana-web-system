@@ -16,6 +16,7 @@ class EmployeeFamilyMember extends Model
         'urutan',
         'nama',
         'usia',
+        'hidup',
         'pekerjaan',
         'aktif',
     ];

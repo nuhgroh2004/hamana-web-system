@@ -13,14 +13,22 @@ class SaveAnggotaKeluargaService
     public function handle(Employee $employee, array $items): array
     {
         return DB::transaction(function () use ($employee, $items) {
+            // Langkah wizard keluarga tidak mengirim "hidup"; pertahankan nilai lama.
+            $hidupLama = $employee->familyMembers()->get()
+                ->mapWithKeys(fn ($member) => [$member->hubungan.'|'.$member->urutan => $member->hidup]);
+
             $employee->familyMembers()->delete();
 
             foreach ($items as $index => $item) {
+                $hubungan = ($item['hubungan'] ?? null) ?: 'AYAH';
+                $urutan = (int) ($item['urutan'] ?? $index + 1);
+
                 $employee->familyMembers()->create([
-                    'hubungan' => ($item['hubungan'] ?? null) ?: 'AYAH',
-                    'urutan' => (int) ($item['urutan'] ?? $index + 1),
+                    'hubungan' => $hubungan,
+                    'urutan' => $urutan,
                     'nama' => $this->value($item['nama'] ?? null),
                     'usia' => $this->age($item['usia'] ?? null),
+                    'hidup' => $this->value($item['hidup'] ?? null) ?? $hidupLama[$hubungan.'|'.$urutan] ?? null,
                     'pekerjaan' => $this->value($item['pekerjaan'] ?? null),
                     'aktif' => (bool) ($item['aktif'] ?? true),
                 ]);
@@ -33,6 +41,7 @@ class SaveAnggotaKeluargaService
                     'urutan' => $member->urutan,
                     'nama' => $member->nama,
                     'usia' => $member->usia,
+                    'hidup' => $member->hidup,
                     'pekerjaan' => $member->pekerjaan,
                     'aktif' => (bool) $member->aktif,
                 ])

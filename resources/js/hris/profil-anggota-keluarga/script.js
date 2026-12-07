@@ -25,9 +25,21 @@ function initProfilAnggotaKeluarga() {
         { k: 'ISTRI', add: true, num: true },
         { k: 'ANAK', add: true, num: true },
     ];
+    var REQ = ['AYAH', 'IBU'];
+    var HIDUP = [
+        ['', '-'],
+        ['hidup', 'Hidup'],
+        ['meninggal', 'Meninggal'],
+    ];
+    var LABELS = {
+        nama: 'Nama Lengkap',
+        usia: 'Usia',
+        hidup: 'Hidup',
+        pekerjaan: 'Pekerjaan',
+    };
 
     function blank() {
-        return { nama: '', usia: '', pekerjaan: '' };
+        return { nama: '', usia: '', hidup: '', pekerjaan: '' };
     }
 
     function groupsFrom(items) {
@@ -58,6 +70,7 @@ function initProfilAnggotaKeluarga() {
                     return {
                         nama: item.nama || '',
                         usia: item.usia == null ? '' : String(item.usia),
+                        hidup: item.hidup || '',
                         pekerjaan: item.pekerjaan || '',
                     };
                 }),
@@ -69,6 +82,9 @@ function initProfilAnggotaKeluarga() {
     var editing = false,
         tb = document.getElementById('tb'),
         tbl = document.getElementById('tbl'),
+        mn = document.getElementById('mn'),
+        OPT = document.getElementById('hidup-opt'),
+        CHEV = document.getElementById('hidup-chev').innerHTML,
         editBtn = document.getElementById('edit'),
         saveBtn = document.getElementById('save'),
         toast = document.getElementById('toast');
@@ -102,7 +118,104 @@ function initProfilAnggotaKeluarga() {
         return g.num ? g.k + ' ' + (i + 1) : g.k;
     }
 
+    function hidupLabel(v) {
+        var o = HIDUP.filter(function (x) {
+            return x[0] === v;
+        })[0];
+
+        return o ? o[1] : '-';
+    }
+
+    // Menu pilihan Hidup (pengganti select, gaya menu Aksi).
+    var cur = null;
+
+    function closeMenu() {
+        mn.hidden = true;
+        mn.innerHTML = '';
+
+        if (cur) {
+            cur.setAttribute('aria-expanded', 'false');
+        }
+
+        cur = null;
+    }
+
+    function openMenu(btn) {
+        closeMenu();
+        cur = btn;
+        btn.setAttribute('aria-expanded', 'true');
+
+        Array.prototype.forEach.call(OPT.content.children, function (o) {
+            var n = o.cloneNode(true);
+            var on = n.dataset.v === btn.dataset.v;
+
+            n.classList.toggle('on', on);
+            n.setAttribute('aria-selected', String(on));
+            mn.appendChild(n);
+        });
+
+        var r = btn.getBoundingClientRect(),
+            w = Math.max(r.width, 160),
+            top = r.bottom + 4;
+
+        mn.style.width = w + 'px';
+        mn.hidden = false;
+
+        var h = mn.offsetHeight;
+
+        if (top + h > innerHeight - 8) {
+            top = Math.max(8, r.top - h - 4);
+        }
+
+        mn.style.top = top + 'px';
+        mn.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+    }
+
+    mn.addEventListener('click', function (e) {
+        var o = e.target.closest('[data-v]');
+
+        if (!o || !cur) {
+            return;
+        }
+
+        var btn = cur;
+
+        G[btn.dataset.g].items[btn.dataset.i].hidup = o.dataset.v;
+        btn.dataset.v = o.dataset.v;
+        btn.querySelector('.v').textContent = hidupLabel(o.dataset.v);
+        closeMenu();
+    });
+
+    document.addEventListener('click', function (e) {
+        if (root.isConnected && !mn.hidden && !mn.contains(e.target) && !e.target.closest('.dd')) {
+            closeMenu();
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (root.isConnected && e.key === 'Escape' && !mn.hidden) {
+            closeMenu();
+        }
+    });
+
+    window.addEventListener(
+        'scroll',
+        function () {
+            if (root.isConnected) {
+                closeMenu();
+            }
+        },
+        true,
+    );
+
+    window.addEventListener('resize', function () {
+        if (root.isConnected) {
+            closeMenu();
+        }
+    });
+
     function render() {
+        closeMenu();
         tbl.classList.toggle('ed', editing);
         tb.innerHTML = G.map(function (g, gi) {
             return g.items
@@ -111,7 +224,9 @@ function initProfilAnggotaKeluarga() {
 
                     function inp(k, cls) {
                         return (
-                            '<td' +
+                            '<td data-l="' +
+                            LABELS[k] +
+                            '"' +
                             (cls ? ' class="' + cls + '"' : '') +
                             '><input class="fld" data-g="' +
                             gi +
@@ -130,6 +245,28 @@ function initProfilAnggotaKeluarga() {
                         );
                     }
 
+                    function dd(k) {
+                        return (
+                            '<td data-l="' +
+                            LABELS[k] +
+                            '"><button type="button" class="fld dd" data-g="' +
+                            gi +
+                            '" data-i="' +
+                            ii +
+                            '" data-k="' +
+                            k +
+                            '" data-v="' +
+                            esc(it[k]) +
+                            '" aria-haspopup="listbox" aria-expanded="false"' +
+                            off +
+                            '><span class="v">' +
+                            hidupLabel(it[k]) +
+                            '</span>' +
+                            CHEV +
+                            '</button></td>'
+                        );
+                    }
+
                     var last = ii === g.items.length - 1;
 
                     return (
@@ -138,9 +275,11 @@ function initProfilAnggotaKeluarga() {
                         '">' +
                         '<td class="c2">' +
                         label(g, ii) +
+                        (REQ.indexOf(g.k) > -1 && ii === 0 ? ' <span class="req">*)</span>' : '') +
                         '</td>' +
                         inp('nama') +
                         inp('usia', 'c3') +
+                        dd('hidup') +
                         inp('pekerjaan') +
                         '<td class="c6">' +
                         (g.add && g.items.length > 1
@@ -192,7 +331,13 @@ function initProfilAnggotaKeluarga() {
 
     tb.addEventListener('click', function (e) {
         var a = e.target.closest('[data-add]'),
-            d = e.target.closest('[data-del]');
+            d = e.target.closest('[data-del]'),
+            v = e.target.closest('.dd');
+
+        if (v) {
+            openMenu(v);
+            return;
+        }
 
         if (a) {
             var gi = +a.dataset.add;
@@ -235,12 +380,13 @@ function initProfilAnggotaKeluarga() {
                 it.usia = it.usia.trim();
                 it.pekerjaan = it.pekerjaan.trim();
 
-                if (it.nama || it.usia || it.pekerjaan) {
+                if (it.nama || it.usia || it.hidup || it.pekerjaan) {
                     items.push({
                         hubungan: g.k,
                         urutan: i + 1,
                         nama: it.nama,
                         usia: it.usia,
+                        hidup: it.hidup,
                         pekerjaan: it.pekerjaan,
                         aktif: true,
                     });

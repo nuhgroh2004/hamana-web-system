@@ -101,12 +101,14 @@ class ProfilPegawaiApiTest extends TestCase
                     'urutan' => 1,
                     'nama' => 'Bapak Contoh',
                     'usia' => 60,
+                    'hidup' => 'hidup',
                     'pekerjaan' => 'Wiraswasta',
                     'aktif' => true,
                 ]],
             ])
             ->assertOk()
-            ->assertJsonCount(1, 'items');
+            ->assertJsonCount(1, 'items')
+            ->assertJsonPath('items.0.hidup', 'hidup');
 
         $this->actingAs($user)
             ->putJson('/api/profil/ciri-fisik', [

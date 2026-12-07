@@ -35,6 +35,7 @@ class AnggotaKeluargaController extends Controller
             'items.*.urutan' => ['nullable', 'integer', 'min:1', 'max:100'],
             'items.*.nama' => ['nullable', 'string', 'max:255'],
             'items.*.usia' => ['nullable', 'integer', 'min:0', 'max:150'],
+            'items.*.hidup' => ['nullable', 'in:hidup,meninggal'],
             'items.*.pekerjaan' => ['nullable', 'string', 'max:255'],
             'items.*.aktif' => ['boolean'],
         ]);

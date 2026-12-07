@@ -16,6 +16,7 @@
                             <th class="c2"><span style="position:absolute;left:-9999px">Hubungan</span></th>
                             <th>Nama Lengkap</th>
                             <th class="c3">Usia</th>
+                            <th>Hidup</th>
                             <th>Pekerjaan</th>
                             <th class="c6"><span style="position:absolute;left:-9999px">Aksi</span></th>
                         </tr>
@@ -33,6 +34,25 @@
             <button type="button" class="btn go" id="save" hidden disabled>Simpan</button>
         </div>
     </div>
+
+    <div class="mn" id="mn" role="listbox" aria-label="Hidup" hidden></div>
+
+    <template id="hidup-chev"><x-master-komponen::icon name="down" /></template>
+
+    <template id="hidup-opt">
+        <button type="button" role="option" data-v="" aria-selected="false">
+            <x-master-komponen::icon name="minus" />
+            <span class="l">-</span>
+        </button>
+        <button type="button" role="option" data-v="hidup" aria-selected="false">
+            <x-master-komponen::icon name="person-check" />
+            <span class="l">Hidup</span>
+        </button>
+        <button type="button" role="option" data-v="meninggal" aria-selected="false">
+            <x-master-komponen::icon name="person-x" />
+            <span class="l">Meninggal</span>
+        </button>
+    </template>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
