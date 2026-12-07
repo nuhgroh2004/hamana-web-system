@@ -47,6 +47,10 @@
     font-weight: 600;
 }
 
+#profil-riwayat-pendidikan .req {
+    color: var(--err);
+}
+
 #profil-riwayat-pendidikan .box {
     border: 1px solid var(--bd);
     border-radius: 6px;
@@ -113,6 +117,12 @@
     outline: 0;
     text-transform: uppercase;
     transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+#profil-riwayat-pendidikan textarea.fld {
+    display: block;
+    resize: none;
+    overflow: hidden;
 }
 
 #profil-riwayat-pendidikan .fld:focus {
@@ -190,40 +200,6 @@
     display: none;
 }
 
-#profil-riwayat-pendidikan .ft {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    padding: 12px 16px;
-    border-top: 1px solid var(--bd);
-    background: var(--bg);
-}
-
-#profil-riwayat-pendidikan .pn {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-#profil-riwayat-pendidikan .pn button {
-    min-width: 32px;
-    height: 30px;
-    padding: 0 12px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--mute);
-}
-
-#profil-riwayat-pendidikan .pn button.on {
-    border-color: var(--bd);
-    background: var(--bg2);
-    color: var(--fg);
-    font-weight: 600;
-}
-
 #profil-riwayat-pendidikan .act {
     margin-top: 16px;
     display: flex;
@@ -258,5 +234,59 @@
 
     #profil-riwayat-pendidikan h1 {
         font-size: 22px;
+    }
+
+    /* Tabel jadi kartu bertumpuk: semua kolom muat tanpa scroll horizontal. */
+    #profil-riwayat-pendidikan .tw {
+        overflow-x: visible;
+    }
+
+    #profil-riwayat-pendidikan table,
+    #profil-riwayat-pendidikan tbody,
+    #profil-riwayat-pendidikan tr,
+    #profil-riwayat-pendidikan td {
+        display: block;
+        width: auto;
+        min-width: 0;
+    }
+
+    #profil-riwayat-pendidikan thead {
+        display: none;
+    }
+
+    #profil-riwayat-pendidikan tr {
+        padding: 12px 14px;
+        border-top: 1px solid var(--bd);
+    }
+
+    #profil-riwayat-pendidikan tr:first-child {
+        border-top: 0;
+    }
+
+    #profil-riwayat-pendidikan td {
+        padding: 0;
+        border: 0;
+    }
+
+    #profil-riwayat-pendidikan .c2 {
+        margin-bottom: 8px;
+        border-right: 0;
+    }
+
+    #profil-riwayat-pendidikan td[data-l] {
+        margin-top: 8px;
+    }
+
+    #profil-riwayat-pendidikan td[data-l]::before {
+        content: attr(data-l);
+        display: block;
+        margin-bottom: 4px;
+        color: var(--mute);
+        font-size: 12px;
+    }
+
+    #profil-riwayat-pendidikan .c6 {
+        margin-top: 10px;
+        text-align: left;
     }
 }

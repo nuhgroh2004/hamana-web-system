@@ -17,6 +17,12 @@ function initProfilRiwayatPendidikan() {
     }
 
     var LEVELS = ['SD', 'SMP', 'SMA/SMK', 'DIPLOMA', 'SARJANA', 'MAGISTER', 'DOKTORAL'];
+    var REQ = ['SD', 'SMP', 'SMA/SMK'];
+    var LABELS = {
+        nama_sekolah: 'Nama Instansi Pendidikan',
+        jurusan: 'Jurusan',
+        tahun: 'Tahun Lulus',
+    };
 
     function blank() {
         return { nama_sekolah: '', jurusan: '', tahun: '' };
@@ -77,33 +83,46 @@ function initProfilRiwayatPendidikan() {
         say(first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || 'Data gagal disimpan.');
     }
 
-    function render() {
-        var total = 0;
+    // Textarea tumbuh ke bawah mengikuti isinya supaya nilai tidak terpotong.
+    function fit(el) {
+        el.style.height = 'auto';
+        el.style.height = el.scrollHeight + el.offsetHeight - el.clientHeight + 'px';
+    }
 
+    function fitAll() {
+        tb.querySelectorAll('.fld').forEach(fit);
+    }
+
+    function render() {
         tbl.classList.toggle('ed', editing);
 
         tb.innerHTML = G.map(function (g, gi) {
-            total += g.items.length;
-
             return g.items
                 .map(function (it, ii) {
                     var off = !editing ? ' disabled' : '';
 
                     function inp(k) {
+                        // Jurusan SD/SMP cukup diisi nama jenjangnya.
+                        var ph = editing ? (k === 'jurusan' && /^(SD|SMP)$/.test(g.j) ? g.j : '') : '-';
+
                         return (
-                            '<td><input class="fld" data-g="' +
+                            '<td data-l="' +
+                            LABELS[k] +
+                            '"><textarea class="fld" rows="1" data-g="' +
                             gi +
                             '" data-i="' +
                             ii +
                             '" data-k="' +
                             k +
-                            '" value="' +
-                            esc(it[k]) +
                             '"' +
                             off +
                             ' autocomplete="off"' +
-                            (editing ? '' : ' placeholder="-"') +
-                            '></td>'
+                            (k === 'tahun' ? ' inputmode="numeric"' : '') +
+                            ' placeholder="' +
+                            ph +
+                            '">' +
+                            esc(it[k]) +
+                            '</textarea></td>'
                         );
                     }
 
@@ -114,7 +133,8 @@ function initProfilRiwayatPendidikan() {
                         (ii === 0 ? 'gs' : '') +
                         '">' +
                         '<td class="c2">' +
-                        g.j +
+                        esc(g.j) +
+                        (REQ.indexOf(g.j) > -1 ? ' <span class="req">*)</span>' : '') +
                         '</td>' +
                         inp('nama_sekolah') +
                         inp('jurusan') +
@@ -148,7 +168,7 @@ function initProfilRiwayatPendidikan() {
                 .join('');
         }).join('');
 
-        document.getElementById('cnt').textContent = 'Showing 1 to ' + total + ' of ' + total + ' entries';
+        fitAll();
 
         editBtn.hidden = editing;
         saveBtn.hidden = !editing;
@@ -157,7 +177,13 @@ function initProfilRiwayatPendidikan() {
     tb.addEventListener('input', function (e) {
         var el = e.target;
 
+        // Tahun lulus hanya angka.
+        if (el.dataset.k === 'tahun') {
+            el.value = el.value.replace(/[^0-9]/g, '');
+        }
+
         G[el.dataset.g].items[el.dataset.i][el.dataset.k] = el.value;
+        fit(el);
     });
 
     tb.addEventListener('click', function (e) {
@@ -227,6 +253,12 @@ function initProfilRiwayatPendidikan() {
             })
             .catch(fail);
     };
+
+    window.addEventListener('resize', function () {
+        if (root.isConnected) {
+            fitAll();
+        }
+    });
 
     window.axios
         .get('/api/profil/pendidikan', { params: params })

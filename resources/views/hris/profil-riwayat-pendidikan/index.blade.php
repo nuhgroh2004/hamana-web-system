@@ -14,18 +14,14 @@
                     <thead>
                         <tr>
                             <th class="c2">Jenjang</th>
-                            <th>Nama Sekolah</th>
+                            <th>Nama Instansi Pendidikan</th>
                             <th>Jurusan</th>
-                            <th>Tahun</th>
+                            <th>Tahun Lulus</th>
                             <th class="c6"><span style="position:absolute;left:-9999px">Aksi</span></th>
                         </tr>
                     </thead>
                     <tbody id="tb"></tbody>
                 </table>
-            </div>
-            <div class="ft">
-                <span id="cnt"></span>
-                <div class="pn"><button type="button" disabled>Previous</button><button type="button" class="on">1</button><button type="button" disabled>Next</button></div>
             </div>
         </div>
 
