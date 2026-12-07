@@ -59,6 +59,8 @@ Route::middleware('auth')->group(function () {
             Route::get('data-pribadi', [DataPribadiController::class, 'show'])->name('data-pribadi.show');
             Route::put('data-pribadi', [DataPribadiController::class, 'update'])->name('data-pribadi.update');
             Route::post('data-pribadi/photo', [DataPribadiController::class, 'uploadPhoto'])->name('data-pribadi.photo');
+            Route::get('faskes', [DataPribadiController::class, 'faskes'])->name('faskes');
+            Route::get('faskes/options', [DataPribadiController::class, 'faskesOptions'])->name('faskes.options');
             Route::get('foto/{employee}', [DataPribadiController::class, 'showPhoto'])->name('foto');
 
             Route::get('pendidikan', [RiwayatPendidikanController::class, 'show'])->name('pendidikan.show');

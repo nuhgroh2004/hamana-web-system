@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Profile;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\User;
+use App\Services\DataAdmin\GetFaskesOptionsService;
+use App\Services\DataAdmin\GetFaskesService;
 use App\Services\Employee\AuthorizeEmployeeAccessService;
 use App\Services\Employee\ResolveEmployeeService;
 use App\Services\Pegawai\CreateUserFromEmployeeProfileService;
@@ -29,6 +31,22 @@ class DataPribadiController extends Controller
         return response()->json($getDataPribadi->handle($employee));
     }
 
+    public function faskes(Request $request, GetFaskesService $getFaskes)
+    {
+        return response()->json($getFaskes->handle([
+            'search' => (string) $request->query('search', ''),
+            'provinsi' => (string) $request->query('provinsi', ''),
+            'kabupaten' => (string) $request->query('kabupaten', ''),
+            'page' => (int) $request->query('page', 1),
+            'per_page' => 50,
+        ]));
+    }
+
+    public function faskesOptions(Request $request, GetFaskesOptionsService $getFaskesOptions)
+    {
+        return response()->json($getFaskesOptions->handle($request->query('provinsi')));
+    }
+
     public function update(
         Request $request,
         ResolveEmployeeService $resolveEmployee,
@@ -38,8 +56,31 @@ class DataPribadiController extends Controller
     ) {
         $employee = $resolveEmployee->handle($request->user(), $request->query('nik'));
 
+        // Kolom kepegawaian hanya boleh diubah dengan izin edit-data-kepegawaian;
+        // nilai kiriman ditimpa data tersimpan.
+        $canEditKepegawaian = $request->user()->canAccess('edit-data-kepegawaian');
+
+        if (! $canEditKepegawaian) {
+            $current = $getDataPribadi->handle($employee);
+
+            $request->merge(collect([
+                'nik',
+                'jabatan',
+                'status_pegawai',
+                'departemen',
+                'tgl_gabung',
+                'ktp',
+                'npwp',
+                'code_pajak',
+                'code_nikah',
+                'code_status',
+            ])->mapWithKeys(fn (string $key) => [$key => $current[$key]])->all());
+        }
+
+        $required = $canEditKepegawaian ? 'required' : 'nullable';
+
         $data = $request->validate([
-            'nik' => ['required', 'string', 'max:30', Rule::unique('employees', 'nik')->ignore($employee->id)],
+            'nik' => [$required, 'string', 'max:30', Rule::unique('employees', 'nik')->ignore($employee->id)],
             'nama' => ['required', 'string', 'max:255'],
             'gender' => ['nullable', 'string', 'in:Laki-Laki,Perempuan'],
             'tempat_lahir' => ['required', 'string', 'max:255'],
@@ -47,18 +88,18 @@ class DataPribadiController extends Controller
             'agama' => ['nullable', 'string', 'max:50'],
             'status_nikah' => ['required', 'string', 'max:30'],
             'jml_anak' => ['nullable', 'integer', 'min:0', 'max:50'],
-            'jabatan' => ['required', 'string', 'max:255'],
-            'status_pegawai' => ['required', 'string', 'in:Aktif,Tidak Aktif'],
-            'departemen' => ['required', 'string', 'max:255'],
+            'jabatan' => [$required, 'string', 'max:255'],
+            'status_pegawai' => [$required, 'string', 'in:Aktif,Tidak Aktif'],
+            'departemen' => [$required, 'string', 'max:255'],
             'posisi' => ['required', 'string', 'max:255'],
-            'tgl_gabung' => ['required', 'date'],
+            'tgl_gabung' => [$required, 'date'],
             'email' => ['required', 'email', 'max:255'],
             'hp1' => ['required', 'string', 'max:30'],
             'hp2' => ['nullable', 'string', 'max:30'],
             'alamat_ktp' => ['required', 'string', 'max:2000'],
             'alamat_dom' => ['nullable', 'string', 'max:2000'],
             'rumah' => ['nullable', 'string', 'max:50'],
-            'ktp' => ['required', 'string', 'max:30'],
+            'ktp' => [$required, 'string', 'max:30'],
             'passport' => ['nullable', 'string', 'max:30'],
             'npwp' => ['nullable', 'string', 'max:30'],
             'bpjs_tk' => ['nullable', 'string', 'max:30'],

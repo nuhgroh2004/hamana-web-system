@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
+use App\Models\FaskesBpjs;
 use App\Models\User;
 use App\Services\Pegawai\DeletePegawaiService;
 use App\Services\Pegawai\GetDaftarPegawaiService;
@@ -31,6 +32,7 @@ class ProfilPegawaiApiTest extends TestCase
             'nik' => 'TEST.00.00.01',
             'name' => 'Karyawan Profil',
             'position' => 'Staff Test',
+            'permissions' => [...User::DEFAULT_PERMISSIONS, 'edit-data-kepegawaian'],
         ]);
 
         $this->actingAs($user)
@@ -80,6 +82,28 @@ class ProfilPegawaiApiTest extends TestCase
             'email' => 'profil@example.test',
             'position' => 'Officer HRD',
         ]);
+
+        FaskesBpjs::create([
+            'nama_provinsi' => 'PROVINSI TEST',
+            'kantor_regional' => 'REGIONAL TEST',
+            'kantor_cabang' => 'CABANG TEST',
+            'kabupaten_kota' => 'KOTA TEST',
+            'kode_ppk' => 'TESTFASKES01',
+            'nama_ppk' => 'FASKES PROFIL TEST',
+            'alamat_ppk' => 'JL TEST',
+            'telp_ppk' => '0800',
+        ]);
+
+        $this->actingAs($user)
+            ->getJson('/api/profil/faskes?search=TESTFASKES01')
+            ->assertOk()
+            ->assertJsonPath('data.0.kode_ppk', 'TESTFASKES01')
+            ->assertJsonPath('data.0.nama_ppk', 'FASKES PROFIL TEST');
+
+        $this->actingAs($user)
+            ->getJson('/api/profil/faskes/options?provinsi=PROVINSI TEST')
+            ->assertOk()
+            ->assertJsonPath('kabupaten', ['KOTA TEST']);
 
         $this->actingAs($user)
             ->putJson('/api/profil/pendidikan', [

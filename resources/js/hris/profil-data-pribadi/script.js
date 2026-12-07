@@ -16,6 +16,21 @@ function initProfilDataPribadi() {
         params.nik = nik;
     }
 
+    // Kolom kepegawaian hanya bisa diubah dengan izin edit-data-kepegawaian.
+    var KEPEGAWAIAN = ['nik', 'jabatan', 'status_pegawai', 'departemen', 'tgl_gabung', 'ktp', 'npwp', 'code_pajak', 'code_nikah', 'code_status'],
+        lockKepegawaian = root.dataset.lockKepegawaian === '1';
+
+    var FK_FIELDS = [
+        ['nama_provinsi', 'faskes_provinsi'],
+        ['kantor_regional', 'faskes_kantor_regional'],
+        ['kantor_cabang', 'faskes_kantor_cabang'],
+        ['kabupaten_kota', 'faskes_kabupaten_kota'],
+        ['kode_ppk', 'faskes_kode_ppk'],
+        ['nama_ppk', 'faskes_nama_ppk'],
+        ['alamat_ppk', 'faskes_alamat_ppk'],
+        ['telp_ppk', 'faskes_telp_ppk'],
+    ];
+
     var f = document.getElementById('f'),
         bar = document.getElementById('bar'),
         editBtn = document.getElementById('edit'),
@@ -23,8 +38,8 @@ function initProfilDataPribadi() {
         phimg = document.getElementById('phimg'),
         av = document.getElementById('av'),
         fkdel = document.getElementById('fkdel'),
-        fkd = document.getElementById('fkd'),
-        fkn = document.getElementById('fkn'),
+        fksel = document.getElementById('fksel'),
+        fkpick = document.getElementById('fkpick'),
         toast = document.getElementById('toast'),
         editing = false,
         last = {},
@@ -91,17 +106,8 @@ function initProfilDataPribadi() {
     }
 
     function hasFaskes() {
-        return [
-            'faskes_provinsi',
-            'faskes_kantor_regional',
-            'faskes_kantor_cabang',
-            'faskes_kabupaten_kota',
-            'faskes_kode_ppk',
-            'faskes_nama_ppk',
-            'faskes_alamat_ppk',
-            'faskes_telp_ppk',
-        ].some(function (id) {
-            return document.getElementById(id).value.trim() !== '';
+        return FK_FIELDS.some(function (pair) {
+            return document.getElementById(pair[1]).value.trim() !== '';
         });
     }
 
@@ -124,10 +130,10 @@ function initProfilDataPribadi() {
     }
 
     function showFaskes() {
-        var show = state.faskes || editing;
+        var has = hasFaskes();
 
-        fkd.hidden = !show;
-        fkn.hidden = show;
+        fksel.hidden = !has;
+        fkpick.hidden = has;
     }
 
     function showPhoto() {
@@ -163,6 +169,15 @@ function initProfilDataPribadi() {
         f.querySelectorAll('input[name="gender"]').forEach(function (r) {
             r.disabled = !on;
         });
+        if (lockKepegawaian) {
+            KEPEGAWAIAN.forEach(function (id) {
+                var el = document.getElementById(id);
+
+                el.disabled = true;
+                el.classList.add('lock');
+                el.title = 'Butuh hak akses Edit Data Kepegawaian.';
+            });
+        }
         fkdel.disabled = !on;
         bar.hidden = !on;
         editBtn.hidden = on;
@@ -191,22 +206,215 @@ function initProfilDataPribadi() {
     };
 
     fkdel.onclick = function () {
-        [
-            'faskes_provinsi',
-            'faskes_kantor_regional',
-            'faskes_kantor_cabang',
-            'faskes_kabupaten_kota',
-            'faskes_kode_ppk',
-            'faskes_nama_ppk',
-            'faskes_alamat_ppk',
-            'faskes_telp_ppk',
-        ].forEach(function (id) {
-            document.getElementById(id).value = '';
+        FK_FIELDS.forEach(function (pair) {
+            document.getElementById(pair[1]).value = '';
         });
 
         state.faskes = false;
         showFaskes();
     };
+
+    // ---- pilih faskes ----
+    var fkm = document.getElementById('fkm'),
+        fkq = document.getElementById('fkq'),
+        fkp = document.getElementById('fkp'),
+        fkk = document.getElementById('fkk'),
+        fkinfo = document.getElementById('fkinfo'),
+        fkl = document.getElementById('fkl'),
+        fkItems = {},
+        fkTimer = null,
+        fkSeq = 0,
+        fkOptsLoaded = false;
+
+    function esc(v) {
+        return String(v == null ? '' : v)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;');
+    }
+
+    function fkClose() {
+        fkm.hidden = true;
+        clearTimeout(fkTimer);
+    }
+
+    function fkOptions(provinsi) {
+        return window.axios.get('/api/profil/faskes/options', {
+            params: provinsi ? { provinsi: provinsi } : {},
+        });
+    }
+
+    function fkSelect(el, items, all) {
+        el.innerHTML = '';
+
+        var first = document.createElement('option');
+
+        first.value = '';
+        first.textContent = all;
+        el.appendChild(first);
+
+        (items || []).forEach(function (value) {
+            var opt = document.createElement('option');
+
+            opt.value = value;
+            opt.textContent = value;
+            el.appendChild(opt);
+        });
+    }
+
+    function fkView(list, meta) {
+        var total = meta.total || 0,
+            shown = list.length;
+
+        fkItems = {};
+        fkl.innerHTML = '';
+        fkinfo.textContent =
+            shown < total
+                ? 'Menampilkan ' + shown + ' dari ' + total + ' faskes. Perjelas pencarian untuk melihat hasil lain.'
+                : 'Menampilkan ' + shown + ' faskes.';
+
+        if (!shown) {
+            fkl.innerHTML = '<p class="pk-e">Faskes tidak ditemukan.</p>';
+            return;
+        }
+
+        list.forEach(function (item) {
+            fkItems[item.id] = item;
+
+            var row = document.createElement('button'),
+                metaParts = [item.kantor_cabang, item.kabupaten_kota, item.nama_provinsi].filter(Boolean);
+
+            row.type = 'button';
+            row.className = 'pk-r';
+            row.dataset.id = item.id;
+            row.innerHTML =
+                '<b>' + esc(item.nama_ppk || '-') + '</b>' +
+                (item.alamat_ppk ? '<span class="pk-ra">' + esc(item.alamat_ppk) + '</span>' : '') +
+                '<span class="pk-rm">Kode PPK: ' + esc(item.kode_ppk || '-') +
+                (metaParts.length ? ' · ' + esc(metaParts.join(' · ')) : '') +
+                '</span>';
+            fkl.appendChild(row);
+        });
+    }
+
+    function fkSearch() {
+        var seq = ++fkSeq;
+
+        window.axios
+            .get('/api/profil/faskes', {
+                params: {
+                    search: fkq.value.trim(),
+                    provinsi: fkp.value,
+                    kabupaten: fkk.value,
+                },
+            })
+            .then(function (res) {
+                if (seq === fkSeq) {
+                    fkView(res.data.data || [], res.data.meta || {});
+                }
+            })
+            .catch(function () {
+                if (seq === fkSeq) {
+                    fkItems = {};
+                    fkinfo.textContent = '';
+                    fkl.innerHTML = '<p class="pk-e">Gagal memuat data faskes.</p>';
+                }
+            });
+    }
+
+    fkpick.onclick = function () {
+        if (!editing) {
+            mode(true);
+        }
+
+        fkq.value = '';
+        fkp.value = '';
+        fkk.value = '';
+        fkk.disabled = true;
+        fkSelect(fkk, [], 'Pilih provinsi dulu');
+        fkItems = {};
+        fkl.innerHTML = '';
+        fkinfo.textContent = 'Memuat…';
+        fkm.hidden = false;
+        fkq.focus();
+
+        if (fkOptsLoaded) {
+            fkSearch();
+            return;
+        }
+
+        fkOptions()
+            .then(function (res) {
+                fkOptsLoaded = true;
+                fkSelect(fkp, res.data.provinsi, 'Semua Provinsi');
+                fkSearch();
+            })
+            .catch(fkSearch);
+    };
+
+    fkq.addEventListener('input', function () {
+        fkinfo.textContent = 'Mencari…';
+        clearTimeout(fkTimer);
+        fkTimer = setTimeout(fkSearch, 300);
+    });
+
+    fkq.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            clearTimeout(fkTimer);
+            fkSearch();
+        }
+    });
+
+    fkp.onchange = function () {
+        var provinsi = fkp.value;
+
+        fkk.disabled = !provinsi;
+        fkSelect(fkk, [], provinsi ? 'Memuat…' : 'Pilih provinsi dulu');
+
+        if (provinsi) {
+            fkOptions(provinsi).then(function (res) {
+                fkSelect(fkk, res.data.kabupaten, 'Semua Kabupaten/Kota');
+            });
+        }
+
+        fkSearch();
+    };
+
+    fkk.onchange = fkSearch;
+
+    fkl.addEventListener('click', function (e) {
+        var row = e.target.closest('.pk-r'),
+            item = row && fkItems[row.dataset.id];
+
+        if (!item) {
+            return;
+        }
+
+        FK_FIELDS.forEach(function (pair) {
+            document.getElementById(pair[1]).value = item[pair[0]] || '';
+        });
+
+        state.faskes = true;
+        showFaskes();
+        fkClose();
+        say('Faskes berhasil dipilih.');
+    });
+
+    document.getElementById('fkclose').onclick = fkClose;
+    document.getElementById('fktutup').onclick = fkClose;
+
+    fkm.addEventListener('click', function (e) {
+        if (e.target === fkm) {
+            fkClose();
+        }
+    });
+
+    fkm.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            fkClose();
+        }
+    });
 
     f.addEventListener('input', function (e) {
         e.target.classList.remove('bad');
@@ -239,6 +447,11 @@ function initProfilDataPribadi() {
         var first = null;
 
         fields().forEach(function (el) {
+            if (el.disabled) {
+                el.classList.remove('bad');
+                return;
+            }
+
             var v = el.value.trim(),
                 bad = el.required && !v;
 

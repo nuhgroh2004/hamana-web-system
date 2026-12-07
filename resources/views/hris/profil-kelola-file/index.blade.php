@@ -5,7 +5,7 @@
         <p class="ds">Unggah dan kelola dokumen pegawai Anda.</p>
         <div class="note">
             <svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 5v.1"/></svg>
-            <span>Format file PDF, JPG, atau PNG dengan ukuran maksimal 10 MB. Kolom dengan tanda <b>*)</b> wajib diisi.</span>
+            <span>Format file PDF, JPG, atau PNG dengan ukuran maksimal 10 MB.</span>
         </div>
 
         <h2 class="sh">Dokumen Utama</h2>

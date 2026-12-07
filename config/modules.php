@@ -24,6 +24,7 @@ return [
                 ]],
                 ['label' => 'Akses Semua Permohonan Masuk', 'icon' => 'inbox', 'slug' => 'permohonan-masuk-semua', 'sidebar' => false],
                 ['label' => 'Data Pegawai', 'icon' => 'users', 'slug' => 'data-pegawai'],
+                ['label' => 'Edit Data Kepegawaian', 'slug' => 'edit-data-kepegawaian', 'sidebar' => false],
                 ['label' => 'Rekrutmen', 'icon' => 'brief', 'children' => [
                     ['label' => 'Pelamar Baru', 'slug' => 'rekrutmen-pelamar-baru'],
                     ['label' => 'Pelamar Diterima', 'slug' => 'rekrutmen-pelamar-diterima'],

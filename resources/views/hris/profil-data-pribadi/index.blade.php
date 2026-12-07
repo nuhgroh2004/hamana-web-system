@@ -1,4 +1,4 @@
-<div id="profil-data-pribadi">
+<div id="profil-data-pribadi" data-lock-kepegawaian="{{ auth()->user()?->canAccess('edit-data-kepegawaian') ? '0' : '1' }}">
     <div class="pg">
         <x-master-komponen::back />
         <div class="top cd">
@@ -27,21 +27,26 @@
             @endif
         </div>
 
+        <div class="note">
+            <x-master-komponen::icon name="info" />
+            <span>Kolom dengan tanda <b>*)</b> wajib diisi.</span>
+        </div>
+
         <form id="f" class="view" novalidate>
             <section class="cd">
                 <div class="hd"><h2>Identitas Pribadi</h2><p>Data dasar sesuai dokumen resmi.</p></div>
                 <div class="gr">
-                    <div class="f"><label class="lb" for="nik">Nomor Induk Karyawan <span class="rq">*</span></label><input class="fld" id="nik" name="nik" type="text" required></div>
-                    <div class="f"><label class="lb" for="nama">Nama Lengkap <span class="rq">*</span></label><input class="fld" id="nama" name="nama" type="text" required></div>
+                    <div class="f"><label class="lb" for="nik">Nomor Induk Karyawan <span class="rq">*)</span></label><input class="fld" id="nik" name="nik" type="text" required></div>
+                    <div class="f"><label class="lb" for="nama">Nama Lengkap <span class="rq">*)</span></label><input class="fld" id="nama" name="nama" type="text" required></div>
                     <div class="f">
-                        <span class="lb">Jenis Kelamin</span>
+                        <span class="lb">Jenis Kelamin <span class="rq">*)</span></span>
                         <div class="rd">
                             <label><input type="radio" name="gender" value="Laki-Laki"> Laki-Laki</label>
                             <label><input type="radio" name="gender" value="Perempuan"> Perempuan</label>
                         </div>
                     </div>
-                    <div class="f"><label class="lb" for="tempat_lahir">Tempat Lahir <span class="rq">*</span></label><input class="fld" id="tempat_lahir" name="tempat_lahir" type="text" required></div>
-                    <div class="f"><label class="lb" for="tgl_lahir">Tanggal Lahir <span class="rq">*</span></label><input class="fld" id="tgl_lahir" name="tgl_lahir" type="date" required></div>
+                    <div class="f"><label class="lb" for="tempat_lahir">Tempat Lahir <span class="rq">*)</span></label><input class="fld" id="tempat_lahir" name="tempat_lahir" type="text" required></div>
+                    <div class="f"><label class="lb" for="tgl_lahir">Tanggal Lahir <span class="rq">*)</span></label><input class="fld" id="tgl_lahir" name="tgl_lahir" type="date" required></div>
                     <div class="f">
                         <label class="lb" for="agama">Agama</label>
                         <select class="fld" id="agama" name="agama">
@@ -56,7 +61,7 @@
                         </select>
                     </div>
                     <div class="f">
-                        <label class="lb" for="status_nikah">Status Nikah <span class="rq">*</span></label>
+                        <label class="lb" for="status_nikah">Status Nikah <span class="rq">*)</span></label>
                         <select class="fld" id="status_nikah" name="status_nikah" required>
                             <option value="">--Pilih--</option>
                             <option>Menikah</option>
@@ -72,7 +77,7 @@
                 <div class="hd"><h2>Kepegawaian</h2><p>Posisi dan masa kerja Anda.</p></div>
                 <div class="gr">
                     <div class="f">
-                        <label class="lb" for="jabatan">Jabatan <span class="rq">*</span></label>
+                        <label class="lb" for="jabatan">Jabatan <span class="rq">*)</span></label>
                         <select class="fld" id="jabatan" name="jabatan" required>
                             <option value="">--Pilih--</option>
                             <option>Direktur Utama</option>
@@ -91,29 +96,29 @@
                         </select>
                     </div>
                     <div class="f">
-                        <label class="lb" for="status_pegawai">Status Pegawai <span class="rq">*</span></label>
+                        <label class="lb" for="status_pegawai">Status Pegawai <span class="rq">*)</span></label>
                         <select class="fld" id="status_pegawai" name="status_pegawai" required>
                             <option value="">--Pilih--</option>
                             <option>Aktif</option>
                             <option>Tidak Aktif</option>
                         </select>
                     </div>
-                    <div class="f"><label class="lb" for="departemen">Departemen <span class="rq">*</span></label><input class="fld" id="departemen" name="departemen" type="text" required></div>
-                    <div class="f"><label class="lb" for="posisi">Posisi <span class="rq">*</span></label><input class="fld" id="posisi" name="posisi" type="text" required></div>
-                    <div class="f"><label class="lb" for="tgl_gabung">Tanggal Bergabung <span class="rq">*</span></label><input class="fld" id="tgl_gabung" name="tgl_gabung" type="date" required></div>
+                    <div class="f"><label class="lb" for="departemen">Departemen <span class="rq">*)</span></label><input class="fld" id="departemen" name="departemen" type="text" required></div>
+                    <div class="f"><label class="lb" for="posisi">Posisi <span class="rq">*)</span></label><input class="fld" id="posisi" name="posisi" type="text" required></div>
+                    <div class="f"><label class="lb" for="tgl_gabung">Tanggal Bergabung <span class="rq">*)</span></label><input class="fld" id="tgl_gabung" name="tgl_gabung" type="date" required></div>
                 </div>
             </section>
 
             <section class="cd">
                 <div class="hd"><h2>Kontak &amp; Alamat</h2><p>Cara menghubungi dan tempat tinggal Anda.</p></div>
                 <div class="gr">
-                    <div class="f"><label class="lb" for="email">Email <span class="rq">*</span></label><input class="fld" id="email" name="email" type="email" required></div>
-                    <div class="f"><label class="lb" for="hp1">No. HP 1 <span class="rq">*</span></label><input class="fld" id="hp1" name="hp1" type="tel" required></div>
+                    <div class="f"><label class="lb" for="email">Email <span class="rq">*)</span></label><input class="fld" id="email" name="email" type="email" required></div>
+                    <div class="f"><label class="lb" for="hp1">No. HP 1 <span class="rq">*)</span></label><input class="fld" id="hp1" name="hp1" type="tel" required></div>
                     <div class="f"><label class="lb" for="hp2">No. HP 2</label><input class="fld" id="hp2" name="hp2" type="tel"></div>
-                    <div class="f wide"><label class="lb" for="alamat_ktp">Alamat sesuai KTP <span class="rq">*</span></label><textarea class="fld" id="alamat_ktp" name="alamat_ktp" rows="3" required></textarea></div>
-                    <div class="f wide"><label class="lb" for="alamat_dom">Alamat Domisili</label><textarea class="fld" id="alamat_dom" name="alamat_dom" rows="3"></textarea></div>
+                    <div class="f wide"><label class="lb" for="alamat_ktp">Alamat sesuai KTP <span class="rq">*)</span></label><textarea class="fld" id="alamat_ktp" name="alamat_ktp" rows="3" required></textarea></div>
+                    <div class="f wide"><label class="lb" for="alamat_dom">Alamat Domisili <span class="rq">*)</span></label><textarea class="fld" id="alamat_dom" name="alamat_dom" rows="3"></textarea></div>
                     <div class="f">
-                        <label class="lb" for="rumah">Rumah yang Ditinggali</label>
+                        <label class="lb" for="rumah">Rumah yang Ditinggali <span class="rq">*)</span></label>
                         <select class="fld" id="rumah" name="rumah">
                             <option value="">--Pilih--</option>
                             <option>Milik Sendiri</option>
@@ -128,15 +133,15 @@
             <section class="cd">
                 <div class="hd"><h2>Identitas &amp; Jaminan</h2><p>Dokumen identitas, BPJS, dan rekening.</p></div>
                 <div class="gr">
-                    <div class="f"><label class="lb" for="ktp">No. KTP <span class="rq">*</span></label><input class="fld" id="ktp" name="ktp" type="text" required></div>
+                    <div class="f"><label class="lb" for="ktp">No. KTP <span class="rq">*)</span></label><input class="fld" id="ktp" name="ktp" type="text" required></div>
                     <div class="f"><label class="lb" for="passport">No. Passport</label><input class="fld" id="passport" name="passport" type="text"></div>
                     <div class="f"><label class="lb" for="npwp">NPWP</label><input class="fld" id="npwp" name="npwp" type="text"></div>
                     <div class="f"><label class="lb" for="bpjs_tk">BPJS Ketenagakerjaan</label><input class="fld" id="bpjs_tk" name="bpjs_tk" type="text"></div>
                     <div class="f"><label class="lb" for="bpjs_kes">BPJS Kesehatan</label><input class="fld" id="bpjs_kes" name="bpjs_kes" type="text"></div>
-                    <div class="f"><label class="lb" for="rek_mandiri">Rekening Mandiri</label><input class="fld" id="rek_mandiri" name="rek_mandiri" type="text"></div>
+                    <div class="f"><label class="lb" for="rek_mandiri">Rekening Mandiri <span class="rq">*)</span></label><input class="fld" id="rek_mandiri" name="rek_mandiri" type="text"></div>
                     <div class="f wide">
-                        <span class="lb">Faskes Tingkat I</span>
-                        <div class="fk">
+                        <span class="lb">Faskes Tingkat I <span class="rq">*)</span></span>
+                        <div class="fk" id="fksel" hidden>
                             <div class="fkh"><b>Faskes terpilih</b><button type="button" class="btn sm" id="fkdel">Hapus pilihan</button></div>
                             <div class="fkd" id="fkd">
                                 <div><label class="lb" for="faskes_provinsi">Nama Provinsi</label><input class="fld" id="faskes_provinsi" name="faskes_provinsi" type="text"></div>
@@ -148,8 +153,14 @@
                                 <div><label class="lb" for="faskes_alamat_ppk">Alamat PPK</label><input class="fld" id="faskes_alamat_ppk" name="faskes_alamat_ppk" type="text"></div>
                                 <div><label class="lb" for="faskes_telp_ppk">Telp PPK</label><input class="fld" id="faskes_telp_ppk" name="faskes_telp_ppk" type="text"></div>
                             </div>
-                            <p class="fkn" id="fkn" hidden>Belum ada faskes dipilih.</p>
                         </div>
+                        <button type="button" class="fk-pick" id="fkpick">
+                            <span class="fk-pick-i"><x-master-komponen::icon name="search" /></span>
+                            <span class="fk-pick-t">
+                                <b>Pilih Faskes Tingkat I</b>
+                                <small>Belum ada faskes dipilih. Klik untuk mencari faskes BPJS.</small>
+                            </span>
+                        </button>
                     </div>
                 </div>
             </section>
@@ -192,4 +203,35 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="pk" id="fkm" hidden>
+        <div class="pk-d" role="dialog" aria-modal="true" aria-labelledby="fkm-t">
+            <div class="pk-h">
+                <h2 id="fkm-t"><x-master-komponen::icon name="hospital" />Pilih Faskes Tingkat I</h2>
+                <button type="button" class="pk-x" id="fkclose" aria-label="Tutup"><x-master-komponen::icon name="x-lg" /></button>
+            </div>
+            <div class="pk-b">
+                <div class="pk-f">
+                    <label class="pk-lb" for="fkq">Cari Faskes</label>
+                    <div class="pk-s">
+                        <x-master-komponen::icon name="search" />
+                        <input id="fkq" type="search" placeholder="Cari nama, kode PPK, atau alamat" autocomplete="off">
+                    </div>
+                    <div class="pk-g">
+                        <div>
+                            <label class="pk-lb" for="fkp">Provinsi</label>
+                            <select class="pk-sel" id="fkp"><option value="">Semua Provinsi</option></select>
+                        </div>
+                        <div>
+                            <label class="pk-lb" for="fkk">Kabupaten/Kota</label>
+                            <select class="pk-sel" id="fkk" disabled><option value="">Pilih provinsi dulu</option></select>
+                        </div>
+                    </div>
+                </div>
+                <p class="pk-info" id="fkinfo"></p>
+                <div class="pk-l" id="fkl" aria-live="polite"></div>
+            </div>
+            <div class="pk-ft"><button type="button" class="btn" id="fktutup">Tutup</button></div>
+        </div>
+    </div>
 </div>
