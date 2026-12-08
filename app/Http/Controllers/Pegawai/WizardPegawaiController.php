@@ -33,6 +33,10 @@ class WizardPegawaiController extends Controller
     ) {
         $data = $request->validate($this->dataPribadiRules());
 
+        if (! $request->user()?->canAccess('edit-data-kepegawaian')) {
+            $data['tgl_keluar'] = null;
+        }
+
         $employee = $createEmployee->handle($data);
 
         return response()->json([
@@ -60,6 +64,10 @@ class WizardPegawaiController extends Controller
         GetWizardProgressService $getProgress,
     ) {
         $data = $request->validate($this->dataPribadiRules($employee));
+
+        if (! $request->user()?->canAccess('edit-data-kepegawaian')) {
+            $data['tgl_keluar'] = $employee->profile?->tanggal_keluar?->format('Y-m-d');
+        }
 
         $employee = DB::transaction(function () use ($employee, $data, $saveDataPribadi, $createUser) {
             $employee = $saveDataPribadi->handle($employee, $data);
@@ -269,6 +277,7 @@ class WizardPegawaiController extends Controller
             'departemen' => ['nullable', 'string', 'max:255'],
             'posisi' => ['nullable', 'string', 'max:255'],
             'tgl_gabung' => ['nullable', 'date'],
+            'tgl_keluar' => ['nullable', 'date'],
             'email' => $emailRules,
             'hp1' => ['nullable', 'string', 'max:30'],
             'hp2' => ['nullable', 'string', 'max:30'],

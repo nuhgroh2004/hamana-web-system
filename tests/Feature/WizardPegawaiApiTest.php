@@ -285,6 +285,42 @@ class WizardPegawaiApiTest extends TestCase
             ->assertOk();
     }
 
+    public function test_tanggal_keluar_hanya_tersimpan_dengan_izin_edit_data_kepegawaian(): void
+    {
+        $admin = $this->makeAdmin();
+        $data = $this->dataPribadi('WIZ.00.00.07');
+        $data['tgl_keluar'] = '2026-01-31';
+
+        $employeeId = $this->actingAs($admin)
+            ->postJson('/api/data-pegawai/wizard', $data)
+            ->assertCreated()
+            ->json('employee.id');
+
+        $this->assertDatabaseHas('employee_profiles', [
+            'employee_id' => $employeeId,
+            'tanggal_keluar' => '2026-01-31',
+        ]);
+
+        $user = User::factory()->create([
+            'role' => 'karyawan',
+            'permissions' => ['data-pegawai'],
+        ]);
+
+        $data = $this->dataPribadi('WIZ.00.00.08');
+        $data['email'] = 'wizard2@example.test';
+        $data['tgl_keluar'] = '2026-01-31';
+
+        $employeeId = $this->actingAs($user)
+            ->postJson('/api/data-pegawai/wizard', $data)
+            ->assertCreated()
+            ->json('employee.id');
+
+        $this->assertDatabaseHas('employee_profiles', [
+            'employee_id' => $employeeId,
+            'tanggal_keluar' => null,
+        ]);
+    }
+
     public function test_admin_can_open_wizard_page(): void
     {
         $admin = $this->makeAdmin();

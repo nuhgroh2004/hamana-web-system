@@ -104,6 +104,9 @@
                         <div class="f"><label class="lb" for="w-departemen">Departemen <span class="rq">*)</span></label><input class="fld" id="w-departemen" autocomplete="off"></div>
                         <div class="f"><label class="lb" for="w-posisi">Posisi <span class="rq">*)</span></label><input class="fld" id="w-posisi" autocomplete="off"></div>
                         <div class="f"><label class="lb" for="w-tgl_gabung">Tanggal Bergabung <span class="rq">*)</span></label><input class="fld" id="w-tgl_gabung" type="date"></div>
+                        @if (auth()->user()?->canAccess('edit-data-kepegawaian'))
+                            <div class="f"><label class="lb" for="w-tgl_keluar">Tanggal Keluar</label><input class="fld" id="w-tgl_keluar" type="date"></div>
+                        @endif
                     </div>
                 </div>
 

@@ -30,6 +30,7 @@ class GetDataPribadiService
             'departemen' => $profile->departemen,
             'posisi' => $employee->posisi,
             'tgl_gabung' => $this->date($profile->tanggal_gabung),
+            'tgl_keluar' => $this->date($profile->tanggal_keluar),
             'email' => $profile->email,
             'hp1' => $profile->no_hp_1,
             'hp2' => $profile->no_hp_2,

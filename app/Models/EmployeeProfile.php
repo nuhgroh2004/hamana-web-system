@@ -20,6 +20,7 @@ class EmployeeProfile extends Model
         'jumlah_anak',
         'departemen',
         'tanggal_gabung',
+        'tanggal_keluar',
         'email',
         'no_hp_1',
         'no_hp_2',
@@ -65,6 +66,7 @@ class EmployeeProfile extends Model
         return [
             'tanggal_lahir' => 'date',
             'tanggal_gabung' => 'date',
+            'tanggal_keluar' => 'date',
             'jumlah_anak' => 'integer',
             'faskes_terpilih' => 'boolean',
         ];

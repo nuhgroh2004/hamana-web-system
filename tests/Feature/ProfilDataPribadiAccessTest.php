@@ -52,6 +52,7 @@ class ProfilDataPribadiAccessTest extends TestCase
                 'status_pegawai' => 'Tidak Aktif',
                 'departemen' => 'HRD',
                 'tgl_gabung' => '2020-01-01',
+                'tgl_keluar' => '2024-12-31',
                 'ktp' => '1234567890123456',
                 'npwp' => '99.999.999.9-999.000',
                 'code_pajak' => 'A1',
@@ -62,6 +63,7 @@ class ProfilDataPribadiAccessTest extends TestCase
             ->assertJsonPath('nik', 'TEST.00.00.21')
             ->assertJsonPath('jabatan', null)
             ->assertJsonPath('departemen', null)
+            ->assertJsonPath('tgl_keluar', null)
             ->assertJsonPath('ktp', null)
             ->assertJsonPath('code_pajak', null)
             ->assertJsonPath('nama', 'Karyawan Akses Baru');
@@ -86,6 +88,7 @@ class ProfilDataPribadiAccessTest extends TestCase
                 'status_pegawai' => 'Tidak Aktif',
                 'departemen' => 'HRD',
                 'tgl_gabung' => '2020-01-01',
+                'tgl_keluar' => '2024-12-31',
                 'ktp' => '1234567890123456',
                 'npwp' => '99.999.999.9-999.000',
                 'code_pajak' => 'a1',
@@ -96,6 +99,7 @@ class ProfilDataPribadiAccessTest extends TestCase
             ->assertJsonPath('nik', 'TEST.00.00.23')
             ->assertJsonPath('jabatan', 'Officer')
             ->assertJsonPath('departemen', 'HRD')
+            ->assertJsonPath('tgl_keluar', '2024-12-31')
             ->assertJsonPath('code_pajak', 'A1');
 
         $this->assertDatabaseHas('employees', [

@@ -35,6 +35,7 @@ class SaveDataPribadiService
                     'jumlah_anak' => $this->number($data['jml_anak'] ?? null),
                     'departemen' => $data['departemen'] ?? null,
                     'tanggal_gabung' => $this->date($data['tgl_gabung'] ?? null),
+                    'tanggal_keluar' => $this->date($data['tgl_keluar'] ?? null),
                     'email' => $this->email($data['email'] ?? null),
                     'no_hp_1' => $data['hp1'] ?? null,
                     'no_hp_2' => $data['hp2'] ?? null,
