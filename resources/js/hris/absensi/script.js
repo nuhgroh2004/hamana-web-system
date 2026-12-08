@@ -497,10 +497,14 @@ function initHitungBerangkat() {
 
         tb.innerHTML = daftar.map(function (g) {
             const hari = g.hari.sort((a, b) => String(b.iso).localeCompare(String(a.iso)));
+            const hadir = hari.filter(function (b) {
+                const s = statusAbsensi(b.a);
+                return s && s.teks === 'Hadir';
+            }).length;
             return `<tr class="hb-grp"><td colspan="7"><div class="hb-grp-in">` +
                 `<b>${esc(g.e.nama)}</b>` +
                 `<span class="hb-grp-meta">${esc(g.e.nik)}${g.e._div ? ' · ' + esc(g.e._div) : ''}</span>` +
-                `<span class="hb-cnt">${hari.length} hari</span>` +
+                `<span class="hb-cnt">${hari.length} hari · ${hadir} hadir</span>` +
                 `</div></td></tr>` +
                 hari.map((b) =>
                     '<tr class="hb-day">' +
