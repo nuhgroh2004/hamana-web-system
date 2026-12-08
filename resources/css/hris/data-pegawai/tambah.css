@@ -27,6 +27,26 @@
     color: var(--mute);
 }
 
+#data-pegawai-wizard .note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg2);
+}
+
+#data-pegawai-wizard .note svg {
+    color: var(--blue);
+}
+
+#data-pegawai-wizard .note b {
+    color: var(--err);
+    font-weight: 600;
+}
+
 #data-pegawai-wizard .wz-back {
     display: inline-flex;
     align-items: center;
@@ -233,6 +253,8 @@
     text-align: left;
     font-size: 13px;
     font-weight: 600;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 #data-pegawai-wizard .wz-tbl td {
@@ -253,6 +275,10 @@
 
 #data-pegawai-wizard .wz-tbl .c3 {
     width: 90px;
+}
+
+#data-pegawai-wizard .wz-tbl .c4 {
+    width: 110px;
 }
 
 #data-pegawai-wizard .wz-tbl .c5 {

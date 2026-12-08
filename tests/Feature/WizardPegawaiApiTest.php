@@ -155,12 +155,14 @@ class WizardPegawaiApiTest extends TestCase
                     'urutan' => 1,
                     'nama' => 'Pasangan Contoh',
                     'usia' => 30,
+                    'hidup' => 'hidup',
                     'pekerjaan' => 'Ibu Rumah Tangga',
                     'aktif' => true,
                 ]],
             ])
             ->assertOk()
             ->assertJsonPath('items.0.nama', 'Pasangan Contoh')
+            ->assertJsonPath('items.0.hidup', 'hidup')
             ->assertJsonPath('progress.keluarga', true);
 
         $this->actingAs($admin)
@@ -205,7 +207,7 @@ class WizardPegawaiApiTest extends TestCase
         ]);
     }
 
-    public function test_wizard_rejects_duplicate_nik_and_invalid_document_number(): void
+    public function test_wizard_rejects_duplicate_nik_and_accepts_free_document_number(): void
     {
         $admin = $this->makeAdmin();
 
@@ -227,10 +229,10 @@ class WizardPegawaiApiTest extends TestCase
 
         $this->actingAs($admin)
             ->putJson('/api/data-pegawai/wizard/'.$employeeId.'/nomor-dokumen', [
-                'nomor' => ['KK' => '123'],
+                'nomor' => ['KK' => '00123'],
             ])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('nomor.KK');
+            ->assertOk()
+            ->assertJsonPath('nomor.KK', '00123');
     }
 
     public function test_wizard_requires_name_and_nik_but_allows_empty_optional_account_details(): void

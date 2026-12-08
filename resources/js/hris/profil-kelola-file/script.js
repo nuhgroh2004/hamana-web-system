@@ -25,33 +25,19 @@ function initProfilKelolaFile() {
             id: 'KK',
             title: 'Kartu Keluarga',
             label: 'Nomor KK',
-            hint: '16 digit angka',
-            test: function (v) {
-                return /^\d{16}$/.test(v.replace(/\s/g, ''));
-            },
-            msg: 'Nomor KK harus 16 digit angka.',
+            hint: 'Sesuai dokumen asli',
         },
         {
             id: 'KTP',
             title: 'KTP',
             label: 'Nomor NIK',
-            hint: '16 digit angka',
-            test: function (v) {
-                return /^\d{16}$/.test(v.replace(/\s/g, ''));
-            },
-            msg: 'Nomor NIK harus 16 digit angka.',
+            hint: 'Sesuai dokumen asli',
         },
         {
             id: 'NPWP',
             title: 'NPWP',
             label: 'Nomor NPWP',
-            hint: '15 atau 16 digit angka',
-            test: function (v) {
-                var s = v.replace(/\s/g, ''),
-                    d = s.replace(/\D/g, '');
-                return /^[\d.\-]+$/.test(s) && (d.length === 15 || d.length === 16);
-            },
-            msg: 'Nomor NPWP harus 15 atau 16 digit angka.',
+            hint: 'Sesuai dokumen asli',
         },
     ];
 
@@ -123,7 +109,7 @@ function initProfilKelolaFile() {
     function numErr(c) {
         var v = (nomor[c.id] || '').trim();
 
-        return !v ? c.label + ' wajib diisi sebelum mengunggah.' : c.test(v) ? '' : c.msg;
+        return !v ? c.label + ' wajib diisi sebelum mengunggah.' : '';
     }
 
     // ---- tampilan ----

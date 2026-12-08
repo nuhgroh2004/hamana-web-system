@@ -12,7 +12,6 @@ use App\Services\Profile\GetDokumenService;
 use App\Services\Profile\SaveNomorDokumenService;
 use App\Services\Profile\UploadDokumenService;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class KelolaFileController extends Controller
 {
@@ -39,8 +38,6 @@ class KelolaFileController extends Controller
             'nomor' => ['nullable', 'string', 'max:50'],
             'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
         ]);
-
-        $this->validateNomor($data['kategori'], $data['nomor'] ?? null);
 
         $document = $uploadDokumen->handle(
             $employee,
@@ -80,10 +77,6 @@ class KelolaFileController extends Controller
             'nomor.NPWP' => ['nullable', 'string', 'max:50'],
         ]);
 
-        foreach ($data['nomor'] as $kategori => $nomor) {
-            $this->validateNomor($kategori, $nomor);
-        }
-
         return response()->json([
             'nomor' => $saveNomorDokumen->handle($employee, $data['nomor']),
         ]);
@@ -100,29 +93,5 @@ class KelolaFileController extends Controller
         $file = $getDokumenFile->handle($document->employee, $document);
 
         return response()->file($file['path'], ['Content-Type' => $file['mime']]);
-    }
-
-    /**
-     * Validate the document number format for a category.
-     */
-    private function validateNomor(string $kategori, ?string $nomor): void
-    {
-        if ($nomor === null || trim($nomor) === '' || $kategori === 'LAIN') {
-            return;
-        }
-
-        $digits = preg_replace('/\D/', '', $nomor) ?? '';
-
-        if (in_array($kategori, ['KK', 'KTP'], true) && strlen($digits) !== 16) {
-            throw ValidationException::withMessages([
-                'nomor.'.$kategori => 'Nomor '.$kategori.' harus 16 digit angka.',
-            ]);
-        }
-
-        if ($kategori === 'NPWP' && ! in_array(strlen($digits), [15, 16], true)) {
-            throw ValidationException::withMessages([
-                'nomor.NPWP' => 'Nomor NPWP harus 15 atau 16 digit angka.',
-            ]);
-        }
     }
 }

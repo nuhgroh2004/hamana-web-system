@@ -123,6 +123,7 @@ class WizardPegawaiController extends Controller
             'items.*.urutan' => ['nullable', 'integer', 'min:1', 'max:100'],
             'items.*.nama' => ['nullable', 'string', 'max:255'],
             'items.*.usia' => ['nullable', 'integer', 'min:0', 'max:150'],
+            'items.*.hidup' => ['nullable', 'in:hidup,meninggal'],
             'items.*.pekerjaan' => ['nullable', 'string', 'max:255'],
             'items.*.aktif' => ['boolean'],
         ]);
@@ -176,10 +177,6 @@ class WizardPegawaiController extends Controller
             'nomor.NPWP' => ['nullable', 'string', 'max:50'],
         ]);
 
-        foreach ($data['nomor'] ?? [] as $kategori => $nomor) {
-            $this->validateNomor($kategori, $nomor);
-        }
-
         return response()->json([
             'nomor' => $saveNomorDokumen->handle($employee, $data['nomor'] ?? []),
             'progress' => $getProgress->handle($employee->fresh()),
@@ -201,8 +198,6 @@ class WizardPegawaiController extends Controller
             'nomor' => ['nullable', 'string', 'max:50'],
             'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
         ]);
-
-        $this->validateNomor($data['kategori'], $data['nomor'] ?? null);
 
         $document = $uploadDokumen->handle(
             $employee,
@@ -320,29 +315,5 @@ class WizardPegawaiController extends Controller
             'nik' => $employee->nik,
             'nama' => $employee->nama,
         ];
-    }
-
-    /**
-     * Validate the document number format for a category.
-     */
-    private function validateNomor(string $kategori, ?string $nomor): void
-    {
-        if ($nomor === null || trim($nomor) === '' || $kategori === 'LAIN') {
-            return;
-        }
-
-        $digits = preg_replace('/\D/', '', $nomor) ?? '';
-
-        if (in_array($kategori, ['KK', 'KTP'], true) && strlen($digits) !== 16) {
-            throw ValidationException::withMessages([
-                'nomor.'.$kategori => 'Nomor '.$kategori.' harus 16 digit angka.',
-            ]);
-        }
-
-        if ($kategori === 'NPWP' && ! in_array(strlen($digits), [15, 16], true)) {
-            throw ValidationException::withMessages([
-                'nomor.NPWP' => 'Nomor NPWP harus 15 atau 16 digit angka.',
-            ]);
-        }
     }
 }

@@ -17,6 +17,10 @@
 
         <h1>Tambah Karyawan</h1>
         <p class="ds">Lengkapi data karyawan per bagian, lalu lanjut ke bagian berikutnya.</p>
+        <div class="note">
+            <svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 5v.1"/></svg>
+            <span>Kolom dengan tanda <b>*)</b> wajib diisi.</span>
+        </div>
 
         <div class="wz-progress" aria-label="Progres pengisian">
             <div class="wz-bars" id="wz-bars">
@@ -40,8 +44,8 @@
                 <div class="cd">
                     <div class="hd"><h2>Identitas Pribadi</h2><p>Data dasar sesuai dokumen resmi.</p></div>
                     <div class="gr">
-                        <div class="f"><label class="lb" for="w-nik">Nomor Induk Karyawan <span class="rq">*</span></label><input class="fld" id="w-nik" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-nama">Nama Lengkap <span class="rq">*</span></label><input class="fld" id="w-nama" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-nik">Nomor Induk Karyawan <span class="rq">*)</span></label><input class="fld" id="w-nik" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-nama">Nama Lengkap <span class="rq">*)</span></label><input class="fld" id="w-nama" autocomplete="off"></div>
                         <div class="f">
                             <span class="lb">Jenis Kelamin</span>
                             <div class="rd">
@@ -49,8 +53,8 @@
                                 <label><input type="radio" name="w-gender" value="Perempuan"> Perempuan</label>
                             </div>
                         </div>
-                        <div class="f"><label class="lb" for="w-tempat_lahir">Tempat Lahir <span class="rq">*</span></label><input class="fld" id="w-tempat_lahir" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-tgl_lahir">Tanggal Lahir <span class="rq">*</span></label><input class="fld" id="w-tgl_lahir" type="date"></div>
+                        <div class="f"><label class="lb" for="w-tempat_lahir">Tempat Lahir <span class="rq">*)</span></label><input class="fld" id="w-tempat_lahir" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-tgl_lahir">Tanggal Lahir <span class="rq">*)</span></label><input class="fld" id="w-tgl_lahir" type="date"></div>
                         <div class="f">
                             <label class="lb" for="w-agama">Agama</label>
                             <select class="fld" id="w-agama">
@@ -61,7 +65,7 @@
                             </select>
                         </div>
                         <div class="f">
-                            <label class="lb" for="w-status_nikah">Status Nikah <span class="rq">*</span></label>
+                            <label class="lb" for="w-status_nikah">Status Nikah <span class="rq">*)</span></label>
                             <select class="fld" id="w-status_nikah">
                                 <option value="">--Pilih--</option>
                                 @foreach ($statusNikah as $item)
@@ -82,7 +86,7 @@
                     <div class="hd"><h2>Kepegawaian</h2><p>Posisi dan masa kerja karyawan.</p></div>
                     <div class="gr">
                         <div class="f">
-                            <label class="lb" for="w-jabatan">Jabatan <span class="rq">*</span></label>
+                            <label class="lb" for="w-jabatan">Jabatan <span class="rq">*)</span></label>
                             <select class="fld" id="w-jabatan">
                                 <option value="">--Pilih--</option>
                                 @foreach ($jabatan as $item)
@@ -91,25 +95,25 @@
                             </select>
                         </div>
                         <div class="f">
-                            <label class="lb" for="w-status_pegawai">Status Pegawai <span class="rq">*</span></label>
+                            <label class="lb" for="w-status_pegawai">Status Pegawai <span class="rq">*)</span></label>
                             <select class="fld" id="w-status_pegawai">
                                 <option>Aktif</option>
                                 <option>Tidak Aktif</option>
                             </select>
                         </div>
-                        <div class="f"><label class="lb" for="w-departemen">Departemen <span class="rq">*</span></label><input class="fld" id="w-departemen" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-posisi">Posisi <span class="rq">*</span></label><input class="fld" id="w-posisi" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-tgl_gabung">Tanggal Bergabung <span class="rq">*</span></label><input class="fld" id="w-tgl_gabung" type="date"></div>
+                        <div class="f"><label class="lb" for="w-departemen">Departemen <span class="rq">*)</span></label><input class="fld" id="w-departemen" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-posisi">Posisi <span class="rq">*)</span></label><input class="fld" id="w-posisi" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-tgl_gabung">Tanggal Bergabung <span class="rq">*)</span></label><input class="fld" id="w-tgl_gabung" type="date"></div>
                     </div>
                 </div>
 
                 <div class="cd">
                     <div class="hd"><h2>Kontak &amp; Alamat</h2><p>Cara menghubungi dan tempat tinggal karyawan.</p></div>
                     <div class="gr">
-                        <div class="f"><label class="lb" for="w-email">Email <span class="rq">*</span></label><input class="fld" id="w-email" type="email"></div>
-                        <div class="f"><label class="lb" for="w-hp1">No. HP 1 <span class="rq">*</span></label><input class="fld" id="w-hp1" type="tel"></div>
+                        <div class="f"><label class="lb" for="w-email">Email <span class="rq">*)</span></label><input class="fld" id="w-email" type="email"></div>
+                        <div class="f"><label class="lb" for="w-hp1">No. HP 1 <span class="rq">*)</span></label><input class="fld" id="w-hp1" type="tel"></div>
                         <div class="f"><label class="lb" for="w-hp2">No. HP 2</label><input class="fld" id="w-hp2" type="tel"></div>
-                        <div class="f wide"><label class="lb" for="w-alamat_ktp">Alamat sesuai KTP <span class="rq">*</span></label><textarea class="fld" id="w-alamat_ktp" rows="3"></textarea></div>
+                        <div class="f wide"><label class="lb" for="w-alamat_ktp">Alamat sesuai KTP <span class="rq">*)</span></label><textarea class="fld" id="w-alamat_ktp" rows="3"></textarea></div>
                         <div class="f wide"><label class="lb" for="w-alamat_dom">Alamat Domisili</label><textarea class="fld" id="w-alamat_dom" rows="3"></textarea></div>
                         <div class="f">
                             <label class="lb" for="w-rumah">Rumah yang Ditinggali</label>
@@ -126,7 +130,7 @@
                 <div class="cd">
                     <div class="hd"><h2>Identitas &amp; Jaminan</h2><p>Dokumen identitas, BPJS, dan rekening.</p></div>
                     <div class="gr">
-                        <div class="f"><label class="lb" for="w-ktp">No. KTP <span class="rq">*</span></label><input class="fld" id="w-ktp" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-ktp">No. KTP <span class="rq">*)</span></label><input class="fld" id="w-ktp" autocomplete="off"></div>
                         <div class="f"><label class="lb" for="w-passport">No. Passport</label><input class="fld" id="w-passport" autocomplete="off"></div>
                         <div class="f"><label class="lb" for="w-npwp">NPWP</label><input class="fld" id="w-npwp" autocomplete="off"></div>
                         <div class="f"><label class="lb" for="w-bpjs_tk">BPJS Ketenagakerjaan</label><input class="fld" id="w-bpjs_tk" autocomplete="off"></div>
@@ -191,9 +195,9 @@
                             <thead>
                                 <tr>
                                     <th class="c2">Jenjang</th>
-                                    <th>Nama Sekolah</th>
+                                    <th>Nama Instansi Pendidikan</th>
                                     <th>Jurusan</th>
-                                    <th class="c5">Tahun</th>
+                                    <th class="c5">Tahun Lulus</th>
                                     <th class="c6"><span class="sr">Aksi</span></th>
                                 </tr>
                             </thead>
@@ -213,6 +217,7 @@
                                     <th class="c2">Hubungan</th>
                                     <th>Nama Lengkap</th>
                                     <th class="c3">Usia</th>
+                                    <th class="c4">Hidup</th>
                                     <th>Pekerjaan</th>
                                     <th class="c6"><span class="sr">Aksi</span></th>
                                 </tr>
@@ -227,15 +232,15 @@
                 <div class="cd">
                     <div class="hd"><h2>Ciri Fisik</h2><p>Data fisik karyawan.</p></div>
                     <div class="gr">
-                        <div class="f"><label class="lb" for="w-warna_kulit">Warna Kulit</label><input class="fld" id="w-warna_kulit" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-golongan_darah">Golongan Darah</label><input class="fld" id="w-golongan_darah" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-warna_rambut">Warna Rambut</label><input class="fld" id="w-warna_rambut" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-ukuran_baju">Ukuran Baju</label><input class="fld" id="w-ukuran_baju" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-warna_mata">Warna Mata</label><input class="fld" id="w-warna_mata" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-ukuran_celana">Ukuran Celana</label><input class="fld" id="w-ukuran_celana" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-tinggi_badan">Tinggi Badan (cm)</label><input class="fld" id="w-tinggi_badan" inputmode="decimal" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-ukuran_sepatu">Ukuran Sepatu</label><input class="fld" id="w-ukuran_sepatu" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-berat_badan">Berat Badan (kg)</label><input class="fld" id="w-berat_badan" inputmode="decimal" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-warna_kulit">Warna Kulit <span class="rq">*)</span></label><input class="fld" id="w-warna_kulit" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-golongan_darah">Golongan Darah <span class="rq">*)</span></label><input class="fld" id="w-golongan_darah" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-warna_rambut">Warna Rambut <span class="rq">*)</span></label><input class="fld" id="w-warna_rambut" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-ukuran_baju">Ukuran Baju <span class="rq">*)</span></label><input class="fld" id="w-ukuran_baju" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-warna_mata">Warna Mata <span class="rq">*)</span></label><input class="fld" id="w-warna_mata" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-ukuran_celana">Ukuran Celana <span class="rq">*)</span></label><input class="fld" id="w-ukuran_celana" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-tinggi_badan">Tinggi Badan (cm) <span class="rq">*)</span></label><input class="fld" id="w-tinggi_badan" inputmode="numeric" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-ukuran_sepatu">Ukuran Sepatu <span class="rq">*)</span></label><input class="fld" id="w-ukuran_sepatu" inputmode="numeric" autocomplete="off"></div>
+                        <div class="f"><label class="lb" for="w-berat_badan">Berat Badan (kg) <span class="rq">*)</span></label><input class="fld" id="w-berat_badan" inputmode="numeric" autocomplete="off"></div>
                     </div>
                 </div>
             </section>

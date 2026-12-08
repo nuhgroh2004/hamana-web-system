@@ -13,6 +13,8 @@ function initDataPegawaiWizard() {
     const STEP_KEYS = ['data_pribadi', 'pendidikan', 'keluarga', 'ciri_fisik', 'file'];
     const JENJANG = ['SD', 'SMP', 'SMA/SMK', 'DIPLOMA', 'SARJANA', 'MAGISTER', 'DOKTORAL'];
     const HUBUNGAN = ['AYAH', 'IBU', 'SAUDARA', 'SUAMI', 'ISTRI', 'ANAK'];
+    const REQ_JENJANG = ['SD', 'SMP', 'SMA/SMK'];
+    const REQ_HUBUNGAN = ['AYAH', 'IBU'];
 
     const form = document.getElementById('wz-form');
     const toast = document.getElementById('toast');
@@ -248,7 +250,7 @@ function initDataPegawaiWizard() {
     }
 
     function blankKeluarga() {
-        return { nama: '', usia: '', pekerjaan: '' };
+        return { nama: '', usia: '', hidup: '', pekerjaan: '' };
     }
 
     function pendidikanGroupsFrom(items) {
@@ -310,6 +312,7 @@ function initDataPegawaiWizard() {
                     return {
                         nama: item.nama || '',
                         usia: item.usia == null ? '' : String(item.usia),
+                        hidup: item.hidup || '',
                         pekerjaan: item.pekerjaan || '',
                     };
                 }),
@@ -336,6 +339,32 @@ function initDataPegawaiWizard() {
         );
     }
 
+    function tableSelect(groupIndex, rowIndex, key, value, options) {
+        return (
+            '<td class="c4"><select class="fld" data-g="' +
+            groupIndex +
+            '" data-i="' +
+            rowIndex +
+            '" data-k="' +
+            key +
+            '">' +
+            options
+                .map(function (option) {
+                    return (
+                        '<option value="' +
+                        option[0] +
+                        '"' +
+                        (value === option[0] ? ' selected' : '') +
+                        '>' +
+                        option[1] +
+                        '</option>'
+                    );
+                })
+                .join('') +
+            '</select></td>'
+        );
+    }
+
     function paintPendidikan() {
         pendidikanBox.innerHTML = pendidikanGroups
             .map(function (group, gi) {
@@ -349,6 +378,9 @@ function initDataPegawaiWizard() {
                             '">' +
                             '<td class="c2">' +
                             group.j +
+                            (ii === 0 && REQ_JENJANG.indexOf(group.j) > -1
+                                ? ' <span class="rq">*)</span>'
+                                : '') +
                             '</td>' +
                             tableInput(gi, ii, 'nama_sekolah', item.nama_sekolah) +
                             tableInput(gi, ii, 'jurusan', item.jurusan) +
@@ -398,9 +430,17 @@ function initDataPegawaiWizard() {
                             '">' +
                             '<td class="c2">' +
                             label +
+                            (ii === 0 && REQ_HUBUNGAN.indexOf(group.k) > -1
+                                ? ' <span class="rq">*)</span>'
+                                : '') +
                             '</td>' +
                             tableInput(gi, ii, 'nama', item.nama) +
                             tableInput(gi, ii, 'usia', item.usia, 'c3', ' inputmode="numeric" maxlength="3"') +
+                            tableSelect(gi, ii, 'hidup', item.hidup, [
+                                ['', '-'],
+                                ['hidup', 'Hidup'],
+                                ['meninggal', 'Meninggal'],
+                            ]) +
                             tableInput(gi, ii, 'pekerjaan', item.pekerjaan) +
                             '<td class="c6">' +
                             (group.add && group.items.length > 1
@@ -519,14 +559,16 @@ function initDataPegawaiWizard() {
             group.items.forEach(function (item, index) {
                 const nama = (item.nama || '').trim();
                 const usia = String(item.usia || '').trim();
+                const hidup = (item.hidup || '').trim();
                 const pekerjaan = (item.pekerjaan || '').trim();
 
-                if (nama || usia || pekerjaan) {
+                if (nama || usia || hidup || pekerjaan) {
                     items.push({
                         hubungan: group.k,
                         urutan: index + 1,
                         nama: nama,
                         usia: usia,
+                        hidup: hidup || null,
                         pekerjaan: pekerjaan,
                         aktif: true,
                     });
@@ -568,6 +610,17 @@ function initDataPegawaiWizard() {
         'berat_badan',
     ];
 
+    // Tinggi badan, berat badan, dan ukuran sepatu hanya menerima angka.
+    ['w-tinggi_badan', 'w-berat_badan', 'w-ukuran_sepatu'].forEach(function (id) {
+        const el = document.getElementById(id);
+
+        if (el) {
+            el.addEventListener('input', function () {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        }
+    });
+
     function saveCiriFisik() {
         const data = {};
 
@@ -595,9 +648,9 @@ function initDataPegawaiWizard() {
 
     // ---- langkah 5: dokumen ----
     const DOC_CATS = [
-        { id: 'KK', title: 'Kartu Keluarga', label: 'Nomor KK', hint: '16 digit angka' },
-        { id: 'KTP', title: 'KTP', label: 'Nomor NIK', hint: '16 digit angka' },
-        { id: 'NPWP', title: 'NPWP', label: 'Nomor NPWP', hint: '15 atau 16 digit angka' },
+        { id: 'KK', title: 'Kartu Keluarga', label: 'Nomor KK', hint: 'Sesuai dokumen asli' },
+        { id: 'KTP', title: 'KTP', label: 'Nomor NIK', hint: 'Sesuai dokumen asli' },
+        { id: 'NPWP', title: 'NPWP', label: 'Nomor NPWP', hint: 'Sesuai dokumen asli' },
     ];
     const UPLOAD_SVG =
         '<svg class="i" viewBox="0 0 16 16"><path d="M8 11V2.5M4.5 6L8 2.5 11.5 6M2.5 10.5v3h11v-3"/></svg>';
@@ -698,7 +751,7 @@ function initDataPegawaiWizard() {
                 cat.id +
                 '">' +
                 cat.label +
-                ' <span class="rq">*</span></label>' +
+                ' <span class="rq">*)</span></label>' +
                 '<input class="fld" id="w-nomor-' +
                 cat.id +
                 '" data-cat="' +
