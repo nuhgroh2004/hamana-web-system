@@ -146,5 +146,42 @@
         </div>
     </div></div>
 
+    <!-- Modal input absen / dinas (dobel klik baris absensi di tab Hari Ini / Tabel) -->
+    <div class="hb-ov" id="hbOverride"><div class="hb-md">
+        <div class="hb-h"><h2>Input Absen / Dinas</h2><button type="button" data-x aria-label="Tutup">✕</button></div>
+        <div class="hb-b">
+            <p class="hb-ov-meta" id="hbOvMeta"></p>
+            <div class="hb-ov-pilih">
+                <label><input type="radio" name="hbOvJenis" value="absen" checked> Input absen</label>
+                <label><input type="radio" name="hbOvJenis" value="dinas"> Input dinas</label>
+            </div>
+            <div class="hb-g2" id="hbOvAbsen">
+                <label>Jam masuk <input type="time" id="hbOvMasuk"></label>
+                <label>Jam keluar <input type="time" id="hbOvKeluar"></label>
+            </div>
+            <div class="hb-ov-hapusjam" id="hbOvHapusJam" hidden>
+                <button type="button" class="btn danger" id="hbOvHapusMasuk" hidden>Hapus jam masuk</button>
+                <button type="button" class="btn danger" id="hbOvHapusKeluar" hidden>Hapus jam keluar</button>
+            </div>
+            <div id="hbOvDinas" class="hb-dd" hidden>
+                <span class="hb-dd-lbl">Jenis dinas</span>
+                <button type="button" class="hb-dd-btn" id="hbOvDinasBtn" aria-haspopup="listbox" aria-expanded="false">
+                    <span id="hbOvDinasTeks">Pilih jenis dinas</span>
+                </button>
+                <span class="hb-dd-menu" id="hbOvDinasMenu" role="listbox" hidden>
+                    <button type="button" role="option" data-nilai="dalam">Dinas dalam kota</button>
+                    <button type="button" role="option" data-nilai="luar">Dinas luar kota</button>
+                </span>
+                <input type="hidden" id="hbOvDinasJenis" value="">
+            </div>
+        </div>
+        <div class="hb-f">
+            <button type="button" class="btn danger" id="hbOvHapus" hidden>Hapus absensi</button>
+            <span class="grow"></span>
+            <button type="button" class="btn" data-x>Batal</button>
+            <button type="button" class="btn pri" id="hbOvSimpan">Simpan</button>
+        </div>
+    </div></div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>

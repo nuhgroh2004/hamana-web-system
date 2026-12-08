@@ -112,7 +112,7 @@
         if (!berkelompok) {
             baris.sort((a, b) => String(a.e.nama).localeCompare(String(b.e.nama), 'id'));
             tb.innerHTML = baris.map((b) =>
-                '<tr>' +
+                `<tr data-nik="${HB.esc(b.e.nik)}" data-nama="${HB.esc(b.e.nama)}" data-tanggal="${b.iso}">` +
                 `<td>${HB.esc(b.e.nik)}</td>` +
                 `<td>${HB.esc(b.e.nama)}</td>` +
                 `<td class="div-tag">${HB.esc(b.e._div)}</td>` +
@@ -144,7 +144,7 @@
                 `<span class="hb-cnt">${hari.length} hari · ${hadir} hadir</span>` +
                 `</div></td></tr>` +
                 hari.map((b) =>
-                    '<tr class="hb-day">' +
+                    `<tr class="hb-day" data-nik="${HB.esc(b.e.nik)}" data-nama="${HB.esc(b.e.nama)}" data-tanggal="${b.iso}">` +
                     `<td class="hb-tgl"><b>${HB.esc(tglTampil(b.iso))}</b><span>${HB.esc(namaHari(b.iso))}</span></td>` +
                     selAbsen(b.a) +
                     '</tr>',

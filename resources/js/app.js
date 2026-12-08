@@ -12,6 +12,7 @@ import './hris/absensi/helpers';
 import './hris/absensi/script';
 import './hris/absensi/hariini';
 import './hris/absensi/tabel';
+import './hris/absensi/override';
 import './hris/absensi/grafik';
 import './hris/absensi/rekap-model';
 import './hris/absensi/rekap-tahunan';

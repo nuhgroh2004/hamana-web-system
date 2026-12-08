@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Absensi;
 
 use App\Http\Controllers\Controller;
+use App\Models\AttendanceOverride;
 use App\Models\Employee;
 use App\Services\Absensi\GetRekapAbsensiService;
 use Illuminate\Http\JsonResponse;
@@ -32,9 +33,24 @@ class RekapAbsensiController extends Controller
             ->get(['id', 'nik', 'jabatan'])
             ->keyBy('nik');
 
-        $pegawai = collect($payload['data'] ?? [])->map(function (array $e) use ($lokal) {
+        $awal = $data['bulan'].'-01';
+        $override = AttendanceOverride::query()
+            ->whereBetween('tanggal', [$awal, date('Y-m-t', strtotime($awal))])
+            ->get()
+            ->keyBy(fn (AttendanceOverride $o) => $o->nik.'|'.$o->tanggal->toDateString());
+
+        $pegawai = collect($payload['data'] ?? [])->map(function (array $e) use ($lokal, $override) {
             $emp = $lokal->get($e['nik']);
             $divisi = $emp?->profile?->departemen ?: '-';
+
+            $attendance = collect($e['attendance'] ?? [])
+                ->map(function (array $a) use ($e, $override) {
+                    $kunci = $e['nik'].'|'.substr((string) ($a['tanggal'] ?? ''), 0, 10);
+                    $o = $override->get($kunci);
+
+                    return $o ? $this->terapkanOverride($a, $o) : $a;
+                })
+                ->values();
 
             return [
                 'nik' => $e['nik'],
@@ -42,8 +58,10 @@ class RekapAbsensiController extends Controller
                 'departemen' => $divisi,
                 '_div' => $divisi,
                 'jabatan' => $emp?->jabatan,
-                'total_berangkat' => (int) ($e['jumlah_berangkat'] ?? 0),
-                'attendance' => $e['attendance'] ?? [],
+                'total_berangkat' => $attendance
+                    ->filter(fn (array $a) => ! empty($a['jam_masuk']) || ! empty($a['jam_keluar']))
+                    ->count(),
+                'attendance' => $attendance,
             ];
         })->values();
 
@@ -62,6 +80,37 @@ class RekapAbsensiController extends Controller
             'data' => $pegawai,
             'libur' => $libur,
         ]);
+    }
+
+    /**
+     * Tempelkan input lokal (absen manual / dinas) ke satu hari absensi API.
+     *
+     * @param  array<string, mixed>  $a
+     * @return array<string, mixed>
+     */
+    private function terapkanOverride(array $a, AttendanceOverride $o): array
+    {
+        $a['override'] = true;
+
+        if ($o->jenis === 'dinas') {
+            $a['status_absensi'] = $o->keterangan;
+            $a['keterangan'] = $o->keterangan;
+
+            return $a;
+        }
+
+        $a['jam_masuk'] = $o->jam_masuk;
+        $a['jam_keluar'] = $o->jam_keluar;
+
+        // Samakan dengan aturan halaman: masuk setelah 08:00 terlambat,
+        // keluar sebelum 17:00 pulang lebih awal.
+        $masuk = $o->jam_masuk ? substr($o->jam_masuk, 0, 5) : null;
+        $keluar = $o->jam_keluar ? substr($o->jam_keluar, 0, 5) : null;
+        $a['status_masuk'] = $masuk ? ($masuk > '08:00' ? 'Terlambat' : 'Tepat Waktu') : null;
+        $a['status_keluar'] = $keluar ? ($keluar < '17:00' ? 'Pulang Lebih Awal' : 'Tepat Waktu') : null;
+        $a['status_absensi'] = $o->jam_masuk || $o->jam_keluar ? 'Lengkap' : 'Tidak Ada Tap';
+
+        return $a;
     }
 
     /**

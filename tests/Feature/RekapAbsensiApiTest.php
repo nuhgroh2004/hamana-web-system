@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AttendanceOverride;
 use App\Models\AttendanceRecapMonth;
 use App\Models\Employee;
 use App\Models\EmployeeProfile;
@@ -118,5 +119,108 @@ class RekapAbsensiApiTest extends TestCase
             ['bulan' => '2024-5'],
             ['bulan' => ['required', 'date_format:Y-m']],
         )->passes());
+    }
+
+    public function test_override_absen_dan_dinas_digabung_ke_rekap_tanpa_mengubah_cache_api(): void
+    {
+        $this->fakeApi();
+        config([
+            'services.rekap_absensi.url' => 'https://rekap.test/api/attendance/monthly',
+            'services.rekap_absensi.key' => 'kunci-test',
+        ]);
+        $user = $this->makeAdmin();
+
+        $this->actingAs($user)->postJson('/api/absensi/override', [
+            'nik' => 'TEST.00.00.09',
+            'nama' => 'Pegawai Rekap',
+            'tanggal' => '2024-05-01',
+            'jenis' => 'absen',
+            'jam_masuk' => '08:15',
+            'jam_keluar' => '16:30',
+        ])->assertOk();
+
+        $this->actingAs($user)->postJson('/api/absensi/override', [
+            'nik' => 'TEST.00.00.09',
+            'tanggal' => '2024-05-02',
+            'jenis' => 'dinas',
+            'jenis_dinas' => 'luar',
+        ])->assertOk();
+
+        $response = $this->actingAs($user)->getJson('/api/absensi/rekap?bulan=2024-05');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.attendance.0.override', true)
+            ->assertJsonPath('data.0.attendance.0.status_absensi', 'Lengkap')
+            ->assertJsonPath('data.0.attendance.0.status_masuk', 'Terlambat')
+            ->assertJsonPath('data.0.attendance.0.status_keluar', 'Pulang Lebih Awal')
+            ->assertJsonPath('data.0.attendance.1.status_absensi', 'Dinas Luar Kota')
+            ->assertJsonPath('data.0.attendance.1.keterangan', 'Dinas Luar Kota')
+            ->assertJsonPath('data.0.total_berangkat', 1);
+
+        $this->assertStringStartsWith('08:15', (string) $response->json('data.0.attendance.0.jam_masuk'));
+        $this->assertSame(2, AttendanceOverride::query()->where('nik', 'TEST.00.00.09')->count());
+
+        // Cache bulanan tetap berisi data API mentah (tanpa override).
+        $cache = AttendanceRecapMonth::query()->where('periode', '2024-05')->value('payload');
+        $this->assertNull($cache['data'][0]['attendance'][0]['override'] ?? null);
+    }
+
+    public function test_hapus_absen_menyesuaikan_status_dan_hapus_dinas_mengembalikan_data_api(): void
+    {
+        $this->fakeApi();
+        config([
+            'services.rekap_absensi.url' => 'https://rekap.test/api/attendance/monthly',
+            'services.rekap_absensi.key' => 'kunci-test',
+        ]);
+        $user = $this->makeAdmin();
+
+        // Hari 1 sudah punya tap dari API; hapus absensi = kosongkan jam.
+        $this->actingAs($user)->postJson('/api/absensi/override', [
+            'nik' => 'TEST.00.00.09',
+            'tanggal' => '2024-05-01',
+            'jenis' => 'absen',
+            'jam_masuk' => null,
+            'jam_keluar' => null,
+        ])->assertOk();
+
+        $this->actingAs($user)->getJson('/api/absensi/rekap?bulan=2024-05')
+            ->assertOk()
+            ->assertJsonPath('data.0.attendance.0.jam_masuk', null)
+            ->assertJsonPath('data.0.attendance.0.status_absensi', 'Tidak Ada Tap')
+            ->assertJsonPath('data.0.total_berangkat', 0);
+
+        // Hapus override dinas mengembalikan status API.
+        $this->actingAs($user)->postJson('/api/absensi/override', [
+            'nik' => 'TEST.00.00.09',
+            'tanggal' => '2024-05-02',
+            'jenis' => 'dinas',
+            'jenis_dinas' => 'dalam',
+        ])->assertOk();
+
+        $this->actingAs($user)->deleteJson('/api/absensi/override', [
+            'nik' => 'TEST.00.00.09',
+            'tanggal' => '2024-05-02',
+        ])->assertOk();
+
+        $response = $this->actingAs($user)->getJson('/api/absensi/rekap?bulan=2024-05');
+        $response->assertOk()->assertJsonMissingPath('data.0.attendance.1.override');
+        $response->assertJsonPath('data.0.attendance.1.status_absensi', 'Tidak Ada Tap');
+    }
+
+    public function test_validasi_override(): void
+    {
+        $user = $this->makeAdmin();
+
+        $this->actingAs($user)->postJson('/api/absensi/override', [
+            'nik' => 'TEST.00.00.09',
+            'tanggal' => '2024-05-02',
+            'jenis' => 'dinas',
+        ])->assertStatus(422)->assertJsonValidationErrors('jenis_dinas');
+
+        $this->actingAs($user)->postJson('/api/absensi/override', [
+            'nik' => 'TEST.00.00.09',
+            'tanggal' => '2024-05-02',
+            'jenis' => 'lain',
+        ])->assertStatus(422)->assertJsonValidationErrors('jenis');
     }
 }

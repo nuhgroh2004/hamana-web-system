@@ -14,7 +14,7 @@
                 let cls = s && s.libur ? 'det is-libur' : 'det';
                 if (depan) cls += ' is-depan';
                 return `
-                    <tr class="${cls}" data-ai="${ai}" title="${depan ? 'Tanggal belum tiba' : ''}">
+                    <tr class="${cls}" data-ai="${ai}" data-nik="${HB.esc(e.nik)}" data-nama="${HB.esc(e.nama)}" data-tanggal="${HB.isoTanggal(a.tanggal) || ''}" title="${depan ? 'Tanggal belum tiba' : ''}">
                         <td>${HB.esc(a.tanggal)}</td>
                         <td>${HB.esc(a.jam_masuk ?? '—')}</td>
                         <td>${HB.badge(a.status_masuk, HB.jenisMasuk(a.status_masuk))}</td>
@@ -64,8 +64,17 @@
     }
 
     HB.render.tabel = function (data) {
+        if (!tbodyTabel) {
+            dataTabel = data || [];
+            return;
+        }
+
+        // Pertahankan baris yang sedang terbuka setelah data dimuat ulang.
+        const buka = [...tbodyTabel.querySelectorAll('tr.emp[aria-expanded="true"]')]
+            .map((tr) => dataTabel[+tr.dataset.i]?.nik)
+            .filter(Boolean);
+
         dataTabel = data || [];
-        if (!tbodyTabel) return;
 
         if (!dataTabel.length) {
             tbodyTabel.innerHTML = '<tr><td colspan="7" class="b-none">Tidak ada karyawan yang cocok.</td></tr>';
@@ -90,6 +99,12 @@
                     </tr>`;
             })
             .join('');
+
+        if (buka.length) {
+            tbodyTabel.querySelectorAll('tr.emp').forEach(function (tr) {
+                if (buka.includes(dataTabel[+tr.dataset.i]?.nik)) aturBaris(+tr.dataset.i, true);
+            });
+        }
     };
 
     function pasangEvent() {

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Absensi\AttendanceOverrideController;
 use App\Http\Controllers\Absensi\RekapAbsensiController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
@@ -59,6 +60,8 @@ Route::middleware('auth')->group(function () {
         Route::middleware('module.access:absensi')->prefix('absensi')->name('absensi.')->group(function () {
             Route::get('rekap', [RekapAbsensiController::class, 'bulan'])->name('rekap');
             Route::get('tahun', [RekapAbsensiController::class, 'tahun'])->name('tahun');
+            Route::post('override', [AttendanceOverrideController::class, 'store'])->name('override.store');
+            Route::delete('override', [AttendanceOverrideController::class, 'destroy'])->name('override.destroy');
         });
 
         Route::prefix('profil')->name('profil.')->group(function () {

@@ -170,6 +170,7 @@ function initHitungBerangkat() {
 
     function ambilRekap(bulan) {
         return fetch('/api/absensi/rekap?bulan=' + encodeURIComponent(bulan), {
+            cache: 'no-store',
             headers: { Accept: 'application/json' },
         }).then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -214,7 +215,7 @@ function initHitungBerangkat() {
         bulanData = bulanInput;
 
         tampilkanPesan('Memuat rekap absensi…', 'info');
-        Promise.all((dari && sampai ? bulanAntara(dari, sampai) : [bulanData]).map(ambilRekap))
+        return Promise.all((dari && sampai ? bulanAntara(dari, sampai) : [bulanData]).map(ambilRekap))
             .then(function (hasil) {
                 let data;
 
@@ -273,6 +274,7 @@ function initHitungBerangkat() {
                 tampilkanPesan('Rekap absensi tidak dapat dimuat dari API. Coba lagi beberapa saat.', 'error');
             });
     }
+    HB.muat = muat;
 
     /* ---------- event filter ---------- */
     $('muat')?.addEventListener('click', () => muat('filter'));
