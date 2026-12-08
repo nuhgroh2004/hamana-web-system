@@ -150,6 +150,7 @@ class ExportPegawaiService
             $profile?->bpjs_kesehatan,
             $profile?->rekening_mandiri,
             $profile?->faskes_nama_ppk,
+            $this->lastEducation($employee),
             $employee->tingkat,
             $employee->golongan,
             $employee->jabatan,
@@ -201,6 +202,31 @@ class ExportPegawaiService
             $this->decimal($physical?->berat_badan),
             $physical?->ukuran_sepatu,
         ]);
+    }
+
+    /**
+     * Last filled education row, e.g. "SARJANA - Universitas Contoh (2018)".
+     */
+    private function lastEducation(Employee $employee): ?string
+    {
+        $last = null;
+
+        foreach (PegawaiSheet::EDUCATION_LEVELS as $jenjang) {
+            foreach ($employee->educations as $education) {
+                if ($education->jenjang === $jenjang
+                    && ($education->nama_sekolah || $education->jurusan || $education->tahun)) {
+                    $last = $education;
+                }
+            }
+        }
+
+        if (! $last) {
+            return null;
+        }
+
+        return $last->jenjang
+            .($last->nama_sekolah ? ' - '.$last->nama_sekolah : '')
+            .($last->tahun ? ' ('.$last->tahun.')' : '');
     }
 
     /**

@@ -89,6 +89,7 @@ class PegawaiSheet
             'BPJS Kesehatan',
             'Rekening Mandiri',
             'Faskes Tingkat I',
+            'Pendidikan Terakhir',
             'Tingkat',
             'Golongan',
             'Jabatan',

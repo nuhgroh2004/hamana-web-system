@@ -73,6 +73,7 @@ class DataPegawaiSpreadsheetTest extends TestCase
             'BPJS Kesehatan' => '0001234567890',
             'Rekening Mandiri' => '1300012345678',
             'Faskes Tingkat I' => 'KLINIK SEHAT',
+            'Pendidikan Terakhir' => 'DOKTORAL - Sekolah Fiktif (2030)',
             'Tingkat' => 'III/A',
             'Golongan' => 'Staff',
             'Jabatan' => 'Officer',
@@ -173,6 +174,11 @@ class DataPegawaiSpreadsheetTest extends TestCase
             'nama_sekolah' => 'SMK Negeri 1',
             'jurusan' => 'TKJ',
         ]);
+        // Pendidikan Terakhir hanya informasi: tidak di-import.
+        $this->assertDatabaseMissing('employee_educations', [
+            'employee_id' => $employee->id,
+            'jenjang' => 'DOKTORAL',
+        ]);
         $this->assertDatabaseHas('employee_family_members', [
             'employee_id' => $employee->id,
             'hubungan' => 'AYAH',
@@ -209,6 +215,7 @@ class DataPegawaiSpreadsheetTest extends TestCase
             $this->assertSame('Staff', $exported['Golongan']);
             $this->assertSame('JAWA TENGAH', $exported['Propinsi']);
             $this->assertSame('KLINIK SEHAT', $exported['Faskes Tingkat I']);
+            $this->assertSame('SMA/SMK - SMK Negeri 1 (2011)', $exported['Pendidikan Terakhir']);
             $this->assertSame('SDN 1 Tegal', $exported['Pendidikan SD - Nama Sekolah']);
             $this->assertSame('2002 - 2008', $exported['Pendidikan SD - Tahun']);
             $this->assertSame('SMK Negeri 1', $exported['Pendidikan SMA/SMK - Nama Sekolah']);
