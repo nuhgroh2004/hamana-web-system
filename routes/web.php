@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Absensi\RekapAbsensiController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\DataAdmin\FaskesBpjsController;
@@ -55,6 +56,11 @@ Route::middleware('auth')->group(function () {
         ->name('permohonan.pdf');
 
     Route::prefix('api')->name('api.')->group(function () {
+        Route::middleware('module.access:absensi')->prefix('absensi')->name('absensi.')->group(function () {
+            Route::get('rekap', [RekapAbsensiController::class, 'bulan'])->name('rekap');
+            Route::get('tahun', [RekapAbsensiController::class, 'tahun'])->name('tahun');
+        });
+
         Route::prefix('profil')->name('profil.')->group(function () {
             Route::get('data-pribadi', [DataPribadiController::class, 'show'])->name('data-pribadi.show');
             Route::put('data-pribadi', [DataPribadiController::class, 'update'])->name('data-pribadi.update');

@@ -1,20 +1,12 @@
-/* Halaman Absensi — Hitung Berangkat (UI).
-   Data yang ditampilkan memakai contoh lokal supaya seluruh tampilan bisa
-   dievaluasi tanpa memanggil backend. Struktur kolom, tab, dan modal sama
-   dengan halaman sumber. */
+/* Halaman Absensi — Hitung Berangkat.
+   Data rekap berasal dari API rekap absensi publik yang disinkronkan ke
+   database lewat /api/absensi/rekap dan /api/absensi/tahun. */
 
 const initializedRoots = new WeakSet();
 const HB = (window.HB = window.HB || {});
 HB.render = HB.render || {};
 
 const $ = (id) => document.getElementById(id);
-const pad2 = (n) => String(n).padStart(2, '0');
-
-// Penutup modal edit dipasang sekali di tingkat dokumen agar tetap bekerja
-// setelah Livewire mengganti isi halaman (navigasi SPA).
-document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape') document.getElementById('hbEdit')?.classList.remove('on');
-});
 
 function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -105,149 +97,6 @@ function hitung(e) {
     return { berangkat: Number(e.total_berangkat) || berangkat, terlambat, tidak, berjalan, libur };
 }
 
-/* ---------- data contoh ---------- */
-const DEPARTEMEN_CONTOH = ['Produksi', 'Logistik', 'Keuangan', 'HRD'];
-
-function buatDataContoh(bulanYM) {
-    const hariIni = hariIniWIB();
-    const ym = bulanYM || hariIni.slice(0, 7);
-    const tahun = Number(ym.slice(0, 4));
-    const bulan = Number(ym.slice(5, 7));
-    const akhirBulan = new Date(tahun, bulan, 0).getDate();
-    const sampaiHari = ym === hariIni.slice(0, 7)
-        ? Number(hariIni.slice(8))
-        : ym < hariIni.slice(0, 7)
-          ? akhirBulan
-          : 0;
-
-    const karyawan = [
-        ['2021001', 'Andi Pratama', 'Produksi', 'Operator'],
-        ['2021002', 'Siti Aminah', 'Produksi', 'Quality Control'],
-        ['2021003', 'Budi Santoso', 'Logistik', 'Staff Gudang'],
-        ['2021004', 'Dewi Lestari', 'Keuangan', 'Staff Akuntansi'],
-        ['2021005', 'Eko Nugroho', 'Produksi', 'Leader Produksi'],
-        ['2021006', 'Rina Wulandari', 'HRD', 'Staff Personalia'],
-        ['2021007', 'Joko Susilo', 'Logistik', 'Driver'],
-        ['2021008', 'Maya Sari', 'Keuangan', 'Supervisor Keuangan'],
-    ];
-
-    const cuti = [
-        ['Sakit', 'Surat dokter'],
-        ['Cuti Tahunan', 'Cuti tahunan'],
-        ['Dinas Dalam Kota', 'Kunjungan vendor'],
-        ['Izin Keluar Kantor', 'Urusan bank'],
-        ['Cuti Haid', 'Cuti haid'],
-    ];
-
-    return karyawan.map(function (k, idx) {
-        const attendance = [];
-
-        for (let d = 1; d <= sampaiHari; d++) {
-            const tanggal = `${tahun}-${pad2(bulan)}-${pad2(d)}`;
-            const hari = new Date(tanggal + 'T00:00:00Z').getUTCDay();
-
-            if (hari === 0 || hari === 6) {
-                attendance.push({
-                    tanggal,
-                    jam_masuk: null, jam_keluar: null,
-                    status_masuk: null, status_keluar: null,
-                    status_absensi: 'Hari Libur', keterangan: null,
-                    libur_nama: 'Akhir Pekan',
-                });
-                continue;
-            }
-
-            const pola = (idx * 7 + d * 3) % 11;
-
-            if (pola === 4) {
-                attendance.push({
-                    tanggal,
-                    jam_masuk: null, jam_keluar: null,
-                    status_masuk: null, status_keluar: null,
-                    status_absensi: 'Tidak Ada Tap', keterangan: null,
-                });
-                continue;
-            }
-
-            if (pola === 7) {
-                const c = cuti[(idx + d) % cuti.length];
-                attendance.push({
-                    tanggal,
-                    jam_masuk: null, jam_keluar: null,
-                    status_masuk: null, status_keluar: null,
-                    status_absensi: c[0], keterangan: c[1],
-                });
-                continue;
-            }
-
-            const telat = pola === 1 || pola === 9;
-            const awal = pola === 2;
-            const masuk = telat ? `08:${pad2(10 + (d % 15))}` : `07:${45 + (d % 10)}`;
-            const keluar = awal ? `16:${pad2(20 + (d % 20))}` : `17:0${d % 10}`;
-
-            attendance.push({
-                tanggal,
-                jam_masuk: masuk + ':00',
-                jam_keluar: keluar + ':00',
-                status_masuk: telat ? 'Terlambat' : 'Tepat Waktu',
-                status_keluar: awal ? 'Pulang Lebih Awal' : 'Tepat Waktu',
-                status_absensi: telat ? 'Terlambat' : awal ? 'Pulang Lebih Awal' : 'Hadir',
-                keterangan: null,
-            });
-        }
-
-        const total = attendance.filter((a) => a.jam_masuk || a.jam_keluar).length;
-
-        return {
-            nik: k[0],
-            nama: k[1],
-            nama_roster: k[1],
-            departemen: k[2],
-            _div: k[2],
-            jabatan: k[3],
-            attendance,
-            total_berangkat: total,
-        };
-    });
-}
-
-function buatTahunContoh(tahun) {
-    const sekarang = hariIniWIB();
-    const bulanSekarang = Number(sekarang.slice(5, 7));
-    const bulan = [];
-
-    for (let i = 0; i < 12; i++) {
-        const baris = {};
-        DEPARTEMEN_CONTOH.forEach(function (d, j) {
-            if (i + 1 > bulanSekarang) return;
-
-            const lewat = i + 1 < bulanSekarang;
-            const hari = lewat ? 20 : Number(sekarang.slice(8));
-            const tidak = hari ? (i + j) % 3 : 0;
-            baris[d] = {
-                berangkat: Math.max(0, hari - tidak),
-                hari,
-                tidak,
-                terlambat: hari ? (i + j) % 5 : 0,
-                dinas: lewat ? (i + j) % 2 : 0,
-                sakit: lewat ? (i + j) % 2 : 0,
-                cuti_tahunan: lewat ? (i + j) % 3 : 0,
-                cuti_haid: lewat && j % 2 === 0 ? 1 : 0,
-                eksternal: lewat && j % 3 === 0 ? 1 : 0,
-                lembur: 0,
-            };
-        });
-        bulan.push(baris);
-    }
-
-    return {
-        tahun: String(tahun),
-        bulan,
-        karyawan: { Produksi: 3, Logistik: 2, Keuangan: 2, HRD: 1 },
-        libur: [],
-    };
-}
-
 /* ---------- state ---------- */
 function initHitungBerangkat() {
     const root = $('hitung-berangkat');
@@ -260,10 +109,11 @@ function initHitungBerangkat() {
     const kotor = { hariini: true, tabel: true, grafik: true, rekap: true };
 
     let bulanData = hariIniWIB().slice(0, 7);
-    let semuaData = buatDataContoh(bulanData);
+    let semuaData = [];
     let tabAktif = 'hariini';
     let siap = false;
     let dataTerakhir = [];
+    let modeHariIni = 'hariini';
     const cacheTahun = {};
 
     HB.$ = $;
@@ -284,13 +134,40 @@ function initHitungBerangkat() {
         month: bulanData,
         timezone: 'Asia/Jakarta',
     };
-    HB.namaLibur = () => '';
+    HB.namaLibur = (iso) => HB.liburMap[String(iso || '').slice(0, 10)] || '';
     HB.tahunPerlu = hariIniWIB().slice(0, 4);
     HB.tahun = function (tahun) {
         tahun = String(tahun);
-        if (!cacheTahun[tahun]) cacheTahun[tahun] = buatTahunContoh(tahun);
+
+        if (!cacheTahun[tahun]) {
+            cacheTahun[tahun] = { tahun: tahun, bulan: [], karyawan: {}, libur: [] };
+            fetch('/api/absensi/tahun?tahun=' + encodeURIComponent(tahun), {
+                headers: { Accept: 'application/json' },
+            })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
+                .then(function (payload) {
+                    cacheTahun[tahun] = payload.data || cacheTahun[tahun];
+                    HB.gambar?.();
+                })
+                .catch(function () {
+                    delete cacheTahun[tahun];
+                    toast('Rekap tahunan gagal dimuat.');
+                });
+        }
+
         return cacheTahun[tahun];
     };
+
+    function setLibur(daftar) {
+        HB.liburData = daftar || [];
+        HB.liburMap = {};
+        HB.liburData.forEach(function (x) {
+            if (x && x.tanggal) HB.liburMap[String(x.tanggal).slice(0, 10)] = x.nama || 'Hari Libur';
+        });
+    }
 
     function toast(teks) {
         const el = $('toast');
@@ -381,7 +258,36 @@ function initHitungBerangkat() {
         if (siap && kotor[nama]) renderTab(nama, dataTerakhir);
     }
 
-    function muat() {
+    function ambilRekap(bulan) {
+        return fetch('/api/absensi/rekap?bulan=' + encodeURIComponent(bulan), {
+            headers: { Accept: 'application/json' },
+        }).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        });
+    }
+
+    function bulanAntara(dari, sampai) {
+        const akhir = sampai.slice(0, 7);
+        const hasil = [];
+        let tahun = Number(dari.slice(0, 4));
+        let bulan = Number(dari.slice(5, 7));
+        let ym = dari.slice(0, 7);
+
+        while (ym <= akhir) {
+            hasil.push(ym);
+            bulan++;
+            if (bulan > 12) {
+                bulan = 1;
+                tahun++;
+            }
+            ym = tahun + '-' + String(bulan).padStart(2, '0');
+        }
+
+        return hasil;
+    }
+
+    function muat(mode) {
         const bulanInput = ($('bulan')?.value || bulanData || hariIniWIB().slice(0, 7)).slice(0, 7);
         const dari = $('dari')?.value || '';
         const sampai = $('sampai')?.value || '';
@@ -396,79 +302,213 @@ function initHitungBerangkat() {
         }
 
         bulanData = bulanInput;
-        let data = buatDataContoh(bulanData);
 
-        if (dari && sampai) {
-            data = data.map(function (e) {
-                const attendance = (e.attendance || []).filter(function (a) {
-                    const iso = isoTanggal(a.tanggal);
-                    return iso && iso >= dari && iso <= sampai;
+        tampilkanPesan('Memuat rekap absensi…', 'info');
+        Promise.all((dari && sampai ? bulanAntara(dari, sampai) : [bulanData]).map(ambilRekap))
+            .then(function (hasil) {
+                let data;
+
+                if (dari && sampai) {
+                    const peta = {};
+
+                    hasil.forEach(function (p) {
+                        (p.data || []).forEach(function (e) {
+                            const satu = peta[e.nik] || (peta[e.nik] = Object.assign({}, e, { attendance: [] }));
+                            satu.attendance = satu.attendance.concat(e.attendance || []);
+                        });
+                    });
+
+                    data = Object.keys(peta).map(function (nik) {
+                        const e = peta[nik];
+                        const attendance = e.attendance.filter(function (a) {
+                            const iso = isoTanggal(a.tanggal);
+                            return iso && iso >= dari && iso <= sampai;
+                        });
+
+                        return Object.assign(e, {
+                            attendance,
+                            total_berangkat: attendance.filter(function (a) {
+                                return (a.jam_masuk || a.jam_keluar) && !masaDepan(a);
+                            }).length,
+                        });
+                    });
+                } else {
+                    data = hasil[0].data || [];
+                }
+
+                HB.periodeData = dari && sampai
+                    ? { dari, sampai, timezone: hasil[0].timezone || 'Asia/Jakarta' }
+                    : { month: hasil[0].periode || bulanData, timezone: hasil[0].timezone || 'Asia/Jakarta' };
+
+                const libur = [];
+                hasil.forEach(function (p) {
+                    (p.libur || []).forEach(function (x) {
+                        if (!libur.some((y) => y.tanggal === x.tanggal)) libur.push(x);
+                    });
                 });
-                return Object.assign({}, e, {
-                    attendance,
-                    total_berangkat: attendance.filter(function (a) {
-                        return a.jam_masuk || a.jam_keluar;
-                    }).length,
-                });
+
+                setLibur(libur);
+                modeHariIni = mode === 'hariini' ? 'hariini' : 'filter';
+                semuaData = data;
+                HB.tahunPerlu = String(HB.periodeData.sampai || HB.periodeData.month).slice(0, 4);
+                isiPilihanDepartemen();
+                siap = true;
+
+                tampilkanPesan('', '');
+                gambar();
+                const konten = $('konten');
+                if (konten) konten.hidden = false;
+            })
+            .catch(function () {
+                tampilkanPesan('Rekap absensi tidak dapat dimuat dari API. Coba lagi beberapa saat.', 'error');
             });
-            HB.periodeData = { dari, sampai, timezone: 'Asia/Jakarta' };
-        } else {
-            HB.periodeData = { month: bulanData, timezone: 'Asia/Jakarta' };
-        }
-
-        semuaData = data;
-        HB.tahunPerlu = String(HB.periodeData.sampai || HB.periodeData.month).slice(0, 4);
-        isiPilihanDepartemen();
-        siap = true;
-
-        const per = HB.periodeData;
-        const label = per.dari ? `${per.dari} – ${per.sampai}` : per.month;
-        const elPeriode = $('periode');
-        if (elPeriode) {
-            elPeriode.textContent = `Periode ${label} · zona waktu ${per.timezone}`;
-        }
-
-        tampilkanPesan('', '');
-        gambar();
-        const konten = $('konten');
-        if (konten) konten.hidden = false;
     }
 
-    /* ---------- tab hari ini ---------- */
+    /* ---------- tab hari ini ----------
+       Default: hanya tanggal berjalan. Setelah filter Bulan atau Dari–Sampai
+       dimuat, seluruh periode tampil dan baris dikelompokkan per karyawan. */
+    const KEPALA_HARI_INI =
+        '<th>NIK</th><th>Nama</th><th>Departemen</th><th>Jam masuk</th><th>Status masuk</th>' +
+        '<th>Jam keluar</th><th>Status keluar</th><th>Status absensi</th><th>Keterangan</th>';
+    const KEPALA_GRUP =
+        '<th>Tanggal</th><th>Jam masuk</th><th>Status masuk</th><th>Jam keluar</th>' +
+        '<th>Status keluar</th><th>Status absensi</th><th>Keterangan</th>';
+    const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+    const tglTampil = (iso) => {
+        const p = String(iso || '').split('-');
+        return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(iso || '');
+    };
+    const namaHari = (iso) => {
+        const d = new Date(String(iso) + 'T00:00:00');
+        return isNaN(d) ? '' : NAMA_HARI[d.getDay()];
+    };
+    const labelPeriodeHarian = () => {
+        const p = HB.periodeData || {};
+        if (p.dari && p.sampai) return tglTampil(p.dari) + ' – ' + tglTampil(p.sampai);
+        if (p.month) {
+            const [tahun, bulan] = String(p.month).split('-');
+            const nama = NAMA_BULAN[Number(bulan) - 1];
+            return nama ? nama + ' ' + tahun : p.month;
+        }
+        return '';
+    };
+    const selAbsen = (a) => {
+        const s = statusAbsensi(a);
+        return `<td>${esc(a.jam_masuk ?? '—')}</td>` +
+            `<td>${badge(a.status_masuk, jenisMasuk(a.status_masuk))}</td>` +
+            `<td>${esc(a.jam_keluar ?? '—')}</td>` +
+            `<td>${badge(a.status_keluar, jenisKeluar(a.status_keluar))}</td>` +
+            `<td>${s ? badge(s.teks, s.jenis) : badge(null)}</td>` +
+            `<td>${badgeKet(a.keterangan)}</td>`;
+    };
+
     HB.render.hariini = function (data) {
         const tb = $('isi-hariini');
         if (!tb) return;
-        const iso = hariIniWIB();
-        const libur = HB.namaLibur(iso);
-        const info = $('info-libur-hariini');
+        const batas = hariIniWIB();
+        const kustom = modeHariIni === 'filter';
+        const kepala = document.querySelector('#panel-hariini thead tr');
+        const infoLibur = $('info-libur-hariini');
+        const infoHarian = $('info-hariini');
         const baris = [];
-
-        if (info) {
-            info.hidden = !libur;
-            info.innerHTML = libur ? '<b>Hari Libur Nasional:</b> ' + esc(libur) + ' · ' + esc(iso) : '';
-        }
+        const tanggalUnik = {};
 
         data.forEach(function (e) {
-            const a = (e.attendance || []).find((x) => isoTanggal(x.tanggal) === iso);
-            if (!a) return;
-            const s = statusAbsensi(a);
-            baris.push(`
-                <tr>
-                    <td>${esc(e.nik)}</td>
-                    <td>${esc(e.nama)}</td>
-                    <td class="div-tag">${esc(e._div)}</td>
-                    <td>${esc(a.jam_masuk ?? '—')}</td>
-                    <td>${badge(a.status_masuk, jenisMasuk(a.status_masuk))}</td>
-                    <td>${esc(a.jam_keluar ?? '—')}</td>
-                    <td>${badge(a.status_keluar, jenisKeluar(a.status_keluar))}</td>
-                    <td>${s ? badge(s.teks, s.jenis) : badge(null)}</td>
-                    <td>${badgeKet(a.keterangan)}</td>
-                </tr>`);
+            (e.attendance || []).forEach(function (a) {
+                const iso = isoTanggal(a.tanggal);
+                if (!iso) return;
+                /* default: hanya hari ini; setelah filter: seluruh periode,
+                   tanpa tanggal yang belum tiba */
+                if (kustom ? iso > batas : iso !== batas) return;
+                tanggalUnik[iso] = true;
+                baris.push({ e, a, iso });
+            });
         });
 
-        tb.innerHTML = baris.length
-            ? baris.join('')
-            : `<tr><td colspan="9" class="b-none">Tidak ada data absensi untuk hari ini (${iso}).</td></tr>`;
+        const berkelompok = Object.keys(tanggalUnik).length > 1;
+
+        if (kepala) kepala.innerHTML = berkelompok ? KEPALA_GRUP : KEPALA_HARI_INI;
+
+        if (infoHarian) {
+            infoHarian.hidden = false;
+            infoHarian.innerHTML = kustom
+                ? 'Periode <b>' + esc(labelPeriodeHarian()) + '</b> · ' +
+                  Object.keys(tanggalUnik).length + ' tanggal, ' + baris.length + ' baris. ' +
+                  'Muat ulang halaman untuk kembali ke hari ini.'
+                : '<b>Hari ini</b> · ' + esc(namaHari(batas)) + ', ' + esc(tglTampil(batas)) +
+                  '. Pilih <b>Bulan</b> atau isi <b>Dari–Sampai</b> lalu klik <b>Muat data</b> untuk menampilkan periode lain.';
+        }
+
+        if (infoLibur) {
+            const periode = HB.periodeData || {};
+            const diPeriode = (iso) => periode.dari
+                ? iso >= periode.dari && iso <= periode.sampai
+                : iso.slice(0, 7) === periode.month;
+            const daftar = (kustom
+                ? (HB.liburData || [])
+                    .map((x) => ({ iso: isoTanggal(x && x.tanggal), nama: (x && x.nama) || 'Hari Libur' }))
+                    .filter((x) => x.iso && x.iso <= batas && diPeriode(x.iso))
+                    .sort((a, b) => a.iso.localeCompare(b.iso))
+                : [{ iso: batas, nama: HB.namaLibur(batas) }].filter((x) => x.nama));
+            const teks = daftar.slice(0, 4).map((x) =>
+                x.nama === 'Hari Libur' ? esc(tglTampil(x.iso)) : esc(x.nama) + ' · ' + esc(tglTampil(x.iso)),
+            );
+            const sisa = daftar.length - teks.length;
+
+            infoLibur.hidden = !teks.length;
+            infoLibur.innerHTML = teks.length
+                ? '<b>Hari Libur:</b> ' + teks.join('; ') + (sisa > 0 ? '; +' + sisa + ' lainnya' : '')
+                : '';
+        }
+
+        if (!baris.length) {
+            const pesan = kustom
+                ? 'Tidak ada data absensi pada periode ' + labelPeriodeHarian() + '.'
+                : 'Tidak ada data absensi untuk hari ini (' + tglTampil(batas) + ').';
+            tb.innerHTML = `<tr><td colspan="${berkelompok ? 7 : 9}" class="b-none">${esc(pesan)}</td></tr>`;
+            return;
+        }
+
+        if (!berkelompok) {
+            baris.sort((a, b) => String(a.e.nama).localeCompare(String(b.e.nama), 'id'));
+            tb.innerHTML = baris.map((b) =>
+                '<tr>' +
+                `<td>${esc(b.e.nik)}</td>` +
+                `<td>${esc(b.e.nama)}</td>` +
+                `<td class="div-tag">${esc(b.e._div)}</td>` +
+                selAbsen(b.a) +
+                '</tr>',
+            ).join('');
+            return;
+        }
+
+        const grup = {};
+        baris.forEach(function (b) {
+            const kunci = b.e.nik + '|' + b.e.nama;
+            (grup[kunci] || (grup[kunci] = { e: b.e, hari: [] })).hari.push(b);
+        });
+
+        const daftar = Object.keys(grup)
+            .map((k) => grup[k])
+            .sort((a, b) => String(a.e.nama).localeCompare(String(b.e.nama), 'id'));
+
+        tb.innerHTML = daftar.map(function (g) {
+            const hari = g.hari.sort((a, b) => String(b.iso).localeCompare(String(a.iso)));
+            return `<tr class="hb-grp"><td colspan="7"><div class="hb-grp-in">` +
+                `<b>${esc(g.e.nama)}</b>` +
+                `<span class="hb-grp-meta">${esc(g.e.nik)}${g.e._div ? ' · ' + esc(g.e._div) : ''}</span>` +
+                `<span class="hb-cnt">${hari.length} hari</span>` +
+                `</div></td></tr>` +
+                hari.map((b) =>
+                    '<tr class="hb-day">' +
+                    `<td class="hb-tgl"><b>${esc(tglTampil(b.iso))}</b><span>${esc(namaHari(b.iso))}</span></td>` +
+                    selAbsen(b.a) +
+                    '</tr>',
+                ).join('');
+        }).join('');
     };
 
     /* ---------- tab tabel ---------- */
@@ -483,7 +523,7 @@ function initHitungBerangkat() {
                 let cls = s && s.libur ? 'det is-libur' : 'det';
                 if (depan) cls += ' is-depan';
                 return `
-                    <tr class="${cls}" data-ai="${ai}" title="${depan ? 'Tanggal belum tiba' : 'Double-klik untuk edit absen manual'}">
+                    <tr class="${cls}" data-ai="${ai}" title="${depan ? 'Tanggal belum tiba' : ''}">
                         <td>${esc(a.tanggal)}</td>
                         <td>${esc(a.jam_masuk ?? '—')}</td>
                         <td>${badge(a.status_masuk, jenisMasuk(a.status_masuk))}</td>
@@ -532,10 +572,6 @@ function initHitungBerangkat() {
         aturBaris(i, !!d.hidden);
     }
 
-    HB.bukaDetail = function (i) {
-        aturBaris(i, true);
-    };
-
     HB.render.tabel = function (data) {
         dataTabel = data || [];
         if (!tbodyTabel) return;
@@ -578,106 +614,12 @@ function initHitungBerangkat() {
             ev.preventDefault();
             toggle(+tr.dataset.i);
         });
-
-        tbodyTabel.addEventListener('dblclick', function (ev) {
-            const tr = ev.target.closest('tr.det');
-            if (!tr) return;
-            const induk = tr.closest('tr.detail');
-            const i = induk ? +induk.dataset.i : NaN;
-            const e = dataTabel[i];
-            const a = e && (e.attendance || [])[+tr.dataset.ai];
-            if (e && a) HBEditAbsen(e, a, i);
-        });
     }
-
-    /* ---------- modal edit (tanpa backend) ---------- */
-    let editCur = null;
-
-    function jamHM(s) {
-        const m = /^(\d{2}:\d{2})/.exec(String(s || ''));
-        return m ? m[1] : '';
-    }
-
-    function fmtTgl(s) {
-        const p = String(s || '').split('-');
-        return p.length < 3 ? s : p[2] + '/' + p[1] + '/' + p[0];
-    }
-
-    function namaHari(s) {
-        const d = new Date(String(s) + 'T00:00:00');
-        return isNaN(d) ? '' : ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][d.getDay()];
-    }
-
-    function hitungStatus(jm, jk) {
-        const menit = (v) => {
-            const m = /^(\d{1,2}):(\d{2})/.exec(String(v || ''));
-            return m ? +m[1] * 60 + +m[2] : null;
-        };
-        const a = menit(jm);
-        const b = menit(jk);
-        return {
-            status_masuk: a == null ? null : a > 8 * 60 ? 'Terlambat' : 'Tepat Waktu',
-            status_keluar: b == null ? null : b < 17 * 60 ? 'Pulang Lebih Awal' : 'Tepat Waktu',
-            status_absensi: a != null || b != null ? 'Hadir' : 'Tidak Ada Tap',
-        };
-    }
-
-    window.HBEditAbsen = function (emp, att, idx) {
-        editCur = { emp, att, idx };
-        const judul = $('hbEdT');
-        if (judul) judul.textContent = fmtTgl(att.tanggal) + ' · ' + namaHari(att.tanggal);
-        const who = $('hbEdWho');
-        if (who) {
-            who.innerHTML =
-                '<b>' + esc(emp.nama) + '</b> · NIK ' + esc(emp.nik) +
-                (emp._div && emp._div !== '-' ? ' · ' + esc(emp._div) : '');
-        }
-        if ($('hbEdJM')) $('hbEdJM').value = jamHM(att.jam_masuk);
-        if ($('hbEdJK')) $('hbEdJK').value = jamHM(att.jam_keluar);
-        $('hbEdit')?.classList.add('on');
-    };
-
-    function tutupEdit() {
-        $('hbEdit')?.classList.remove('on');
-    }
-
-    document.querySelectorAll('#hbEdit [data-x]').forEach((b) => b.addEventListener('click', tutupEdit));
-
-    $('hbEdSave')?.addEventListener('click', function () {
-        if (!editCur) return;
-        const { emp, att, idx } = editCur;
-        const jm = $('hbEdJM')?.value || '';
-        const jk = $('hbEdJK')?.value || '';
-
-        if (!jm && !jk && !window.confirm('Jam masuk dan jam keluar dikosongkan. Lanjutkan?')) return;
-
-        att.jam_masuk = jm ? jm + ':00' : null;
-        att.jam_keluar = jk ? jk + ':00' : null;
-        Object.assign(att, hitungStatus(jm, jk));
-        att.libur_nama = null;
-
-        emp.total_berangkat = (emp.attendance || []).filter((a) => (a.jam_masuk || a.jam_keluar) && !masaDepan(a)).length;
-
-        tutupEdit();
-        toast('Perubahan hanya tersimpan di tampilan (backend belum terhubung).');
-        gambar();
-        HB.bukaDetail(idx);
-    });
-
-    $('hbEdit')?.addEventListener('click', function (ev) {
-        if (ev.target === this) tutupEdit();
-    });
 
     /* ---------- event filter ---------- */
-    $('muat')?.addEventListener('click', function () {
-        muat();
-        toast('Mode UI: data contoh, backend belum terhubung.');
-    });
+    $('muat')?.addEventListener('click', () => muat('filter'));
 
-    $('bulan')?.addEventListener('change', function () {
-        muat();
-        toast('Mode UI: data contoh, backend belum terhubung.');
-    });
+    $('bulan')?.addEventListener('change', () => muat('filter'));
 
     let timerCari = null;
     $('cari')?.addEventListener('input', function () {
@@ -698,7 +640,8 @@ function initHitungBerangkat() {
 
     // Jadwalkan render pertama setelah seluruh modul (grafik/rekap/laporan)
     // selesai dievaluasi, supaya tab tersimpan di localStorage langsung terisi.
-    setTimeout(muat, 0);
+    // Muatan pertama tetap memakai mode "hari ini".
+    setTimeout(() => muat('hariini'), 0);
 }
 
 if (document.readyState === 'loading') {
@@ -711,7 +654,7 @@ document.addEventListener('livewire:navigated', initHitungBerangkat);
 
 
 /* Tab Grafik — tren harian, perbandingan bulanan per departemen, dan
-   rekap per karyawan. Data tahunan berasal dari contoh lokal di script.js. */
+   rekap per karyawan. Data tahunan dimuat dari /api/absensi/tahun. */
 
 (function (HB) {
     HB.render = HB.render || {};
@@ -953,7 +896,7 @@ document.addEventListener('livewire:navigated', initHitungBerangkat);
 
 /* Tab Rekap — ringkasan per departemen, rinci per karyawan, dan detail
    harian (mode Bulanan), serta agregat per departemen per bulan (mode
-   Tahunan). Semua data berasal dari contoh lokal; unduhan belum aktif. */
+   Tahunan). Data berasal dari API rekap absensi; unduhan belum aktif. */
 
 (function (HB) {
     HB.render = HB.render || {};
@@ -998,8 +941,9 @@ document.addEventListener('livewire:navigated', initHitungBerangkat);
         return String(((el && el.value) || HB.hariIniWIB()).slice(0, 4));
     };
     var labelPeriode = function () {
-        var el = HB.$('periode');
-        return ((el && el.textContent) || '').replace(/^Periode\s*/, '').split(' · ')[0];
+        var p = HB.periodeData || {};
+        if (p.dari && p.sampai) return p.dari + ' – ' + p.sampai;
+        return p.month || '';
     };
 
     function liburPeriode() {
@@ -1022,7 +966,7 @@ document.addEventListener('livewire:navigated', initHitungBerangkat);
 
     function liburHtml(daftar) {
         if (!daftar || !daftar.length) return '';
-        return '<div class="note-libur"><b>Hari libur nasional:</b> ' +
+        return '<div class="note-libur"><b>Hari libur:</b> ' +
             daftar.map(function (x) {
                 return HB.esc(tglPendek(x.tanggal)) + ' — ' + HB.esc(x.nama || 'Hari Libur');
             }).join('; ') + '</div>';
@@ -1230,7 +1174,7 @@ document.addEventListener('livewire:navigated', initHitungBerangkat);
             'Akumulasi Waktu = total menit terlambat + menit pulang lebih awal selama periode. ' +
             'Perjalanan Dinas = Dinas dalam/luar kota/negeri; Cuti Tahunan = Cuti Tahunan + Cuti Setengah Hari; ' +
             'Kegiatan Eksternal = Izin Keluar Kantor; kolom Lembur masih placeholder (0) — sumber data sedang dikembangkan. ' +
-            'Hari libur nasional mengikuti master Payroll (m_harilibur) dan tidak dihitung sebagai hari kerja.';
+            'Hari libur mengikuti status absensi dari sumber rekap (bukan hari kerja).';
         if (libur.length) catatan += ' Hari libur periode ini: ' + liburTeks(libur) + '.';
 
         return {
@@ -1339,7 +1283,7 @@ document.addEventListener('livewire:navigated', initHitungBerangkat);
             ' Perjalanan Dinas = Dinas dalam/luar kota/negeri; Cuti Tahunan = Cuti Tahunan + Cuti Setengah Hari;' +
             ' Kegiatan Eksternal = Izin Keluar Kantor; kolom Lembur masih placeholder (0) — sumber data sedang dikembangkan.' +
             ' Indikator pulang lebih awal & akumulasi waktu dihitung pada mode Bulanan.' +
-            ' Hari libur nasional mengikuti master Payroll (m_harilibur) dan tidak dihitung sebagai hari kerja.';
+            ' Hari libur mengikuti status absensi dari sumber rekap (bukan hari kerja).';
         if (libur.length) catatan += ' Hari libur tahun ini: ' + liburTeks(libur) + '.';
 
         var ind = { hari: H, terlambat: R, pulangAwal: 0, frekuensi: R, menitTerlambat: 0, menitPulangAwal: 0, menit: 0, lengkap: false };

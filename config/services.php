@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'rekap_absensi' => [
+        'url' => env('REKAP_API_URL'),
+        'key' => env('REKAP_API_KEY'),
+        'ttl' => env('REKAP_SYNC_TTL', 300),
+        'ca_bundle' => env('REKAP_CA_BUNDLE'),
+    ],
+
 ];

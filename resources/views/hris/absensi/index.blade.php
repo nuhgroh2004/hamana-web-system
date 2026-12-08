@@ -1,7 +1,6 @@
 <div id="hitung-berangkat">
     <div class="pg">
-        <h1>Hitung Berangkat</h1>
-        <p class="sub" id="periode">Memuat data…</p>
+        <h1>Absensi Karyawan</h1>
 
         <div class="toolbar box">
             <label>Bulan
@@ -34,6 +33,7 @@
             </div>
 
             <section id="panel-hariini">
+                <p class="hb-harian-info" id="info-hariini" hidden></p>
                 <div id="info-libur-hariini" class="hb-libur-info" hidden></div>
                 <div class="table-wrap box">
                     <table>
@@ -127,20 +127,6 @@
             </section>
         </div>
     </div>
-
-    <!-- Modal edit absen manual (double-klik baris detail di tab Tabel) -->
-    <div class="hb-ov" id="hbEdit"><div class="hb-md">
-        <div class="hb-h"><h2 id="hbEdT"></h2><button type="button" data-x aria-label="Tutup">✕</button></div>
-        <div class="hb-b">
-            <div class="hb-info" id="hbEdWho"></div>
-            <div class="hb-g2">
-                <div><label>Jam masuk<input type="time" id="hbEdJM" step="1"></label></div>
-                <div><label>Jam keluar<input type="time" id="hbEdJK" step="1"></label></div>
-            </div>
-            <p class="hb-note">Kosongkan jam untuk menghapusnya. Status dihitung ulang otomatis — masuk lewat <b>08:00</b> jadi Terlambat, keluar sebelum <b>17:00</b> jadi Pulang Lebih Awal. Perubahan tersimpan di database dan langsung terpakai di halaman <b>/input/absen</b> serta halaman absensi lainnya.</p>
-        </div>
-        <div class="hb-f"><button type="button" class="btn" data-x>Batal</button><button type="button" class="btn pri" id="hbEdSave">Simpan</button></div>
-    </div></div>
 
     <!-- Modal laporan absensi per karyawan (double-klik baris Rekap per karyawan) -->
     <div class="hb-ov" id="hbLaporan"><div class="hb-md hb-lap">
