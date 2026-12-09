@@ -5,6 +5,7 @@ use App\Http\Controllers\Absensi\CutiSakitController;
 use App\Http\Controllers\Absensi\RekapAbsensiController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\BukuHamana\HamanaDocumentController;
 use App\Http\Controllers\DataAdmin\FaskesBpjsController;
 use App\Http\Controllers\DataAdmin\JabatanController;
 use App\Http\Controllers\DataAdmin\ListAdminController;
@@ -73,6 +74,19 @@ Route::middleware('auth')->group(function () {
             Route::put('pengaturan', [CutiSakitController::class, 'simpanPengaturan'])->name('pengaturan.simpan');
             Route::post('jatah', [CutiSakitController::class, 'tambahJatah'])->name('jatah');
             Route::delete('{leaveRecord}', [CutiSakitController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::middleware('module.access:buku-hamana')->prefix('buku-hamana')->name('buku-hamana.')->group(function () {
+            Route::get('/', [HamanaDocumentController::class, 'index'])->name('index');
+            Route::get('{document}/file', [HamanaDocumentController::class, 'file'])->name('file');
+        });
+
+        Route::middleware('module.access:input-buku-hamana')->prefix('input-buku-hamana')->name('input-buku-hamana.')->group(function () {
+            Route::get('/', [HamanaDocumentController::class, 'index'])->name('index');
+            Route::post('/', [HamanaDocumentController::class, 'store'])->name('store');
+            Route::post('{document}', [HamanaDocumentController::class, 'update'])->name('update');
+            Route::delete('{document}', [HamanaDocumentController::class, 'destroy'])->name('destroy');
+            Route::get('{document}/file', [HamanaDocumentController::class, 'file'])->name('file');
         });
 
         Route::prefix('profil')->name('profil.')->group(function () {

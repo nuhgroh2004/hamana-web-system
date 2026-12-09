@@ -56,111 +56,14 @@ function initBukuHamana() {
         x: S('<path d="M4 4l8 8M12 4l-8 8"/>'),
     };
 
-    // ---- penyimpanan (IndexedDB; cadangan di memori). Ganti dengan API server pada produksi ----
-    var Store = (function () {
-        var DB = 'buku-hamana',
-            ST = 'dokumen',
-            mem = [],
-            db = null;
+    // ---- API server ----
+    var API = '/api/buku-hamana';
 
-        function open() {
-            return new Promise(function (res) {
-                if (db) return res(db);
-                if (!window.indexedDB) return res(null);
-
-                var q;
-
-                try {
-                    q = indexedDB.open(DB, 1);
-                } catch (e) {
-                    return res(null);
-                }
-
-                q.onupgradeneeded = function () {
-                    q.result.createObjectStore(ST, { keyPath: 'id' });
-                };
-                q.onsuccess = function () {
-                    db = q.result;
-                    res(db);
-                };
-                q.onerror = q.onblocked = function () {
-                    res(null);
-                };
-            });
-        }
-
-        function run(mode, fn) {
-            return open().then(function (d) {
-                return new Promise(function (res, rej) {
-                    var t = d.transaction(ST, mode),
-                        out = fn(t.objectStore(ST));
-
-                    t.oncomplete = function () {
-                        res(out && 'result' in out ? out.result : undefined);
-                    };
-                    t.onerror = t.onabort = function () {
-                        rej(t.error);
-                    };
-                });
-            });
-        }
-
-        return {
-            list: function () {
-                return open().then(function (d) {
-                    return d
-                        ? run('readonly', function (s) {
-                              return s.getAll();
-                          })
-                        : mem.slice();
-                });
-            },
-            put: function (r) {
-                return open().then(function (d) {
-                    if (d)
-                        return run('readwrite', function (s) {
-                            return s.put(r);
-                        });
-
-                    var i = mem.findIndex(function (x) {
-                        return x.id === r.id;
-                    });
-
-                    if (i < 0) mem.push(r);
-                    else mem[i] = r;
-                });
-            },
-            del: function (id) {
-                return open().then(function (d) {
-                    if (d)
-                        return run('readwrite', function (s) {
-                            return s.delete(id);
-                        });
-
-                    mem = mem.filter(function (x) {
-                        return x.id !== id;
-                    });
-                });
-            },
-        };
-    })();
+    function fileUrl(r) {
+        return API + '/' + r.id + '/file';
+    }
 
     // ---- kartu & modal ----
-    var urls = [];
-
-    function url(r) {
-        var u = URL.createObjectURL(r.file);
-
-        urls.push(u);
-        return u;
-    }
-
-    function resetUrls() {
-        urls.forEach(function (u) {
-            URL.revokeObjectURL(u);
-        });
-        urls = [];
-    }
 
     function isImg(r) {
         return /^image\//.test(r.file.type);
@@ -168,7 +71,7 @@ function initBukuHamana() {
 
     function card(r, admin) {
         var id = ' data-id="' + esc(r.id) + '"',
-            th = isImg(r) ? '<img src="' + url(r) + '" alt="">' : '<div class="pi">' + I.pdf + '<span>PDF</span></div>';
+            th = isImg(r) ? '<img src="' + fileUrl(r) + '" alt="">' : '<div class="pi">' + I.pdf + '<span>PDF</span></div>';
         var btn = function (a, c, ic, l) {
             return '<button type="button" class="btn sm' + (c ? ' ' + c : '') + '" data-a="' + a + '"' + id + '>' + ic + l + '</button>';
         };
@@ -241,7 +144,7 @@ function initBukuHamana() {
     }
 
     function preview(r, from) {
-        var u = URL.createObjectURL(r.file);
+        var u = fileUrl(r);
         var body =
             (isImg(r)
                 ? '<img class="pvi" src="' + u + '" alt="' + esc(r.judul) + '">'
@@ -262,11 +165,6 @@ function initBukuHamana() {
                 I.open +
                 'Buka di Tab Baru</a><button type="button" class="btn go" data-c>Tutup</button>',
             from,
-            function () {
-                setTimeout(function () {
-                    URL.revokeObjectURL(u);
-                }, 60000);
-            },
         );
 
         m.el.querySelector('.md').classList.add('wd');
@@ -292,12 +190,11 @@ function initBukuHamana() {
 
     function get(id) {
         return list.filter(function (r) {
-            return r.id === id;
+            return String(r.id) === String(id);
         })[0];
     }
 
     function render() {
-        resetUrls();
         $('cnt').textContent = list.length + ' dokumen';
         $('em').hidden = list.length > 0;
         $('gr').innerHTML = list
@@ -308,10 +205,17 @@ function initBukuHamana() {
     }
 
     function load() {
-        return Store.list().then(function (a) {
-            list = order(a);
-            render();
-        });
+        return window.axios
+            .get(API)
+            .then(function (res) {
+                list = order((res.data && res.data.data) || []);
+                render();
+            })
+            .catch(function () {
+                list = [];
+                render();
+                $('em').textContent = 'Dokumen gagal dimuat. Coba muat ulang halaman.';
+            });
     }
 
     $('gr').addEventListener('click', function (e) {
@@ -340,7 +244,6 @@ function initBukuHamana() {
             el.remove();
         });
         document.body.style.overflow = '';
-        resetUrls();
     });
 }
 
