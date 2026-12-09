@@ -626,6 +626,11 @@ function initDataPegawaiWizard() {
         }
     });
 
+    // Nama lengkap selalu ditulis dalam huruf kapital.
+    document.getElementById('w-nama').addEventListener('input', function () {
+        this.value = this.value.toUpperCase();
+    });
+
     function saveCiriFisik() {
         const data = {};
 

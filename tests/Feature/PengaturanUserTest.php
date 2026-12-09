@@ -188,7 +188,7 @@ class PengaturanUserTest extends TestCase
         $this->assertDatabaseHas('employees', [
             'user_id' => $user->id,
             'nik' => '8000.00.00.01',
-            'nama' => 'Pengguna Baru',
+            'nama' => 'PENGGUNA BARU',
             'jabatan' => 'Staff Test',
             'posisi' => 'Staff Test',
             'status_pegawai' => Employee::STATUS_AKTIF,
@@ -219,7 +219,7 @@ class PengaturanUserTest extends TestCase
 
         $employee->refresh();
 
-        $this->assertSame('Nama Tersinkron', $employee->nama);
+        $this->assertSame('NAMA TERSINKRON', $employee->nama);
         $this->assertSame('Supervisor Test', $employee->jabatan);
         $this->assertSame('Supervisor Test', $employee->posisi);
     }
@@ -251,7 +251,7 @@ class PengaturanUserTest extends TestCase
         $employee->refresh();
 
         $this->assertSame($user->id, $employee->user_id);
-        $this->assertSame('Pengguna Baru', $employee->nama);
+        $this->assertSame('PENGGUNA BARU', $employee->nama);
         $this->assertSame(1, Employee::query()->where('nik', '8000.00.00.09')->count());
     }
 

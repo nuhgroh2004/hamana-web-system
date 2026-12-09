@@ -39,7 +39,7 @@ class ProfilPegawaiApiTest extends TestCase
             ->getJson('/api/profil/data-pribadi')
             ->assertOk()
             ->assertJsonPath('nik', 'TEST.00.00.01')
-            ->assertJsonPath('nama', 'Karyawan Profil');
+            ->assertJsonPath('nama', 'KARYAWAN PROFIL');
 
         $this->actingAs($user)
             ->putJson('/api/profil/data-pribadi', [
@@ -64,13 +64,13 @@ class ProfilPegawaiApiTest extends TestCase
                 'code_pajak' => 'a1',
             ])
             ->assertOk()
-            ->assertJsonPath('nama', 'Karyawan Profil Baru')
+            ->assertJsonPath('nama', 'KARYAWAN PROFIL BARU')
             ->assertJsonPath('code_pajak', 'A1');
 
         $this->assertDatabaseHas('employees', [
             'user_id' => $user->id,
             'nik' => 'TEST.00.00.01',
-            'nama' => 'Karyawan Profil Baru',
+            'nama' => 'KARYAWAN PROFIL BARU',
         ]);
         $this->assertDatabaseHas('employee_profiles', [
             'departemen' => 'HRD',
@@ -78,7 +78,7 @@ class ProfilPegawaiApiTest extends TestCase
         ]);
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
-            'name' => 'Karyawan Profil Baru',
+            'name' => 'KARYAWAN PROFIL BARU',
             'email' => 'profil@example.test',
             'position' => 'Officer HRD',
         ]);
@@ -231,7 +231,7 @@ class ProfilPegawaiApiTest extends TestCase
                 'status' => 'Aktif',
             ])
             ->assertCreated()
-            ->assertJsonPath('pegawai.nama', 'Pegawai Baru');
+            ->assertJsonPath('pegawai.nama', 'PEGAWAI BARU');
 
         $employee = Employee::query()->findOrFail($response->json('pegawai.id'));
         $employeeUser = User::query()->findOrFail($employee->user_id);
@@ -251,7 +251,7 @@ class ProfilPegawaiApiTest extends TestCase
                 'status' => 'Tidak Aktif',
             ])
             ->assertOk()
-            ->assertJsonPath('pegawai.nama', 'Pegawai Diubah')
+            ->assertJsonPath('pegawai.nama', 'PEGAWAI DIUBAH')
             ->assertJsonPath('pegawai.aktif', false);
 
         $employeeUser->refresh();
@@ -290,7 +290,7 @@ class ProfilPegawaiApiTest extends TestCase
         $importedEmployee = Employee::query()->where('nik', 'TEST.00.00.05')->firstOrFail();
         $this->assertDatabaseHas('employees', [
             'nik' => 'TEST.00.00.05',
-            'nama' => 'Pegawai Import',
+            'nama' => 'PEGAWAI IMPORT',
         ]);
         $importedUser = User::query()->findOrFail($importedEmployee->user_id);
         $this->assertSame('karyawan', $importedUser->role);

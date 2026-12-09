@@ -66,12 +66,12 @@ class ProfilDataPribadiAccessTest extends TestCase
             ->assertJsonPath('tgl_keluar', null)
             ->assertJsonPath('ktp', null)
             ->assertJsonPath('code_pajak', null)
-            ->assertJsonPath('nama', 'Karyawan Akses Baru');
+            ->assertJsonPath('nama', 'KARYAWAN AKSES BARU');
 
         $this->assertDatabaseHas('employees', [
             'user_id' => $user->id,
             'nik' => 'TEST.00.00.21',
-            'nama' => 'Karyawan Akses Baru',
+            'nama' => 'KARYAWAN AKSES BARU',
             'jabatan' => null,
             'status_pegawai' => 'Aktif',
         ]);

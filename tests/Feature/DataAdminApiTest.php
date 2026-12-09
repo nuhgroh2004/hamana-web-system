@@ -197,7 +197,7 @@ class DataAdminApiTest extends TestCase
 
         $this->assertDatabaseHas('employees', [
             'user_id' => $created['id'],
-            'nama' => 'Admin Baru',
+            'nama' => 'ADMIN BARU',
         ]);
 
         $this->actingAs($admin)
@@ -294,7 +294,7 @@ class DataAdminApiTest extends TestCase
 
         $employee = Employee::query()->where('user_id', $user->id)->firstOrFail();
 
-        $this->assertSame('Nama Dashboard', $employee->nama);
+        $this->assertSame('NAMA DASHBOARD', $employee->nama);
     }
 
     public function test_data_admin_pages_render(): void

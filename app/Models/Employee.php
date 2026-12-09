@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -16,6 +17,16 @@ class Employee extends Model
     public const STATUS_AKTIF = 'Aktif';
 
     public const STATUS_TIDAK_AKTIF = 'Tidak Aktif';
+
+    /**
+     * Nama lengkap selalu disimpan dalam huruf kapital.
+     */
+    protected function nama(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value) => mb_strtoupper(trim((string) $value)),
+        );
+    }
 
     /**
      * @var list<string>

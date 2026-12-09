@@ -92,7 +92,7 @@ class WizardPegawaiApiTest extends TestCase
         $this->assertDatabaseHas('employees', [
             'id' => $employeeId,
             'nik' => 'WIZ.00.00.01',
-            'nama' => 'Karyawan Wizard',
+            'nama' => 'KARYAWAN WIZARD',
         ]);
         $this->assertDatabaseHas('employee_profiles', [
             'employee_id' => $employeeId,

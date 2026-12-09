@@ -210,7 +210,7 @@ class DataPegawaiSpreadsheetTest extends TestCase
 
             $this->assertSame('TEST.XLSX.01', $exported['NIK']);
             $this->assertSame('REF-XLSX-01', $exported['Ref ID']);
-            $this->assertSame('Pegawai Excel', $exported['Nama Lengkap']);
+            $this->assertSame('PEGAWAI EXCEL', $exported['Nama Lengkap']);
             $this->assertSame('III/A', $exported['Tingkat']);
             $this->assertSame('Staff', $exported['Golongan']);
             $this->assertSame('JAWA TENGAH', $exported['Propinsi']);

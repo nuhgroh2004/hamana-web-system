@@ -200,6 +200,10 @@ function initProfilDataPribadi() {
         head();
     });
 
+    document.getElementById('nama').addEventListener('input', function () {
+        this.value = this.value.toUpperCase();
+    });
+
     document.getElementById('phfile').onchange = function () {
         var file = this.files[0];
 
