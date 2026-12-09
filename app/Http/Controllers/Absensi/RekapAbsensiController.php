@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Absensi;
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceOverride;
 use App\Models\Employee;
+use App\Models\LeaveRecord;
 use App\Services\Absensi\GetRekapAbsensiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -34,19 +35,36 @@ class RekapAbsensiController extends Controller
             ->keyBy('nik');
 
         $awal = $data['bulan'].'-01';
+        $akhir = date('Y-m-t', strtotime($awal));
         $override = AttendanceOverride::query()
-            ->whereBetween('tanggal', [$awal, date('Y-m-t', strtotime($awal))])
+            ->whereBetween('tanggal', [$awal, $akhir])
             ->get()
             ->keyBy(fn (AttendanceOverride $o) => $o->nik.'|'.$o->tanggal->toDateString());
 
-        $pegawai = collect($payload['data'] ?? [])->map(function (array $e) use ($lokal, $override) {
+        $cuti = LeaveRecord::query()
+            ->where('tanggal_mulai', '<=', $akhir)
+            ->where('tanggal_selesai', '>=', $awal)
+            ->with('employee:id,nik')
+            ->get()
+            ->filter(fn (LeaveRecord $r) => $r->employee !== null)
+            ->groupBy(fn (LeaveRecord $r) => $r->employee->nik);
+
+        $pegawai = collect($payload['data'] ?? [])->map(function (array $e) use ($lokal, $override, $cuti) {
             $emp = $lokal->get($e['nik']);
             $divisi = $emp?->profile?->departemen ?: '-';
+            $izin = $cuti->get($e['nik']) ?? collect();
 
             $attendance = collect($e['attendance'] ?? [])
-                ->map(function (array $a) use ($e, $override) {
-                    $kunci = $e['nik'].'|'.substr((string) ($a['tanggal'] ?? ''), 0, 10);
-                    $o = $override->get($kunci);
+                ->map(function (array $a) use ($e, $override, $izin) {
+                    $iso = substr((string) ($a['tanggal'] ?? ''), 0, 10);
+                    $c = $izin->first(fn (LeaveRecord $r) => $r->tanggal_mulai->toDateString() <= $iso
+                        && $iso <= $r->tanggal_selesai->toDateString());
+
+                    if ($c) {
+                        $a = $this->terapkanCuti($a, $c);
+                    }
+
+                    $o = $override->get($e['nik'].'|'.$iso);
 
                     return $o ? $this->terapkanOverride($a, $o) : $a;
                 })
@@ -80,6 +98,31 @@ class RekapAbsensiController extends Controller
             'data' => $pegawai,
             'libur' => $libur,
         ]);
+    }
+
+    /**
+     * Tempelkan riwayat cuti/sakit lokal ke satu hari absensi API.
+     *
+     * Hari libur dan hari yang sudah punya tap tidak ditimpa.
+     *
+     * @param  array<string, mixed>  $a
+     * @return array<string, mixed>
+     */
+    private function terapkanCuti(array $a, LeaveRecord $r): array
+    {
+        if (
+            ($a['status_absensi'] ?? null) === 'Hari Libur'
+            || ! empty($a['jam_masuk'])
+            || ! empty($a['jam_keluar'])
+        ) {
+            return $a;
+        }
+
+        $a['cuti'] = true;
+        $a['status_absensi'] = $r->jenis;
+        $a['keterangan'] = $r->jenis;
+
+        return $a;
     }
 
     /**

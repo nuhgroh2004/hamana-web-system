@@ -61,6 +61,11 @@ class Employee extends Model
         return $this->hasOne(EmployeeProfile::class);
     }
 
+    public function leaveRecords(): HasMany
+    {
+        return $this->hasMany(LeaveRecord::class);
+    }
+
     public function educations(): HasMany
     {
         return $this->hasMany(EmployeeEducation::class)->orderBy('jenjang')->orderBy('id');

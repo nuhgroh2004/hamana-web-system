@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Absensi\AttendanceOverrideController;
+use App\Http\Controllers\Absensi\CutiSakitController;
 use App\Http\Controllers\Absensi\RekapAbsensiController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
@@ -63,6 +64,12 @@ Route::middleware('auth')->group(function () {
             Route::get('tahun', [RekapAbsensiController::class, 'tahun'])->name('tahun');
             Route::post('override', [AttendanceOverrideController::class, 'store'])->name('override.store');
             Route::delete('override', [AttendanceOverrideController::class, 'destroy'])->name('override.destroy');
+        });
+
+        Route::middleware('module.access:input-cuti-dan-sakit')->prefix('cuti-sakit')->name('cuti-sakit.')->group(function () {
+            Route::get('/', [CutiSakitController::class, 'index'])->name('index');
+            Route::post('/', [CutiSakitController::class, 'store'])->name('store');
+            Route::delete('{leaveRecord}', [CutiSakitController::class, 'destroy'])->name('destroy');
         });
 
         Route::prefix('profil')->name('profil.')->group(function () {
