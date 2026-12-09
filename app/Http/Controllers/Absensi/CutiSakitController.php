@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Absensi;
 
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
+use App\Models\LeaveGrant;
 use App\Models\LeaveRecord;
+use App\Services\Cuti\LeaveQuotaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -37,17 +39,22 @@ class CutiSakitController extends Controller
 
     private const HAID = ['Cuti Haid', 'Cuti Haid Setengah Hari'];
 
+    public function __construct(private readonly LeaveQuotaService $quota) {}
+
     /**
-     * Daftar karyawan beserta riwayat cuti/sakitnya.
+     * Daftar karyawan beserta riwayat cuti/sakit dan jatah cutinya.
      */
     public function index(): JsonResponse
     {
+        $setting = $this->quota->setting();
+
         $pegawai = Employee::query()
             ->forDataPegawai()
             ->whereNotNull('nik')
             ->with([
-                'profile:id,employee_id,departemen',
+                'profile:id,employee_id,departemen,tanggal_gabung',
                 'leaveRecords' => fn ($query) => $query->orderByDesc('tanggal_mulai')->orderByDesc('id'),
+                'leaveGrants',
             ])
             ->orderBy('nama')
             ->get(['id', 'nik', 'nama', 'jabatan', 'posisi'])
@@ -58,6 +65,8 @@ class CutiSakitController extends Controller
                 'departemen' => $employee->profile?->departemen ?? '',
                 'jabatan' => $employee->jabatan ?? '',
                 'posisi' => $employee->posisi ?? '',
+                'gabung' => $employee->profile?->tanggal_gabung?->toDateString(),
+                'jatah' => $this->quota->ringkas($employee, $setting),
                 'rec' => $employee->leaveRecords
                     ->map(fn (LeaveRecord $record) => $this->item($record))
                     ->values(),
@@ -106,7 +115,10 @@ class CutiSakitController extends Controller
             'user_id' => $request->user()?->id,
         ]);
 
-        return response()->json(['data' => $this->item($record)], 201);
+        return response()->json([
+            'data' => $this->item($record),
+            'jatah' => $this->jatah($record->employee_id),
+        ], 201);
     }
 
     /**
@@ -114,9 +126,93 @@ class CutiSakitController extends Controller
      */
     public function destroy(LeaveRecord $leaveRecord): JsonResponse
     {
+        $employeeId = $leaveRecord->employee_id;
         $leaveRecord->delete();
 
-        return response()->json(['ok' => true]);
+        return response()->json(['ok' => true, 'jatah' => $this->jatah($employeeId)]);
+    }
+
+    /**
+     * Aturan perhitungan jatah cuti.
+     */
+    public function pengaturan(): JsonResponse
+    {
+        $setting = $this->quota->setting();
+
+        return response()->json(['data' => [
+            'wait_months' => $setting->wait_months,
+            'first_quota' => $setting->first_quota,
+            'first_valid_months' => $setting->first_valid_months,
+            'year_quota' => $setting->year_quota,
+            'year_valid_months' => $setting->year_valid_months,
+            'year_extension_months' => $setting->year_extension_months,
+            'effective_date' => $setting->effective_date?->toDateString(),
+        ]]);
+    }
+
+    /**
+     * Simpan aturan perhitungan jatah cuti.
+     */
+    public function simpanPengaturan(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'wait_months' => ['required', 'integer', 'min:0', 'max:120'],
+            'first_quota' => ['required', 'numeric', 'min:0', 'max:365'],
+            'first_valid_months' => ['required', 'integer', 'min:1', 'max:120'],
+            'year_quota' => ['required', 'numeric', 'min:0', 'max:365'],
+            'year_valid_months' => ['required', 'integer', 'min:1', 'max:120'],
+            'year_extension_months' => ['required', 'integer', 'min:0', 'max:120'],
+            'effective_date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        $this->quota->setting()->update($data);
+
+        return $this->pengaturan();
+    }
+
+    /**
+     * Tambah atau kurangi jatah cuti manual untuk karyawan terpilih.
+     */
+    public function tambahJatah(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'employee_ids' => ['required', 'array', 'min:1'],
+            'employee_ids.*' => ['integer', 'exists:employees,id'],
+            'op' => ['required', 'in:tambah,kurang'],
+            'jumlah' => ['required', 'numeric', 'min:0.5', 'max:365'],
+            'bulan' => ['required', 'integer', 'min:1', 'max:120'],
+            'catatan' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $tanggal = Carbon::today();
+        $jumlah = $data['op'] === 'kurang' ? -abs((float) $data['jumlah']) : abs((float) $data['jumlah']);
+
+        foreach ($data['employee_ids'] as $id) {
+            LeaveGrant::query()->create([
+                'employee_id' => $id,
+                'tanggal' => $tanggal->toDateString(),
+                'jumlah' => $jumlah,
+                'berlaku_sampai' => $tanggal->copy()->addMonthsNoOverflow($data['bulan'])->toDateString(),
+                'catatan' => ($data['catatan'] ?? null) ?: ($jumlah < 0 ? 'Pengurangan cuti' : 'Jatah manual'),
+                'user_id' => $request->user()?->id,
+            ]);
+        }
+
+        return response()->json(['ok' => true, 'jumlah' => count($data['employee_ids'])]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function jatah(int $employeeId): array
+    {
+        $employee = Employee::query()
+            ->with(['profile:id,employee_id,tanggal_gabung', 'leaveRecords', 'leaveGrants'])
+            ->find($employeeId);
+
+        return $employee
+            ? $this->quota->ringkas($employee, $this->quota->setting())
+            : ['ada' => false, 'total' => 0, 'used' => 0, 'over' => 0, 'rows' => []];
     }
 
     /**

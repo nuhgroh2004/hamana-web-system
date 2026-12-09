@@ -2,6 +2,7 @@
  * Input Cuti dan Sakit.
  * Riwayat cuti/sakit disimpan di server dan dipakai modul Absensi untuk
  * mengisi status absensi + keterangan pada tanggal yang bersangkutan.
+ * Jatah cuti dihitung server dari tanggal masuk + aturan cuti.
  */
 
 const inputCutiRoots = new WeakSet();
@@ -23,9 +24,19 @@ function initInputCutiDanSakit() {
     var HALF = ['Cuti Setengah Hari', 'Cuti Haid Setengah Hari', 'Sakit Setengah Hari', 'Sakit Setengah Hari Dokter'];
     var HAID = ['Cuti Haid', 'Cuti Haid Setengah Hari'];
     var POTONG = ['Cuti Tahunan', 'Cuti Setengah Hari', 'Sakit', 'Sakit Setengah Hari'];
+    var SET_DEFAULT = {
+        wait_months: 12,
+        first_quota: 10,
+        first_valid_months: 18,
+        year_quota: 8,
+        year_valid_months: 12,
+        year_extension_months: 6,
+        effective_date: '',
+    };
 
-    var S = { q: '' };
+    var S = { q: '', set: null };
     var EMPS = [];
+    var sel = new Set();
     var cur = null;
 
     function esc(s) {
@@ -65,6 +76,20 @@ function initInputCutiDanSakit() {
         return n;
     }
 
+    function addM(s, m) {
+        var d = new Date(s + 'T00:00:00Z');
+        var day = d.getUTCDate();
+
+        d.setUTCDate(1);
+        d.setUTCMonth(d.getUTCMonth() + m);
+
+        var akhir = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+
+        d.setUTCDate(Math.min(day, akhir));
+
+        return d.toISOString().slice(0, 10);
+    }
+
     function filtered() {
         var q = S.q.toLowerCase();
 
@@ -77,11 +102,59 @@ function initInputCutiDanSakit() {
         });
     }
 
+    function selected() {
+        return EMPS.filter(function (e) {
+            return sel.has(String(e.id));
+        });
+    }
+
+    function cell(j) {
+        if (!j || !j.ada) {
+            return ['<div class="it"><small>Belum ada hak cuti</small></div>', '', ''];
+        }
+
+        var bal = j.rows
+            .map(function (r) {
+                return '<div class="it"><span class="bal' + (r.used >= r.amt ? ' low' : '') + '">' + num(r.used) + '/' + num(r.amt) + '</span></div>';
+            })
+            .join('');
+
+        if (j.over > 0) {
+            bal += '<div class="it over">Kurang ' + num(j.over) + ' hari</div>';
+        }
+
+        return [
+            bal,
+            j.rows
+                .map(function (r) {
+                    return '<div class="it">Tahun ' + esc(r.periode) + '</div>';
+                })
+                .join(''),
+            j.rows
+                .map(function (r) {
+                    return '<div class="it"><span' + (r.soon ? ' class="bad"' : '') + '>' + fmt(r.exp) + '</span></div>';
+                })
+                .join(''),
+        ];
+    }
+
     function rowHtml(e) {
+        var c = cell(e.jatah);
+        var checked = sel.has(String(e.id));
+
         return (
             '<tr data-id="' +
             esc(e.id) +
+            '" class="' +
+            (checked ? 'sel' : '') +
             '">' +
+            '<td class="c"><input type="checkbox" data-c="' +
+            esc(e.id) +
+            '"' +
+            (checked ? ' checked' : '') +
+            ' aria-label="Pilih ' +
+            esc(e.nama) +
+            '"></td>' +
             '<td class="nik">' +
             esc(e.nik) +
             '</td>' +
@@ -97,10 +170,15 @@ function initInputCutiDanSakit() {
             '<td class="ps">' +
             esc(e.posisi || '') +
             '</td>' +
-            // shortcut: hak cuti belum dihitung, tampil 0/8 sampai data hak cuti tersedia.
-            '<td class="bal"><div class="it"><span class="bal">0/8</span></div></td>' +
-            '<td class="prd">-</td>' +
-            '<td class="exp">-</td>' +
+            '<td class="bal">' +
+            c[0] +
+            '</td>' +
+            '<td class="prd">' +
+            c[1] +
+            '</td>' +
+            '<td class="exp">' +
+            c[2] +
+            '</td>' +
             '</tr>'
         );
     }
@@ -111,6 +189,18 @@ function initInputCutiDanSakit() {
         $('rows').innerHTML = list.map(rowHtml).join('');
         $('empty').hidden = list.length > 0;
         $('tw').hidden = list.length === 0;
+
+        var every = list.length > 0 && list.every(function (e) {
+            return sel.has(String(e.id));
+        });
+        var some = list.some(function (e) {
+            return sel.has(String(e.id));
+        });
+
+        $('all').checked = every;
+        $('all').indeterminate = !every && some;
+        $('bAdd').disabled = sel.size === 0;
+        $('bAddTxt').textContent = 'Tambah jatah cuti (' + sel.size + ' dipilih)';
     }
 
     function muat() {
@@ -119,9 +209,10 @@ function initInputCutiDanSakit() {
         $('empty').textContent = 'Memuat data…';
 
         window.axios
-            .get('/api/cuti-sakit')
-            .then(function (res) {
-                EMPS = (res.data && res.data.data) || [];
+            .all([window.axios.get('/api/cuti-sakit'), window.axios.get('/api/cuti-sakit/pengaturan')])
+            .then(function (hasil) {
+                EMPS = (hasil[0].data && hasil[0].data.data) || [];
+                S.set = (hasil[1].data && hasil[1].data.data) || SET_DEFAULT;
                 $('empty').textContent = 'Tidak ada data';
                 render();
             })
@@ -132,8 +223,36 @@ function initInputCutiDanSakit() {
             });
     }
 
+    function openModal(id) {
+        $(id).hidden = false;
+    }
+
     function closeModal(id) {
         $(id).hidden = true;
+    }
+
+    function balBox() {
+        var j = cur.jatah;
+
+        if (!j || !j.ada) {
+            $('inBal').innerHTML = 'Belum ada jatah cuti aktif.';
+
+            return;
+        }
+
+        $('inBal').innerHTML =
+            'Cuti terpakai: <b>' +
+            num(j.used) +
+            '/' +
+            num(j.total) +
+            '</b>' +
+            (j.over > 0 ? ' · <b class="bad">kurang ' + num(j.over) + ' hari</b>' : '') +
+            '<br>' +
+            j.rows
+                .map(function (r) {
+                    return 'Tahun ' + esc(r.periode) + ' · berlaku sampai ' + fmt(r.exp);
+                })
+                .join('<br>');
     }
 
     function riwayat() {
@@ -179,16 +298,16 @@ function initInputCutiDanSakit() {
         }
 
         $('inT').textContent = cur.nama + ' · ' + cur.nik;
-        $('inBal').innerHTML = 'Cuti terpakai: <b>0/8</b> (sementara). Riwayat di bawah tersimpan di server dan dipakai modul Absensi.';
         $('jenis').selectedIndex = 0;
         $('d1').value = TODAY;
         $('d2').value = TODAY;
         $('j1').value = '';
         $('j2').value = '';
 
+        balBox();
         form();
         riwayat();
-        $('mIn').hidden = false;
+        openModal('mIn');
     }
 
     function dur() {
@@ -226,14 +345,47 @@ function initInputCutiDanSakit() {
         var d = dur();
         var pot = POTONG.indexOf(j) !== -1;
         var hariKerja = j === 'Cuti Tahunan';
-
-        $('calc').innerHTML = pot
+        var html = pot
             ? 'Memotong jatah: <b>' +
               num(d) +
               ' hari</b>' +
               (hariKerja ? ' (Sabtu–Minggu tidak dihitung)' : '') +
               '.'
             : 'Durasi: <b>' + num(d) + ' hari</b>. Tidak memotong jatah cuti.';
+
+        if (pot && cur.jatah && cur.jatah.ada) {
+            var sisa = Math.max(cur.jatah.total - cur.jatah.used, 0);
+
+            if (d > sisa) {
+                html += '<br><b class="bad">Melebihi sisa jatah aktif (' + num(sisa) + ' hari).</b>';
+            }
+        }
+
+        $('calc').innerHTML = html;
+    }
+
+    function example() {
+        var v = function (k) {
+            return +$(k).value || 0;
+        };
+        var d = addM('2026-01-01', v('sWait'));
+
+        $('sEx').innerHTML =
+            'Contoh karyawan masuk <b>01/01/2026</b>: jatah pertama <b>' +
+            num(v('sFQ')) +
+            ' hari</b> pada <b>' +
+            fmt(d) +
+            '</b>, kadaluarsa <b>' +
+            fmt(addM(d, v('sFV'))) +
+            '</b>. Lalu tiap 1 Januari dapat <b>' +
+            num(v('sYQ')) +
+            ' hari</b>, berlaku <b>' +
+            v('sYV') +
+            '+' +
+            v('sYX') +
+            ' bulan</b> (mis. jatah 01/01/2027 kadaluarsa ' +
+            fmt(addM('2027-01-01', v('sYV') + v('sYX'))) +
+            ').';
     }
 
     $('q').oninput = function () {
@@ -244,7 +396,34 @@ function initInputCutiDanSakit() {
         }, 300);
     };
 
+    $('all').onchange = function (e) {
+        filtered().forEach(function (x) {
+            if (e.target.checked) {
+                sel.add(String(x.id));
+            } else {
+                sel.delete(String(x.id));
+            }
+        });
+
+        render();
+    };
+
     $('rows').onclick = function (e) {
+        var c = e.target.closest('[data-c]');
+
+        if (c) {
+            var id = c.getAttribute('data-c');
+
+            if (c.checked) {
+                sel.add(id);
+            } else {
+                sel.delete(id);
+            }
+
+            render();
+            return;
+        }
+
         var tr = e.target.closest('tr[data-id]');
 
         if (tr) {
@@ -315,8 +494,10 @@ function initInputCutiDanSakit() {
                 .then(function (res) {
                     cur.rec = cur.rec || [];
                     cur.rec.push(res.data.data);
+                    cur.jatah = res.data.jatah;
                     riwayat();
-                    form();
+                    balBox();
+                    render();
                     closeModal('mIn');
                     window.Alert.success(j + ' ' + nama + ' tanggal ' + tanggal + ' tersimpan.', 'Tersimpan');
                 })
@@ -348,15 +529,171 @@ function initInputCutiDanSakit() {
 
             window.axios
                 .delete('/api/cuti-sakit/' + id)
-                .then(function () {
+                .then(function (res) {
                     cur.rec = (cur.rec || []).filter(function (x) {
                         return String(x.id) !== String(id);
                     });
+                    cur.jatah = res.data.jatah;
                     riwayat();
+                    balBox();
+                    render();
                     window.Alert.success('Riwayat cuti/sakit terhapus.', 'Terhapus');
                 })
                 .catch(function (err) {
                     window.Alert.error(pesanError(err), 'Gagal menghapus');
+                });
+        });
+    };
+
+    $('bAdd').onclick = function () {
+        var n = selected();
+
+        if (!n.length) {
+            return;
+        }
+
+        $('addWho').innerHTML =
+            'Untuk <b>' +
+            n.length +
+            ' karyawan</b>: ' +
+            esc(
+                n
+                    .slice(0, 4)
+                    .map(function (e) {
+                        return e.nama;
+                    })
+                    .join(', '),
+            ) +
+            (n.length > 4 ? ' dst.' : '');
+        $('aOp').value = 'tambah';
+        $('aVal').value = 12;
+        $('aAmt').value = 1;
+        $('aNote').value = '';
+        openModal('mAdd');
+    };
+
+    $('aSave').onclick = function () {
+        var amt = +$('aAmt').value;
+        var val = +$('aVal').value;
+        var n = selected();
+
+        if (!(amt > 0 && val > 0) || !n.length) {
+            window.Alert.error('Isi jumlah hari dan masa berlaku.', 'Belum lengkap');
+            return;
+        }
+
+        var kurang = $('aOp').value === 'kurang';
+        var nama = n.map(function (e) {
+            return e.nama;
+        });
+
+        window.Alert.confirm({
+            title: kurang ? 'Kurangi jatah cuti?' : 'Tambah jatah cuti?',
+            message:
+                (kurang ? 'Pengurangan ' : 'Tambahan ') +
+                num(amt) +
+                ' hari (berlaku ' +
+                val +
+                ' bulan) untuk ' +
+                n.length +
+                ' karyawan: ' +
+                nama.slice(0, 4).join(', ') +
+                (n.length > 4 ? ' dst.' : '') +
+                '.',
+            yes: kurang ? 'Ya, kurangi' : 'Ya, tambah',
+            no: 'Batal',
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            window.axios
+                .post('/api/cuti-sakit/jatah', {
+                    employee_ids: n.map(function (e) {
+                        return e.id;
+                    }),
+                    op: $('aOp').value,
+                    jumlah: amt,
+                    bulan: val,
+                    catatan: $('aNote').value.trim() || null,
+                })
+                .then(function (res) {
+                    sel.clear();
+                    closeModal('mAdd');
+                    muat();
+                    window.Alert.success('Jatah cuti disimpan untuk ' + res.data.jumlah + ' karyawan.', 'Tersimpan');
+                })
+                .catch(function (err) {
+                    window.Alert.error(pesanError(err), 'Gagal menyimpan jatah');
+                });
+        });
+    };
+
+    $('bSet').onclick = function () {
+        var s = S.set || SET_DEFAULT;
+
+        $('sWait').value = s.wait_months;
+        $('sFQ').value = s.first_quota;
+        $('sFV').value = s.first_valid_months;
+        $('sYQ').value = s.year_quota;
+        $('sYV').value = s.year_valid_months;
+        $('sYX').value = s.year_extension_months;
+        $('sEff').value = s.effective_date || '';
+
+        example();
+        openModal('mSet');
+    };
+
+    ['sWait', 'sFQ', 'sFV', 'sYQ', 'sYV', 'sYX'].forEach(function (k) {
+        $(k).oninput = example;
+    });
+
+    $('sSave').onclick = function () {
+        var isi = {
+            wait_months: +$('sWait').value,
+            first_quota: +$('sFQ').value,
+            first_valid_months: +$('sFV').value,
+            year_quota: +$('sYQ').value,
+            year_valid_months: +$('sYV').value,
+            year_extension_months: +$('sYX').value,
+            effective_date: $('sEff').value || null,
+        };
+
+        if (
+            [isi.wait_months, isi.first_quota, isi.first_valid_months, isi.year_quota, isi.year_valid_months, isi.year_extension_months].some(function (v) {
+                return isNaN(v) || v < 0;
+            }) ||
+            isi.first_valid_months < 1 ||
+            isi.year_valid_months < 1
+        ) {
+            window.Alert.error('Nilai aturan belum valid.', 'Belum valid');
+            return;
+        }
+
+        window.Alert.confirm({
+            title: 'Simpan aturan cuti?',
+            message:
+                'Jatah pertama ' + num(isi.first_quota) + ' hari setelah ' + isi.wait_months + ' bulan (berlaku ' + isi.first_valid_months + ' bulan), ' +
+                'jatah tiap 1 Januari ' + num(isi.year_quota) + ' hari (berlaku ' + isi.year_valid_months + '+' + isi.year_extension_months + ' bulan)' +
+                (isi.effective_date ? ', mulai berlaku ' + fmt(isi.effective_date) : ', untuk seluruh riwayat') +
+                '.',
+            yes: 'Ya, simpan',
+            no: 'Batal',
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            window.axios
+                .put('/api/cuti-sakit/pengaturan', isi)
+                .then(function (res) {
+                    S.set = res.data.data;
+                    closeModal('mSet');
+                    muat();
+                    window.Alert.success('Aturan cuti tersimpan.', 'Tersimpan');
+                })
+                .catch(function (err) {
+                    window.Alert.error(pesanError(err), 'Gagal menyimpan aturan');
                 });
         });
     };

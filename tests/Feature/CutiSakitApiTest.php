@@ -186,4 +186,135 @@ class CutiSakitApiTest extends TestCase
         $this->assertSame('2024-05-06', $row['attendance'][0]['tanggal']);
         $this->assertCount(2, $row['attendance']);
     }
+
+    public function test_jatah_dihitung_dari_tanggal_masuk_dan_riwayat_cuti(): void
+    {
+        $this->travelTo('2026-12-09');
+
+        [$user, $employee] = $this->makeAdmin();
+        $employee->profile->update(['tanggal_gabung' => '2024-06-01']);
+
+        $this->actingAs($user)->postJson('/api/cuti-sakit', [
+            'employee_id' => $employee->id,
+            'jenis' => 'Cuti Tahunan',
+            'tanggal_mulai' => '2026-12-07',
+            'tanggal_selesai' => '2026-12-08',
+        ])->assertCreated();
+
+        $row = collect($this->actingAs($user)->getJson('/api/cuti-sakit')->json('data'))
+            ->firstWhere('nik', 'TEST.00.00.11');
+
+        // Jatah pertama 2025-06-01 sudah kadaluarsa 2026-12-01.
+        // Yang aktif: jatah awal tahun 2026 (8 hari, sampai 2027-07-01).
+        $this->assertSame('2024-06-01', $row['gabung']);
+        $this->assertTrue($row['jatah']['ada']);
+        $this->assertEquals(8, $row['jatah']['total']);
+        $this->assertEquals(2, $row['jatah']['used']);
+        $this->assertEquals(0, $row['jatah']['over']);
+        $this->assertSame(2026, $row['jatah']['rows'][0]['periode']);
+        $this->assertSame('2027-07-01', $row['jatah']['rows'][0]['exp']);
+        $this->assertEquals(2, $row['jatah']['rows'][0]['used']);
+        $this->assertEquals(8, $row['jatah']['rows'][0]['amt']);
+    }
+
+    public function test_jatah_kosong_sebelum_masa_tunggu_selesai(): void
+    {
+        $this->travelTo('2026-12-09');
+
+        [$user, $employee] = $this->makeAdmin();
+        $employee->profile->update(['tanggal_gabung' => '2026-01-01']);
+
+        $row = collect($this->actingAs($user)->getJson('/api/cuti-sakit')->json('data'))
+            ->firstWhere('nik', 'TEST.00.00.11');
+
+        // Jatah pertama baru turun 2027-01-01 (masa tunggu 12 bulan).
+        $this->assertFalse($row['jatah']['ada']);
+        $this->assertSame([], $row['jatah']['rows']);
+    }
+
+    public function test_pengaturan_aturan_cuti_dan_tanggal_mulai_berlaku(): void
+    {
+        $this->travelTo('2026-12-09');
+
+        [$user, $employee] = $this->makeAdmin();
+        $employee->profile->update(['tanggal_gabung' => '2024-06-01']);
+
+        $this->actingAs($user)->getJson('/api/cuti-sakit/pengaturan')
+            ->assertOk()
+            ->assertJsonPath('data.wait_months', 12)
+            ->assertJsonPath('data.first_quota', 10)
+            ->assertJsonPath('data.first_valid_months', 18)
+            ->assertJsonPath('data.year_quota', 8)
+            ->assertJsonPath('data.year_valid_months', 12)
+            ->assertJsonPath('data.year_extension_months', 6)
+            ->assertJsonPath('data.effective_date', null);
+
+        $this->actingAs($user)->putJson('/api/cuti-sakit/pengaturan', [
+            'wait_months' => 6,
+            'first_quota' => 12,
+            'first_valid_months' => 24,
+            'year_quota' => 10,
+            'year_valid_months' => 12,
+            'year_extension_months' => 3,
+            'effective_date' => '2027-01-01',
+        ])->assertOk()->assertJsonPath('data.year_quota', 10);
+
+        // Aturan hanya untuk jatah sejak 2027-01-01, jadi jatah lama tidak dihitung.
+        $row = collect($this->actingAs($user)->getJson('/api/cuti-sakit')->json('data'))
+            ->firstWhere('nik', 'TEST.00.00.11');
+        $this->assertFalse($row['jatah']['ada']);
+
+        $this->actingAs($user)->putJson('/api/cuti-sakit/pengaturan', [
+            'wait_months' => -1,
+            'first_quota' => 10,
+            'first_valid_months' => 18,
+            'year_quota' => 8,
+            'year_valid_months' => 12,
+            'year_extension_months' => 6,
+        ])->assertStatus(422)->assertJsonValidationErrors('wait_months');
+    }
+
+    public function test_tambah_dan_kurang_jatah_manual(): void
+    {
+        $this->travelTo('2026-12-09');
+
+        [$user, $employee] = $this->makeAdmin();
+
+        $this->actingAs($user)->postJson('/api/cuti-sakit/jatah', [
+            'employee_ids' => [$employee->id],
+            'op' => 'tambah',
+            'jumlah' => 2,
+            'bulan' => 6,
+            'catatan' => 'Bonus kinerja',
+        ])->assertOk()->assertJsonPath('jumlah', 1);
+
+        $this->assertDatabaseHas('leave_grants', [
+            'employee_id' => $employee->id,
+            'tanggal' => '2026-12-09',
+            'jumlah' => 2,
+            'berlaku_sampai' => '2027-06-09',
+            'catatan' => 'Bonus kinerja',
+        ]);
+
+        $this->actingAs($user)->postJson('/api/cuti-sakit/jatah', [
+            'employee_ids' => [$employee->id],
+            'op' => 'kurang',
+            'jumlah' => 0.5,
+            'bulan' => 6,
+        ])->assertOk();
+
+        $row = collect($this->actingAs($user)->getJson('/api/cuti-sakit')->json('data'))
+            ->firstWhere('nik', 'TEST.00.00.11');
+
+        $this->assertTrue($row['jatah']['ada']);
+        $this->assertEquals(1.5, $row['jatah']['total']);
+        $this->assertEquals(0, $row['jatah']['used']);
+
+        $this->actingAs($user)->postJson('/api/cuti-sakit/jatah', [
+            'employee_ids' => [],
+            'op' => 'tambah',
+            'jumlah' => 1,
+            'bulan' => 6,
+        ])->assertStatus(422)->assertJsonValidationErrors('employee_ids');
+    }
 }

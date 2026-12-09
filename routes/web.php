@@ -69,6 +69,9 @@ Route::middleware('auth')->group(function () {
         Route::middleware('module.access:input-cuti-dan-sakit')->prefix('cuti-sakit')->name('cuti-sakit.')->group(function () {
             Route::get('/', [CutiSakitController::class, 'index'])->name('index');
             Route::post('/', [CutiSakitController::class, 'store'])->name('store');
+            Route::get('pengaturan', [CutiSakitController::class, 'pengaturan'])->name('pengaturan');
+            Route::put('pengaturan', [CutiSakitController::class, 'simpanPengaturan'])->name('pengaturan.simpan');
+            Route::post('jatah', [CutiSakitController::class, 'tambahJatah'])->name('jatah');
             Route::delete('{leaveRecord}', [CutiSakitController::class, 'destroy'])->name('destroy');
         });
 

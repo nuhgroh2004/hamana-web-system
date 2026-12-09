@@ -66,6 +66,11 @@ class Employee extends Model
         return $this->hasMany(LeaveRecord::class);
     }
 
+    public function leaveGrants(): HasMany
+    {
+        return $this->hasMany(LeaveGrant::class)->orderBy('tanggal');
+    }
+
     public function educations(): HasMany
     {
         return $this->hasMany(EmployeeEducation::class)->orderBy('jenjang')->orderBy('id');
