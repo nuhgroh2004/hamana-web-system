@@ -404,8 +404,8 @@ nav .lf .lo {
 }
 
 nav .lf .lo:hover {
-    background: var(--hov);
-    color: #cf222e;
+    background: color-mix(in srgb, var(--err) 12%, transparent);
+    color: var(--err);
 }
 
 nav .lf .lo > svg {
