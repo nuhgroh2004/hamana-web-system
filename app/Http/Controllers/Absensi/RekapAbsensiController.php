@@ -9,6 +9,7 @@ use App\Models\LeaveRecord;
 use App\Services\Absensi\GetRekapAbsensiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use RuntimeException;
 
 class RekapAbsensiController extends Controller
@@ -44,7 +45,7 @@ class RekapAbsensiController extends Controller
         $cuti = LeaveRecord::query()
             ->where('tanggal_mulai', '<=', $akhir)
             ->where('tanggal_selesai', '>=', $awal)
-            ->with('employee:id,nik')
+            ->with(['employee:id,nik,nama,jabatan', 'employee.profile:id,employee_id,departemen'])
             ->get()
             ->filter(fn (LeaveRecord $r) => $r->employee !== null)
             ->groupBy(fn (LeaveRecord $r) => $r->employee->nik);
@@ -83,6 +84,54 @@ class RekapAbsensiController extends Controller
             ];
         })->values();
 
+        // Karyawan yang punya riwayat cuti/sakit tetapi tidak ada di API absensi
+        // tetap ditampilkan supaya status dan keterangannya terlihat.
+        $nikApi = $pegawai->pluck('nik')->all();
+
+        $cuti->each(function ($records, $nik) use (&$pegawai, $nikApi, $awal, $akhir) {
+            if (in_array($nik, $nikApi, true)) {
+                return;
+            }
+
+            $attendance = [];
+
+            $records->each(function (LeaveRecord $r) use (&$attendance, $awal, $akhir) {
+                $mulai = Carbon::parse(max($r->tanggal_mulai->toDateString(), $awal));
+                $selesai = min($r->tanggal_selesai->toDateString(), $akhir);
+
+                for (; $mulai->toDateString() <= $selesai; $mulai->addDay()) {
+                    $tanggal = $mulai->toDateString();
+                    $attendance[$tanggal] = [
+                        'tanggal' => $tanggal,
+                        'jam_masuk' => null,
+                        'tanggal_masuk' => null,
+                        'status_masuk' => null,
+                        'jam_keluar' => null,
+                        'tanggal_keluar' => null,
+                        'status_keluar' => null,
+                        'status_absensi' => $r->jenis,
+                        'keterangan' => $r->jenis,
+                        'cuti' => true,
+                    ];
+                }
+            });
+
+            ksort($attendance);
+
+            $employee = $records->first()->employee;
+            $divisi = $employee->profile?->departemen ?: '-';
+
+            $pegawai->push([
+                'nik' => $nik,
+                'nama' => $employee->nama,
+                'departemen' => $divisi,
+                '_div' => $divisi,
+                'jabatan' => $employee->jabatan,
+                'total_berangkat' => 0,
+                'attendance' => array_values($attendance),
+            ]);
+        });
+
         $libur = $pegawai
             ->flatMap(fn (array $e) => $e['attendance'])
             ->filter(fn (array $a) => ($a['status_absensi'] ?? null) === 'Hari Libur')
@@ -103,24 +152,24 @@ class RekapAbsensiController extends Controller
     /**
      * Tempelkan riwayat cuti/sakit lokal ke satu hari absensi API.
      *
-     * Hari libur dan hari yang sudah punya tap tidak ditimpa.
+     * Hari libur tidak ditimpa. Hari yang sudah ada tap tetap hadir dan hanya
+     * keterangannya diisi; hari tanpa tap memakai jenis cuti sebagai status.
      *
      * @param  array<string, mixed>  $a
      * @return array<string, mixed>
      */
     private function terapkanCuti(array $a, LeaveRecord $r): array
     {
-        if (
-            ($a['status_absensi'] ?? null) === 'Hari Libur'
-            || ! empty($a['jam_masuk'])
-            || ! empty($a['jam_keluar'])
-        ) {
+        if (($a['status_absensi'] ?? null) === 'Hari Libur') {
             return $a;
         }
 
         $a['cuti'] = true;
-        $a['status_absensi'] = $r->jenis;
         $a['keterangan'] = $r->jenis;
+
+        if (empty($a['jam_masuk']) && empty($a['jam_keluar'])) {
+            $a['status_absensi'] = $r->jenis;
+        }
 
         return $a;
     }

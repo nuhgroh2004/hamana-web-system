@@ -29,13 +29,6 @@
                 </table>
             </div>
             <div class="empty" id="empty" hidden>Tidak ada data</div>
-            <div class="ft">
-                <span id="pTxt"></span>
-                <div class="pgn">
-                    <button type="button" class="btn sm" id="bPrev" disabled>‹ Sebelumnya</button>
-                    <button type="button" class="btn sm" id="bNext" disabled>Berikutnya ›</button>
-                </div>
-            </div>
         </div>
 
         <p class="note">Riwayat cuti dan sakit tersimpan di server dan otomatis tampil pada kolom <b>status absensi</b> dan <b>keterangan</b> di modul Absensi (Hari Ini dan Tabel). <b>Cuti terpakai</b> sementara ditampilkan <b>0/8</b> untuk semua karyawan.</p>

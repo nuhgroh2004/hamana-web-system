@@ -20,12 +20,11 @@ function initInputCutiDanSakit() {
     };
 
     var TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-    var SIZE = 10;
     var HALF = ['Cuti Setengah Hari', 'Cuti Haid Setengah Hari', 'Sakit Setengah Hari', 'Sakit Setengah Hari Dokter'];
     var HAID = ['Cuti Haid', 'Cuti Haid Setengah Hari'];
     var POTONG = ['Cuti Tahunan', 'Cuti Setengah Hari', 'Sakit', 'Sakit Setengah Hari'];
 
-    var S = { q: '', page: 1, last: 1 };
+    var S = { q: '' };
     var EMPS = [];
     var cur = null;
 
@@ -43,6 +42,13 @@ function initInputCutiDanSakit() {
 
     function num(n) {
         return Math.round(n * 10) / 10;
+    }
+
+    function pesanError(err) {
+        var errors = err && err.response && err.response.data && err.response.data.errors;
+        var kunci = errors && Object.keys(errors)[0];
+
+        return kunci ? errors[kunci][0] : 'Permintaan gagal diproses. Coba lagi.';
     }
 
     function weekdays(a, b) {
@@ -101,28 +107,10 @@ function initInputCutiDanSakit() {
 
     function render() {
         var list = filtered();
-        var last = Math.max(1, Math.ceil(list.length / SIZE));
 
-        if (S.page > last) {
-            S.page = last;
-        }
-
-        if (S.page < 1) {
-            S.page = 1;
-        }
-
-        S.last = last;
-
-        var from = (S.page - 1) * SIZE;
-        var page = list.slice(from, from + SIZE);
-
-        $('rows').innerHTML = page.map(rowHtml).join('');
-        $('empty').hidden = page.length > 0;
-        $('tw').hidden = page.length === 0;
-
-        $('bPrev').disabled = S.page <= 1;
-        $('bNext').disabled = S.page >= S.last;
-        $('pTxt').textContent = 'Halaman ' + S.page + ' dari ' + S.last + ' · ' + list.length + ' karyawan';
+        $('rows').innerHTML = list.map(rowHtml).join('');
+        $('empty').hidden = list.length > 0;
+        $('tw').hidden = list.length === 0;
     }
 
     function muat() {
@@ -252,7 +240,6 @@ function initInputCutiDanSakit() {
         clearTimeout($('q')._t);
         $('q')._t = setTimeout(function () {
             S.q = $('q').value.trim();
-            S.page = 1;
             render();
         }, 300);
     };
@@ -262,20 +249,6 @@ function initInputCutiDanSakit() {
 
         if (tr) {
             openIn(tr.getAttribute('data-id'));
-        }
-    };
-
-    $('bPrev').onclick = function () {
-        if (S.page > 1) {
-            S.page--;
-            render();
-        }
-    };
-
-    $('bNext').onclick = function () {
-        if (S.page < S.last) {
-            S.page++;
-            render();
         }
     };
 
@@ -298,45 +271,59 @@ function initInputCutiDanSakit() {
         var d = dur();
 
         if (!$('d1').value || d <= 0) {
-            alert('Tanggal belum valid / tidak ada hari kerja.');
+            window.Alert.error('Tanggal belum valid / tidak ada hari kerja.', 'Tanggal belum lengkap');
             return;
         }
 
         if (HAID.indexOf(j) !== -1 && $('d2').value !== $('d1').value) {
-            alert('Cuti Haid maksimal 1 hari.');
+            window.Alert.error('Cuti Haid maksimal 1 hari.', 'Tanggal tidak sesuai');
             return;
         }
 
         var one = HALF.indexOf(j) !== -1;
 
         if (one && (!$('j1').value || !$('j2').value || $('j2').value <= $('j1').value)) {
-            alert('Isi jam mulai dan selesai dengan benar.');
+            window.Alert.error('Isi jam mulai dan selesai dengan benar.', 'Jam belum lengkap');
             return;
         }
 
         var noEnd = one || HAID.indexOf(j) !== -1;
+        var nama = cur.nama;
+        var tanggal = noEnd || $('d2').value === $('d1').value
+            ? fmt($('d1').value)
+            : fmt($('d1').value) + ' – ' + fmt($('d2').value);
 
-        window.axios
-            .post('/api/cuti-sakit', {
-                employee_id: cur.id,
-                jenis: j,
-                tanggal_mulai: $('d1').value,
-                tanggal_selesai: noEnd ? $('d1').value : $('d2').value,
-                jam_mulai: one ? $('j1').value : null,
-                jam_selesai: one ? $('j2').value : null,
-            })
-            .then(function (res) {
-                cur.rec = cur.rec || [];
-                cur.rec.push(res.data.data);
-                riwayat();
-                form();
-                closeModal('mIn');
-            })
-            .catch(function (err) {
-                var errors = err && err.response && err.response.data && err.response.data.errors;
-                var kunci = errors && Object.keys(errors)[0];
-                alert(kunci ? errors[kunci][0] : 'Riwayat cuti/sakit gagal disimpan.');
-            });
+        window.Alert.confirm({
+            title: 'Simpan cuti/sakit?',
+            message: j + ' untuk ' + nama + ' (' + cur.nik + ') tanggal ' + tanggal + ' (' + num(d) + ' hari) akan disimpan.',
+            yes: 'Ya, simpan',
+            no: 'Batal',
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            window.axios
+                .post('/api/cuti-sakit', {
+                    employee_id: cur.id,
+                    jenis: j,
+                    tanggal_mulai: $('d1').value,
+                    tanggal_selesai: noEnd ? $('d1').value : $('d2').value,
+                    jam_mulai: one ? $('j1').value : null,
+                    jam_selesai: one ? $('j2').value : null,
+                })
+                .then(function (res) {
+                    cur.rec = cur.rec || [];
+                    cur.rec.push(res.data.data);
+                    riwayat();
+                    form();
+                    closeModal('mIn');
+                    window.Alert.success(j + ' ' + nama + ' tanggal ' + tanggal + ' tersimpan.', 'Tersimpan');
+                })
+                .catch(function (err) {
+                    window.Alert.error(pesanError(err), 'Gagal menyimpan');
+                });
+        });
     };
 
     $('inRiwayat').onclick = function (ev) {
@@ -346,23 +333,32 @@ function initInputCutiDanSakit() {
             return;
         }
 
-        if (!confirm('Hapus data ini?')) {
-            return;
-        }
-
         var id = b.getAttribute('data-id');
 
-        window.axios
-            .delete('/api/cuti-sakit/' + id)
-            .then(function () {
-                cur.rec = (cur.rec || []).filter(function (x) {
-                    return String(x.id) !== String(id);
+        window.Alert.confirm({
+            title: 'Hapus riwayat cuti/sakit?',
+            message: 'Riwayat untuk ' + cur.nama + ' (' + cur.nik + ') akan dihapus dari Absensi.',
+            yes: 'Ya, hapus',
+            no: 'Batal',
+            danger: true,
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            window.axios
+                .delete('/api/cuti-sakit/' + id)
+                .then(function () {
+                    cur.rec = (cur.rec || []).filter(function (x) {
+                        return String(x.id) !== String(id);
+                    });
+                    riwayat();
+                    window.Alert.success('Riwayat cuti/sakit terhapus.', 'Terhapus');
+                })
+                .catch(function (err) {
+                    window.Alert.error(pesanError(err), 'Gagal menghapus');
                 });
-                riwayat();
-            })
-            .catch(function () {
-                alert('Riwayat cuti/sakit gagal dihapus.');
-            });
+        });
     };
 
     function onKey(ev) {
