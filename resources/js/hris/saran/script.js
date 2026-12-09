@@ -46,6 +46,65 @@ function initSaran() {
             return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
         }
 
+        // ---- tab & riwayat ----
+        var tabs = root.querySelectorAll('.tabs [data-tab]');
+
+        function tab(name) {
+            tabs.forEach(function (b) {
+                var on = b.dataset.tab === name;
+
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+                b.tabIndex = on ? 0 : -1;
+                $('p-' + b.dataset.tab).hidden = !on;
+            });
+        }
+
+        tabs.forEach(function (b) {
+            b.addEventListener('click', function () {
+                tab(b.dataset.tab);
+            });
+        });
+
+        tab('tulis');
+
+        function loadRiwayat() {
+            return window.axios.get('/api/saran').then(function (res) {
+                var rows = (res.data && res.data.data) || [];
+
+                $('rc').textContent = rows.length;
+                $('re').hidden = rows.length > 0;
+                $('rl').innerHTML = rows
+                    .map(function (r) {
+                        return (
+                            '<article class="item"><time class="ih">' +
+                            esc(r.tgl) +
+                            '</time><p class="ib">' +
+                            esc(r.saran) +
+                            '</p>' +
+                            (r.files && r.files.length
+                                ? '<div class="ia">' +
+                                  r.files
+                                      .map(function (f) {
+                                          return (
+                                              '<a class="al" href="' +
+                                              esc(f.u) +
+                                              '" target="_blank" rel="noopener">' +
+                                              esc(f.n) +
+                                              '<span>' +
+                                              sz(f.s) +
+                                              '</span></a>'
+                                          );
+                                      })
+                                      .join('') +
+                                  '</div>'
+                                : '') +
+                            '</article>'
+                        );
+                    })
+                    .join('');
+            });
+        }
+
         // ---- teks saran ----
         $('sr').addEventListener('input', function () {
             $('cn').textContent = this.value.length + '/2000';
@@ -275,14 +334,16 @@ function initSaran() {
         };
 
         // ---- kirim ----
-        // Sambungkan ke server: definisikan window.saranKirim({saran,files}) yang mengembalikan Promise.
-        var kirim =
-            window.saranKirim ||
-            function () {
-                return new Promise(function (r) {
-                    setTimeout(r, 700);
-                });
-            };
+        var kirim = function (data) {
+            var fd = new FormData();
+
+            fd.append('saran', data.saran);
+            data.files.forEach(function (f) {
+                fd.append('lampiran[]', f);
+            });
+
+            return window.axios.post('/api/saran', fd);
+        };
 
         $('send').onclick = function () {
             var t = $('sr').value.trim();
@@ -330,6 +391,8 @@ function initSaran() {
                             draw();
                             $('sr').value = '';
                             $('cn').textContent = '0/2000';
+                            loadRiwayat().catch(function () {});
+                            tab('riwayat');
                             Alert.success('Saran Anda berhasil dikirim. Terima kasih!');
                         },
                         function () {
@@ -344,6 +407,7 @@ function initSaran() {
         };
 
         draw();
+        loadRiwayat().catch(function () {});
     })();
 }
 

@@ -39,6 +39,108 @@
     color: var(--mute);
 }
 
+#saran .tabs {
+    display: flex;
+    gap: 4px;
+    margin: 0 0 20px;
+    border-bottom: 1px solid var(--bd);
+}
+
+#saran .tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: -1px;
+    padding: 10px 14px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 6px 6px 0 0;
+    background: transparent;
+    color: var(--mute);
+    cursor: pointer;
+}
+
+#saran .tabs button:hover {
+    background: var(--hov);
+    color: var(--fg);
+}
+
+#saran .tabs button[aria-selected='true'] {
+    color: var(--fg);
+    font-weight: 600;
+    border-bottom-color: var(--accent);
+}
+
+#saran .tabs .cnt {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 2em;
+    background: #004098;
+    color: #fff;
+    font-size: 12px;
+    text-align: center;
+}
+
+#saran .item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--bd);
+}
+
+#saran .item:first-child {
+    padding-top: 0;
+}
+
+#saran .item:last-child {
+    border-bottom: 0;
+}
+
+#saran .ih {
+    display: block;
+    color: var(--mute);
+    font-size: 12px;
+}
+
+#saran .ib {
+    margin: 6px 0 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+#saran .ia {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+#saran .al {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 6px 10px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg2);
+    color: inherit;
+    text-decoration: none;
+}
+
+#saran .al:hover {
+    background: var(--hov);
+}
+
+#saran .al span {
+    color: var(--mute);
+    font-size: 12px;
+}
+
+#saran .empty {
+    padding: 32px 16px;
+    color: var(--mute);
+    text-align: center;
+}
+
 #saran .row {
     display: flex;
     gap: 8px;

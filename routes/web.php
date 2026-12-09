@@ -19,6 +19,7 @@ use App\Http\Controllers\Profile\CiriFisikController;
 use App\Http\Controllers\Profile\DataPribadiController;
 use App\Http\Controllers\Profile\KelolaFileController;
 use App\Http\Controllers\Profile\RiwayatPendidikanController;
+use App\Http\Controllers\Saran\SaranController;
 use App\Livewire\Dashboard;
 use App\Livewire\Pengaturan;
 use App\Livewire\TambahPegawai;
@@ -148,6 +149,18 @@ Route::middleware('auth')->group(function () {
             Route::post('list-satpam', [SatpamController::class, 'store'])->name('list-satpam.store');
             Route::put('list-satpam/{user}', [SatpamController::class, 'update'])->name('list-satpam.update');
             Route::delete('list-satpam/{user}', [SatpamController::class, 'destroy'])->name('list-satpam.destroy');
+        });
+
+        // Saran
+        Route::prefix('saran')->name('saran.')->group(function () {
+            Route::middleware('module.access:saran')->group(function () {
+                Route::get('/', [SaranController::class, 'saya'])->name('saya');
+                Route::post('/', [SaranController::class, 'store'])->name('store');
+            });
+
+            Route::get('masuk', [SaranController::class, 'masuk'])
+                ->middleware('module.access:saran-masuk')
+                ->name('masuk');
         });
 
         // Tanda Tangan

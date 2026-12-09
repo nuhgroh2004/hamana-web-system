@@ -10,109 +10,8 @@ function initSaranMasuk() {
     initializedRoots.add(root);
 
     (function () {
-        // Data contoh (ganti dengan data dari server). Tiap lampiran: [jenis "pdf"/"img", nama, ukuran byte, url]
-        var DP = 'saran-dummy.pdf',
-            DI = 'saran-dummy.png';
-
-        function F(t, n, s) {
-            return { t: t, n: n, s: s, u: t === 'pdf' ? DP : DI };
-        }
-
-        var all = [
-            [
-                '1026.29.01.04',
-                'Budi Santoso',
-                'Mohon ruang istirahat karyawan shift malam ditambah AC dan kursi yang lebih nyaman.\nSaat ini ruangan terlalu panas dan sempit ketika jam pergantian shift.',
-                [F('img', 'ruang-istirahat-1.jpg', 1240000), F('img', 'ruang-istirahat-2.jpg', 980000), F('pdf', 'usulan-fasilitas.pdf', 420000)],
-                '13 Nov 2026, 08:42',
-            ],
-            [
-                '1026.29.01.05',
-                'Siti Rahmawati',
-                'Proses pengajuan cuti sebaiknya bisa dilakukan lewat aplikasi agar lebih cepat.',
-                [],
-                '12 Nov 2026, 16:05',
-            ],
-            [
-                '1027.30.02.11',
-                'Andi Pratama',
-                'Jalur keluar masuk kendaraan di area parkir belakang perlu diberi marka dan rambu agar tidak saling berpapasan.',
-                [F('img', 'area-parkir.png', 2100000)],
-                '12 Nov 2026, 10:21',
-            ],
-            [
-                '1026.29.03.02',
-                'Dewi Lestari',
-                'Terima kasih atas pelatihan keselamatan kerja bulan lalu, sangat bermanfaat. Semoga bisa diadakan rutin tiap kuartal.',
-                [],
-                '11 Nov 2026, 14:30',
-            ],
-            [
-                '1028.31.01.07',
-                'Rudi Hartono',
-                'Kantin perlu menambah pilihan menu sehat dan harga yang lebih terjangkau.',
-                [F('pdf', 'survei-menu-kantin.pdf', 610000), F('img', 'menu-1.jpg', 870000)],
-                '11 Nov 2026, 09:12',
-            ],
-            [
-                '1026.29.01.09',
-                'Maya Anggraini',
-                'Jadwal rapat mingguan sering molor. Mohon ditetapkan batas waktu dan agenda yang dibagikan sehari sebelumnya.',
-                [],
-                '10 Nov 2026, 17:48',
-            ],
-            [
-                '1027.30.04.03',
-                'Fajar Nugroho',
-                'Terdapat kebocoran atap di gudang sisi timur. Mohon segera diperbaiki sebelum musim hujan.',
-                [
-                    F('img', 'atap-bocor-1.jpg', 1530000),
-                    F('img', 'atap-bocor-2.jpg', 1470000),
-                    F('img', 'atap-bocor-3.jpg', 1390000),
-                    F('pdf', 'laporan-kerusakan.pdf', 530000),
-                    F('img', 'denah-gudang.png', 720000),
-                ],
-                '10 Nov 2026, 08:03',
-            ],
-            [
-                '1026.29.02.06',
-                'Lina Marlina',
-                'Mohon dipertimbangkan jam kerja fleksibel untuk karyawan administrasi.',
-                [],
-                '09 Nov 2026, 13:19',
-            ],
-            [
-                '1028.31.02.01',
-                'Hendra Wijaya',
-                'Sistem absensi sering gagal membaca sidik jari pada pagi hari. Mohon dicek perangkatnya.',
-                [F('img', 'layar-error.jpg', 640000)],
-                '09 Nov 2026, 07:55',
-            ],
-            [
-                '1026.29.01.12',
-                'Rina Puspita',
-                'Pengumuman internal sebaiknya dikirim lewat satu kanal saja supaya tidak ada informasi yang terlewat.',
-                [],
-                '06 Nov 2026, 15:40',
-            ],
-            [
-                '1027.30.01.08',
-                'Agus Setiawan',
-                'Toilet lantai dua sering kehabisan sabun dan tisu. Mohon dilakukan pengecekan berkala.',
-                [F('img', 'toilet-lt2.jpg', 1010000)],
-                '05 Nov 2026, 11:27',
-            ],
-            [
-                '1026.29.03.10',
-                'Yuni Kartika',
-                'Usulan program kesehatan: senam pagi bersama setiap Jumat dan pemeriksaan kesehatan berkala.',
-                [F('pdf', 'proposal-program-sehat.pdf', 880000)],
-                '04 Nov 2026, 09:00',
-            ],
-        ].map(function (r, i) {
-            return { id: i, nik: r[0], nama: r[1], saran: r[2], files: r[3], tgl: r[4] };
-        });
-        var SIZE = 10,
+        var all = [],
+            SIZE = 10,
             page = 1,
             $ = function (id) {
                 return document.getElementById(id);
@@ -241,6 +140,13 @@ function initSaranMasuk() {
             }
         });
 
+        function load() {
+            return window.axios.get('/api/saran/masuk').then(function (res) {
+                all = (res.data && res.data.data) || [];
+                render();
+            });
+        }
+
         // ---- detail ----
         function detail(id, from) {
             var r = all.filter(function (x) {
@@ -337,7 +243,10 @@ function initSaranMasuk() {
                 detail(+t.dataset.id, t);
             }
         });
-        render();
+        load().catch(function () {
+            render();
+            Alert.error('Saran masuk gagal dimuat.');
+        });
     })();
 }
 

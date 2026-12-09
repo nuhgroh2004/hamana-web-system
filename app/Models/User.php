@@ -111,6 +111,11 @@ class User extends Authenticatable
         return $this->hasMany(PermohonanRequest::class);
     }
 
+    public function sarans(): HasMany
+    {
+        return $this->hasMany(Saran::class);
+    }
+
     public function incomingRequests(): HasMany
     {
         return $this->hasMany(PermohonanRequest::class, 'approver_id');
