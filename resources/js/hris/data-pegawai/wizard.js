@@ -1,3 +1,5 @@
+import { initFaskesPicker } from '../faskes-picker';
+
 const wizardRoots = new WeakSet();
 
 function initDataPegawaiWizard() {
@@ -29,6 +31,12 @@ function initDataPegawaiWizard() {
     const utamaBox = document.getElementById('wz-utama');
     const lainBox = document.getElementById('wz-lain');
     const ov = document.getElementById('wz-ov');
+
+    const faskesPicker = initFaskesPicker(root, {
+        onPicked: function () {
+            say('Faskes berhasil dipilih.');
+        },
+    });
 
     let employeeId = Number(root.dataset.employee) || null;
     let step = 1;
@@ -143,10 +151,9 @@ function initDataPegawaiWizard() {
         });
 
         const gender = sections[0].querySelector('input[name="w-gender"]:checked');
-        const faskes = document.getElementById('w-faskes_terpilih');
 
         data.gender = gender ? gender.value : '';
-        data.faskes_terpilih = faskes ? faskes.checked : false;
+        data.faskes_terpilih = faskesPicker ? faskesPicker.hasValue() : false;
 
         return data;
     }
@@ -181,10 +188,8 @@ function initDataPegawaiWizard() {
             radio.checked = radio.value === data.gender;
         });
 
-        const faskes = document.getElementById('w-faskes_terpilih');
-
-        if (faskes) {
-            faskes.checked = !!data.faskes_terpilih;
+        if (faskesPicker) {
+            faskesPicker.refresh();
         }
     }
 

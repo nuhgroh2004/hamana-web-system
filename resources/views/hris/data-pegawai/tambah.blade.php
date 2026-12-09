@@ -143,19 +143,30 @@
                 </div>
 
                 <div class="cd">
-                    <div class="hd"><h2>Faskes Tingkat I</h2><p>Pilih bila karyawan sudah memiliki faskes BPJS.</p></div>
+                    <div class="hd"><h2>Faskes Tingkat I</h2><p>Opsional. Pilih bila karyawan sudah memiliki faskes BPJS.</p></div>
                     <div class="gr">
                         <div class="f wide">
-                            <label class="chk"><input type="checkbox" id="w-faskes_terpilih"> Faskes sudah terpilih</label>
+                            <div class="fk" hidden>
+                                <div class="fkh"><b>Faskes terpilih</b><button type="button" class="btn sm" data-fk-del>Hapus pilihan</button></div>
+                                <div class="fkd">
+                                    <div><label class="lb" for="w-faskes_provinsi">Nama Provinsi</label><input class="fld" id="w-faskes_provinsi" data-fk-field="nama_provinsi" autocomplete="off"></div>
+                                    <div><label class="lb" for="w-faskes_kantor_regional">Kantor Regional</label><input class="fld" id="w-faskes_kantor_regional" data-fk-field="kantor_regional" autocomplete="off"></div>
+                                    <div><label class="lb" for="w-faskes_kantor_cabang">Kantor Cabang</label><input class="fld" id="w-faskes_kantor_cabang" data-fk-field="kantor_cabang" autocomplete="off"></div>
+                                    <div><label class="lb" for="w-faskes_kabupaten_kota">Kabupaten/Kota</label><input class="fld" id="w-faskes_kabupaten_kota" data-fk-field="kabupaten_kota" autocomplete="off"></div>
+                                    <div><label class="lb" for="w-faskes_kode_ppk">Kode PPK</label><input class="fld" id="w-faskes_kode_ppk" data-fk-field="kode_ppk" autocomplete="off"></div>
+                                    <div><label class="lb" for="w-faskes_nama_ppk">Nama PPK</label><input class="fld" id="w-faskes_nama_ppk" data-fk-field="nama_ppk" autocomplete="off"></div>
+                                    <div><label class="lb" for="w-faskes_alamat_ppk">Alamat PPK</label><input class="fld" id="w-faskes_alamat_ppk" data-fk-field="alamat_ppk" autocomplete="off"></div>
+                                    <div><label class="lb" for="w-faskes_telp_ppk">Telp PPK</label><input class="fld" id="w-faskes_telp_ppk" data-fk-field="telp_ppk" autocomplete="off"></div>
+                                </div>
+                            </div>
+                            <button type="button" class="fk-pick">
+                                <span class="fk-pick-i"><x-master-komponen::icon name="search" /></span>
+                                <span class="fk-pick-t">
+                                    <b>Pilih Faskes Tingkat I</b>
+                                    <small>Belum ada faskes dipilih. Klik untuk mencari faskes BPJS.</small>
+                                </span>
+                            </button>
                         </div>
-                        <div class="f"><label class="lb" for="w-faskes_provinsi">Nama Provinsi</label><input class="fld" id="w-faskes_provinsi" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-faskes_kantor_regional">Kantor Regional</label><input class="fld" id="w-faskes_kantor_regional" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-faskes_kantor_cabang">Kantor Cabang</label><input class="fld" id="w-faskes_kantor_cabang" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-faskes_kabupaten_kota">Kabupaten/Kota</label><input class="fld" id="w-faskes_kabupaten_kota" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-faskes_kode_ppk">Kode PPK</label><input class="fld" id="w-faskes_kode_ppk" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-faskes_nama_ppk">Nama PPK</label><input class="fld" id="w-faskes_nama_ppk" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-faskes_alamat_ppk">Alamat PPK</label><input class="fld" id="w-faskes_alamat_ppk" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-faskes_telp_ppk">Telp PPK</label><input class="fld" id="w-faskes_telp_ppk" autocomplete="off"></div>
                     </div>
                 </div>
 
@@ -268,4 +279,35 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="wz-ov" id="wz-ov" hidden></div>
+
+    <div class="pk" id="fkm" hidden>
+        <div class="pk-d" role="dialog" aria-modal="true" aria-labelledby="fkm-t">
+            <div class="pk-h">
+                <h2 id="fkm-t"><x-master-komponen::icon name="hospital" />Pilih Faskes Tingkat I</h2>
+                <button type="button" class="pk-x" data-fk-close aria-label="Tutup"><x-master-komponen::icon name="x-lg" /></button>
+            </div>
+            <div class="pk-b">
+                <div class="pk-f">
+                    <label class="pk-lb" for="fkq">Cari Faskes</label>
+                    <div class="pk-s">
+                        <x-master-komponen::icon name="search" />
+                        <input id="fkq" type="search" placeholder="Cari nama, kode PPK, atau alamat" autocomplete="off">
+                    </div>
+                    <div class="pk-g">
+                        <div>
+                            <label class="pk-lb" for="fkp">Provinsi</label>
+                            <select class="pk-sel" id="fkp"><option value="">Semua Provinsi</option></select>
+                        </div>
+                        <div>
+                            <label class="pk-lb" for="fkk">Kabupaten/Kota</label>
+                            <select class="pk-sel" id="fkk" disabled><option value="">Pilih provinsi dulu</option></select>
+                        </div>
+                    </div>
+                </div>
+                <p class="pk-info" id="fkinfo"></p>
+                <div class="pk-l" id="fkl" aria-live="polite"></div>
+            </div>
+            <div class="pk-ft"><button type="button" class="btn" data-fk-close>Tutup</button></div>
+        </div>
+    </div>
 </div>

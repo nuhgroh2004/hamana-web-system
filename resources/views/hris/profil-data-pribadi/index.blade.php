@@ -143,16 +143,16 @@
                     <div class="f wide">
                         <span class="lb">Faskes Tingkat I <span class="rq">*)</span></span>
                         <div class="fk" id="fksel" hidden>
-                            <div class="fkh"><b>Faskes terpilih</b><button type="button" class="btn sm" id="fkdel">Hapus pilihan</button></div>
+                            <div class="fkh"><b>Faskes terpilih</b><button type="button" class="btn sm" id="fkdel" data-fk-del>Hapus pilihan</button></div>
                             <div class="fkd" id="fkd">
-                                <div><label class="lb" for="faskes_provinsi">Nama Provinsi</label><input class="fld" id="faskes_provinsi" name="faskes_provinsi" type="text"></div>
-                                <div><label class="lb" for="faskes_kantor_regional">Kantor Regional</label><input class="fld" id="faskes_kantor_regional" name="faskes_kantor_regional" type="text"></div>
-                                <div><label class="lb" for="faskes_kantor_cabang">Kantor Cabang</label><input class="fld" id="faskes_kantor_cabang" name="faskes_kantor_cabang" type="text"></div>
-                                <div><label class="lb" for="faskes_kabupaten_kota">Kabupaten/Kota</label><input class="fld" id="faskes_kabupaten_kota" name="faskes_kabupaten_kota" type="text"></div>
-                                <div><label class="lb" for="faskes_kode_ppk">Kode PPK</label><input class="fld" id="faskes_kode_ppk" name="faskes_kode_ppk" type="text"></div>
-                                <div><label class="lb" for="faskes_nama_ppk">Nama PPK</label><input class="fld" id="faskes_nama_ppk" name="faskes_nama_ppk" type="text"></div>
-                                <div><label class="lb" for="faskes_alamat_ppk">Alamat PPK</label><input class="fld" id="faskes_alamat_ppk" name="faskes_alamat_ppk" type="text"></div>
-                                <div><label class="lb" for="faskes_telp_ppk">Telp PPK</label><input class="fld" id="faskes_telp_ppk" name="faskes_telp_ppk" type="text"></div>
+                                <div><label class="lb" for="faskes_provinsi">Nama Provinsi</label><input class="fld" id="faskes_provinsi" name="faskes_provinsi" type="text" data-fk-field="nama_provinsi"></div>
+                                <div><label class="lb" for="faskes_kantor_regional">Kantor Regional</label><input class="fld" id="faskes_kantor_regional" name="faskes_kantor_regional" type="text" data-fk-field="kantor_regional"></div>
+                                <div><label class="lb" for="faskes_kantor_cabang">Kantor Cabang</label><input class="fld" id="faskes_kantor_cabang" name="faskes_kantor_cabang" type="text" data-fk-field="kantor_cabang"></div>
+                                <div><label class="lb" for="faskes_kabupaten_kota">Kabupaten/Kota</label><input class="fld" id="faskes_kabupaten_kota" name="faskes_kabupaten_kota" type="text" data-fk-field="kabupaten_kota"></div>
+                                <div><label class="lb" for="faskes_kode_ppk">Kode PPK</label><input class="fld" id="faskes_kode_ppk" name="faskes_kode_ppk" type="text" data-fk-field="kode_ppk"></div>
+                                <div><label class="lb" for="faskes_nama_ppk">Nama PPK</label><input class="fld" id="faskes_nama_ppk" name="faskes_nama_ppk" type="text" data-fk-field="nama_ppk"></div>
+                                <div><label class="lb" for="faskes_alamat_ppk">Alamat PPK</label><input class="fld" id="faskes_alamat_ppk" name="faskes_alamat_ppk" type="text" data-fk-field="alamat_ppk"></div>
+                                <div><label class="lb" for="faskes_telp_ppk">Telp PPK</label><input class="fld" id="faskes_telp_ppk" name="faskes_telp_ppk" type="text" data-fk-field="telp_ppk"></div>
                             </div>
                         </div>
                         <button type="button" class="fk-pick" id="fkpick">
@@ -209,7 +209,7 @@
         <div class="pk-d" role="dialog" aria-modal="true" aria-labelledby="fkm-t">
             <div class="pk-h">
                 <h2 id="fkm-t"><x-master-komponen::icon name="hospital" />Pilih Faskes Tingkat I</h2>
-                <button type="button" class="pk-x" id="fkclose" aria-label="Tutup"><x-master-komponen::icon name="x-lg" /></button>
+                <button type="button" class="pk-x" id="fkclose" data-fk-close aria-label="Tutup"><x-master-komponen::icon name="x-lg" /></button>
             </div>
             <div class="pk-b">
                 <div class="pk-f">
@@ -232,7 +232,7 @@
                 <p class="pk-info" id="fkinfo"></p>
                 <div class="pk-l" id="fkl" aria-live="polite"></div>
             </div>
-            <div class="pk-ft"><button type="button" class="btn" id="fktutup">Tutup</button></div>
+            <div class="pk-ft"><button type="button" class="btn" id="fktutup" data-fk-close>Tutup</button></div>
         </div>
     </div>
 </div>
