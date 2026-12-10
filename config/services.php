@@ -42,4 +42,8 @@ return [
         'ca_bundle' => env('REKAP_CA_BUNDLE'),
     ],
 
+    'hari_libur' => [
+        'url' => env('HARI_LIBUR_API_URL'),
+    ],
+
 ];

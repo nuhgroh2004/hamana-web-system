@@ -4,6 +4,7 @@ namespace App\Services\Absensi;
 
 use App\Models\AttendanceRecapMonth;
 use App\Models\Employee;
+use App\Models\Holiday;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Throwable;
@@ -57,9 +58,22 @@ class GetRekapAbsensiService
 
         $bulan = array_fill(0, 12, []);
         $nikDivisi = [];
+        $liburTahun = [];
 
         for ($n = 1; $n <= $batas; $n++) {
-            $payload = $this->bulan(sprintf('%s-%02d', $tahun, $n));
+            $periode = sprintf('%s-%02d', $tahun, $n);
+            $awal = $periode.'-01';
+            $akhir = date('Y-m-t', strtotime($awal));
+            $hariLibur = Holiday::query()
+                ->whereBetween('tanggal', [$awal, $akhir])
+                ->get()
+                ->keyBy(fn (Holiday $h) => $h->tanggal->toDateString());
+
+            $hariLibur->each(function (Holiday $h) use (&$liburTahun) {
+                $liburTahun[$h->tanggal->toDateString()] = $h->nama;
+            });
+
+            $payload = $this->bulan($periode);
             $divisi = $this->departemen(collect($payload['data'] ?? [])->pluck('nik')->all());
 
             foreach ($payload['data'] ?? [] as $pegawai) {
@@ -81,31 +95,42 @@ class GetRekapAbsensiService
                     $status = (string) ($a['status_absensi'] ?? '');
 
                     if ($status === 'Hari Libur') {
+                        $liburTahun[$tanggal] ??= 'Hari Libur';
+
+                        continue;
+                    }
+
+                    if ($hariLibur->has($tanggal)) {
                         continue;
                     }
 
                     if (preg_match('/^Dinas\b/', $status)) {
                         $x['dinas']++;
+
                         continue;
                     }
 
                     if (preg_match('/^Sakit\b/', $status)) {
                         $x['sakit']++;
+
                         continue;
                     }
 
                     if (preg_match('/^Cuti Haid\b/', $status)) {
                         $x['cuti_haid']++;
+
                         continue;
                     }
 
                     if (preg_match('/^Cuti (Tahunan|Biasa|Setengah Hari)\b/', $status)) {
                         $x['cuti_tahunan']++;
+
                         continue;
                     }
 
                     if (preg_match('/^Izin Keluar Kantor\b/', $status)) {
                         $x['eksternal']++;
+
                         continue;
                     }
 
@@ -134,7 +159,11 @@ class GetRekapAbsensiService
             'tahun' => (string) $tahun,
             'bulan' => $bulan,
             'karyawan' => array_count_values($nikDivisi),
-            'libur' => [],
+            'libur' => collect($liburTahun)
+                ->sortKeys()
+                ->map(fn (string $nama, string $tanggal) => ['tanggal' => $tanggal, 'nama' => $nama])
+                ->values()
+                ->all(),
         ];
     }
 

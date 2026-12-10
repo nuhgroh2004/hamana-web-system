@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Absensi;
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceOverride;
 use App\Models\Employee;
+use App\Models\Holiday;
 use App\Models\LeaveRecord;
 use App\Services\Absensi\GetRekapAbsensiService;
 use Illuminate\Http\JsonResponse;
@@ -50,13 +51,18 @@ class RekapAbsensiController extends Controller
             ->filter(fn (LeaveRecord $r) => $r->employee !== null)
             ->groupBy(fn (LeaveRecord $r) => $r->employee->nik);
 
-        $pegawai = collect($payload['data'] ?? [])->map(function (array $e) use ($lokal, $override, $cuti) {
+        $hariLibur = Holiday::query()
+            ->whereBetween('tanggal', [$awal, $akhir])
+            ->get()
+            ->keyBy(fn (Holiday $h) => $h->tanggal->toDateString());
+
+        $pegawai = collect($payload['data'] ?? [])->map(function (array $e) use ($lokal, $override, $cuti, $hariLibur) {
             $emp = $lokal->get($e['nik']);
             $divisi = $emp?->profile?->departemen ?: '-';
             $izin = $cuti->get($e['nik']) ?? collect();
 
             $attendance = collect($e['attendance'] ?? [])
-                ->map(function (array $a) use ($e, $override, $izin) {
+                ->map(function (array $a) use ($e, $override, $izin, $hariLibur) {
                     $iso = substr((string) ($a['tanggal'] ?? ''), 0, 10);
                     $c = $izin->first(fn (LeaveRecord $r) => $r->tanggal_mulai->toDateString() <= $iso
                         && $iso <= $r->tanggal_selesai->toDateString());
@@ -67,7 +73,13 @@ class RekapAbsensiController extends Controller
 
                     $o = $override->get($e['nik'].'|'.$iso);
 
-                    return $o ? $this->terapkanOverride($a, $o) : $a;
+                    if ($o) {
+                        $a = $this->terapkanOverride($a, $o);
+                    }
+
+                    $h = $hariLibur->get($iso);
+
+                    return $h ? $this->terapkanHariLibur($a, $h) : $a;
                 })
                 ->values();
 
@@ -132,20 +144,36 @@ class RekapAbsensiController extends Controller
             ]);
         });
 
-        $libur = $pegawai
+        $libur = [];
+        $pegawai
             ->flatMap(fn (array $e) => $e['attendance'])
-            ->filter(fn (array $a) => ($a['status_absensi'] ?? null) === 'Hari Libur')
-            ->pluck('tanggal')
-            ->unique()
-            ->sort()
-            ->map(fn (string $tanggal) => ['tanggal' => $tanggal, 'nama' => 'Hari Libur'])
-            ->values();
+            ->each(function (array $a) use (&$libur) {
+                $tanggal = substr((string) ($a['tanggal'] ?? ''), 0, 10);
+
+                if ($tanggal === '') {
+                    return;
+                }
+
+                if (! empty($a['libur_nama'])) {
+                    $libur[$tanggal] = $a['libur_nama'];
+                } elseif (($a['status_absensi'] ?? null) === 'Hari Libur') {
+                    $libur[$tanggal] ??= 'Hari Libur';
+                }
+            });
+
+        $hariLibur->each(function (Holiday $h) use (&$libur) {
+            $libur[$h->tanggal->toDateString()] = $h->nama;
+        });
+
+        ksort($libur);
 
         return response()->json([
             'periode' => $payload['period']['month'] ?? $data['bulan'],
             'timezone' => $payload['period']['timezone'] ?? 'Asia/Jakarta',
             'data' => $pegawai,
-            'libur' => $libur,
+            'libur' => collect($libur)
+                ->map(fn (string $nama, string $tanggal) => ['tanggal' => $tanggal, 'nama' => $nama])
+                ->values(),
         ]);
     }
 
@@ -169,6 +197,34 @@ class RekapAbsensiController extends Controller
 
         if (empty($a['jam_masuk']) && empty($a['jam_keluar'])) {
             $a['status_absensi'] = $r->jenis;
+        }
+
+        return $a;
+    }
+
+    /**
+     * Tempelkan hari libur lokal ke satu hari absensi API.
+     *
+     * Cuti/izin/dinas tetap menang. Hari tanpa tap menjadi Hari Libur dan
+     * keterangannya memakai nama hari libur; hari yang sudah ada tap hanya
+     * diberi penanda libur_nama agar tetap terhitung hadir.
+     *
+     * @param  array<string, mixed>  $a
+     * @return array<string, mixed>
+     */
+    private function terapkanHariLibur(array $a, Holiday $h): array
+    {
+        if (preg_match('/^(Cuti|Sakit|Izin|Dinas)\b/', (string) ($a['status_absensi'] ?? ''))) {
+            return $a;
+        }
+
+        $a['libur_nama'] = $h->nama;
+
+        if (empty($a['jam_masuk']) && empty($a['jam_keluar'])) {
+            $a['status_absensi'] = 'Hari Libur';
+            $a['keterangan'] = $h->nama;
+        } elseif (($a['keterangan'] ?? '') === '') {
+            $a['keterangan'] = $h->nama;
         }
 
         return $a;

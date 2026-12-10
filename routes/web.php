@@ -13,6 +13,7 @@ use App\Http\Controllers\DataAdmin\SatpamController;
 use App\Http\Controllers\DataAdmin\TingkatController;
 use App\Http\Controllers\Pegawai\DataPegawaiController;
 use App\Http\Controllers\Pegawai\WizardPegawaiController;
+use App\Http\Controllers\Payroll\HariLiburController;
 use App\Http\Controllers\Payroll\MasterDataPegawaiController;
 use App\Http\Controllers\Permohonan\PermohonanController;
 use App\Http\Controllers\Permohonan\PermohonanPageController;
@@ -95,6 +96,14 @@ Route::middleware('auth')->group(function () {
             Route::get('export', [MasterDataPegawaiController::class, 'export'])->name('export');
             Route::post('import', [MasterDataPegawaiController::class, 'import'])->name('import');
             Route::put('{employee}', [MasterDataPegawaiController::class, 'update'])->whereNumber('employee')->name('update');
+        });
+
+        Route::middleware('module.access:master-data-hari-libur')->prefix('hari-libur')->name('hari-libur.')->group(function () {
+            Route::get('/', [HariLiburController::class, 'index'])->name('index');
+            Route::post('/', [HariLiburController::class, 'store'])->name('store');
+            Route::post('sinkron', [HariLiburController::class, 'sync'])->name('sinkron');
+            Route::put('{hariLibur}', [HariLiburController::class, 'update'])->name('update');
+            Route::delete('{hariLibur}', [HariLiburController::class, 'destroy'])->name('destroy');
         });
 
         Route::prefix('profil')->name('profil.')->group(function () {

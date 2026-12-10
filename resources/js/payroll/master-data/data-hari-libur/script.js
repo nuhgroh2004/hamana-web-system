@@ -8,90 +8,331 @@ function initPayrollDataHariLibur() {
     }
 
     initPayrollDataHariLiburRoots.add(root);
-    var KEY="data-hari-libur-v1";
-      var API_URL=function(y){return "https://api-harilibur.vercel.app/api?year="+y}; // ganti dengan endpoint Anda
-      var $=function(i){return document.getElementById(i)};
-      var SEED=[
-        {id:"s1",judul:"Tahun Baru 2027 Masehi",tgl:"2027-01-01"},
-        {id:"s2",judul:"Isra Mi’raj Nabi Muhammad SAW",tgl:"2027-01-05"},
-        {id:"s3",judul:"Tahun Baru Imlek 2578 Kongzili",tgl:"2027-02-06"},
-        {id:"s4",judul:"Hari Suci Nyepi Tahun Baru Saka 1949",tgl:"2027-03-09"}
-      ];
-      var D=null;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-      if(!D)D=SEED;
-      var editId=null,cf=null,ct=null,now=new Date(),sel={};
-      function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
-      function esc(v){return String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
-      function fmt(s){var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
-      function say(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t.t);t.t=setTimeout(function(){t.classList.remove("on")},2600)}
-      function years(sel){
-        var set={};for(var y=now.getFullYear()-1;y<=now.getFullYear()+2;y++)set[y]=1;
-        D.forEach(function(r){set[r.tgl.slice(0,4)]=1});set[sel]=1;
-        var o=Object.keys(set).sort().map(function(y){return '<option'+(y==sel?' selected':'')+'>'+y+'</option>'}).join("");
-        $("th3").innerHTML=o;
-        var cur=$("th").value||"2027";$("th").innerHTML=o;$("th").value=set[cur]?cur:sel;
-      }
-      years("2027");
 
-      var ICO={ed:'<svg class="i" viewBox="0 0 16 16"><path d="M10.5 2.5l3 3-8 8H2.5v-3z"/></svg>',
-        rm:'<svg class="i" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5M7 7v4M9 7v4"/></svg>'};
-      function list(){
-        var y=$("th3").value,q=$("q").value.trim().toLowerCase();
-        return D.filter(function(r){return r.tgl.slice(0,4)===y&&(!q||r.judul.toLowerCase().indexOf(q)>-1||fmt(r.tgl).indexOf(q)>-1)})
-          .sort(function(a,b){return a.tgl<b.tgl?-1:a.tgl>b.tgl?1:0});
-      }
-      function render(){
-        var L=list();
-        var ns=L.filter(function(r){return sel[r.id]}).length;
-        [$("ca"),$("ca2")].forEach(function(c){c.checked=L.length>0&&ns===L.length;c.indeterminate=ns>0&&ns<L.length});
-        $("sc").textContent=ns?ns+" dipilih":"";
-        $("t3").textContent="Data Hari Libur Tahun "+$("th3").value;
-        $("tb").innerHTML=L.length?L.map(function(r,i){
-          return '<tr'+(sel[r.id]?' class="sel"':'')+'><td class="ck"><input type="checkbox" data-c="'+r.id+'"'+(sel[r.id]?' checked':'')+' aria-label="Pilih '+esc(r.judul)+'"></td><td class="jd">'+esc(r.judul)+'</td><td class="tg">'+fmt(r.tgl)+'</td><td class="ac">'+
-            '<button type="button" class="ib" data-e="'+r.id+'" title="Edit" aria-label="Edit">'+ICO.ed+'</button>'+
-            (cf===r.id?'<button type="button" class="ib cf" data-d="'+r.id+'">Yakin?'+(sel[r.id]&&nsel()>1?' ('+nsel()+')':'')+'</button>':'<button type="button" class="ib rm" data-d="'+r.id+'" title="Hapus" aria-label="Hapus">'+ICO.rm+'</button>')+
-            '</td></tr>';
-        }).join(""):'<tr class="er"><td colspan="4" class="empty" style="display:block;text-align:center">Tidak ada data hari libur.</td></tr>';
-      }
-      function nsel(){return Object.keys(sel).length}
-      function reset(){editId=null;$("ket").value="";$("tgl").value="";$("t1").textContent="Input Hari Libur";$("st").textContent="Simpan"}
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) =>
+        String(v ?? '').replace(
+            /[&<>"']/g,
+            (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        );
+    const fmt = (iso) => {
+        const p = String(iso ?? '').split('-');
+        return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(iso ?? '');
+    };
+    const tahunSekarang = () => String(new Date().getFullYear());
 
-      $("sv").onclick=function(){
-        var k=$("ket").value.trim(),t=$("tgl").value;
-        if(!k||!t){say("Keterangan dan tanggal wajib diisi.");return}
-        var r;
-        if(editId){r=D.filter(function(x){return x.id===editId})[0];r.judul=k;r.tgl=t;say("Hari libur berhasil diperbarui.")}
-        else{r={id:Date.now().toString(36),judul:k,tgl:t};D.push(r);say("Hari libur berhasil disimpan.")}
-        save();years(t.slice(0,4));reset();render();
-        document.dispatchEvent(new CustomEvent("libur-save",{detail:r}));
-      };
-      $("ap").onclick=function(){
-        var y=$("th").value,b=$("ap");b.disabled=true;$("at").textContent="Mengambil...";
-        fetch(API_URL(y)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){
-          var n=0,have={};D.forEach(function(r){have[r.tgl]=1});
-          (Array.isArray(a)?a:[]).forEach(function(x){
-            var d=(x.holiday_date||x.tanggal||x.date||"").split("-");if(d.length!==3)return;
-            var t=d[0]+"-"+("0"+d[1]).slice(-2)+"-"+("0"+d[2]).slice(-2),j=x.holiday_name||x.keterangan||x.name||"";
-            if(!j||t.slice(0,4)!==y||have[t])return;have[t]=1;D.push({id:"a"+t,judul:j,tgl:t});n++;
-          });
-          save();years(y);sel={};render();say(n?n+" hari libur tahun "+y+" berhasil disimpan.":"Tidak ada data baru untuk tahun "+y+".");
-          document.dispatchEvent(new CustomEvent("libur-api",{detail:{tahun:y,jumlah:n}}));
-        }).catch(function(){say("Gagal mengambil data dari API.")}).then(function(){b.disabled=false;$("at").textContent="Simpan"});
-      };
-      $("th3").onchange=function(){cf=null;sel={};render()};
-      function all(e){var L=list();if(e.target.checked)L.forEach(function(r){sel[r.id]=1});else L.forEach(function(r){delete sel[r.id]});cf=null;render()}
-      $("ca").onchange=$("ca2").onchange=all;
-      $("tb").addEventListener("change",function(e){var c=e.target.closest("[data-c]");if(!c)return;if(c.checked)sel[c.dataset.c]=1;else delete sel[c.dataset.c];cf=null;render()});
-      $("q").oninput=render;
-      $("tb").addEventListener("click",function(e){
-        var ed=e.target.closest("[data-e]"),d=e.target.closest("[data-d]");
-        if(ed){var r=D.filter(function(x){return x.id===ed.dataset.e})[0];editId=r.id;$("ket").value=r.judul;$("tgl").value=r.tgl;
-          $("t1").textContent="Edit Hari Libur";$("st").textContent="Simpan Perubahan";scrollTo({top:0,behavior:"smooth"});$("ket").focus({preventScroll:true})}
-        else if(d){var id=d.dataset.d;
-          if(cf===id){var ids=sel[id]?Object.keys(sel):[id],gone=D.filter(function(x){return ids.indexOf(x.id)>-1});D=D.filter(function(x){return ids.indexOf(x.id)<0});cf=null;sel={};clearTimeout(ct);if(ids.indexOf(editId)>-1)reset();save();render();say(gone.length>1?gone.length+" hari libur dihapus.":"Hari libur dihapus.");document.dispatchEvent(new CustomEvent("libur-delete",{detail:gone}))}
-          else{cf=id;render();clearTimeout(ct);ct=setTimeout(function(){cf=null;render()},3000)}}
-      });
-      render();
+    let data = [];
+    let editId = null;
+
+    function errMsg(e) {
+        const body = (e && e.response && e.response.data) || {};
+        const errors = body.errors ? Object.values(body.errors) : [];
+        const first = errors.length ? errors[0] : null;
+
+        return (Array.isArray(first) ? first[0] : first) || body.message || 'Data gagal diproses.';
+    }
+
+    function tahunOpsi() {
+        const set = new Set();
+
+        for (let y = Number(tahunSekarang()) - 1; y <= Number(tahunSekarang()) + 2; y++) {
+            set.add(String(y));
+        }
+
+        data.forEach((r) => set.add(String(r.tanggal).slice(0, 4)));
+
+        [$('th3').value, $('th').value].forEach((v) => v && set.add(v));
+
+        return [...set].sort();
+    }
+
+    function syncTahun() {
+        const opsi = tahunOpsi();
+        const tabel = $('th3').value || tahunSekarang();
+        const api = $('th').value || tahunSekarang();
+
+        $('th3').innerHTML = opsi
+            .map((y) => '<option value="' + y + '"' + (y === tabel ? ' selected' : '') + '>' + y + '</option>')
+            .join('');
+        $('th').innerHTML = opsi
+            .map((y) => '<option value="' + y + '"' + (y === api ? ' selected' : '') + '>' + y + '</option>')
+            .join('');
+    }
+
+    function daftar() {
+        const tahun = $('th3').value;
+        const q = $('q').value.trim().toLowerCase();
+
+        return data
+            .filter((r) => String(r.tanggal).slice(0, 4) === tahun)
+            .filter((r) => !q || String(r.nama).toLowerCase().includes(q) || fmt(r.tanggal).includes(q))
+            .sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+    }
+
+    function ikon(id) {
+        const t = document.getElementById(id);
+
+        return t ? t.innerHTML : '';
+    }
+
+    function render() {
+        const baris = daftar();
+
+        $('tb').innerHTML = baris.length
+            ? baris
+                  .map(
+                      (r) =>
+                          '<tr><td class="nm">' +
+                          esc(r.nama) +
+                          '</td><td class="tg">' +
+                          fmt(r.tanggal) +
+                          '</td><td class="ac"><div class="act">' +
+                          '<button type="button" class="ib" data-edit="' +
+                          r.id +
+                          '" title="Edit" aria-label="Edit">' +
+                          ikon('ico-edit') +
+                          '</button>' +
+                          '<button type="button" class="ib rm" data-del="' +
+                          r.id +
+                          '" title="Hapus" aria-label="Hapus">' +
+                          ikon('ico-hapus') +
+                          '</button>' +
+                          '</div></td></tr>',
+                  )
+                  .join('')
+            : '<tr><td colspan="3" class="empty">Tidak ada data hari libur.</td></tr>';
+
+        $('t3').textContent = 'Data Hari Libur Tahun ' + $('th3').value;
+        $('sc').textContent = baris.length ? baris.length + ' hari libur' : '';
+    }
+
+    function load() {
+        return window.axios
+            .get('/api/hari-libur')
+            .then(function (res) {
+                data = res.data.data || [];
+                syncTahun();
+                render();
+                return true;
+            })
+            .catch(function (e) {
+                window.Alert.error(errMsg(e), 'Gagal memuat data');
+                return false;
+            });
+    }
+
+    function bukaEdit(id) {
+        const r = data.filter((x) => String(x.id) === String(id))[0];
+
+        if (!r) {
+            return;
+        }
+
+        editId = r.id;
+        $('e-nama').value = r.nama;
+        $('e-tanggal').value = String(r.tanggal).slice(0, 10);
+        $('ov').hidden = false;
+        document.body.style.overflow = 'hidden';
+        $('e-nama').focus();
+    }
+
+    function tutupEdit() {
+        $('ov').hidden = true;
+        document.body.style.overflow = '';
+        editId = null;
+    }
+
+    $('tb').addEventListener('click', function (e) {
+        const edit = e.target.closest('[data-edit]');
+
+        if (edit) {
+            bukaEdit(edit.dataset.edit);
+            return;
+        }
+
+        const hapusBtn = e.target.closest('[data-del]');
+
+        if (hapusBtn) {
+            hapus(hapusBtn.dataset.del);
+        }
+    });
+
+    $('ov').addEventListener('click', function (e) {
+        if (e.target === $('ov') || e.target.closest('[data-close]')) {
+            tutupEdit();
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (root.isConnected && e.key === 'Escape' && !$('ov').hidden) {
+            tutupEdit();
+        }
+    });
+
+    document.addEventListener('livewire:navigating', function () {
+        if (root.isConnected) {
+            tutupEdit();
+        }
+    });
+
+    $('th3').addEventListener('change', render);
+    $('q').addEventListener('input', render);
+
+    $('sv').addEventListener('click', function () {
+        const nama = $('ket').value.trim();
+        const tanggal = $('tgl').value;
+
+        if (!nama || !tanggal) {
+            window.Alert.error('Keterangan dan tanggal wajib diisi.', 'Data belum lengkap');
+            return;
+        }
+
+        const tombol = this;
+        tombol.disabled = true;
+
+        window.axios
+            .post('/api/hari-libur', { nama, tanggal })
+            .then(function () {
+                $('ket').value = '';
+                $('tgl').value = '';
+
+                return load().then(function (ok) {
+                    if (!ok) {
+                        return;
+                    }
+
+                    $('th3').value = tanggal.slice(0, 4);
+                    render();
+                    window.Alert.success('Hari libur berhasil disimpan.', 'Berhasil');
+                    $('ket').focus();
+                });
+            })
+            .catch(function (e) {
+                window.Alert.error(errMsg(e), 'Gagal menyimpan');
+            })
+            .then(function () {
+                tombol.disabled = false;
+            });
+    });
+
+    $('save').addEventListener('click', function () {
+        const nama = $('e-nama').value.trim();
+        const tanggal = $('e-tanggal').value;
+
+        if (!nama || !tanggal) {
+            window.Alert.error('Keterangan dan tanggal wajib diisi.', 'Data belum lengkap');
+            return;
+        }
+
+        const tombol = this;
+        tombol.disabled = true;
+
+        window.axios
+            .put('/api/hari-libur/' + editId, { nama, tanggal })
+            .then(function () {
+                tutupEdit();
+
+                return load().then(function (ok) {
+                    if (ok) {
+                        window.Alert.success('Hari libur berhasil diperbarui.', 'Berhasil');
+                    }
+                });
+            })
+            .catch(function (e) {
+                window.Alert.error(errMsg(e), 'Gagal menyimpan');
+            })
+            .then(function () {
+                tombol.disabled = false;
+            });
+    });
+
+    function hapus(id) {
+        const r = data.filter((x) => String(x.id) === String(id))[0];
+
+        if (!r) {
+            return;
+        }
+
+        window.Alert.confirm({
+            title: 'Hapus hari libur?',
+            message: 'Hari libur "' + r.nama + '" (' + fmt(r.tanggal) + ') akan dihapus.',
+            yes: 'Ya, hapus',
+            no: 'Batal',
+            danger: true,
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            window.axios
+                .delete('/api/hari-libur/' + r.id)
+                .then(function () {
+                    return load().then(function (selesai) {
+                        if (selesai) {
+                            window.Alert.success('Hari libur berhasil dihapus.', 'Berhasil');
+                        }
+                    });
+                })
+                .catch(function (e) {
+                    window.Alert.error(errMsg(e), 'Gagal menghapus');
+                });
+        });
+    }
+
+    $('ap').addEventListener('click', function () {
+        const tahun = $('th').value;
+
+        window.Alert.confirm({
+            title: 'Ambil data hari libur?',
+            message:
+                'Data hari libur tahun ' +
+                tahun +
+                ' akan diambil dari API. Tanggal yang sudah ada akan diperbarui.',
+            yes: 'Ya, ambil',
+            no: 'Batal',
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            const tombol = $('ap');
+            const label = $('at').textContent;
+            tombol.disabled = true;
+            $('at').textContent = 'Mengambil...';
+
+            window.axios
+                .post('/api/hari-libur/sinkron', { tahun })
+                .then(function (res) {
+                    return load().then(function (selesai) {
+                        if (!selesai) {
+                            return;
+                        }
+
+                        $('th3').value = tahun;
+                        render();
+
+                        const h = res.data.hasil || {};
+                        const jumlah = (h.ditambah || 0) + (h.diperbarui || 0);
+
+                        window.Alert.success(
+                            jumlah
+                                ? (h.ditambah || 0) + ' ditambahkan, ' + (h.diperbarui || 0) + ' diperbarui.'
+                                : 'Tidak ada data baru untuk tahun ' + tahun + '.',
+                            'Sinkron selesai',
+                        );
+                    });
+                })
+                .catch(function (e) {
+                    window.Alert.error(errMsg(e), 'Gagal mengambil data');
+                })
+                .then(function () {
+                    tombol.disabled = false;
+                    $('at').textContent = label;
+                });
+        });
+    });
+
+    load();
 }
 
 if (document.readyState === 'loading') {
