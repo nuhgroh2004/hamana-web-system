@@ -1,3 +1,5 @@
+@php($awal = app(\App\Services\Payroll\GetGolonganBpjsService::class)->handle())
+
 <div id="payroll-golongan-bpjs">
 <div class="pg">
   <div class="box">
@@ -41,4 +43,6 @@
 <template id="ico-no"><x-master-komponen::icon name="minus" /></template>
 <template id="ico-edit"><x-master-komponen::icon name="pencil" /></template>
 <template id="ico-hapus"><x-master-komponen::icon name="trash-can" /></template>
+
+<script type="application/json" id="golongan-bpjs-awal">@json($awal)</script>
 </div>

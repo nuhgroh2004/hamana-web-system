@@ -31,6 +31,22 @@ function initPayrollGolonganBpjs() {
     let data = [];
     let editId = null;
 
+    // Data awal ikut dirender server supaya tabel langsung terisi tanpa
+    // menunggu permintaan API setelah halaman tampil.
+    try {
+        data = JSON.parse(($('golongan-bpjs-awal') || {}).textContent || '[]');
+    } catch (e) {
+        data = [];
+    }
+
+    function urutkan(rows) {
+        return rows.slice().sort(function (a, b) {
+            return String(a.kode).localeCompare(String(b.kode), 'id', { numeric: true });
+        });
+    }
+
+    data = urutkan(data);
+
     function errMsg(e) {
         const body = (e && e.response && e.response.data) || {};
         const errors = body.errors ? Object.values(body.errors) : [];
@@ -88,9 +104,7 @@ function initPayrollGolonganBpjs() {
         return window.axios
             .get('/api/golongan-bpjs')
             .then(function (res) {
-                data = (res.data.data || []).slice().sort(function (a, b) {
-                    return String(a.kode).localeCompare(String(b.kode), 'id', { numeric: true });
-                });
+                data = urutkan(res.data.data || []);
                 render();
                 return true;
             })
@@ -239,7 +253,7 @@ function initPayrollGolonganBpjs() {
             });
     });
 
-    load();
+    render();
 }
 
 if (document.readyState === 'loading') {

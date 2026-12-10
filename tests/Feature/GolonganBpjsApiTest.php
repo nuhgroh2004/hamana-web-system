@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\GolonganBpjs;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -15,8 +16,8 @@ class GolonganBpjsApiTest extends TestCase
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $data = [
-            'kode' => '1',
-            'nama' => 'Golongan 1',
+            'kode' => 'T-91',
+            'nama' => 'Golongan Uji',
             'jkk' => true,
             'jkm' => false,
             'jht' => true,
@@ -32,8 +33,8 @@ class GolonganBpjsApiTest extends TestCase
 
         $this->assertDatabaseHas('golongan_bpjs', [
             'id' => $created['id'],
-            'kode' => '1',
-            'nama' => 'Golongan 1',
+            'kode' => 'T-91',
+            'nama' => 'Golongan Uji',
             'jkk' => true,
             'jkm' => false,
         ]);
@@ -61,6 +62,22 @@ class GolonganBpjsApiTest extends TestCase
             ->deleteJson('/api/golongan-bpjs/'.$created['id'])
             ->assertNoContent();
         $this->assertDatabaseMissing('golongan_bpjs', ['id' => $created['id']]);
+    }
+
+    public function test_halaman_menyertakan_data_awal_tanpa_menunggu_api(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        GolonganBpjs::create([
+            'kode' => '77',
+            'nama' => 'Golongan Awal',
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/modul/master-data-aturan-potongan-bpjs')
+            ->assertOk()
+            ->assertSee('id="golongan-bpjs-awal"', false)
+            ->assertSee('Golongan Awal');
     }
 
     public function test_karyawan_tanpa_akses_tidak_bisa_membuka_golongan_bpjs(): void
