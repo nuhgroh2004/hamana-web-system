@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class ProductionProject extends Model
+{
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'unit_number',
+        'model',
+        'type',
+        'customer',
+        'pickup_date',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'pickup_date' => 'date:Y-m-d',
+        ];
+    }
+}

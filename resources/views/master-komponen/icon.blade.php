@@ -79,8 +79,6 @@
         'inspection' => 'inspection.svg',
         'exclamation-triangle' => 'exclamation-triangle.svg',
         'calendar' => 'calendar3.svg',
-        'person' => 'person.svg',
-        'arrow-left-right' => 'arrow-left-right.svg',
         'chevron-left' => 'chevron-left.svg',
         'chevron-right' => 'chevron-right.svg',
         'box-seam' => 'box-seam.svg',

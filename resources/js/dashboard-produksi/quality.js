@@ -1,5 +1,6 @@
-import { STEPS, currentProject } from './data';
+import { BLANK, PROJ, STEPS, currentProject } from './data';
 import { initSidebar, kpi, renderActivity, renderHead, sec, syncTabs, updateBadges } from './ui';
+import { initProjects } from './projects';
 
 const root = document.getElementById('dashboard-produksi');
 if (root && root.dataset.tab === 'quality') init(root);
@@ -26,6 +27,17 @@ function init(root) {
 
     function render() {
         drawList();
+
+        if (!cur.id) {
+            document.getElementById('tag').hidden = true;
+            document.getElementById('sum').hidden = true;
+            document.getElementById('tl').innerHTML = '';
+            view.innerHTML = '<div class="empty">Belum ada proyek. Tambahkan proyek dari sidebar.</div>';
+            return;
+        }
+
+        document.getElementById('tag').hidden = false;
+        document.getElementById('sum').hidden = false;
         renderHead(cur);
         renderActivity(cur);
         updateBadges(cur);
@@ -35,6 +47,12 @@ function init(root) {
     drawList = initSidebar(() => cur, p => {
         cur = p;
         history.replaceState(null, '', '#' + p.id);
+        render();
+    });
+
+    initProjects(created => {
+        if (created) cur = created;
+        if (!PROJ.includes(cur)) cur = PROJ[0] || BLANK;
         render();
     });
 

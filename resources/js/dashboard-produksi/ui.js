@@ -16,13 +16,13 @@ export const stt = v => v === 100 ? ['ok', 'ok', 'Selesai'] : v === 0 ? ['', 'mu
 export const kpi = a => `<div class="kp">${a.map(x => `<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`;
 
 export function renderHead(cur) {
-    const a = avg(cur.prog), run = cur.prog.findIndex(v => v < 100), late = a < 100 && cur.due < 0;
+    const a = avg(cur.prog), late = a < 100 && cur.due < 0;
     const tag = document.getElementById('tag'), sum = document.getElementById('sum');
 
     tag.className = 'tag' + (late ? ' bad' : '');
     tag.textContent = a === 100 ? 'Selesai' : late ? 'Terlambat' : 'Berjalan';
-    sum.innerHTML = `<div class="sumtop"><span>Progres keseluruhan, tahap aktif: <b>${run < 0 ? 'Semua tahap selesai' : STEPS[run][0]}</b></span><b class="pct">${a}%</b></div><div class="bar"><i class="${a === 100 ? 'f' : ''}" style="width:${a}%"></i></div>
- <div class="chips"><div class="chip">${I('building')}${cur.cust}</div><div class="chip">${I('person')}<span>PIC</span>${cur.pic}</div><div class="chip">${I('calendar')}<span>Target</span>${fmt(D(cur.due))}</div><div class="chip">${I('clock')}${cur.due < 0 ? 'Lewat ' + (-cur.due) : cur.due} <span>hari</span></div></div>`;
+    sum.innerHTML = `<div class="sumtop"><span>Progres keseluruhan</span><b class="pct">${a}%</b></div><div class="bar"><i class="${a === 100 ? 'f' : ''}" style="width:${a}%"></i></div>
+ <div class="chips"><div class="chip">${I('building')}${cur.cust}</div><div class="chip">${I('production')}${cur.type}</div><div class="chip">${I('calendar')}<span>Target</span>${fmt(D(cur.due))}</div><div class="chip">${I('clock')}${cur.due < 0 ? 'Lewat ' + (-cur.due) : cur.due} <span>hari</span></div></div>`;
 }
 
 export function updateBadges(cur) {
@@ -57,7 +57,7 @@ export function initSidebar(getCur, onPick) {
         const l = PROJ.filter(p => (p.name + p.cust).toLowerCase().includes(filter));
         list.innerHTML = l.length
             ? l.map(p => `<button class="pr ${p === getCur() ? 'on' : ''}" data-id="${p.id}"><span class="pi">${I('box-seam')}</span><span class="t">${p.name}<small>${p.cust}</small></span><span class="mu">${avg(p.prog)}%</span></button>`).join('')
-            : '<div class="more">Proyek tidak ditemukan.</div>';
+            : `<div class="more">${PROJ.length ? 'Proyek tidak ditemukan.' : 'Belum ada proyek.'}</div>`;
         more.textContent = PROJ.length + ' proyek aktif';
     };
 

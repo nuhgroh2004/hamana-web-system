@@ -23,6 +23,7 @@ use App\Http\Controllers\Profile\DataPribadiController;
 use App\Http\Controllers\Profile\KelolaFileController;
 use App\Http\Controllers\Profile\RiwayatPendidikanController;
 use App\Http\Controllers\Produksi\DashboardProduksiController;
+use App\Http\Controllers\Produksi\ProductionProjectController;
 use App\Livewire\Dashboard;
 use App\Livewire\Pengaturan;
 use App\Livewire\TambahPegawai;
@@ -47,6 +48,15 @@ Route::get('/dashboard-produksi/quality', [DashboardProduksiController::class, '
 
 Route::get('/dashboard-produksi/delivery', [DashboardProduksiController::class, 'delivery'])
     ->name('dashboard-produksi.delivery');
+
+Route::post('/dashboard-produksi/proyek', [ProductionProjectController::class, 'store'])
+    ->name('dashboard-produksi.proyek.store');
+
+Route::put('/dashboard-produksi/proyek/{project}', [ProductionProjectController::class, 'update'])
+    ->name('dashboard-produksi.proyek.update');
+
+Route::delete('/dashboard-produksi/proyek/{project}', [ProductionProjectController::class, 'destroy'])
+    ->name('dashboard-produksi.proyek.destroy');
 
 Route::middleware('auth')->group(function () {
     Route::redirect('/', '/dashboard');

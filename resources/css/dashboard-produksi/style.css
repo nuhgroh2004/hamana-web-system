@@ -99,44 +99,6 @@ body:has(#dashboard-produksi) #menu {
     min-height: 0;
 }
 
-#dashboard-produksi .acct {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 10px 18px;
-}
-
-#dashboard-produksi .av {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--soft);
-    display: grid;
-    place-items: center;
-    color: var(--mute);
-    border: 1px solid var(--bd);
-}
-
-#dashboard-produksi .acct div {
-    flex: 1;
-    line-height: 1.3;
-}
-
-#dashboard-produksi .acct b {
-    display: block;
-    font-size: 15px;
-}
-
-#dashboard-produksi .acct span {
-    color: var(--mute);
-    font-size: 12px;
-}
-
-#dashboard-produksi .sep {
-    border-top: 1px solid var(--bd);
-    margin: 0 10px 12px;
-}
-
 #dashboard-produksi .ttl {
     display: flex;
     justify-content: space-between;
@@ -862,4 +824,175 @@ body:has(#dashboard-produksi) #menu {
     #dashboard-produksi .cols {
         grid-template-columns: 1fr !important;
     }
+}
+
+/* Sidebar: tombol tambah proyek, menu klik kanan, dan dialog form. */
+#dashboard-produksi [hidden] {
+    display: none !important;
+}
+
+#dashboard-produksi .addp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 32px;
+    border: 1px solid var(--ok);
+    border-radius: 6px;
+    background: var(--ok);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#dashboard-produksi .addp:hover {
+    filter: brightness(1.1);
+    background: var(--ok);
+}
+
+#dashboard-produksi .addp svg {
+    width: 14px;
+    height: 14px;
+}
+
+#dashboard-produksi .pmenu {
+    position: fixed;
+    z-index: 70;
+    width: 140px;
+    padding: 4px;
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(31, 35, 40, .2);
+}
+
+#dashboard-produksi .pmenu button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+}
+
+#dashboard-produksi .pmenu button:hover {
+    background: var(--soft);
+}
+
+#dashboard-produksi .pmenu .danger {
+    color: var(--bad);
+}
+
+#dashboard-produksi .pmenu svg {
+    width: 14px;
+    height: 14px;
+}
+
+#dashboard-produksi .pdlg {
+    width: calc(100% - 32px);
+    max-width: 440px;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, .4);
+    overflow: auto;
+}
+
+#dashboard-produksi .pdlg::backdrop {
+    background: rgba(1, 4, 9, .6);
+}
+
+#dashboard-produksi .pdlg .ph {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--bd);
+    background: var(--sub);
+}
+
+#dashboard-produksi .pdlg .pbody {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+}
+
+#dashboard-produksi .pdlg label {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#dashboard-produksi .pdlg input {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    color: inherit;
+    font: inherit;
+    font-weight: 400;
+}
+
+#dashboard-produksi .pdlg input:focus {
+    outline: 2px solid var(--link);
+    outline-offset: -1px;
+}
+
+#dashboard-produksi .pdlg .pf {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--bd);
+}
+
+#dashboard-produksi .pbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#dashboard-produksi .pbtn:hover {
+    background: var(--soft);
+}
+
+#dashboard-produksi .pbtn.go {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+}
+
+#dashboard-produksi .pbtn.go:hover {
+    filter: brightness(1.1);
+    background: var(--ok);
+}
+
+#dashboard-produksi .pbtn.x {
+    width: 28px;
+    padding: 0;
+    color: var(--mute);
+}
+
+#dashboard-produksi .pbtn.x svg {
+    width: 14px;
+    height: 14px;
 }

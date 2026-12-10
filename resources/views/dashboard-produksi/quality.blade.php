@@ -3,20 +3,7 @@
 
     <div id="dashboard-produksi" data-tab="quality">
         <div class="app">
-            <aside>
-                <div class="acct">
-                    <div class="av"><x-master-komponen::icon name="factory" /></div>
-                    <div></div>
-                    <span style="color:var(--mute)"><x-master-komponen::icon name="arrow-left-right" /></span>
-                </div>
-                <div class="sep"></div>
-                <div class="ttl">
-                    <label><span><x-master-komponen::icon name="search" /></span><input id="sq" placeholder="Cari proyek" aria-label="Cari proyek"></label>
-                </div>
-                <div class="ttl" style="padding-top:8px">Proyek berjalan</div>
-                <div class="plist" id="list"></div>
-                <div class="more" id="more"></div>
-            </aside>
+            @include('dashboard-produksi._sidebar')
 
             <div class="center">
                 <div class="hd">
@@ -35,5 +22,7 @@
                 </div>
             </div>
         </div>
+
+        @include('dashboard-produksi._project_ui')
     </div>
 </x-layouts.app>
