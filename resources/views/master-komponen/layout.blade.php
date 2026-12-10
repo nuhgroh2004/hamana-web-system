@@ -17,7 +17,10 @@
 
     <div class="shell">
         <div class="bd" id="bd"></div>
-        <x-master-komponen::sidebar :active="$active" />
+        {{-- Sidebar butuh user; halaman publik (dashboard produksi) tampil tanpa sidebar. --}}
+        @auth
+            <x-master-komponen::sidebar :active="$active" />
+        @endauth
 
         <main id="main" class="{{ $main }}">
             {{ $slot }}

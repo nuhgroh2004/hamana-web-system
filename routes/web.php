@@ -22,6 +22,7 @@ use App\Http\Controllers\Profile\CiriFisikController;
 use App\Http\Controllers\Profile\DataPribadiController;
 use App\Http\Controllers\Profile\KelolaFileController;
 use App\Http\Controllers\Profile\RiwayatPendidikanController;
+use App\Http\Controllers\Produksi\DashboardProduksiController;
 use App\Livewire\Dashboard;
 use App\Livewire\Pengaturan;
 use App\Livewire\TambahPegawai;
@@ -33,6 +34,19 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'authenticate'])->name('login.post');
 });
+
+// Dashboard produksi terbuka tanpa login.
+Route::get('/dashboard-produksi', [DashboardProduksiController::class, 'produksi'])
+    ->name('dashboard-produksi.index');
+
+Route::get('/dashboard-produksi/safety', [DashboardProduksiController::class, 'safety'])
+    ->name('dashboard-produksi.safety');
+
+Route::get('/dashboard-produksi/quality', [DashboardProduksiController::class, 'quality'])
+    ->name('dashboard-produksi.quality');
+
+Route::get('/dashboard-produksi/delivery', [DashboardProduksiController::class, 'delivery'])
+    ->name('dashboard-produksi.delivery');
 
 Route::middleware('auth')->group(function () {
     Route::redirect('/', '/dashboard');

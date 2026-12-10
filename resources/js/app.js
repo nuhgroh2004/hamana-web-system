@@ -54,3 +54,7 @@ import './pc-dan-logistic/pr-list/part-fabrikasi';
 import './pc-dan-logistic/pr-list/comon-part';
 import './pc-dan-logistic/pr-list/material';
 import './pc-dan-logistic/pr-list/painting';
+import './dashboard-produksi/produksi';
+import './dashboard-produksi/safety';
+import './dashboard-produksi/quality';
+import './dashboard-produksi/delivery';

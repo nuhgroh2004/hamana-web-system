@@ -24,6 +24,7 @@ class Modules
             'permohonan-saya',
             'project',
             'pr-list',
+            'dashboard-produksi',
             \App\Models\PermohonanRequest::TYPE_CUTI,
             \App\Models\PermohonanRequest::TYPE_KELUAR,
             \App\Models\PermohonanRequest::TYPE_DINAS_DALAM,

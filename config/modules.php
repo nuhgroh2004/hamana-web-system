@@ -88,6 +88,7 @@ return [
             'items' => [
                 ['label' => 'Project', 'icon' => 'brief', 'slug' => 'project', 'route' => 'project.index'],
                 ['label' => 'PR List', 'icon' => 'req', 'slug' => 'pr-list', 'route' => 'pr-list.index'],
+                ['label' => 'Dashboard Produksi', 'icon' => 'factory', 'slug' => 'dashboard-produksi', 'route' => 'dashboard-produksi.index'],
                 // Hak edit (bukan halaman): tampil di Hak Akses, tidak di sidebar,
                 // dan ikut saklar "aktifkan semua" grup ini.
                 ['label' => 'Edit BOM Part Fabrikasi', 'slug' => 'project-bom-edit', 'sidebar' => false],
