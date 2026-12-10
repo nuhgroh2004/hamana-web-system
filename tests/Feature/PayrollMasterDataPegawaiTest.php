@@ -80,6 +80,18 @@ class PayrollMasterDataPegawaiTest extends TestCase
         $this->actingAs($karyawan)->getJson('/api/master-data-pegawai')->assertForbidden();
     }
 
+    public function test_halaman_menyertakan_data_awal_tanpa_menunggu_api(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        Employee::create(['nik' => 'TEST.10.00.08', 'nama' => 'Pegawai Awal']);
+
+        $this->actingAs($admin)
+            ->get('/modul/master-data-pegawai')
+            ->assertOk()
+            ->assertSee('id="payroll-pegawai-awal"', false)
+            ->assertSee('PEGAWAI AWAL');
+    }
+
     public function test_edit_payroll_menyimpan_nilai_dan_menolak_angka_negatif(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);

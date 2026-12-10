@@ -10,10 +10,14 @@ function initPayrollMasterDataPegawai() {
     initPayrollMasterDataPegawaiRoots.add(root);
     var $=function(i){return document.getElementById(i)};
       var STAT={aktif:0,nonaktif:0};
-      // Data diambil dari /api/master-data-pegawai; field yang kosong tampil sebagai "–".
+      // Data awal ikut dirender server supaya tabel langsung terisi tanpa
+      // menunggu permintaan API setelah halaman tampil.
       var D=[];
       var st={f:"aktif",k:"nama",d:1,open:{}};
       var API="/api/master-data-pegawai";
+      var awal=null;
+      try{awal=JSON.parse(($("payroll-pegawai-awal")||{}).textContent||"null")}catch(_){awal=null}
+      if(awal){D=awal.data||[];STAT=awal.counts||STAT}
       var COLS=[["nama","Pegawai"],["nik","NIK"],["rek","No. Rekening"],["aktif","Status"],["gaji","Gaji Pokok"]];
       function rp(n){return "Rp "+Number(n).toLocaleString("id-ID")}
       function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
@@ -148,7 +152,12 @@ function initPayrollMasterDataPegawai() {
         });
       };
 
-      load();
+      if(awal){
+        $("sa").textContent=STAT.aktif;$("sn").textContent=STAT.nonaktif;
+        render();
+      }else{
+        load();
+      }
 }
 
 if (document.readyState === 'loading') {

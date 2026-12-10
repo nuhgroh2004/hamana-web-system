@@ -1,3 +1,5 @@
+@php($awal = app(\App\Services\Payroll\GetDaftarPayrollPegawaiService::class)->handle())
+
 <div id="payroll-master-data-pegawai">
 <!-- Halaman Kelola Data Pegawai tanpa sidebar/navbar. Pasang di dalam layout sistem Anda. -->
 <div class="pg">
@@ -60,4 +62,6 @@
   </form>
 </div>
 </div>
+
+<script type="application/json" id="payroll-pegawai-awal">@json($awal)</script>
 </div>
