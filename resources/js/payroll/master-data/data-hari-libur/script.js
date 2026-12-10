@@ -21,7 +21,16 @@ function initPayrollDataHariLibur() {
     };
     const tahunSekarang = () => String(new Date().getFullYear());
 
+    // Data awal ikut dirender server supaya tabel langsung terisi tanpa
+    // menunggu permintaan API setelah halaman tampil.
     let data = [];
+
+    try {
+        data = JSON.parse(($('hari-libur-awal') || {}).textContent || '[]');
+    } catch (e) {
+        data = [];
+    }
+
     let editId = null;
 
     function errMsg(e) {
@@ -332,7 +341,8 @@ function initPayrollDataHariLibur() {
         });
     });
 
-    load();
+    syncTahun();
+    render();
 }
 
 if (document.readyState === 'loading') {

@@ -158,6 +158,19 @@ class HariLiburApiTest extends TestCase
         $this->assertArrayNotHasKey('libur_nama', $cache['data'][0]['attendance'][0]);
     }
 
+    public function test_halaman_menyertakan_data_awal_tanpa_menunggu_api(): void
+    {
+        $admin = $this->admin();
+
+        Holiday::create(['nama' => 'Libur Awal', 'tanggal' => '2030-08-17']);
+
+        $this->actingAs($admin)
+            ->get('/modul/master-data-hari-libur')
+            ->assertOk()
+            ->assertSee('id="hari-libur-awal"', false)
+            ->assertSee('Libur Awal');
+    }
+
     public function test_karyawan_tanpa_akses_tidak_bisa_membuka_hari_libur(): void
     {
         $karyawan = User::factory()->create(['role' => User::ROLE_KARYAWAN]);

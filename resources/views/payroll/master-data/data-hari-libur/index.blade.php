@@ -1,3 +1,5 @@
+@php($awal = app(\App\Services\Payroll\GetHariLiburService::class)->handle())
+
 <div id="payroll-data-hari-libur">
     <div class="pg">
         <h1>Hari Libur</h1>
@@ -94,4 +96,6 @@
 
     <template id="ico-edit"><x-master-komponen::icon name="pencil" /></template>
     <template id="ico-hapus"><x-master-komponen::icon name="trash-can" /></template>
+
+    <script type="application/json" id="hari-libur-awal">@json($awal)</script>
 </div>
