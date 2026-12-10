@@ -16,6 +16,7 @@ use App\Http\Controllers\Pegawai\WizardPegawaiController;
 use App\Http\Controllers\Payroll\GolonganBpjsController;
 use App\Http\Controllers\Payroll\HariLiburController;
 use App\Http\Controllers\Payroll\MasterDataPegawaiController;
+use App\Http\Controllers\Payroll\PengaturanBpjsKesehatanController;
 use App\Http\Controllers\Permohonan\PermohonanController;
 use App\Http\Controllers\Permohonan\PermohonanPageController;
 use App\Http\Controllers\Permohonan\TandaTanganController;
@@ -112,6 +113,13 @@ Route::middleware('auth')->group(function () {
             Route::post('/', [GolonganBpjsController::class, 'store'])->name('store');
             Route::put('{golongan}', [GolonganBpjsController::class, 'update'])->name('update');
             Route::delete('{golongan}', [GolonganBpjsController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::middleware('module.access:master-data-bpjs-kesehatan')->prefix('pengaturan-bpjs-kesehatan')->name('pengaturan-bpjs-kesehatan.')->group(function () {
+            Route::get('/', [PengaturanBpjsKesehatanController::class, 'index'])->name('index');
+            Route::post('/', [PengaturanBpjsKesehatanController::class, 'store'])->name('store');
+            Route::put('{pengaturan}', [PengaturanBpjsKesehatanController::class, 'update'])->name('update');
+            Route::delete('{pengaturan}', [PengaturanBpjsKesehatanController::class, 'destroy'])->name('destroy');
         });
 
         Route::prefix('profil')->name('profil.')->group(function () {
