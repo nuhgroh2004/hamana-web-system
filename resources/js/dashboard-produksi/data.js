@@ -26,7 +26,7 @@ export const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.l
 
 export const SEV = { Tinggi: 'bad', Sedang: 'warn', Rendah: 'info' };
 
-const daysUntil = s => {
+export const daysUntil = s => {
     if (!s) return 0;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -47,6 +47,7 @@ export const toProject = p => ({
     qty: 0,
     due: daysUntil(p.pickup_date),
     prog: STEPS.map((_, i) => Number((p.progress || [])[i]) || 0),
+    progAt: STEPS.map((_, i) => (p.progress_at || [])[i] || null),
     inc: [],
     q: { fpy: 0, def: 0, rew: 0, ins: STEPS.map(() => null), types: [], chk: [] },
     units: [],

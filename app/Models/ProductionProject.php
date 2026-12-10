@@ -16,6 +16,7 @@ class ProductionProject extends Model
         'customer',
         'pickup_date',
         'progress',
+        'progress_at',
     ];
 
     /**
@@ -26,6 +27,7 @@ class ProductionProject extends Model
         return [
             'pickup_date' => 'date:Y-m-d',
             'progress' => 'array',
+            'progress_at' => 'array',
         ];
     }
 }

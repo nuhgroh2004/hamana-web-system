@@ -1,4 +1,4 @@
-import { BLANK, PROJ, STEPS, currentProject } from './data';
+import { BLANK, PROJ, STEPS, currentProject, toProject } from './data';
 import { I, initSidebar, renderActivity, renderHead, sec, stt, syncTabs, updateBadges } from './ui';
 import { initProjects } from './projects';
 
@@ -42,7 +42,7 @@ function init(root) {
             window.axios
                 .put('/dashboard-produksi/proyek/' + project.id + '/progres', { step, percent })
                 .then(res => {
-                    project.prog = res.data.data.progress.map(Number);
+                    Object.assign(project, toProject(res.data.data));
                     render();
                     window.Alert.success(`Progres ${name} disimpan.`);
                 })

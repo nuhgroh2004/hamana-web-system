@@ -78,7 +78,8 @@ class ProductionProjectTest extends TestCase
             'percent' => 55,
         ])->assertOk()
             ->assertJsonPath('data.progress.2', 55)
-            ->assertJsonPath('data.progress.0', 0);
+            ->assertJsonPath('data.progress.0', 0)
+            ->assertJsonStructure(['data' => ['progress_at']]);
 
         $this->assertDatabaseHas('production_projects', ['id' => $id]);
 

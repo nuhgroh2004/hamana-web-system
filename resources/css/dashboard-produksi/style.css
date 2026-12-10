@@ -82,6 +82,11 @@ body:has(#dashboard-produksi) #menu {
     height: 100%;
 }
 
+/* Halaman tanpa kartu Aktivitas terbaru. */
+#dashboard-produksi .app.nor {
+    grid-template-columns: 280px minmax(0, 1fr);
+}
+
 #dashboard-produksi .app.nosb {
     grid-template-columns: minmax(0, 1fr);
 }
@@ -724,7 +729,7 @@ body:has(#dashboard-produksi) #menu {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--bd);
+    background: var(--ok);
 }
 
 #dashboard-produksi .tl li:after {
@@ -734,7 +739,8 @@ body:has(#dashboard-produksi) #menu {
     top: 18px;
     bottom: -2px;
     width: 1px;
-    background: var(--bd);
+    background: var(--ok);
+    opacity: .45;
 }
 
 #dashboard-produksi .tl li:last-child:after {
@@ -748,7 +754,8 @@ body:has(#dashboard-produksi) #menu {
 }
 
 @media (max-width: 1180px) {
-    #dashboard-produksi .app {
+    #dashboard-produksi .app,
+    #dashboard-produksi .app.nor {
         grid-template-columns: 260px minmax(0, 1fr);
     }
 

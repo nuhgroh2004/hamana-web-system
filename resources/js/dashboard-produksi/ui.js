@@ -1,4 +1,4 @@
-import { ALLINC, D, PROJ, STEPS, avg, fmt, rel } from './data';
+import { ALLINC, D, PROJ, STEPS, avg, daysUntil, fmt, rel } from './data';
 
 // Ikon dirender oleh Blade (<x-master-komponen::icon>) ke <template data-icon>,
 // lalu dipakai ulang oleh JS agar tidak ada path SVG yang ditulis manual.
@@ -79,15 +79,22 @@ export function renderActivity(cur) {
     const tl = document.getElementById('tl');
     if (!tl) return;
 
+    // Aktivitas hanya mencatat pengisian persen tiap proses, terbaru di atas.
     const ev = [];
-    cur.inc.forEach(i => ev.push([i.d, `${i.t} di proses ${STEPS[i.p][0]}`]));
-    const k = cur.prog.findIndex(v => v < 100);
-    ev.push([0, k < 0 ? 'Seluruh proses produksi selesai' : `${STEPS[k][0]} berjalan ${cur.prog[k]}%`]);
-    cur.q.chk.filter(c => c[3] === 0).forEach(c => ev.push([0, `Inspeksi gagal: ${c[0]}`]));
-    const s = cur.units.filter(u => u.st === 'sched').map(u => u.d).sort((a, b) => a - b)[0];
-    if (s !== undefined) ev.push([s, 'Pengambilan unit dijadwalkan']);
-    const dn = cur.units.filter(u => u.st === 'done').map(u => u.d).sort((a, b) => b - a)[0];
-    if (dn !== undefined) ev.push([dn, 'Unit diambil customer']);
-    ev.sort((x, y) => y[0] - x[0]);
-    tl.innerHTML = ev.slice(0, 6).map(e => `<li><small>${rel(e[0])}</small>${e[1]}</li>`).join('');
+    cur.prog.forEach((v, i) => {
+        if (v > 0) {
+            const at = cur.progAt[i];
+            ev.push({
+                at,
+                i,
+                day: at ? daysUntil(at) : 0,
+                text: v === 100 ? `${STEPS[i][0]} selesai` : `${STEPS[i][0]} berjalan ${v}%`,
+            });
+        }
+    });
+    // Data lama tanpa waktu diurutkan dari proses terakhir sebagai pengganti.
+    ev.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')) || b.i - a.i);
+    tl.innerHTML = ev.length
+        ? ev.slice(0, 6).map(e => `<li><small>${rel(e.day)}</small>${e.text}</li>`).join('')
+        : '<li class="mu">Belum ada aktivitas.</li>';
 }

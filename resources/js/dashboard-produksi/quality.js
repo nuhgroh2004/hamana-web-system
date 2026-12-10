@@ -1,5 +1,5 @@
 import { BLANK, PROJ, STEPS, currentProject } from './data';
-import { initSidebar, kpi, renderActivity, renderHead, sec, syncTabs, updateBadges } from './ui';
+import { initSidebar, kpi, renderHead, sec, syncTabs, updateBadges } from './ui';
 import { initProjects } from './projects';
 
 const root = document.getElementById('dashboard-produksi');
@@ -31,7 +31,6 @@ function init(root) {
         if (!cur.id) {
             document.getElementById('tag').hidden = true;
             document.getElementById('sum').hidden = true;
-            document.getElementById('tl').innerHTML = '';
             view.innerHTML = '<div class="empty">Belum ada proyek. Tambahkan proyek dari sidebar.</div>';
             return;
         }
@@ -39,7 +38,6 @@ function init(root) {
         document.getElementById('tag').hidden = false;
         document.getElementById('sum').hidden = false;
         renderHead(cur);
-        renderActivity(cur);
         updateBadges(cur);
         view.innerHTML = quality();
     }
