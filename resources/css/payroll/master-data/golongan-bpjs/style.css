@@ -4,6 +4,7 @@
 #payroll-golongan-bpjs{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
 #payroll-golongan-bpjs button,#payroll-golongan-bpjs input,#payroll-golongan-bpjs select,#payroll-golongan-bpjs textarea{font:inherit;color:inherit}
 #payroll-golongan-bpjs svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#payroll-golongan-bpjs svg.i.i-fill{fill:currentColor;stroke:none}
 #payroll-golongan-bpjs .pg{max-width:1100px;margin:0 auto;padding:24px 20px calc(48px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:20px}
 #payroll-golongan-bpjs .box{border:1px solid var(--bd);border-radius:6px;overflow:hidden;background:var(--bg)}
 #payroll-golongan-bpjs .hd{padding:14px 16px;background:var(--bg2);border-bottom:1px solid var(--bd)}
@@ -16,8 +17,6 @@
 #payroll-golongan-bpjs input.fld{height:34px}#payroll-golongan-bpjs textarea.fld{min-height:84px;padding:8px 12px;resize:vertical}
 #payroll-golongan-bpjs .fld::placeholder{color:var(--mute);opacity:.8}
 #payroll-golongan-bpjs .fld:focus{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
-#payroll-golongan-bpjs .f.bad .fld{border-color:var(--err)}#payroll-golongan-bpjs .f.bad .fld:focus{box-shadow:0 0 0 1px var(--err)}
-#payroll-golongan-bpjs .er{font-size:12px;color:var(--err)}
 #payroll-golongan-bpjs .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 #payroll-golongan-bpjs .chip{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;line-height:1.35;border:1px solid var(--bd);border-radius:6px;background:var(--bg);font-weight:500;cursor:pointer;transition:background .15s,border-color .15s}
 #payroll-golongan-bpjs .chip:hover{background:var(--hov)}
@@ -27,19 +26,16 @@
 #payroll-golongan-bpjs .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 16px;border:1px solid var(--bd);border-radius:6px;background:var(--bg2);font-weight:600;cursor:pointer;transition:background .15s,filter .15s}
 #payroll-golongan-bpjs .btn:hover{background:var(--hov)}
 #payroll-golongan-bpjs .btn.go{background:var(--green);border-color:var(--green);color:#fff}#payroll-golongan-bpjs .btn.go:hover{filter:brightness(1.1);background:var(--green)}
+#payroll-golongan-bpjs .btn[disabled]{opacity:.6;cursor:progress}
 #payroll-golongan-bpjs table{width:100%;border-collapse:collapse}
 #payroll-golongan-bpjs th{padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--bd);text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
 #payroll-golongan-bpjs td{padding:12px 14px;border-top:1px solid var(--bd);vertical-align:middle}
 #payroll-golongan-bpjs tbody tr:first-child td{border-top:0}
 #payroll-golongan-bpjs .c{text-align:center}#payroll-golongan-bpjs .kd{width:70px}#payroll-golongan-bpjs .ac{width:100px;white-space:nowrap}
 #payroll-golongan-bpjs .ket{min-width:200px;color:var(--mute)}
-#payroll-golongan-bpjs .ok{color:var(--green)}#payroll-golongan-bpjs .no{color:var(--mute);opacity:.6}
 #payroll-golongan-bpjs .ib{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;transition:background .15s}
 #payroll-golongan-bpjs .ib:hover{background:var(--hov)}#payroll-golongan-bpjs .ib.rm{color:var(--err)}
-#payroll-golongan-bpjs .ib.cf{width:auto;padding:0 10px;background:var(--err);border-color:var(--err);color:#fff;font-size:12px;font-weight:600}
 #payroll-golongan-bpjs .empty{padding:32px 16px;text-align:center;color:var(--mute)}
-#payroll-golongan-bpjs .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:6px;background:var(--fg);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
-#payroll-golongan-bpjs .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:900px){#payroll-golongan-bpjs .chips{grid-template-columns:1fr}#payroll-golongan-bpjs .chip{min-height:44px}}
 @media (max-width:760px){
@@ -58,5 +54,4 @@
   #payroll-golongan-bpjs td.c::before{content:attr(data-l)}
   #payroll-golongan-bpjs td.ket{grid-column:1/-1;min-width:0;margin-top:2px}
   #payroll-golongan-bpjs td.ac{position:absolute;top:12px;right:12px;width:auto}
-  #payroll-golongan-bpjs tr.er{display:block}
 }

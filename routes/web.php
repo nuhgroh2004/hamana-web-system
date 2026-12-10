@@ -13,6 +13,7 @@ use App\Http\Controllers\DataAdmin\SatpamController;
 use App\Http\Controllers\DataAdmin\TingkatController;
 use App\Http\Controllers\Pegawai\DataPegawaiController;
 use App\Http\Controllers\Pegawai\WizardPegawaiController;
+use App\Http\Controllers\Payroll\GolonganBpjsController;
 use App\Http\Controllers\Payroll\HariLiburController;
 use App\Http\Controllers\Payroll\MasterDataPegawaiController;
 use App\Http\Controllers\Permohonan\PermohonanController;
@@ -104,6 +105,13 @@ Route::middleware('auth')->group(function () {
             Route::post('sinkron', [HariLiburController::class, 'sync'])->name('sinkron');
             Route::put('{hariLibur}', [HariLiburController::class, 'update'])->name('update');
             Route::delete('{hariLibur}', [HariLiburController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::middleware('module.access:master-data-aturan-potongan-bpjs')->prefix('golongan-bpjs')->name('golongan-bpjs.')->group(function () {
+            Route::get('/', [GolonganBpjsController::class, 'index'])->name('index');
+            Route::post('/', [GolonganBpjsController::class, 'store'])->name('store');
+            Route::put('{golongan}', [GolonganBpjsController::class, 'update'])->name('update');
+            Route::delete('{golongan}', [GolonganBpjsController::class, 'destroy'])->name('destroy');
         });
 
         Route::prefix('profil')->name('profil.')->group(function () {

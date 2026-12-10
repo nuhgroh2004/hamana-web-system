@@ -1,19 +1,29 @@
 <div id="payroll-golongan-bpjs">
-<!-- Halaman Golongan BPJS tanpa sidebar/navbar. Pasang di dalam layout sistem Anda.
-     Event: "golongan-save" (detail = data golongan), "golongan-delete" (detail = data golongan). -->
 <div class="pg">
   <div class="box">
     <div class="hd"><h2 id="t1">Tambah Golongan BPJS</h2><p>Isi kode dan nama golongan, lalu pilih komponen BPJS yang termasuk di dalamnya.</p></div>
     <div class="bd">
       <div class="g2">
-        <div class="f" data-f="kode"><label for="kode">Kode Golongan</label><input class="fld" id="kode" placeholder="Contoh: 1" autocomplete="off"><div class="er"></div></div>
-        <div class="f" data-f="nama"><label for="nama">Nama Golongan</label><input class="fld" id="nama" placeholder="Contoh: Golongan 1" autocomplete="off"><div class="er"></div></div>
+        <div class="f"><label for="kode">Kode Golongan</label><input class="fld" id="kode" placeholder="Contoh: 1" autocomplete="off"></div>
+        <div class="f"><label for="nama">Nama Golongan</label><input class="fld" id="nama" placeholder="Contoh: Golongan 1" autocomplete="off"></div>
       </div>
-      <div class="f"><span class="lb">Komponen BPJS</span><div class="chips" id="chips"></div></div>
+      <div class="f"><span class="lb">Komponen BPJS</span><div class="chips">
+        <label class="chip"><input type="checkbox" data-c="jkk">JKK (Jaminan Kecelakaan Kerja)</label>
+        <label class="chip"><input type="checkbox" data-c="jkm">JKM (Jaminan Kematian)</label>
+        <label class="chip"><input type="checkbox" data-c="jht">JHT (Jaminan Hari Tua)</label>
+        <label class="chip"><input type="checkbox" data-c="jp">JP (Jaminan Pensiun)</label>
+        <label class="chip"><input type="checkbox" data-c="reg">BPJS Kesehatan Regular</label>
+      </div></div>
       <div class="f"><label for="ket">Keterangan</label><textarea class="fld" id="ket" placeholder="Keterangan (opsional)"></textarea></div>
       <div class="ft">
-        <button type="button" class="btn go" id="sv"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 2.5h9l2 2v9h-11zM5 2.5v3.5h5V2.5M5 13.5V9h6v4.5"/></svg>Simpan</button>
-        <button type="button" class="btn" id="rs"><svg class="i" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.8-3.8M3 2.5v3h3"/></svg>Reset</button>
+        <button type="button" class="btn go" id="sv">
+          <x-master-komponen::icon name="save" />
+          <span>Simpan</span>
+        </button>
+        <button type="button" class="btn" id="rs">
+          <x-master-komponen::icon name="undo" />
+          <span>Reset</span>
+        </button>
       </div>
     </div>
   </div>
@@ -26,5 +36,9 @@
     </table>
   </div>
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<template id="ico-ok"><x-master-komponen::icon name="check" /></template>
+<template id="ico-no"><x-master-komponen::icon name="minus" /></template>
+<template id="ico-edit"><x-master-komponen::icon name="pencil" /></template>
+<template id="ico-hapus"><x-master-komponen::icon name="trash-can" /></template>
 </div>
