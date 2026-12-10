@@ -43,14 +43,14 @@
     </div>
     <div class="db">
       <div class="fg"><label for="f-bpjs">Gol. BPJS</label><input class="fld" id="f-bpjs" maxlength="100" autocomplete="off"></div>
-      <div class="fg"><label for="f-gaji">Gaji Pokok (Rp)</label><input class="fld" id="f-gaji" type="number" min="0" step="0.01" inputmode="decimal"></div>
-      <div class="fg"><label for="f-prof">Profesional/Keahlian (Rp)</label><input class="fld" id="f-prof" type="number" min="0" step="0.01" inputmode="decimal"></div>
-      <div class="fg"><label for="f-pos">Position/Jabatan (Rp)</label><input class="fld" id="f-pos" type="number" min="0" step="0.01" inputmode="decimal"></div>
-      <div class="fg"><label for="f-ext">External PR Allowance (Rp)</label><input class="fld" id="f-ext" type="number" min="0" step="0.01" inputmode="decimal"></div>
-      <div class="fg"><label for="f-add">Add Job (Rp)</label><input class="fld" id="f-add" type="number" min="0" step="0.01" inputmode="decimal"></div>
-      <div class="fg"><label for="f-trans">Transport/Day (Rp)</label><input class="fld" id="f-trans" type="number" min="0" step="0.01" inputmode="decimal"></div>
-      <div class="fg"><label for="f-lunch">Lunch/Day (Rp)</label><input class="fld" id="f-lunch" type="number" min="0" step="0.01" inputmode="decimal"></div>
-      <div class="fg"><label for="f-perf">Performance (Rp)</label><input class="fld" id="f-perf" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="fg"><label for="f-gaji">Gaji Pokok (Rp)</label><input class="fld" id="f-gaji" type="text" inputmode="numeric" autocomplete="off" data-num></div>
+      <div class="fg"><label for="f-prof">Profesional/Keahlian (Rp)</label><input class="fld" id="f-prof" type="text" inputmode="numeric" autocomplete="off" data-num></div>
+      <div class="fg"><label for="f-pos">Position/Jabatan (Rp)</label><input class="fld" id="f-pos" type="text" inputmode="numeric" autocomplete="off" data-num></div>
+      <div class="fg"><label for="f-ext">External PR Allowance (Rp)</label><input class="fld" id="f-ext" type="text" inputmode="numeric" autocomplete="off" data-num></div>
+      <div class="fg"><label for="f-add">Add Job (Rp)</label><input class="fld" id="f-add" type="text" inputmode="numeric" autocomplete="off" data-num></div>
+      <div class="fg"><label for="f-trans">Transport/Day (Rp)</label><input class="fld" id="f-trans" type="text" inputmode="numeric" autocomplete="off" data-num></div>
+      <div class="fg"><label for="f-lunch">Lunch/Day (Rp)</label><input class="fld" id="f-lunch" type="text" inputmode="numeric" autocomplete="off" data-num></div>
+      <div class="fg"><label for="f-perf">Performance (Rp)</label><input class="fld" id="f-perf" type="text" inputmode="numeric" autocomplete="off" data-num></div>
     </div>
     <div class="df">
       <button type="button" class="btn" id="dx2">Batal</button>

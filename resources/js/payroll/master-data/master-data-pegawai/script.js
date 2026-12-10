@@ -87,6 +87,9 @@ function initPayrollMasterDataPegawai() {
       // ---- edit payroll ----
       var dlg=$("dlg"),editId=null;
       var FIELDS=[["f-gaji","gaji_pokok","gaji"],["f-prof","tunjangan_profesional","prof"],["f-pos","tunjangan_jabatan","pos"],["f-ext","tunjangan_external","ext"],["f-add","add_job","add"],["f-trans","transport_per_hari","trans"],["f-lunch","makan_per_hari","lunch"],["f-perf","performance","perf"]];
+      $("df").addEventListener("input",function(e){
+        var el=e.target;if(el.hasAttribute("data-num"))el.value=el.value.replace(/\D/g,"");
+      });
       function nilai(id){var v=$(id).value.trim();if(v==="")return null;var n=Number(v);return isFinite(n)&&n>=0?n:NaN}
       function tutupEdit(){if(dlg.open)dlg.close()}
       function bukaEdit(r){
@@ -107,12 +110,9 @@ function initPayrollMasterDataPegawai() {
         }
         var data={golongan_bpjs:$("f-bpjs").value.trim()||null};
         FIELDS.forEach(function(f){data[f[1]]=nilai(f[0])});
-        window.Alert.confirm({title:"Simpan Perubahan",message:"Simpan data payroll "+r.nama+"?",yes:"Simpan",no:"Batal"}).then(function(ok){
-          if(!ok)return;
-          window.axios.put(API+"/"+editId,data).then(function(){
-            tutupEdit();load();window.Alert.success("Data payroll "+r.nama+" tersimpan.","Tersimpan");
-          }).catch(function(err){window.Alert.error(pesanError(err),"Gagal menyimpan")});
-        });
+        window.axios.put(API+"/"+editId,data).then(function(){
+          tutupEdit();load();window.Alert.success("Data payroll "+r.nama+" tersimpan.","Tersimpan");
+        }).catch(function(err){window.Alert.error(pesanError(err),"Gagal menyimpan")});
       };
 
       // ---- export & import ----

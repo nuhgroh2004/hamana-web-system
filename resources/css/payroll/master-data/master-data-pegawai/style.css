@@ -49,7 +49,7 @@
 #payroll-master-data-pegawai .c{padding:8px 12px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);min-width:0}
 #payroll-master-data-pegawai .c span{display:block;font-size:11.5px;color:var(--mute)}#payroll-master-data-pegawai .c b{display:block;font-weight:600;overflow-wrap:anywhere}#payroll-master-data-pegawai .c b.z{font-weight:400;color:var(--mute)}
 #payroll-master-data-pegawai .empty{padding:36px 16px;text-align:center;color:var(--mute)}
-#payroll-master-data-pegawai .pdlg{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg)}
+#payroll-master-data-pegawai .pdlg{position:fixed;inset:0;margin:auto;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);box-shadow:0 12px 32px rgba(0,0,0,.25)}
 #payroll-master-data-pegawai .pdlg::backdrop{background:rgba(0,0,0,.45)}
 #payroll-master-data-pegawai .pdlg form{display:flex;flex-direction:column;max-height:inherit}
 #payroll-master-data-pegawai .dh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--bd)}
