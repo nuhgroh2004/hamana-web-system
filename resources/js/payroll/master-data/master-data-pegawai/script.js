@@ -33,7 +33,7 @@ function initPayrollMasterDataPegawai() {
         return '<div class="gd">'+cell("Gol. BPJS",namaBpjs(r.bpjs))+
           cell("Gaji Pokok",r.gaji,1)+cell("Profesional/Keahlian",r.prof,1)+cell("Position/Jabatan",r.pos,1)+cell("External PR Allowance",r.ext,1)+
           cell("Add Job",r.add,1)+cell("Transport/Day",r.trans,1)+cell("Lunch/Day",r.lunch,1)+cell("Performance",r.perf,1)+
-          cell("Simpanan Koperasi",r.kop,1)+cell("NPWP",r.npwp)+cell("Code Grup Pajak",r.gpajak)+
+          cell("Simpanan Koperasi",r.kop,1)+cell("NPWP",String(r.npwp||"").replace(/\D/g,""))+cell("Code Grup Pajak",r.gpajak)+
           cell("Code Grup Status Pernikahan",r.gnikah)+cell("Code Status Pajak",r.spajak)+'</div>';
       }
       function list(){
