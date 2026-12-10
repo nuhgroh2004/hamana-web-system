@@ -1,4 +1,5 @@
 <div id="permohonan-masuk">
+    <script type="application/json" data-hris-initial-data>@json($initialData ?? [])</script>
     <div class="pg">
         <h1>Permohonan Masuk</h1>
         <p class="ds">Daftar permohonan yang masuk untuk ditinjau</p>

@@ -1181,24 +1181,17 @@ function initDataPegawaiWizard() {
     });
 
     // ---- muat data yang sudah tersimpan ----
-    function loadState() {
-        return window.axios
-            .get('/api/data-pegawai/wizard/' + employeeId)
-            .then(function (res) {
-                const data = res.data;
+    function loadState(data) {
+        fillDataPribadi(data.data_pribadi);
+        renderPendidikan(data.pendidikan);
+        renderKeluarga(data.keluarga);
+        fillCiriFisik(data.ciri_fisik);
+        docs = (data.dokumen && data.dokumen.dokumen) || [];
+        nomor = (data.dokumen && data.dokumen.nomor) || {};
+        progress = data.progress || {};
 
-                fillDataPribadi(data.data_pribadi);
-                renderPendidikan(data.pendidikan);
-                renderKeluarga(data.keluarga);
-                fillCiriFisik(data.ciri_fisik);
-                docs = (data.dokumen && data.dokumen.dokumen) || [];
-                nomor = (data.dokumen && data.dokumen.nomor) || {};
-                progress = data.progress || {};
-
-                renderDocs();
-                paintNav();
-            })
-            .catch(fail);
+        renderDocs();
+        paintNav();
     }
 
     renderPendidikan([]);
@@ -1207,7 +1200,7 @@ function initDataPegawaiWizard() {
     paintNav();
 
     if (employeeId) {
-        loadState();
+        loadState(JSON.parse(root.querySelector('#data-pegawai-wizard-initial-state').textContent));
     }
 }
 

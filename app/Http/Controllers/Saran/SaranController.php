@@ -4,23 +4,22 @@ namespace App\Http\Controllers\Saran;
 
 use App\Http\Controllers\Controller;
 use App\Models\Saran;
+use App\Services\Saran\GetSaranService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SaranController extends Controller
 {
+    public function __construct(private readonly GetSaranService $getSaran) {}
+
     public function saya(Request $request): JsonResponse
     {
-        $rows = $request->user()->sarans()->with('user.employee')->latest()->get();
-
-        return response()->json(['data' => $rows->map(fn (Saran $s) => $this->format($s))->all()]);
+        return response()->json(['data' => ($this->getSaran)($request->user())]);
     }
 
     public function masuk(): JsonResponse
     {
-        $rows = Saran::with('user.employee')->latest()->get();
-
-        return response()->json(['data' => $rows->map(fn (Saran $s) => $this->format($s))->all()]);
+        return response()->json(['data' => ($this->getSaran)()]);
     }
 
     public function store(Request $request): JsonResponse
@@ -43,28 +42,6 @@ class SaranController extends Controller
                 ->all(),
         ]);
 
-        return response()->json(['data' => $this->format($saran)], 201);
-    }
-
-    private function format(Saran $saran): array
-    {
-        $user = $saran->user;
-        $employee = $user?->employee;
-
-        return [
-            'id' => $saran->id,
-            'nik' => $employee?->nik ?: ($user?->nik ?: '-'),
-            'nama' => $employee?->nama ?: ($user?->name ?: '-'),
-            'saran' => $saran->isi,
-            'files' => collect($saran->lampiran ?? [])
-                ->map(fn (array $file) => [
-                    't' => str_starts_with((string) ($file['mime'] ?? ''), 'image/') ? 'img' : 'pdf',
-                    'n' => $file['name'],
-                    's' => $file['size'],
-                    'u' => '/storage/'.ltrim($file['path'], '/'),
-                ])
-                ->all(),
-            'tgl' => $saran->created_at->format('d M Y, H:i'),
-        ];
+        return response()->json(['data' => $this->getSaran->item($saran)], 201);
     }
 }

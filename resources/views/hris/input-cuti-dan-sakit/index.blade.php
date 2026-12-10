@@ -1,4 +1,5 @@
 <div id="input-cuti-dan-sakit">
+    <script type="application/json" data-hris-initial-data>@json($initialData ?? [])</script>
     <div class="pg">
         <h1>Input Cuti dan Sakit</h1>
         <p class="ds">Klik baris karyawan untuk mengisi. Centang untuk aksi massal.</p>

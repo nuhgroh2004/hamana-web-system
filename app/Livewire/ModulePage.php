@@ -2,6 +2,20 @@
 
 namespace App\Livewire;
 
+use App\Services\DataAdmin\GetAdminService;
+use App\Services\DataAdmin\GetFaskesOptionsService;
+use App\Services\DataAdmin\GetFaskesService;
+use App\Services\DataAdmin\GetJabatanService;
+use App\Services\DataAdmin\GetSatpamService;
+use App\Services\DataAdmin\GetTingkatService;
+use App\Services\Employee\ResolveEmployeeService;
+use App\Services\Hris\InitialHrisPageDataService;
+use App\Services\Pegawai\GetDaftarPegawaiService;
+use App\Services\Profile\GetAnggotaKeluargaService;
+use App\Services\Profile\GetCiriFisikService;
+use App\Services\Profile\GetDataPribadiService;
+use App\Services\Profile\GetDokumenService;
+use App\Services\Profile\GetRiwayatPendidikanService;
 use App\Support\Modules;
 use Livewire\Component;
 
@@ -39,10 +53,138 @@ class ModulePage extends Component
         // Sebagian modul memakai folder view yang berbeda dari slug-nya.
         $data = Modules::find($this->slug);
         $view = $data['view_path'] ?? 'hris.'.($data['view'] ?? $this->slug).'.index';
+        $request = request();
 
-        return view(view()->exists($view) ? $view : 'livewire.module-page')->layout('components.layouts.app', [
+        $initialData = match ($this->slug) {
+            'data-pegawai' => $this->initialPageData(app(GetDaftarPegawaiService::class), [
+                'search' => $request->query('search', ''),
+                'status' => $request->query('status', '1'),
+                'page' => $request->query('page', 1),
+                'per_page' => $request->query('per_page', 10),
+            ]) + ['query' => [
+                'search' => (string) $request->query('search', ''),
+                'status' => (string) $request->query('status', '1'),
+            ]],
+            'data-admin-tingkat' => $this->initialListData(
+                app(GetTingkatService::class),
+                $request->query('search', ''),
+                $request->query('page', 1),
+                $request->query('per_page', 10),
+            ),
+            'data-admin-jabatan' => $this->initialListData(
+                app(GetJabatanService::class),
+                $request->query('search', ''),
+                $request->query('page', 1),
+                $request->query('per_page', 10),
+            ),
+            'data-admin-list-admin' => $this->initialListData(
+                app(GetAdminService::class),
+                $request->query('search', ''),
+                $request->query('page', 1),
+                $request->query('per_page', 10),
+            ),
+            'data-admin-faskes-bpjs' => $this->initialFaskesData(
+                app(GetFaskesService::class),
+                app(GetFaskesOptionsService::class),
+                $request->query('search', ''),
+                $request->query('provinsi', ''),
+                $request->query('kabupaten', ''),
+                $request->boolean('tanpa_kode'),
+                $request->query('page', 1),
+                $request->query('per_page', 10),
+            ),
+            'list-satpam' => $this->initialListData(
+                app(GetSatpamService::class),
+                $request->query('search', ''),
+                $request->query('page', 1),
+                $request->query('per_page', 10),
+            ),
+            'profil-data-pribadi' => app(GetDataPribadiService::class)->handle(
+                app(ResolveEmployeeService::class)->handle(auth()->user(), $request->query('nik')),
+            ),
+            'profil-riwayat-pendidikan' => [
+                'items' => app(GetRiwayatPendidikanService::class)->handle(
+                    app(ResolveEmployeeService::class)->handle(auth()->user(), $request->query('nik')),
+                ),
+            ],
+            'profil-anggota-keluarga' => [
+                'items' => app(GetAnggotaKeluargaService::class)->handle(
+                    app(ResolveEmployeeService::class)->handle(auth()->user(), $request->query('nik')),
+                ),
+            ],
+            'profil-ciri-fisik' => app(GetCiriFisikService::class)->handle(
+                app(ResolveEmployeeService::class)->handle(auth()->user(), $request->query('nik')),
+            ),
+            'profil-kelola-file' => app(GetDokumenService::class)->handle(
+                app(ResolveEmployeeService::class)->handle(auth()->user(), $request->query('nik')),
+            ),
+            'page-satpam',
+            'input-cuti-dan-sakit',
+            'buku-hamana',
+            'input-buku-hamana',
+            'saran',
+            'saran-masuk',
+            'tanda-tangan',
+            'absensi' => app(InitialHrisPageDataService::class)->forModule($this->slug, $request),
+            default => null,
+        };
+
+        return view(view()->exists($view) ? $view : 'livewire.module-page', [
+            'initialData' => $initialData,
+        ])->layout('components.layouts.app', [
             'title' => $this->title,
             'active' => $this->active,
         ]);
+    }
+
+    private function initialListData(object $service, mixed $search, mixed $page, mixed $perPage): array
+    {
+        return $this->initialPageData($service, [
+            'search' => $search,
+            'page' => $page,
+            'per_page' => $perPage,
+        ]) + ['query' => ['search' => (string) $search]];
+    }
+
+    private function initialFaskesData(
+        GetFaskesService $getFaskes,
+        GetFaskesOptionsService $getOptions,
+        mixed $search,
+        mixed $provinsi,
+        mixed $kabupaten,
+        bool $tanpaKode,
+        mixed $page,
+        mixed $perPage,
+    ): array {
+        $filters = [
+            'search' => $search,
+            'provinsi' => $provinsi,
+            'kabupaten' => $kabupaten,
+            'tanpa_kode' => $tanpaKode,
+            'page' => $page,
+            'per_page' => $perPage,
+        ];
+
+        return $this->initialPageData($getFaskes, $filters) + [
+            'options' => $getOptions->handle($provinsi ?: null),
+            'query' => [
+                'search' => (string) $search,
+                'provinsi' => (string) $provinsi,
+                'kabupaten' => (string) $kabupaten,
+                'tanpa_kode' => $tanpaKode,
+            ],
+        ];
+    }
+
+    private function initialPageData(object $service, array $filters): array
+    {
+        $data = $service->handle($filters);
+
+        if ($data['meta']['last_page'] && $data['meta']['current_page'] > $data['meta']['last_page']) {
+            $filters['page'] = $data['meta']['last_page'];
+            $data = $service->handle($filters);
+        }
+
+        return $data;
     }
 }

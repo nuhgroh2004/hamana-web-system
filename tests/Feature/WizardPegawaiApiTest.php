@@ -334,6 +334,31 @@ class WizardPegawaiApiTest extends TestCase
             ->assertSee('Ciri Fisik');
     }
 
+    public function test_existing_wizard_page_embeds_the_initial_state(): void
+    {
+        $admin = $this->makeAdmin();
+        $employee = Employee::query()->create([
+            'nik' => 'WIZ.INIT.00.01',
+            'nama' => 'Initial Wizard Employee',
+        ]);
+
+        $content = $this->actingAs($admin)
+            ->get('/modul/data-pegawai/tambah?employee='.$employee->id)
+            ->assertOk()
+            ->getContent();
+
+        $matched = preg_match(
+            '~<script type="application/json" id="data-pegawai-wizard-initial-state">(.*?)</script>~s',
+            $content,
+            $matches,
+        );
+
+        $this->assertSame(1, $matched, 'Expected wizard state JSON script in rendered page.');
+        $state = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame($employee->id, $state['employee']['id']);
+        $this->assertSame('WIZ.INIT.00.01', $state['data_pribadi']['nik']);
+    }
+
     public function test_user_without_data_pegawai_access_cannot_open_wizard(): void
     {
         $user = User::factory()->create(['role' => 'karyawan']);

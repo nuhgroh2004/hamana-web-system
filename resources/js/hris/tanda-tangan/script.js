@@ -9,6 +9,11 @@ function initTandaTangan() {
 
     initializedRoots.add(root);
 
+    var initial = {};
+    try {
+        initial = JSON.parse(root.querySelector('[data-hris-initial-data]')?.textContent || '{}');
+    } catch (e) {}
+
     (function () {
         var $ = function (id) {
                 return document.getElementById(id);
@@ -31,6 +36,9 @@ function initTandaTangan() {
 
         if (window.ttdTersimpan) {
             saved = window.ttdTersimpan; // {png:"data:image/png;base64,...", tgl:"ISO"} dari server
+        }
+        if (initial.signature) {
+            saved = initial.signature;
         }
 
         function note(m) {
@@ -411,15 +419,6 @@ function initTandaTangan() {
         size();
         update();
 
-        window.axios
-            .get('/api/tanda-tangan')
-            .then(function (res) {
-                if (res.data && res.data.data) {
-                    saved = res.data.data;
-                    showSaved();
-                }
-            })
-            .catch(function () {});
     })();
 }
 

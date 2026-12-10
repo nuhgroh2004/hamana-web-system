@@ -9,12 +9,17 @@ function initPermohonanSaya() {
 
     permohonanSayaRoots.add(root);
 
+    var initial = {};
+    try {
+        initial = JSON.parse(root.querySelector('[data-hris-initial-data]')?.textContent || '{}');
+    } catch (e) {}
+
     (function () {
         var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
         var MAXF = 5,
             LIM = 5 * 1048576;
 
-        var all = [];
+        var all = (initial.mine && initial.mine.data) || [];
 
         function reloadData() {
             return window.axios
@@ -753,7 +758,6 @@ function initPermohonanSaya() {
         }
 
         render();
-        reloadData();
 
         document.addEventListener('livewire:navigating', function () {
             if (!root.isConnected) {

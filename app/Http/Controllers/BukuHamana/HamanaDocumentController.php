@@ -4,6 +4,7 @@ namespace App\Http\Controllers\BukuHamana;
 
 use App\Http\Controllers\Controller;
 use App\Models\HamanaDocument;
+use App\Services\BukuHamana\GetHamanaDocumentsService;
 use App\Services\BukuHamana\WatermarkService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,16 +16,14 @@ use Throwable;
 
 class HamanaDocumentController extends Controller
 {
+    public function __construct(private readonly GetHamanaDocumentsService $getDocuments) {}
+
     /**
      * Daftar dokumen buku hamana.
      */
     public function index(): JsonResponse
     {
-        return response()->json(['data' => HamanaDocument::query()
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->get()
-            ->map(fn (HamanaDocument $document) => $this->item($document))]);
+        return response()->json(['data' => ($this->getDocuments)()]);
     }
 
     public function store(Request $request): JsonResponse
@@ -41,7 +40,7 @@ class HamanaDocumentController extends Controller
             'user_id' => $request->user()?->id,
         ]);
 
-        return response()->json(['data' => $this->item($document)], 201);
+        return response()->json(['data' => $this->getDocuments->item($document)], 201);
     }
 
     public function update(Request $request, HamanaDocument $document): JsonResponse
@@ -61,7 +60,7 @@ class HamanaDocumentController extends Controller
 
         $document->save();
 
-        return response()->json(['data' => $this->item($document)]);
+        return response()->json(['data' => $this->getDocuments->item($document)]);
     }
 
     public function destroy(HamanaDocument $document): JsonResponse
@@ -138,21 +137,4 @@ class HamanaDocumentController extends Controller
         return $value === '' ? null : $value;
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    private function item(HamanaDocument $document): array
-    {
-        return [
-            'id' => $document->id,
-            'judul' => $document->judul,
-            'ket' => $document->keterangan,
-            'file' => [
-                'name' => $document->nama_file,
-                'size' => $document->ukuran,
-                'type' => $document->mime_type,
-            ],
-            'dibuat' => ($document->created_at ?? now())->toDateString(),
-        ];
-    }
 }

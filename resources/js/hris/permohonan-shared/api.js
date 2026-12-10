@@ -31,9 +31,32 @@
 
     // ---- API fetch helpers ----
 
-    function loadContext() {
+    function initialData(root) {
+        var node = (root || document).querySelector('[data-hris-initial-data]');
+
+        if (!node) return {};
+
+        try {
+            return JSON.parse(node.textContent || '{}');
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function loadContext(root) {
         if (_ctx) return Promise.resolve(_ctx);
         if (_ctxP) return _ctxP;
+
+        var node = (root || document).querySelector('[data-hris-initial-data]');
+        var data = initialData(root);
+
+        if (Object.prototype.hasOwnProperty.call(data, 'context')) {
+            _ctx = data.context;
+            delete data.context;
+            if (node) node.textContent = JSON.stringify(data);
+
+            return Promise.resolve(_ctx);
+        }
 
         _ctxP = window.axios.get('/api/user-context').then(function (r) {
             _ctx = r.data;
@@ -356,7 +379,23 @@
 
         if (!id) return Promise.resolve(null);
 
-        return loadContext()
+        var initial = initialData(root);
+
+        if (Object.prototype.hasOwnProperty.call(initial, 'editRequest')) {
+            var preloaded = initial.editRequest;
+
+            if (!preloaded || String(preloaded.id) !== String(id) || preloaded.form_type !== formType) {
+                return Promise.resolve(null);
+            }
+
+            _editId = preloaded.id;
+            _editData = preloaded;
+            applyFormData(root, preloaded.form_data || {});
+
+            return Promise.resolve(preloaded);
+        }
+
+        return loadContext(root)
             .catch(function () { return null; })
             .then(function () {
                 return window.axios.get('/api/permohonan/' + encodeURIComponent(id));

@@ -1,4 +1,5 @@
 <div id="saran-masuk">
+    <script type="application/json" data-hris-initial-data>@json($initialData ?? [])</script>
     <div class="pg">
         <h1>Saran Masuk</h1>
         <p class="ds">Daftar saran, kritik, dan pendapat yang masuk. Klik baris untuk melihat detail.</p>

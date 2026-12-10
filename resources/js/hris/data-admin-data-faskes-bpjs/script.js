@@ -8,6 +8,7 @@ function initDataAdminFaskesBpjs() {
     }
 
     initializedRoots.add(root);
+    var initialData = JSON.parse(root.querySelector('#data-admin-data-faskes-bpjs-initial-data').textContent);
 
     var FIELDS = [
         ['nama_provinsi', 'Nama Provinsi', 1],
@@ -21,16 +22,16 @@ function initDataAdminFaskesBpjs() {
     ];
     var UP = ['nama_provinsi', 'kantor_regional', 'kantor_cabang', 'kabupaten_kota', 'kode_ppk', 'nama_ppk'];
 
-    var SIZE = 10,
-        q = '',
-        prov = 'all',
-        kab = 'all',
-        noKode = false,
-        page = 1,
-        all = [],
-        meta = {},
-        counts = { total: 0, tanpa_kode: 0 },
-        options = { provinsi: [], kabupaten: [] },
+    var SIZE = initialData.meta.per_page || 10,
+        q = initialData.query.search,
+        prov = initialData.query.provinsi || 'all',
+        kab = initialData.query.kabupaten || 'all',
+        noKode = initialData.query.tanpa_kode,
+        page = initialData.meta.current_page || 1,
+        all = initialData.data || [],
+        meta = initialData.meta || {},
+        counts = initialData.counts || { total: 0, tanpa_kode: 0 },
+        options = initialData.options || { provinsi: [], kabupaten: [] },
         searchTimer = null;
 
     var tb = document.getElementById('tb'),
@@ -783,7 +784,9 @@ function initDataAdminFaskesBpjs() {
         };
     };
 
-    load();
+    document.getElementById('q').value = q;
+    syncFilters();
+    render();
 }
 
 if (document.readyState === 'loading') {

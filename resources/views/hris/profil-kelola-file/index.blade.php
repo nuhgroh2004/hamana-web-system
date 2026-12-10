@@ -1,4 +1,5 @@
 <div id="profil-kelola-file">
+    <script type="application/json" data-profile-initial>@json($initialData)</script>
     <div class="pg">
         <x-master-komponen::back />
         <h1>Kelola Dokumen Pegawai</h1>

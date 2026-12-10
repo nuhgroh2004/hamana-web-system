@@ -9,6 +9,11 @@ function initPageSatpam() {
 
     initializedRoots.add(root);
 
+    var initial = {};
+    try {
+        initial = JSON.parse(root.querySelector('[data-hris-initial-data]')?.textContent || '{}');
+    } catch (e) {}
+
     (function () {
         var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
         var MONF = [
@@ -26,8 +31,7 @@ function initPageSatpam() {
             'Desember',
         ];
 
-        // Diisi dari /api/satpam-permohonan (sumber yang sama dengan Permohonan Masuk).
-        var all = [];
+        var all = initial.satpamRequests || [];
 
         var SIZE = 10,
             page = 1,
@@ -510,11 +514,6 @@ function initPageSatpam() {
         });
 
         render();
-
-        window.axios.get('/api/satpam-permohonan').then(function (res) {
-            all = (res.data && res.data.data) || [];
-            render();
-        });
     })();
 }
 

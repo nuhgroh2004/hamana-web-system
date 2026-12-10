@@ -31,6 +31,7 @@ function initProfilDataPribadi() {
         toast = document.getElementById('toast'),
         editing = false,
         last = {},
+        initialNode = root.querySelector('[data-profile-initial]'),
         state = { faskes: false, photo: '' };
 
     var faskesPicker = initFaskesPicker(root, {
@@ -176,6 +177,15 @@ function initProfilDataPribadi() {
     }
 
     function load() {
+        if (initialNode) {
+            var data = JSON.parse(initialNode.textContent);
+            initialNode.remove();
+            initialNode = null;
+            apply(data);
+            mode(false);
+            return;
+        }
+
         window.axios
             .get('/api/profil/data-pribadi', { params: params })
             .then(function (res) {

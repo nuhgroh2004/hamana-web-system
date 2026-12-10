@@ -1,4 +1,5 @@
 <div id="hitung-berangkat">
+    <script type="application/json" data-hris-initial-data>@json($initialData ?? [])</script>
     <div class="pg">
         <h1>Absensi Karyawan</h1>
 

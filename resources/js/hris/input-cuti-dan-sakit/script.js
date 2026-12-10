@@ -16,6 +16,11 @@ function initInputCutiDanSakit() {
 
     inputCutiRoots.add(root);
 
+    var initial = {};
+    try {
+        initial = JSON.parse(root.querySelector('[data-hris-initial-data]')?.textContent || '{}');
+    } catch (e) {}
+
     var $ = function (id) {
         return root.querySelector('#' + id);
     };
@@ -203,13 +208,22 @@ function initInputCutiDanSakit() {
         $('bAddTxt').textContent = 'Tambah jatah cuti (' + sel.size + ' dipilih)';
     }
 
-    function muat() {
+    function muat(preloaded) {
         $('tw').hidden = true;
         $('empty').hidden = false;
         $('empty').textContent = 'Memuat data…';
 
-        window.axios
-            .all([window.axios.get('/api/cuti-sakit'), window.axios.get('/api/cuti-sakit/pengaturan')])
+        var request = preloaded
+            ? Promise.resolve([
+                { data: { data: initial.employees || [] } },
+                { data: { data: initial.leaveSettings || SET_DEFAULT } },
+            ])
+            : window.axios.all([
+                window.axios.get('/api/cuti-sakit'),
+                window.axios.get('/api/cuti-sakit/pengaturan'),
+            ]);
+
+        request
             .then(function (hasil) {
                 EMPS = (hasil[0].data && hasil[0].data.data) || [];
                 S.set = (hasil[1].data && hasil[1].data.data) || SET_DEFAULT;
@@ -717,7 +731,7 @@ function initInputCutiDanSakit() {
 
     document.addEventListener('livewire:navigating', onNav);
 
-    muat();
+    muat(true);
 }
 
 if (document.readyState === 'loading') {

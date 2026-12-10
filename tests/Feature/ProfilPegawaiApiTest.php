@@ -397,4 +397,89 @@ class ProfilPegawaiApiTest extends TestCase
                 ->assertOk();
         }
     }
+
+    public function test_profile_pages_render_authorized_initial_data(): void
+    {
+        $admin = $this->makeUser(['role' => 'admin', 'nik' => 'TEST.00.00.80']);
+        $employee = Employee::query()->create([
+            'nik' => 'TEST.00.00.81',
+            'nama' => 'Target Profil',
+            'status_pegawai' => Employee::STATUS_AKTIF,
+        ]);
+        $employee->profile()->create(['email' => 'target@example.test']);
+        $employee->educations()->create([
+            'jenjang' => 'SARJANA',
+            'nama_sekolah' => 'Kampus Target',
+            'jurusan' => 'Teknik',
+            'tahun' => '2020',
+            'aktif' => true,
+        ]);
+        $employee->familyMembers()->create([
+            'hubungan' => 'AYAH',
+            'urutan' => 1,
+            'nama' => 'Anggota Target',
+            'usia' => 60,
+            'hidup' => 'hidup',
+            'pekerjaan' => 'Wiraswasta',
+            'aktif' => true,
+        ]);
+        $employee->physical()->create(['golongan_darah' => 'O']);
+        $employee->documentNumbers()->create(['kategori' => 'KTP', 'nomor' => 'TARGET-KTP']);
+
+        $expectations = [
+            'profil-data-pribadi' => fn (array $data) => $this->assertSame('TEST.00.00.81', $data['nik']),
+            'profil-riwayat-pendidikan' => fn (array $data) => $this->assertSame(
+                'Kampus Target',
+                $data['items'][0]['nama_sekolah'],
+            ),
+            'profil-anggota-keluarga' => fn (array $data) => $this->assertSame(
+                'Anggota Target',
+                $data['items'][0]['nama'],
+            ),
+            'profil-ciri-fisik' => fn (array $data) => $this->assertSame('O', $data['golongan_darah']),
+            'profil-kelola-file' => fn (array $data) => $this->assertSame('TARGET-KTP', $data['nomor']['KTP']),
+        ];
+
+        foreach ($expectations as $module => $assertInitialData) {
+            $response = $this->actingAs($admin)
+                ->get('/modul/'.$module.'?nik='.$employee->nik)
+                ->assertOk();
+
+            $assertInitialData($this->profileInitialData($response->getContent()));
+        }
+    }
+
+    public function test_profile_initial_data_does_not_allow_nik_override_without_employee_access(): void
+    {
+        $user = $this->makeUser(['nik' => 'TEST.00.00.82']);
+        $own = Employee::query()->create([
+            'user_id' => $user->id,
+            'nik' => 'TEST.00.00.82',
+            'nama' => 'Profil Sendiri',
+            'status_pegawai' => Employee::STATUS_AKTIF,
+        ]);
+        Employee::query()->create([
+            'nik' => 'TEST.00.00.83',
+            'nama' => 'Profil Pegawai Lain',
+            'status_pegawai' => Employee::STATUS_AKTIF,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get('/modul/profil-data-pribadi?nik=TEST.00.00.83')
+            ->assertOk();
+
+        $data = $this->profileInitialData($response->getContent());
+        $this->assertSame($own->nik, $data['nik']);
+        $this->assertSame('PROFIL SENDIRI', $data['nama']);
+    }
+
+    private function profileInitialData(string $html): array
+    {
+        $this->assertSame(
+            1,
+            preg_match('/<script type="application\/json" data-profile-initial>(.*?)<\/script>/s', $html, $matches),
+        );
+
+        return json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+    }
 }

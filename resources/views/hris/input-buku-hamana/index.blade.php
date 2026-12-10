@@ -1,4 +1,5 @@
 <div id="input-buku-hamana">
+    <script type="application/json" data-hris-initial-data>@json($initialData ?? [])</script>
     <div class="pg">
         <h1>Input Buku Hamana</h1>
         <p class="ds">Tambah dan kelola dokumen buku hamana (PDF atau gambar).</p>

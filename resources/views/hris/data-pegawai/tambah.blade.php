@@ -9,6 +9,9 @@
 @endphp
 
 <div id="data-pegawai-wizard" data-employee="{{ $employeeId }}" data-back="{{ route('module', 'data-pegawai') }}">
+    @if ($initialState)
+        <script type="application/json" id="data-pegawai-wizard-initial-state">{!! json_encode($initialState, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
+    @endif
     <div class="pg">
         <a class="wz-back" href="{{ route('module', 'data-pegawai') }}" wire:navigate>
             <svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>

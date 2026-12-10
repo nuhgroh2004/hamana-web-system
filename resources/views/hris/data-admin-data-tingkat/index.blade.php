@@ -1,4 +1,5 @@
 <div id="data-admin-data-tingkat">
+    <script type="application/json" id="data-admin-data-tingkat-initial-data">{!! json_encode($initialData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
     <div class="pg">
         <h1>Data Tingkat</h1>
         <p class="ds">Daftar tingkat karyawan.</p>

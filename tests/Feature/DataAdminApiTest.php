@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Employee;
+use App\Models\EmployeeJabatan;
+use App\Models\EmployeeLevel;
+use App\Models\FaskesBpjs;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
@@ -14,6 +17,20 @@ use Tests\TestCase;
 class DataAdminApiTest extends TestCase
 {
     use DatabaseTransactions;
+
+    private function initialPayload(string $url, string $scriptId): array
+    {
+        $content = $this->get($url)->assertOk()->getContent();
+        $matched = preg_match(
+            '~<script type="application/json" id="'.preg_quote($scriptId, '~').'">(.*?)</script>~s',
+            $content,
+            $matches,
+        );
+
+        $this->assertSame(1, $matched, 'Expected initial data JSON script in rendered page.');
+
+        return json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+    }
 
     private function makeAdmin(): User
     {
@@ -312,5 +329,77 @@ class DataAdminApiTest extends TestCase
                 ->get('/modul/'.$module)
                 ->assertOk();
         }
+    }
+
+    public function test_hris_list_pages_render_their_initial_data_payloads(): void
+    {
+        $admin = $this->makeAdmin();
+        $this->actingAs($admin);
+
+        Employee::query()->create([
+            'nik' => 'INIT.00.00.01',
+            'nama' => 'Initial Employee',
+            'status_pegawai' => Employee::STATUS_AKTIF,
+        ]);
+        EmployeeLevel::query()->create(['nama' => 'Initial Level']);
+        EmployeeJabatan::query()->create(['nama' => 'Initial Jabatan']);
+        FaskesBpjs::query()->create([
+            'nama_provinsi' => 'Initial Province',
+            'kabupaten_kota' => 'Initial City',
+            'nama_ppk' => 'Initial Faskes',
+        ]);
+        User::factory()->create([
+            'role' => User::ROLE_ADMIN,
+            'name' => 'Initial Admin',
+            'email' => 'initial.admin@example.test',
+            'nik' => '1111.11.11.11',
+        ]);
+        User::factory()->create([
+            'role' => User::ROLE_SATPAM,
+            'name' => 'Initial Satpam',
+            'email' => 'initial.satpam@example.test',
+        ]);
+
+        $employee = $this->initialPayload(
+            '/modul/data-pegawai?search=Initial%20Employee&status=1&per_page=3',
+            'data-pegawai-initial-data',
+        );
+        $this->assertSame('INIT.00.00.01', $employee['data'][0]['nik']);
+        $this->assertSame('Initial Employee', $employee['query']['search']);
+        $this->assertSame('1', $employee['query']['status']);
+        $this->assertSame(3, $employee['meta']['per_page']);
+
+        $level = $this->initialPayload(
+            '/modul/data-admin-tingkat?search=Initial%20Level&page=3',
+            'data-admin-data-tingkat-initial-data',
+        );
+        $this->assertSame('Initial Level', $level['data'][0]['nama']);
+        $this->assertSame(1, $level['meta']['current_page']);
+
+        $jabatan = $this->initialPayload(
+            '/modul/data-admin-jabatan?search=Initial%20Jabatan',
+            'data-admin-data-jabatan-initial-data',
+        );
+        $this->assertSame('Initial Jabatan', $jabatan['data'][0]['nama']);
+
+        $listAdmin = $this->initialPayload(
+            '/modul/data-admin-list-admin?search=initial.admin%40example.test',
+            'data-admin-list-admin-initial-data',
+        );
+        $this->assertSame('initial.admin@example.test', $listAdmin['data'][0]['email']);
+
+        $faskes = $this->initialPayload(
+            '/modul/data-admin-faskes-bpjs?search=Initial%20Faskes&provinsi=Initial%20Province&kabupaten=Initial%20City&tanpa_kode=1',
+            'data-admin-data-faskes-bpjs-initial-data',
+        );
+        $this->assertSame('Initial Faskes', $faskes['data'][0]['nama_ppk']);
+        $this->assertSame('Initial City', $faskes['options']['kabupaten'][0]);
+        $this->assertTrue($faskes['query']['tanpa_kode']);
+
+        $satpam = $this->initialPayload(
+            '/modul/list-satpam?search=initial.satpam%40example.test',
+            'list-satpam-initial-data',
+        );
+        $this->assertSame('Initial Satpam', $satpam['data'][0]['nama']);
     }
 }

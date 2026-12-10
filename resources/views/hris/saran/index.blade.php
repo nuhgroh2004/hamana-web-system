@@ -1,4 +1,5 @@
 <div id="saran">
+    <script type="application/json" data-hris-initial-data>@json($initialData ?? [])</script>
     <div class="pg">
         <h1>Saran Anda</h1>
         <div class="tabs" role="tablist" aria-label="Saran">

@@ -1,4 +1,5 @@
 <div id="buku-hamana">
+    <script type="application/json" data-hris-initial-data>@json($initialData ?? [])</script>
     <div class="pg">
         <h1>Buku Hamana</h1>
         <p class="ds">Daftar dokumen buku hamana.</p>

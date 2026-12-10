@@ -48,6 +48,7 @@ function initProfilKelolaFile() {
     var nomor = {},
         docs = [],
         pending = null,
+        initialNode = root.querySelector('[data-profile-initial]'),
         saveTimer = null,
         toast = $('toast'),
         ov = $('ov');
@@ -230,6 +231,16 @@ function initProfilKelolaFile() {
 
     // ---- data ----
     function load() {
+        if (initialNode) {
+            var data = JSON.parse(initialNode.textContent);
+            initialNode.remove();
+            initialNode = null;
+            nomor = data.nomor || {};
+            docs = data.dokumen || [];
+            render();
+            return Promise.resolve();
+        }
+
         return window.axios
             .get('/api/profil/dokumen', { params: params })
             .then(function (res) {

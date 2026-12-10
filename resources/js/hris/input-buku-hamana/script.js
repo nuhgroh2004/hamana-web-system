@@ -9,6 +9,11 @@ function initInputBukuHamana() {
 
     inputBukuHamanaRoots.add(root);
 
+    var initial = {};
+    try {
+        initial = JSON.parse(root.querySelector('[data-hris-initial-data]')?.textContent || '{}');
+    } catch (e) {}
+
     var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
         LIM = 10 * 1048576;
     var $ = function (id) {
@@ -193,7 +198,7 @@ function initInputBukuHamana() {
         });
     }
 
-    var list = [];
+    var list = order(initial.documents || []);
 
     function get(id) {
         return list.filter(function (r) {
@@ -382,7 +387,7 @@ function initInputBukuHamana() {
         else if (a === 'edit') form(r, b);
         else if (a === 'hapus') hapus(r, b);
     });
-    load();
+    render();
 
     document.addEventListener('livewire:navigating', function () {
         if (!root.isConnected) {

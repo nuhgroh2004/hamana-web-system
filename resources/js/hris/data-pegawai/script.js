@@ -9,6 +9,7 @@ function initDataPegawai() {
 
     initializedRoots.add(root);
 
+    var initialData = JSON.parse(root.querySelector('#data-pegawai-initial-data').textContent);
     // Tujuan tiap menu Aksi (NIK dikirim sebagai ?nik=...)
     var ROUTES = {};
 
@@ -18,13 +19,13 @@ function initDataPegawai() {
         ROUTES = {};
     }
 
-    var q = '',
-        filt = '1',
-        page = 1,
-        SIZE = 10,
-        all = [],
-        meta = {},
-        counts = { aktif: 0, tidak_aktif: 0, semua: 0 },
+    var q = initialData.query.search,
+        filt = initialData.query.status,
+        page = initialData.meta.current_page || 1,
+        SIZE = initialData.meta.per_page || 10,
+        all = initialData.data || [],
+        meta = initialData.meta || {},
+        counts = initialData.counts || { aktif: 0, tidak_aktif: 0, semua: 0 },
         searchTimer = null;
 
     var tb = document.getElementById('tb'),
@@ -558,7 +559,8 @@ function initDataPegawai() {
         };
     };
 
-    load();
+    document.getElementById('q').value = q;
+    render();
 }
 
 if (document.readyState === 'loading') {

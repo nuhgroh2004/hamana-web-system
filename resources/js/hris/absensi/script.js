@@ -25,6 +25,11 @@ function initHitungBerangkat() {
 
     initializedRoots.add(root);
 
+    let initial = {};
+    try {
+        initial = JSON.parse(root.querySelector('[data-hris-initial-data]')?.textContent || '{}');
+    } catch (_) {}
+
     const TAB_AKTIF = ['hariini', 'tabel', 'grafik', 'rekap'];
     const KUNCI_TAB = 'hitung-berangkat-tab';
     const kotor = { hariini: true, tabel: true, grafik: true, rekap: true };
@@ -301,7 +306,28 @@ function initHitungBerangkat() {
     // Jadwalkan render pertama setelah seluruh modul (grafik/rekap/laporan)
     // selesai dievaluasi, supaya tab tersimpan di localStorage langsung terisi.
     // Muatan pertama tetap memakai mode "hari ini".
-    setTimeout(() => muat('hariini'), 0);
+    setTimeout(() => {
+        const payload = initial.attendance;
+
+        if (!payload) {
+            tampilkanPesan('Rekap absensi tidak dapat dimuat dari API. Coba lagi beberapa saat.', 'error');
+            return;
+        }
+
+        bulanData = payload.periode || bulanData;
+        if ($('bulan')) $('bulan').value = bulanData;
+        HB.periodeData = { month: bulanData, timezone: payload.timezone || 'Asia/Jakarta' };
+        setLibur(payload.libur || []);
+        semuaData = payload.data || [];
+        HB.modeHariIni = 'hariini';
+        HB.tahunPerlu = bulanData.slice(0, 4);
+        isiPilihanDepartemen();
+        siap = true;
+        tampilkanPesan('', '');
+        gambar();
+        const konten = $('konten');
+        if (konten) konten.hidden = false;
+    }, 0);
 }
 
 if (document.readyState === 'loading') {

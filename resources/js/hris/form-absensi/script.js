@@ -20,7 +20,7 @@ function initFormAbsensi() {
     var sig = null;
 
     if (window.PermohonanAPI) {
-        window.PermohonanAPI.loadContext()
+        window.PermohonanAPI.loadContext(root)
             .then(function (ctx) {
                 if (!ctx) return;
                 EMP = ctx.user || {};

@@ -21,6 +21,7 @@ function initProfilCiriFisik() {
         editBtn = document.getElementById('edit'),
         saveBtn = document.getElementById('save'),
         bar = document.getElementById('bar'),
+        initialNode = root.querySelector('[data-profile-initial]'),
         last = {};
 
     function fields() {
@@ -70,6 +71,15 @@ function initProfilCiriFisik() {
     }
 
     function load() {
+        if (initialNode) {
+            var data = JSON.parse(initialNode.textContent);
+            initialNode.remove();
+            initialNode = null;
+            apply(data);
+            mode(false);
+            return;
+        }
+
         window.axios
             .get('/api/profil/ciri-fisik', { params: params })
             .then(function (res) {

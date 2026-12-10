@@ -1,4 +1,5 @@
 <div id="tanda-tangan">
+    <script type="application/json" data-hris-initial-data>@json($initialData ?? [])</script>
     <div class="pg">
         <h1>Tanda Tangan</h1>
         <p class="ds">Gambar langsung atau upload tanda tangan Anda.</p>

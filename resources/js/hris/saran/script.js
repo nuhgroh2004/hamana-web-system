@@ -9,6 +9,11 @@ function initSaran() {
 
     initializedRoots.add(root);
 
+    var initial = {};
+    try {
+        initial = JSON.parse(root.querySelector('[data-hris-initial-data]')?.textContent || '{}');
+    } catch (e) {}
+
     (function () {
         var $ = function (id) {
                 return document.getElementById(id);
@@ -67,9 +72,14 @@ function initSaran() {
 
         tab('tulis');
 
-        function loadRiwayat() {
-            return window.axios.get('/api/saran').then(function (res) {
-                var rows = (res.data && res.data.data) || [];
+        function loadRiwayat(preloaded) {
+            var request = preloaded
+                ? Promise.resolve(preloaded)
+                : window.axios.get('/api/saran').then(function (res) {
+                    return (res.data && res.data.data) || [];
+                });
+
+            return request.then(function (rows) {
 
                 $('rc').textContent = rows.length;
                 $('re').hidden = rows.length > 0;
@@ -391,7 +401,7 @@ function initSaran() {
                             draw();
                             $('sr').value = '';
                             $('cn').textContent = '0/2000';
-                            loadRiwayat().catch(function () {});
+                            loadRiwayat(initial.suggestions || []).catch(function () {});
                             tab('riwayat');
                             Alert.success('Saran Anda berhasil dikirim. Terima kasih!');
                         },

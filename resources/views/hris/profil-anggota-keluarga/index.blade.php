@@ -1,4 +1,5 @@
 <div id="profil-anggota-keluarga">
+    <script type="application/json" data-profile-initial>@json($initialData)</script>
     <div class="pg">
         <x-master-komponen::back />
         <h1>Anggota Keluarga</h1>

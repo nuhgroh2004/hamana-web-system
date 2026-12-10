@@ -52,6 +52,7 @@ function initProfilRiwayatPendidikan() {
 
     var G = groupsFrom([]);
     var editing = false,
+        initialNode = root.querySelector('[data-profile-initial]'),
         tb = document.getElementById('tb'),
         tbl = document.getElementById('tbl'),
         editBtn = document.getElementById('edit'),
@@ -260,13 +261,19 @@ function initProfilRiwayatPendidikan() {
         }
     });
 
-    window.axios
-        .get('/api/profil/pendidikan', { params: params })
-        .then(function (res) {
-            G = groupsFrom(res.data.items);
-            render();
-        })
-        .catch(fail);
+    if (initialNode) {
+        G = groupsFrom(JSON.parse(initialNode.textContent).items);
+        initialNode.remove();
+        initialNode = null;
+    } else {
+        window.axios
+            .get('/api/profil/pendidikan', { params: params })
+            .then(function (res) {
+                G = groupsFrom(res.data.items);
+                render();
+            })
+            .catch(fail);
+    }
 
     render();
 }

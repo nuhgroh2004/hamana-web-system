@@ -9,11 +9,12 @@ function initDataAdminListAdmin() {
 
     initializedRoots.add(root);
 
-    var SIZE = 10,
-        q = '',
-        page = 1,
-        all = [],
-        meta = {},
+    var initialData = JSON.parse(root.querySelector('#data-admin-list-admin-initial-data').textContent);
+    var SIZE = initialData.meta.per_page || 10,
+        q = initialData.query.search,
+        page = initialData.meta.current_page || 1,
+        all = initialData.data || [],
+        meta = initialData.meta || {},
         searchTimer = null,
         curBtn = null,
         curId = null;
@@ -152,6 +153,7 @@ function initDataAdminListAdmin() {
         $('pn').innerHTML = h;
     }
 
+    $('q').value = q;
     $('q').addEventListener('input', function () {
         q = this.value;
         page = 1;
@@ -547,7 +549,7 @@ function initDataAdminListAdmin() {
         };
     }
 
-    load();
+    render();
 }
 
 if (document.readyState === 'loading') {

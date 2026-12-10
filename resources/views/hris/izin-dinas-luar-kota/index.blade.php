@@ -1,4 +1,5 @@
 <div id="izin-dinas-luar-kota">
+    <script type="application/json" data-hris-initial-data>@json($initialData ?? [])</script>
     <form class="pg" id="fm" autocomplete="off">
         <div class="stage" id="stage">
             <div class="fit">

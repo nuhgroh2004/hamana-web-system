@@ -9,8 +9,13 @@ function initSaranMasuk() {
 
     initializedRoots.add(root);
 
+    var initial = {};
+    try {
+        initial = JSON.parse(root.querySelector('[data-hris-initial-data]')?.textContent || '{}');
+    } catch (e) {}
+
     (function () {
-        var all = [],
+        var all = initial.suggestions || [],
             SIZE = 10,
             page = 1,
             $ = function (id) {
@@ -140,13 +145,6 @@ function initSaranMasuk() {
             }
         });
 
-        function load() {
-            return window.axios.get('/api/saran/masuk').then(function (res) {
-                all = (res.data && res.data.data) || [];
-                render();
-            });
-        }
-
         // ---- detail ----
         function detail(id, from) {
             var r = all.filter(function (x) {
@@ -243,10 +241,7 @@ function initSaranMasuk() {
                 detail(+t.dataset.id, t);
             }
         });
-        load().catch(function () {
-            render();
-            Alert.error('Saran masuk gagal dimuat.');
-        });
+        render();
     })();
 }
 

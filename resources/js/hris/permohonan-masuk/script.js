@@ -28,6 +28,13 @@ function initPermohonanMasuk() {
 
     var TODAY = new Date(),
         THIS_YR = String(TODAY.getFullYear());
+    var initial = {};
+
+    try {
+        initial = JSON.parse(root.querySelector('[data-hris-initial-data]')?.textContent || '{}');
+    } catch (e) {}
+
+    var query = new URLSearchParams(window.location.search);
 
     // State pagination & filter server-side (10 permohonan teratas per halaman)
     var REQ = [];
@@ -39,12 +46,12 @@ function initPermohonanMasuk() {
         counts: { all: 0, menunggu: 0, disetujui: 0, ditolak: 0 },
     };
 
-    var q = '',
-        stf = 'all',
-        mon = 'all',
-        yr = 'all',
-        dt = '',
-        page = 1,
+    var q = query.get('q') || '',
+        stf = query.get('status') || 'all',
+        mon = query.get('month') || 'all',
+        yr = query.get('year') || 'all',
+        dt = query.get('date') || '',
+        page = Math.max(1, parseInt(query.get('page'), 10) || 1),
         sel = null,
         loading = false,
         reqSeq = 0;
@@ -57,6 +64,8 @@ function initPermohonanMasuk() {
         ov = $('ov'),
         dtEl = $('dt'),
         dtx = $('dtx');
+
+    $('q').value = q;
 
     function reloadData() {
         var seq = ++reqSeq;
@@ -816,8 +825,11 @@ function initPermohonanMasuk() {
     syncDtBtn();
     paint('mon');
     paint('yr');
+    var incoming = initial.incoming || {};
+    REQ = incoming.data || [];
+    META = incoming.meta || META;
+    page = META.page || page;
     render();
-    reloadData();
 
     document.addEventListener('livewire:navigating', function () {
         if (root.isConnected) {

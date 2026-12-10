@@ -1,4 +1,5 @@
 <div id="page-satpam">
+    <script type="application/json" data-hris-initial-data>@json($initialData ?? [])</script>
     <div class="pg">
         <h1>Satpam</h1>
         <p class="ds">Daftar permohonan keluar kantor, dinas dalam kota, dan cuti halfday.</p>

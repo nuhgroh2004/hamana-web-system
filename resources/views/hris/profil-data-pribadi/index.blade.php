@@ -1,4 +1,5 @@
 <div id="profil-data-pribadi" data-lock-kepegawaian="{{ auth()->user()?->canAccess('edit-data-kepegawaian') ? '0' : '1' }}">
+    <script type="application/json" data-profile-initial>@json($initialData)</script>
     <div class="pg">
         <x-master-komponen::back />
         <div class="top cd">
