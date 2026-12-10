@@ -35,7 +35,8 @@
   </div>
 </div>
 
-<dialog class="pdlg" id="dlg" aria-labelledby="dt">
+<div class="pov" id="dlg" hidden>
+<div class="pdlg" role="dialog" aria-modal="true" aria-labelledby="dt">
   <form id="df">
     <div class="dh">
       <h2 id="dt">Edit Data Payroll</h2>
@@ -57,5 +58,6 @@
       <button type="submit" class="btn go" id="ds">Simpan</button>
     </div>
   </form>
-</dialog>
+</div>
+</div>
 </div>
