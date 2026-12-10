@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Employee;
 use App\Models\EmployeePayroll;
 use App\Models\EmployeeProfile;
+use App\Models\GolonganBpjs;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
@@ -90,6 +91,20 @@ class PayrollMasterDataPegawaiTest extends TestCase
             ->assertOk()
             ->assertSee('id="payroll-pegawai-awal"', false)
             ->assertSee('PEGAWAI AWAL');
+    }
+
+    public function test_gol_bpjs_memakai_pilihan_dari_aturan_potongan_bpjs(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        GolonganBpjs::create(['kode' => 'TESTGOL', 'nama' => 'Golongan Uji']);
+        Employee::create(['nik' => 'TEST.10.00.09', 'nama' => 'Pegawai Golongan']);
+
+        $this->actingAs($admin)
+            ->get('/modul/master-data-pegawai')
+            ->assertOk()
+            ->assertSee('id="fb-btn"', false)
+            ->assertSee('id="f-bpjs"', false)
+            ->assertSee('<option value="TESTGOL">Golongan Uji</option>', false);
     }
 
     public function test_edit_payroll_menyimpan_nilai_dan_menolak_angka_negatif(): void

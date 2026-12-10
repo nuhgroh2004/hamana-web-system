@@ -27,8 +27,10 @@ function initPayrollMasterDataPegawai() {
 
       function cell(l,v,money){var z=v===undefined||v===null||v==="";var zero=money&&!z&&+v===0;
         return '<div class="c"><span>'+l+'</span><b'+(z||zero?' class="z"':'')+'>'+(z?"–":esc(money?rp(v):v))+'</b></div>'}
+      function opsiBpjs(v){return v?[].filter.call($("f-bpjs").options,function(o){return o.value===String(v)})[0]:null}
+      function namaBpjs(v){var o=opsiBpjs(v);return o?o.textContent:v}
       function detail(r){
-        return '<div class="gd">'+cell("Gol. BPJS",r.bpjs)+
+        return '<div class="gd">'+cell("Gol. BPJS",namaBpjs(r.bpjs))+
           cell("Gaji Pokok",r.gaji,1)+cell("Profesional/Keahlian",r.prof,1)+cell("Position/Jabatan",r.pos,1)+cell("External PR Allowance",r.ext,1)+
           cell("Add Job",r.add,1)+cell("Transport/Day",r.trans,1)+cell("Lunch/Day",r.lunch,1)+cell("Performance",r.perf,1)+
           cell("Simpanan Koperasi",r.kop,1)+cell("NPWP",r.npwp)+cell("Code Grup Pajak",r.gpajak)+
@@ -90,6 +92,24 @@ function initPayrollMasterDataPegawai() {
 
       // ---- edit payroll ----
       var dlg=$("dlg"),editId=null;
+      var sel=$("f-bpjs"),fbbtn=$("fb-btn"),fbmenu=$("fb-menu"),fblbl=$("fb-lbl");
+      function itemBpjs(v,t){var b=document.createElement("button");b.type="button";b.setAttribute("role","option");b.dataset.v=v;b.textContent=t;return b}
+      Array.prototype.forEach.call(sel.options,function(o){fbmenu.appendChild(itemBpjs(o.value,o.textContent))});
+      function tutupBpjs(){fbmenu.hidden=true;fbbtn.setAttribute("aria-expanded","false")}
+      function pilihBpjs(v){var o=opsiBpjs(v),t=String(v||"");
+        fblbl.textContent=o?o.textContent:"--Pilih--";
+        Array.prototype.forEach.call(fbmenu.children,function(b){b.setAttribute("aria-selected",b.dataset.v===t?"true":"false")})}
+      fbbtn.onclick=function(){
+        if(fbmenu.hidden){
+          fbmenu.hidden=false;fbbtn.setAttribute("aria-expanded","true");
+          var cur=fbmenu.querySelector('[aria-selected="true"]');if(cur)cur.focus();
+        }else{tutupBpjs()}
+      };
+      fbmenu.addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(!b)return;
+        sel.value=b.dataset.v;pilihBpjs(sel.value);tutupBpjs();fbbtn.focus()});
+      document.addEventListener("click",function(e){if(!fbmenu.hidden&&!e.target.closest(".sel"))tutupBpjs()});
+      document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!fbmenu.hidden){e.stopImmediatePropagation();tutupBpjs();fbbtn.focus()}});
+
       var FIELDS=[["f-gaji","gaji_pokok","gaji"],["f-prof","tunjangan_profesional","prof"],["f-pos","tunjangan_jabatan","pos"],["f-ext","tunjangan_external","ext"],["f-add","add_job","add"],["f-trans","transport_per_hari","trans"],["f-lunch","makan_per_hari","lunch"],["f-perf","performance","perf"]];
       function formatAngka(el){
         var kiri=el.value.slice(0,el.selectionStart||0).replace(/\D/g,"").length,digit=el.value.replace(/\D/g,"");
@@ -103,12 +123,25 @@ function initPayrollMasterDataPegawai() {
       function tutupEdit(){dlg.hidden=true;document.body.style.overflow=""}
       function bukaEdit(r){
         editId=r.id;
-        $("dt").textContent="Edit Payroll — "+r.nama;
-        $("f-bpjs").value=r.bpjs||"";
+        $("dav").textContent=ini(r.nama);
+        $("dsub").textContent=r.nama;
+        $("dst").textContent=r.aktif?"Aktif":"Tidak aktif";
+        $("dst").classList.toggle("off",!r.aktif);
+        $("dt").textContent="Edit Payroll";
+        var lama=sel.querySelector("[data-lama]");if(lama)lama.remove();
+        var lamaBtn=fbmenu.querySelector("[data-lama]");if(lamaBtn)lamaBtn.remove();
+        var bpjs=r.bpjs||"";
+        if(bpjs&&!opsiBpjs(bpjs)){
+          var o=new Option(bpjs+" (tidak terdaftar)",bpjs);o.dataset.lama="1";sel.appendChild(o);
+          var mb=itemBpjs(bpjs,o.textContent);mb.dataset.lama="1";fbmenu.appendChild(mb);
+        }
+        sel.value=bpjs;
+        pilihBpjs(bpjs);
+        tutupBpjs();
         FIELDS.forEach(function(f){var v=r[f[2]];$(f[0]).value=v==null?"":Number(v).toLocaleString("id-ID")});
         dlg.hidden=false;
         document.body.style.overflow="hidden";
-        $("f-bpjs").focus();
+        fbbtn.focus();
       }
       $("dx").onclick=tutupEdit;$("dx2").onclick=tutupEdit;
       dlg.addEventListener("click",function(e){if(e.target===dlg)tutupEdit()});
@@ -121,7 +154,7 @@ function initPayrollMasterDataPegawai() {
         if(FIELDS.some(function(f){return isNaN(nilai(f[0]))})){
           window.Alert.error("Isi rupiah dengan angka 0 atau lebih.","Nilai belum valid");return;
         }
-        var data={golongan_bpjs:$("f-bpjs").value.trim()||null};
+        var data={golongan_bpjs:$("f-bpjs").value||null};
         FIELDS.forEach(function(f){data[f[1]]=nilai(f[0])});
         window.Alert.confirm({title:"Simpan Perubahan",message:"Simpan data payroll "+r.nama+"?",yes:"Simpan",no:"Batal"}).then(function(ok){
           if(!ok)return;
