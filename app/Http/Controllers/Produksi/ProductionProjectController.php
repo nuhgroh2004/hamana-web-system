@@ -7,6 +7,7 @@ use App\Models\ProductionProject;
 use App\Services\DashboardProduksi\CreateProjectService;
 use App\Services\DashboardProduksi\DeleteProjectService;
 use App\Services\DashboardProduksi\UpdateProjectService;
+use App\Services\DashboardProduksi\UpdateProgressService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -39,6 +40,21 @@ class ProductionProjectController extends Controller
         $deleteProject->handle($project);
 
         return response()->json(null, 204);
+    }
+
+    public function progress(
+        Request $request,
+        ProductionProject $project,
+        UpdateProgressService $updateProgress,
+    ): JsonResponse {
+        $data = $request->validate([
+            'step' => ['required', 'integer', 'between:0,7'],
+            'percent' => ['required', 'integer', 'between:0,100'],
+        ]);
+
+        return response()->json([
+            'data' => $updateProgress->handle($project, $data['step'], $data['percent']),
+        ]);
     }
 
     /**

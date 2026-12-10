@@ -62,4 +62,30 @@ class ProductionProjectTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors('unit_number');
     }
+
+    public function test_guest_can_update_process_progress(): void
+    {
+        $id = $this->postJson(route('dashboard-produksi.proyek.store'), [
+            'unit_number' => 'TEST-3',
+            'model' => 'Car Carrier',
+            'type' => 'Open Deck',
+            'customer' => 'PT Uji',
+            'pickup_date' => '2026-12-20',
+        ])->assertCreated()->json('data.id');
+
+        $this->putJson(route('dashboard-produksi.proyek.progress', ['project' => $id]), [
+            'step' => 2,
+            'percent' => 55,
+        ])->assertOk()
+            ->assertJsonPath('data.progress.2', 55)
+            ->assertJsonPath('data.progress.0', 0);
+
+        $this->assertDatabaseHas('production_projects', ['id' => $id]);
+
+        $this->putJson(route('dashboard-produksi.proyek.progress', ['project' => $id]), [
+            'step' => 8,
+            'percent' => 101,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['step', 'percent']);
+    }
 }

@@ -46,7 +46,7 @@ export const toProject = p => ({
     cust: p.customer || '',
     qty: 0,
     due: daysUntil(p.pickup_date),
-    prog: STEPS.map(() => 0),
+    prog: STEPS.map((_, i) => Number((p.progress || [])[i]) || 0),
     inc: [],
     q: { fpy: 0, def: 0, rew: 0, ins: STEPS.map(() => null), types: [], chk: [] },
     units: [],

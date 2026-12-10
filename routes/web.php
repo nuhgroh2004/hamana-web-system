@@ -58,6 +58,9 @@ Route::put('/dashboard-produksi/proyek/{project}', [ProductionProjectController:
 Route::delete('/dashboard-produksi/proyek/{project}', [ProductionProjectController::class, 'destroy'])
     ->name('dashboard-produksi.proyek.destroy');
 
+Route::put('/dashboard-produksi/proyek/{project}/progres', [ProductionProjectController::class, 'progress'])
+    ->name('dashboard-produksi.proyek.progress');
+
 Route::middleware('auth')->group(function () {
     Route::redirect('/', '/dashboard');
 
