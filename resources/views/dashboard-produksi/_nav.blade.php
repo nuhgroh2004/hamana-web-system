@@ -1,6 +1,6 @@
 @php
     $tabs = [
-        ['produksi', 'Produksi', 'factory', 'dashboard-produksi.index'],
+        ['produksi', 'Produksi', 'production', 'dashboard-produksi.index'],
         ['safety', 'Safety', 'shield-check', 'dashboard-produksi.safety'],
         ['quality', 'Quality', 'award', 'dashboard-produksi.quality'],
         ['delivery', 'Delivery', 'truck', 'dashboard-produksi.delivery'],

@@ -65,17 +65,18 @@
         'chevron-down' => 'chevron-down.svg',
         'check2' => 'check2.svg',
         'factory' => 'building.svg',
+        'production' => 'gear-wide-connected.svg',
         'shield-check' => 'shield-check.svg',
         'award' => 'award.svg',
         'truck' => 'truck.svg',
         'scissors' => 'scissors.svg',
-        'layers' => 'layers.svg',
-        'bounding-box' => 'bounding-box.svg',
-        'axle' => 'record-circle.svg',
-        'diagram-3' => 'diagram-3.svg',
-        'palette' => 'palette.svg',
-        'lightning-charge' => 'lightning-charge.svg',
-        'clipboard-check' => 'clipboard-check.svg',
+        'floor' => 'floor.svg',
+        'side-frame' => 'side-frame.svg',
+        'axle' => 'axle.svg',
+        'main-assy' => 'main-assy.svg',
+        'painting' => 'painting.svg',
+        'electric-fitting' => 'electric-fitting.svg',
+        'inspection' => 'inspection.svg',
         'exclamation-triangle' => 'exclamation-triangle.svg',
         'calendar' => 'calendar3.svg',
         'person' => 'person.svg',
@@ -90,6 +91,11 @@
     if ($name && isset($libraryIcons[$name])) {
         $markup = @file_get_contents(resource_path('icons/'.$libraryIcons[$name]));
 
+        // Buang metadata C2PA agar tidak ikut ter-render sebagai teks base64.
+        if ($markup !== false) {
+            $markup = preg_replace('/<metadata>.*?<\/metadata>/s', '', $markup);
+        }
+
         if ($markup !== false && preg_match('/<svg[^>]*>(.*?)<\/svg>/s', $markup, $matches)) {
             $paths[$name] = $matches[1];
 
@@ -97,8 +103,11 @@
                 $boxes[$name] = $box[1];
             }
 
-            // Ikon Bootstrap Icons memakai fill, bukan stroke.
-            $fillIcons[] = $name;
+            // Ikon Bootstrap Icons memakai fill; ikon buatan sendiri (mis. tahap
+            // produksi) menulis fill="none" di root dan digambar dengan stroke.
+            if (! preg_match('/<svg[^>]*\bfill="none"/', $markup)) {
+                $fillIcons[] = $name;
+            }
         }
     }
 @endphp

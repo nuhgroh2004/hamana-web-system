@@ -47,6 +47,20 @@ body:has(#dashboard-produksi) main {
     padding: 0;
 }
 
+/* Tanpa header aplikasi: shell dan sidebar mulai dari atas layar. */
+body:has(#dashboard-produksi) > header {
+    display: none;
+}
+
+body:has(#dashboard-produksi) .shell {
+    inset: 0;
+}
+
+body:has(#dashboard-produksi) nav,
+body:has(#dashboard-produksi) .bd {
+    top: 0;
+}
+
 /* Halaman publik tanpa sidebar, tombol menu tidak ada gunanya. */
 body:has(#dashboard-produksi) #menu {
     display: none;
@@ -771,11 +785,9 @@ body:has(#dashboard-produksi) #menu {
     font-size: 12px;
 }
 
-/* Panel aktivitas disembunyikan lebih awal dari aslinya: sidebar aplikasi
-   sudah memakai 292px, sehingga 1440px hanya menyisakan ~540px untuk konten. */
-@media (max-width: 1680px) {
+@media (max-width: 1180px) {
     #dashboard-produksi .app {
-        grid-template-columns: 280px minmax(0, 1fr);
+        grid-template-columns: 260px minmax(0, 1fr);
     }
 
     #dashboard-produksi .right {

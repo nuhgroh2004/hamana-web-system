@@ -2,13 +2,13 @@
 // memakai data yang sama persis, jadi disatukan di sini).
 export const STEPS = [
     ['Cutting', 'scissors'],
-    ['Floor', 'layers'],
-    ['Side Frame', 'bounding-box'],
+    ['Floor', 'floor'],
+    ['Side Frame', 'side-frame'],
     ['Axle', 'axle'],
-    ['Main Assy', 'diagram-3'],
-    ['Painting', 'palette'],
-    ['Electric Fitting', 'lightning-charge'],
-    ['Inspection', 'clipboard-check'],
+    ['Main Assy', 'main-assy'],
+    ['Painting', 'painting'],
+    ['Electric Fitting', 'electric-fitting'],
+    ['Inspection', 'inspection'],
 ];
 
 export const D = n => {

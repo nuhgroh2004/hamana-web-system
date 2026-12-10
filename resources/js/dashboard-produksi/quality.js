@@ -1,12 +1,14 @@
 import { STEPS, currentProject } from './data';
-import { kpi, renderHead, sec, syncTabs, updateBadges } from './ui';
+import { initSidebar, kpi, renderActivity, renderHead, sec, syncTabs, updateBadges } from './ui';
 
 const root = document.getElementById('dashboard-produksi');
 if (root && root.dataset.tab === 'quality') init(root);
 
 function init(root) {
     const view = document.getElementById('view');
-    const cur = currentProject();
+
+    let cur = currentProject();
+    let drawList;
 
     function quality() {
         const q = cur.q, mx = Math.max(...q.ins.filter(v => v !== null), 1), tot = q.types.reduce((a, b) => a + b[1], 0);
@@ -22,8 +24,20 @@ function init(root) {
         return `<div class="sec" style="flex:none"><div class="box">${kp}</div></div><div class="cols">` + sec('Tingkat cacat per proses', 'merah = di atas 5%', chart, 'g') + `<div class="col">` + sec('Checksheet inspeksi', `${q.chk.length} item`, chk, 'g') + sec('Jenis cacat terbanyak', `${tot} temuan`, ty, 'g') + `</div></div>`;
     }
 
+    function render() {
+        drawList();
+        renderHead(cur);
+        renderActivity(cur);
+        updateBadges(cur);
+        view.innerHTML = quality();
+    }
+
+    drawList = initSidebar(() => cur, p => {
+        cur = p;
+        history.replaceState(null, '', '#' + p.id);
+        render();
+    });
+
     syncTabs();
-    renderHead(cur);
-    updateBadges(cur);
-    view.innerHTML = quality();
+    render();
 }
