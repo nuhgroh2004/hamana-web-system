@@ -13,21 +13,22 @@ function initPayrollMasterDataPegawai() {
       // Data diambil dari /api/master-data-pegawai; field yang kosong tampil sebagai "–".
       var D=[];
       var st={f:"aktif",k:"nama",d:1,open:{}};
+      var API="/api/master-data-pegawai";
       var COLS=[["nama","Pegawai"],["nik","NIK"],["rek","No. Rekening"],["aktif","Status"],["gaji","Gaji Pokok"]];
       function rp(n){return "Rp "+Number(n).toLocaleString("id-ID")}
       function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
-      function say(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t.t);t.t=setTimeout(function(){t.classList.remove("on")},2400)}
+      function pesanError(err){var d=err&&err.response&&err.response.data,errors=d&&d.errors,k=errors&&Object.keys(errors)[0];return k?errors[k][0]:(d&&d.message)||"Permintaan gagal diproses. Coba lagi."}
       function ini(n){return n.split(/\s+/).slice(0,2).map(function(w){return w[0]}).join("")}
       $("sr").innerHTML=COLS.map(function(c){return '<option value="'+c[0]+':1">'+c[1]+' ↑</option><option value="'+c[0]+':-1">'+c[1]+' ↓</option>'}).join("");
 
       function cell(l,v,money){var z=v===undefined||v===null||v==="";var zero=money&&!z&&+v===0;
         return '<div class="c"><span>'+l+'</span><b'+(z||zero?' class="z"':'')+'>'+(z?"–":esc(money?rp(v):v))+'</b></div>'}
       function detail(r){
-        return '<div class="gd">'+cell("No. Telp",r.tlp)+cell("Gol/Jabatan",r.gol)+cell("Gol. BPJS",r.bpjs)+cell("No.",r.no)+
+        return '<div class="gd">'+cell("Gol. BPJS",r.bpjs)+
           cell("Gaji Pokok",r.gaji,1)+cell("Profesional/Keahlian",r.prof,1)+cell("Position/Jabatan",r.pos,1)+cell("External PR Allowance",r.ext,1)+
           cell("Add Job",r.add,1)+cell("Transport/Day",r.trans,1)+cell("Lunch/Day",r.lunch,1)+cell("Performance",r.perf,1)+
-          cell("Simpanan Koperasi",r.kop,1)+cell("No. KTP",r.ktp)+cell("NPWP",r.npwp)+cell("Code Grup Pajak",r.gpajak)+
-          cell("Code Grup Status Pernikahan",r.gnikah)+cell("Code Status Pajak",r.spajak)+cell("Departemen",r.dept)+'</div>';
+          cell("Simpanan Koperasi",r.kop,1)+cell("NPWP",r.npwp)+cell("Code Grup Pajak",r.gpajak)+
+          cell("Code Grup Status Pernikahan",r.gnikah)+cell("Code Status Pajak",r.spajak)+'</div>';
       }
       function list(){
         var q=$("q").value.trim().toLowerCase();
@@ -45,7 +46,8 @@ function initPayrollMasterDataPegawai() {
           $("sa").textContent=STAT.aktif;$("sn").textContent=STAT.nonaktif;
           render();
         }).catch(function(){
-          D=[];render();say("Data pegawai gagal dimuat. Coba muat ulang halaman.");
+          D=[];render();
+          if(window.Alert)window.Alert.error("Data pegawai gagal dimuat. Coba muat ulang halaman.","Gagal memuat");
         });
       }
       function render(){
@@ -66,7 +68,7 @@ function initPayrollMasterDataPegawai() {
       }
       $("tb").addEventListener("click",function(e){
         var ed=e.target.closest("[data-e]"),t=e.target.closest("tr.m");
-        if(ed){var r=D.filter(function(x){return x.id===+ed.dataset.e})[0];document.dispatchEvent(new CustomEvent("pegawai-edit",{detail:r}));say("Edit data "+r.nama)}
+        if(ed){var r=D.filter(function(x){return x.id===+ed.dataset.e})[0];if(r)bukaEdit(r)}
         else if(t)toggle(t.dataset.t);
       });
       $("tb").addEventListener("keydown",function(e){
@@ -81,9 +83,59 @@ function initPayrollMasterDataPegawai() {
       $("sr").onchange=function(){var p=this.value.split(":");st.k=p[0];st.d=+p[1];render()};
       $("sg").addEventListener("click",function(e){var b=e.target.closest("[data-f]");if(b){st.f=b.dataset.f;render()}});
       $("q").oninput=render;
-      $("ex").onclick=function(){document.dispatchEvent(new CustomEvent("pegawai-export"));say("Menyiapkan export data...")};
-      $("im").onclick=function(){document.dispatchEvent(new CustomEvent("pegawai-import"))};
-      $("sy").onclick=function(){document.dispatchEvent(new CustomEvent("pegawai-sync"));say("Sinkronisasi data dimulai...")};
+
+      // ---- edit payroll ----
+      var dlg=$("dlg"),editId=null;
+      var FIELDS=[["f-gaji","gaji_pokok","gaji"],["f-prof","tunjangan_profesional","prof"],["f-pos","tunjangan_jabatan","pos"],["f-ext","tunjangan_external","ext"],["f-add","add_job","add"],["f-trans","transport_per_hari","trans"],["f-lunch","makan_per_hari","lunch"],["f-perf","performance","perf"]];
+      function nilai(id){var v=$(id).value.trim();if(v==="")return null;var n=Number(v);return isFinite(n)&&n>=0?n:NaN}
+      function tutupEdit(){if(dlg.open)dlg.close()}
+      function bukaEdit(r){
+        editId=r.id;
+        $("dt").textContent="Edit Payroll — "+r.nama;
+        $("f-bpjs").value=r.bpjs||"";
+        FIELDS.forEach(function(f){$(f[0]).value=r[f[2]]==null?"":r[f[2]]});
+        dlg.showModal();
+        $("f-bpjs").focus();
+      }
+      $("dx").onclick=tutupEdit;$("dx2").onclick=tutupEdit;
+      dlg.addEventListener("click",function(e){if(e.target===dlg)tutupEdit()});
+      $("df").onsubmit=function(e){
+        e.preventDefault();
+        var r=D.filter(function(x){return x.id===editId})[0];if(!r)return;
+        if(FIELDS.some(function(f){return isNaN(nilai(f[0]))})){
+          window.Alert.error("Isi rupiah dengan angka 0 atau lebih.","Nilai belum valid");return;
+        }
+        var data={golongan_bpjs:$("f-bpjs").value.trim()||null};
+        FIELDS.forEach(function(f){data[f[1]]=nilai(f[0])});
+        window.Alert.confirm({title:"Simpan Perubahan",message:"Simpan data payroll "+r.nama+"?",yes:"Simpan",no:"Batal"}).then(function(ok){
+          if(!ok)return;
+          window.axios.put(API+"/"+editId,data).then(function(){
+            tutupEdit();load();window.Alert.success("Data payroll "+r.nama+" tersimpan.","Tersimpan");
+          }).catch(function(err){window.Alert.error(pesanError(err),"Gagal menyimpan")});
+        });
+      };
+
+      // ---- export & import ----
+      $("ex").onclick=function(){
+        window.Alert.confirm({title:"Export Data",message:"Unduh data payroll pegawai sebagai file .xlsx?",yes:"Unduh",no:"Batal"}).then(function(ok){
+          if(!ok)return;
+          var a=document.createElement("a");a.href=API+"/export";document.body.appendChild(a);a.click();a.remove();
+          window.Alert.success("File export sedang diunduh.","Export");
+        });
+      };
+      $("im").onclick=function(){$("fi").click()};
+      $("fi").onchange=function(){
+        var input=this,file=input.files&&input.files[0];if(!file)return;
+        window.Alert.confirm({title:"Import Data",message:'Impor data payroll dari "'+file.name+'"? Baris yang NIK dan namanya tidak cocok akan ditolak.',yes:"Import",no:"Batal"}).then(function(ok){
+          if(!ok){input.value="";return;}
+          var fd=new FormData();fd.append("file",file);
+          window.axios.post(API+"/import",fd).then(function(res){
+            input.value="";load();
+            window.Alert.success(((res.data&&res.data.diperbarui)||0)+" data payroll diperbarui.","Import selesai");
+          }).catch(function(err){input.value="";window.Alert.error(pesanError(err),"Import gagal")});
+        });
+      };
+
       load();
 }
 

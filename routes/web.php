@@ -92,6 +92,9 @@ Route::middleware('auth')->group(function () {
 
         Route::middleware('module.access:master-data-pegawai')->prefix('master-data-pegawai')->name('master-data-pegawai.')->group(function () {
             Route::get('/', [MasterDataPegawaiController::class, 'index'])->name('index');
+            Route::get('export', [MasterDataPegawaiController::class, 'export'])->name('export');
+            Route::post('import', [MasterDataPegawaiController::class, 'import'])->name('import');
+            Route::put('{employee}', [MasterDataPegawaiController::class, 'update'])->whereNumber('employee')->name('update');
         });
 
         Route::prefix('profil')->name('profil.')->group(function () {

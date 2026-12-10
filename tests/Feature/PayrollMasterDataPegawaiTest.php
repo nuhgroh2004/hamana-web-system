@@ -7,6 +7,9 @@ use App\Models\EmployeePayroll;
 use App\Models\EmployeeProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Writer;
 use Tests\TestCase;
 
 class PayrollMasterDataPegawaiTest extends TestCase
@@ -75,5 +78,105 @@ class PayrollMasterDataPegawaiTest extends TestCase
         $karyawan = User::factory()->create(['role' => User::ROLE_KARYAWAN]);
 
         $this->actingAs($karyawan)->getJson('/api/master-data-pegawai')->assertForbidden();
+    }
+
+    public function test_edit_payroll_menyimpan_nilai_dan_menolak_angka_negatif(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $employee = Employee::create(['nik' => 'TEST.10.00.04', 'nama' => 'Pegawai Edit']);
+
+        $this->actingAs($admin)->putJson('/api/master-data-pegawai/'.$employee->id, [
+            'golongan_bpjs' => 'Golongan 3',
+            'gaji_pokok' => 6182000,
+            'tunjangan_profesional' => 0,
+            'transport_per_hari' => 14000,
+        ])->assertOk();
+
+        $this->assertDatabaseHas('employee_payrolls', [
+            'employee_id' => $employee->id,
+            'golongan_bpjs' => 'Golongan 3',
+            'gaji_pokok' => 6182000,
+            'tunjangan_profesional' => 0,
+            'transport_per_hari' => 14000,
+        ]);
+
+        $this->actingAs($admin)->putJson('/api/master-data-pegawai/'.$employee->id, [
+            'gaji_pokok' => -1,
+        ])->assertStatus(422)->assertJsonValidationErrors('gaji_pokok');
+    }
+
+    public function test_export_payroll_mengunduh_xlsx(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        Employee::create(['nik' => 'TEST.10.00.05', 'nama' => 'Pegawai Export']);
+
+        $this->actingAs($admin)
+            ->get('/api/master-data-pegawai/export')
+            ->assertOk()
+            ->assertDownload();
+    }
+
+    public function test_import_payroll_mencocokkan_nik_dan_nama(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $employee = Employee::create(['nik' => 'TEST.10.00.06', 'nama' => 'Pegawai Import']);
+
+        $this->actingAs($admin)->post('/api/master-data-pegawai/import', [
+            'file' => $this->xlsx(
+                ['NIK', 'Nama', 'Gol. BPJS', 'Gaji Pokok', 'Transport/Day'],
+                [['TEST.10.00.06', 'Pegawai Import', 'Golongan 2', 5000000, 12000]],
+            ),
+        ], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('diperbarui', 1);
+
+        $this->assertDatabaseHas('employee_payrolls', [
+            'employee_id' => $employee->id,
+            'golongan_bpjs' => 'GOLONGAN 2',
+            'gaji_pokok' => 5000000,
+            'transport_per_hari' => 12000,
+        ]);
+    }
+
+    public function test_import_payroll_menolak_baris_yang_nama_atau_niknya_tidak_cocok(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $employee = Employee::create(['nik' => 'TEST.10.00.07', 'nama' => 'Pegawai Cocok']);
+
+        $this->actingAs($admin)->post('/api/master-data-pegawai/import', [
+            'file' => $this->xlsx(
+                ['NIK', 'Nama', 'Gaji Pokok'],
+                [['TEST.10.00.07', 'Nama Salah', 5000000]],
+            ),
+        ], ['Accept' => 'application/json'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('file');
+
+        $this->assertDatabaseMissing('employee_payrolls', [
+            'employee_id' => $employee->id,
+            'gaji_pokok' => 5000000,
+        ]);
+    }
+
+    /**
+     * @param  list<string>  $headers
+     * @param  list<list<mixed>>  $rows
+     */
+    private function xlsx(array $headers, array $rows): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'payroll-uji-');
+        $this->assertNotFalse($path);
+        @unlink($path);
+        $path .= '.xlsx';
+
+        $writer = new Writer;
+        $writer->openToFile($path);
+        $writer->addRow(Row::fromValues($headers));
+
+        foreach ($rows as $row) {
+            $writer->addRow(Row::fromValues($row));
+        }
+
+        $writer->close();
+
+        return new UploadedFile($path, 'payroll.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true);
     }
 }

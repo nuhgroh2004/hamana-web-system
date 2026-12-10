@@ -1,13 +1,12 @@
 <div id="payroll-master-data-pegawai">
-<!-- Halaman Kelola Data Pegawai tanpa sidebar/navbar. Pasang di dalam layout sistem Anda.
-     Event: "pegawai-edit" (detail = data pegawai), "pegawai-export", "pegawai-import", "pegawai-sync". -->
+<!-- Halaman Kelola Data Pegawai tanpa sidebar/navbar. Pasang di dalam layout sistem Anda. -->
 <div class="pg">
   <div class="top">
     <h1>Kelola Data Pegawai</h1>
     <div class="acts">
       <button type="button" class="btn" id="ex"><svg class="i" viewBox="0 0 16 16"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M2.5 13.5h11"/></svg>Export Data (Excel)</button>
       <button type="button" class="btn" id="im"><svg class="i" viewBox="0 0 16 16"><path d="M8 10.5v-8M4.5 6L8 2.5 11.5 6M2.5 13.5h11"/></svg>Import</button>
-      <button type="button" class="btn go" id="sy"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 7a5.5 5.5 0 0 1 10-2.2M13.5 2.5v2.5H11M13.5 9a5.5 5.5 0 0 1-10 2.2M2.5 13.5V11H5"/></svg>Sinkronisasi Data</button>
+      <input type="file" id="fi" accept=".xlsx" hidden>
     </div>
   </div>
 
@@ -18,7 +17,7 @@
 
   <div class="box">
     <div class="tl">
-      <div class="sw"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input class="fld" id="q" type="search" placeholder="Cari nama, NIK, email, rekening, atau telepon" autocomplete="off"></div>
+      <div class="sw"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input class="fld" id="q" type="search" placeholder="Cari nama, NIK, email, atau rekening" autocomplete="off"></div>
       <div class="seg" id="sg"><button type="button" data-f="all">Semua</button><button type="button" data-f="aktif" class="on">Aktif</button><button type="button" data-f="off">Tidak aktif</button></div>
       <select class="fld srt" id="sr" aria-label="Urutkan"></select>
     </div>
@@ -35,5 +34,28 @@
     </table>
   </div>
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="pdlg" id="dlg" aria-labelledby="dt">
+  <form id="df">
+    <div class="dh">
+      <h2 id="dt">Edit Data Payroll</h2>
+      <button type="button" class="mx" id="dx" aria-label="Tutup"><x-master-komponen::icon name="x-lg" /></button>
+    </div>
+    <div class="db">
+      <div class="fg"><label for="f-bpjs">Gol. BPJS</label><input class="fld" id="f-bpjs" maxlength="100" autocomplete="off"></div>
+      <div class="fg"><label for="f-gaji">Gaji Pokok (Rp)</label><input class="fld" id="f-gaji" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="fg"><label for="f-prof">Profesional/Keahlian (Rp)</label><input class="fld" id="f-prof" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="fg"><label for="f-pos">Position/Jabatan (Rp)</label><input class="fld" id="f-pos" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="fg"><label for="f-ext">External PR Allowance (Rp)</label><input class="fld" id="f-ext" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="fg"><label for="f-add">Add Job (Rp)</label><input class="fld" id="f-add" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="fg"><label for="f-trans">Transport/Day (Rp)</label><input class="fld" id="f-trans" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="fg"><label for="f-lunch">Lunch/Day (Rp)</label><input class="fld" id="f-lunch" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="fg"><label for="f-perf">Performance (Rp)</label><input class="fld" id="f-perf" type="number" min="0" step="0.01" inputmode="decimal"></div>
+    </div>
+    <div class="df">
+      <button type="button" class="btn" id="dx2">Batal</button>
+      <button type="submit" class="btn go" id="ds">Simpan</button>
+    </div>
+  </form>
+</dialog>
 </div>
