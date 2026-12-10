@@ -9,23 +9,15 @@ function initPayrollMasterDataPegawai() {
 
     initPayrollMasterDataPegawaiRoots.add(root);
     var $=function(i){return document.getElementById(i)};
-      // Jumlah ringkasan (ganti dengan data dari server)
-      var STAT={aktif:85,nonaktif:77};
-      // Data contoh (ganti dengan data dari server). Isian detail yang kosong tampil sebagai "–".
-      var D=[
-        {id:1,nama:"WIJATMOKO",email:"wijatmokose@gmail.com",nik:"0117.01.01.05",rek:"1390010487696",aktif:true,gaji:6182000,
-         tlp:"085742140904",gol:"(4C-1)Junior Supervisor/Head",bpjs:"Golongan 3",no:"154",prof:0,pos:750000,ext:0,add:0,trans:14000,lunch:18000,perf:0,kop:0,ktp:"3328140409760001",npwp:"57.096.690.3-501.000",gpajak:"SGA",gnikah:"K/3",spajak:"",dept:""},
-        {id:2,nama:"IMAM ZULFA KAMAL",email:"imamzulfakamal4@gmail.com",nik:"0122.01.01.06",rek:"1390024979316",aktif:true,gaji:2632000},
-        {id:3,nama:"AZRUL MUZAKIR",email:"azrulmuzakir484@gmail.com",nik:"0126.01.01.06",rek:"1390030270767",aktif:true,gaji:2485000},
-        {id:4,nama:"EKO MURIYANTO",email:"ekomuriyanto4@gmail.com",nik:"0126.02.01.06",rek:"1390030281152",aktif:true,gaji:2485000}
-      ];
-      var st={f:"aktif",k:"nik",d:1,open:{}};
+      var STAT={aktif:0,nonaktif:0};
+      // Data diambil dari /api/master-data-pegawai; field yang kosong tampil sebagai "–".
+      var D=[];
+      var st={f:"aktif",k:"nama",d:1,open:{}};
       var COLS=[["nama","Pegawai"],["nik","NIK"],["rek","No. Rekening"],["aktif","Status"],["gaji","Gaji Pokok"]];
       function rp(n){return "Rp "+Number(n).toLocaleString("id-ID")}
-      function esc(v){return String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+      function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
       function say(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t.t);t.t=setTimeout(function(){t.classList.remove("on")},2400)}
       function ini(n){return n.split(/\s+/).slice(0,2).map(function(w){return w[0]}).join("")}
-      $("sa").textContent=STAT.aktif;$("sn").textContent=STAT.nonaktif;
       $("sr").innerHTML=COLS.map(function(c){return '<option value="'+c[0]+':1">'+c[1]+' ↑</option><option value="'+c[0]+':-1">'+c[1]+' ↓</option>'}).join("");
 
       function cell(l,v,money){var z=v===undefined||v===null||v==="";var zero=money&&!z&&+v===0;
@@ -43,7 +35,18 @@ function initPayrollMasterDataPegawai() {
           if(st.f==="aktif"&&!r.aktif)return false;if(st.f==="off"&&r.aktif)return false;
           return !q||[r.nama,r.nik,r.email,r.rek,r.tlp||""].join(" ").toLowerCase().indexOf(q)>-1;
         }).sort(function(a,b){var x=a[st.k],y=b[st.k];
+          if(x==null&&y==null)return 0;if(x==null)return st.d;if(y==null)return -st.d;
           if(typeof x==="string")return x.localeCompare(y,"id",{numeric:true})*st.d;return (x>y?1:x<y?-1:0)*st.d});
+      }
+      function load(){
+        return window.axios.get("/api/master-data-pegawai").then(function(res){
+          D=(res.data&&res.data.data)||[];
+          STAT=(res.data&&res.data.counts)||{aktif:0,nonaktif:0};
+          $("sa").textContent=STAT.aktif;$("sn").textContent=STAT.nonaktif;
+          render();
+        }).catch(function(){
+          D=[];render();say("Data pegawai gagal dimuat. Coba muat ulang halaman.");
+        });
       }
       function render(){
         var L=list();
@@ -53,7 +56,7 @@ function initPayrollMasterDataPegawai() {
             '<div class="av">'+esc(ini(r.nama))+'</div><div><div class="nm">'+esc(r.nama)+'</div><div class="em">'+esc(r.email)+'</div></div></div></td>'+
             '<td data-l="NIK">'+esc(r.nik)+'</td><td data-l="No. Rekening">'+esc(r.rek)+'</td>'+
             '<td data-l="Status"><span class="bg'+(r.aktif?'':' off')+'">'+(r.aktif?'Aktif':'Tidak aktif')+'</span></td>'+
-            '<td class="r gj" data-l="Gaji Pokok">'+rp(r.gaji)+'</td>'+
+            '<td class="r gj" data-l="Gaji Pokok">'+(r.gaji==null?"–":rp(r.gaji))+'</td>'+
             '<td class="ac"><button type="button" class="btn sm" data-e="'+r.id+'">Edit</button></td></tr>'+
             (o?'<tr class="d"><td colspan="6">'+detail(r)+'</td></tr>':'');
         }).join(""):'<tr class="d"><td colspan="6" class="empty">Tidak ada data pegawai.</td></tr>';
@@ -81,7 +84,7 @@ function initPayrollMasterDataPegawai() {
       $("ex").onclick=function(){document.dispatchEvent(new CustomEvent("pegawai-export"));say("Menyiapkan export data...")};
       $("im").onclick=function(){document.dispatchEvent(new CustomEvent("pegawai-import"))};
       $("sy").onclick=function(){document.dispatchEvent(new CustomEvent("pegawai-sync"));say("Sinkronisasi data dimulai...")};
-      render();
+      load();
 }
 
 if (document.readyState === 'loading') {

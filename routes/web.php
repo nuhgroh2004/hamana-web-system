@@ -13,6 +13,7 @@ use App\Http\Controllers\DataAdmin\SatpamController;
 use App\Http\Controllers\DataAdmin\TingkatController;
 use App\Http\Controllers\Pegawai\DataPegawaiController;
 use App\Http\Controllers\Pegawai\WizardPegawaiController;
+use App\Http\Controllers\Payroll\MasterDataPegawaiController;
 use App\Http\Controllers\Permohonan\PermohonanController;
 use App\Http\Controllers\Permohonan\PermohonanPageController;
 use App\Http\Controllers\Permohonan\TandaTanganController;
@@ -87,6 +88,10 @@ Route::middleware('auth')->group(function () {
             Route::post('{document}', [HamanaDocumentController::class, 'update'])->name('update');
             Route::delete('{document}', [HamanaDocumentController::class, 'destroy'])->name('destroy');
             Route::get('{document}/file', [HamanaDocumentController::class, 'file'])->name('file');
+        });
+
+        Route::middleware('module.access:master-data-pegawai')->prefix('master-data-pegawai')->name('master-data-pegawai.')->group(function () {
+            Route::get('/', [MasterDataPegawaiController::class, 'index'])->name('index');
         });
 
         Route::prefix('profil')->name('profil.')->group(function () {

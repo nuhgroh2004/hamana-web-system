@@ -1,0 +1,79 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Employee;
+use App\Models\EmployeePayroll;
+use App\Models\EmployeeProfile;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Tests\TestCase;
+
+class PayrollMasterDataPegawaiTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    public function test_daftar_pegawai_dibuat_di_database_dengan_nilai_null(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $aktif = Employee::create(['nik' => 'TEST.10.00.01', 'nama' => 'Pegawai Aktif']);
+        EmployeeProfile::create(['employee_id' => $aktif->id, 'email' => 'aktif@example.test']);
+
+        $nonaktif = Employee::create([
+            'nik' => 'TEST.10.00.02',
+            'nama' => 'Pegawai Nonaktif',
+            'status_pegawai' => Employee::STATUS_TIDAK_AKTIF,
+        ]);
+
+        $response = $this->actingAs($admin)->getJson('/api/master-data-pegawai')->assertOk();
+        $data = collect($response->json('data'));
+
+        $this->assertSame($data->count(), $response->json('counts.aktif') + $response->json('counts.nonaktif'));
+        $this->assertSame(
+            Employee::query()->forDataPegawai()->count(),
+            EmployeePayroll::query()->count(),
+        );
+        $this->assertSame(1, EmployeePayroll::query()->where('employee_id', $aktif->id)->count());
+        $this->assertSame(1, EmployeePayroll::query()->where('employee_id', $nonaktif->id)->count());
+        $this->assertDatabaseHas('employee_payrolls', ['employee_id' => $aktif->id, 'gaji_pokok' => null]);
+        $this->assertDatabaseHas('employee_payrolls', ['employee_id' => $nonaktif->id, 'gaji_pokok' => null]);
+
+        $baris = $data->firstWhere('nik', 'TEST.10.00.01');
+
+        $this->assertNull($baris['gaji']);
+        $this->assertNull($baris['rek']);
+        $this->assertSame('aktif@example.test', $baris['email']);
+
+        // Permintaan berikutnya tidak membuat baris ganda.
+        $this->actingAs($admin)->getJson('/api/master-data-pegawai')->assertOk();
+        $this->assertSame(1, EmployeePayroll::query()->where('employee_id', $aktif->id)->count());
+    }
+
+    public function test_nilai_payroll_yang_tersimpan_dikirim_ke_daftar(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $employee = Employee::create(['nik' => 'TEST.10.00.03', 'nama' => 'Pegawai Gaji']);
+
+        EmployeePayroll::create([
+            'employee_id' => $employee->id,
+            'gaji_pokok' => 6182000,
+            'transport_per_hari' => 14000,
+            'golongan_bpjs' => 'Golongan 3',
+        ]);
+
+        $baris = collect($this->actingAs($admin)->getJson('/api/master-data-pegawai')->json('data'))
+            ->firstWhere('nik', 'TEST.10.00.03');
+
+        $this->assertSame(6182000.0, (float) $baris['gaji']);
+        $this->assertSame(14000.0, (float) $baris['trans']);
+        $this->assertSame('Golongan 3', $baris['bpjs']);
+    }
+
+    public function test_karyawan_tanpa_akses_tidak_bisa_membuka_daftar(): void
+    {
+        $karyawan = User::factory()->create(['role' => User::ROLE_KARYAWAN]);
+
+        $this->actingAs($karyawan)->getJson('/api/master-data-pegawai')->assertForbidden();
+    }
+}
