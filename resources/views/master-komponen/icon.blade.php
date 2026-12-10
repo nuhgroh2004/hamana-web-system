@@ -64,6 +64,8 @@
         'person-x' => 'person-x.svg',
         'undo' => 'undo.svg',
         'redo' => 'redo.svg',
+        'download' => 'download.svg',
+        'upload' => 'upload.svg',
     ];
 
     $fillIcons = [];

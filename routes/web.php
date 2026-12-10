@@ -15,6 +15,7 @@ use App\Http\Controllers\Pegawai\DataPegawaiController;
 use App\Http\Controllers\Pegawai\WizardPegawaiController;
 use App\Http\Controllers\Payroll\GolonganBpjsController;
 use App\Http\Controllers\Payroll\HariLiburController;
+use App\Http\Controllers\Payroll\MakanLemburController;
 use App\Http\Controllers\Payroll\MasterDataPegawaiController;
 use App\Http\Controllers\Payroll\PengaturanBpjsKesehatanController;
 use App\Http\Controllers\Payroll\PengaturanBpjsTkController;
@@ -107,6 +108,16 @@ Route::middleware('auth')->group(function () {
             Route::post('sinkron', [HariLiburController::class, 'sync'])->name('sinkron');
             Route::put('{hariLibur}', [HariLiburController::class, 'update'])->name('update');
             Route::delete('{hariLibur}', [HariLiburController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::middleware('module.access:transaksi-makan-lembur')->prefix('makan-lembur')->name('makan-lembur.')->group(function () {
+            Route::get('/', [MakanLemburController::class, 'index'])->name('index');
+            Route::post('/', [MakanLemburController::class, 'store'])->name('store');
+            Route::get('export', [MakanLemburController::class, 'export'])->name('export');
+            Route::get('template', [MakanLemburController::class, 'template'])->name('template');
+            Route::post('import', [MakanLemburController::class, 'import'])->name('import');
+            Route::put('{makanLembur}', [MakanLemburController::class, 'update'])->name('update');
+            Route::delete('{makanLembur}', [MakanLemburController::class, 'destroy'])->name('destroy');
         });
 
         Route::middleware('module.access:master-data-aturan-potongan-bpjs')->prefix('golongan-bpjs')->name('golongan-bpjs.')->group(function () {

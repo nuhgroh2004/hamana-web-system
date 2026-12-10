@@ -48,6 +48,7 @@
   stroke-linejoin: round;
   flex: none;
 }
+#payroll-makan-lembur svg.i.i-fill { fill: currentColor; stroke: none; }
 
 /* Layout Utama */
 #payroll-makan-lembur .pg {
@@ -141,7 +142,9 @@
   white-space: nowrap;
   transition: background 0.15s, filter 0.15s;
 }
+#payroll-makan-lembur a.btn { text-decoration: none; }
 #payroll-makan-lembur .btn:hover { background: var(--hov); }
+#payroll-makan-lembur .btn[disabled] { opacity: 0.6; cursor: progress; }
 #payroll-makan-lembur .btn.go { background: var(--green); border-color: var(--green); color: #ffffff; }
 #payroll-makan-lembur .btn.go:hover { filter: brightness(1.1); background: var(--green); }
 #payroll-makan-lembur .btn.bl { color: var(--blue); }
@@ -186,6 +189,9 @@
   display: none;
 }
 #payroll-makan-lembur .cb.open .cb-menu { display: block; }
+#payroll-makan-lembur .cb.dd .cb-btn { background: var(--bg2); border-radius: 8px; }
+#payroll-makan-lembur .cb.dd .cb-menu { border-radius: 10px; }
+#payroll-makan-lembur .cb.dd .cb-list { max-height: 420px; }
 #payroll-makan-lembur .cb-sw { padding: 8px; border-bottom: 1px solid var(--bd); background: var(--bg2); }
 #payroll-makan-lembur .cb-s {
   width: 100%;
@@ -204,6 +210,16 @@
   border-top: 1px solid var(--bd);
   display: flex;
   flex-direction: column;
+}
+#payroll-makan-lembur button.cb-opt {
+  width: 100%;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
 }
 #payroll-makan-lembur .cb-opt:first-child { border-top: 0; }
 #payroll-makan-lembur .cb-opt:hover,#payroll-makan-lembur  .cb-opt.act { background: var(--hov); }
@@ -262,35 +278,7 @@
 }
 #payroll-makan-lembur .ib:hover { background: var(--hov); }
 #payroll-makan-lembur .ib.rm { color: var(--err); }
-#payroll-makan-lembur .ib.cf {
-  width: auto;
-  padding: 0 10px;
-  background: var(--err);
-  border-color: var(--err);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-}
 #payroll-makan-lembur .empty { padding: 32px 16px; text-align: center; color: var(--mute); }
-
-/* Toast Notification */
-#payroll-makan-lembur .toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  transform: translate(-50%, 20px);
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  padding: 10px 16px;
-  border-radius: 6px;
-  background: var(--fg);
-  color: var(--bg);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s, transform 0.25s;
-  z-index: 50;
-}
-#payroll-makan-lembur .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* Responsive Breakpoints */
 @media (max-width: 960px) {

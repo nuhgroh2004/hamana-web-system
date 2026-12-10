@@ -8,294 +8,578 @@ function initPayrollMakanLembur() {
     }
 
     initPayrollMakanLemburRoots.add(root);
-    var KEY = "data-makan-lembur-v1";
-      var $ = function(id) { return document.getElementById(id); };
 
-      // Daftar master karyawan
-      var EMP = [
-        { nik: "1225.12.02.05", nama: "FADHILAH FATHUL JANAH", jab: "Officer" },
-        { nik: "0723.12.02.05", nama: "KHARISMA QUINTYA BILQIS", jab: "Officer" },
-        { nik: "0221.04.01.06", nama: "ANDI JAYA", jab: "Officer" },
-        { nik: "0926.27.01.06", nama: "M. ALI AGUNG MULYANA ADI SAPUTRA", jab: "Driver" },
-        { nik: "0221.03.01.06", nama: "M. KRISNA AJI PANGESTU", jab: "Officer" }
-      ];
+    const $ = (id) => document.getElementById(id);
+    const MON = [
+        'Januari',
+        'Februari',
+        'Maret',
+        'April',
+        'Mei',
+        'Juni',
+        'Juli',
+        'Agustus',
+        'September',
+        'Oktober',
+        'November',
+        'Desember',
+    ];
+    const esc = (v) =>
+        String(v ?? '').replace(
+            /[&<>"']/g,
+            (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        );
+    const fmtNum = (v) => Number(v).toLocaleString('id-ID');
+    const ikon = (id) => {
+        const t = document.getElementById(id);
 
-      var MON = [
-        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-      ];
+        return t ? t.innerHTML : '';
+    };
 
-      // Data awal November 2026
-      var SEED = [
-        { id: "ml1", nik: "1225.12.02.05", nama: "FADHILAH FATHUL JANAH", jab: "Officer", bl: 11, th: 2026, jml: 2, input: "2026-11-19 08:56:29" },
-        { id: "ml2", nik: "0723.12.02.05", nama: "KHARISMA QUINTYA BILQIS", jab: "Officer", bl: 11, th: 2026, jml: 2, input: "2026-11-19 08:56:29" },
-        { id: "ml3", nik: "0221.04.01.06", nama: "ANDI JAYA", jab: "Officer", bl: 11, th: 2026, jml: 2, input: "2026-11-19 08:56:29" }
-      ];
+    // Data awal ikut dirender server supaya tabel langsung terisi tanpa
+    // menunggu permintaan API setelah halaman tampil.
+    let data = [];
+    let pegawai = [];
 
-      var D = null;
-      try { D = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-      if (!D || !Array.isArray(D) || !D.length) D = SEED;
+    try {
+        const awal = JSON.parse(($('makan-lembur-awal') || {}).textContent || '{}');
+        data = awal.data || [];
+        pegawai = awal.pegawai || [];
+    } catch (e) {
+        data = [];
+        pegawai = [];
+    }
 
-      var selEmpIdx = -1, editId = null, cf = null, ct = null;
-      var DEF_BL = 11, DEF_TH = 2026; // Default November 2026 agar cocok dengan data awal
+    let editId = null;
+    let selEmp = null;
+    const dds = {};
 
-      function p2(n) { return String(n).padStart(2, "0"); }
-      function stamp() {
-        var d = new Date();
-        return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " +
-               p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
-      }
-      function esc(v) {
-        return String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-      }
-      function fmtNum(v) { return Number(v).toLocaleString("id-ID"); }
-      function say(m) {
-        var t = $("toast");
-        t.textContent = m;
-        t.classList.add("on");
-        clearTimeout(t.t);
-        t.t = setTimeout(function() { t.classList.remove("on"); }, 2600);
-      }
-      function save() {
-        try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {}
-      }
-      function err(k, m) {
-        var f = document.querySelector('[data-f="' + k + '"]');
-        if (!f) return;
-        f.classList.toggle("bad", !!m);
-        var e = f.querySelector(".er");
-        if (e) e.textContent = m || "";
-      }
+    function errMsg(e) {
+        const body = (e && e.response && e.response.data) || {};
+        const errors = body.errors ? Object.values(body.errors) : [];
+        const first = errors.length ? errors[0] : null;
 
-      // Isi opsi Bulan & Tahun
-      var monOpts = MON.map(function(m, i) {
-        return '<option value="' + (i + 1) + '">' + m + '</option>';
-      }).join("");
-      $("f-bl").innerHTML = monOpts;
-      $("bl").innerHTML = monOpts;
+        return (Array.isArray(first) ? first[0] : first) || body.message || 'Data gagal diproses.';
+    }
 
-      var ys = "";
-      for (var y = 2023; y <= 2028; y++) {
-        ys += '<option value="' + y + '">' + y + '</option>';
-      }
-      $("f-th").innerHTML = ys;
-      $("th").innerHTML = ys;
+    function err(k, m) {
+        const f = document.querySelector('[data-f="' + k + '"]');
 
-      // Logika Custom Searchable Dropdown Karyawan
-      function renderEmpList(term) {
-        var q = (term || "").trim().toLowerCase();
-        var filtered = EMP.map(function(e, i) { return { e: e, i: i }; }).filter(function(x) {
-          return !q || x.e.nama.toLowerCase().indexOf(q) > -1 || x.e.nik.toLowerCase().indexOf(q) > -1;
-        });
-        $("cb-list").innerHTML = filtered.length ? filtered.map(function(x) {
-          return '<div class="cb-opt' + (x.i === selEmpIdx ? ' sel' : '') + '" role="option" data-idx="' + x.i + '">' +
-            '<b>' + esc(x.e.nama) + '</b>' +
-            '<small>' + esc(x.e.nik) + ' &bull; ' + esc(x.e.jab) + '</small>' +
-          '</div>';
-        }).join("") : '<div class="cb-emp">Karyawan tidak ditemukan</div>';
-      }
+        if (!f) {
+            return;
+        }
 
-      function setEmp(idx) {
-        selEmpIdx = idx;
-        var valEl = $("cb-val");
-        if (idx >= 0 && EMP[idx]) {
-          valEl.textContent = EMP[idx].nik + " - " + EMP[idx].nama;
-          valEl.classList.remove("ph");
-          err("emp", "");
+        f.classList.toggle('bad', !!m);
+        const e = f.querySelector('.er');
+
+        if (e) {
+            e.textContent = m || '';
+        }
+    }
+
+    function isiPeriode(bulan, tahun) {
+        const b = String(bulan || $('f-bl').value || new Date().getMonth() + 1);
+        const t = String(tahun || $('f-th').value || new Date().getFullYear());
+        const opsiBulan = MON.map(
+            (m, i) =>
+                '<option value="' + (i + 1) + '"' + (String(i + 1) === b ? ' selected' : '') + '>' + m + '</option>',
+        ).join('');
+        const set = new Set();
+
+        for (let y = new Date().getFullYear() - 2; y <= new Date().getFullYear() + 2; y++) {
+            set.add(String(y));
+        }
+
+        data.forEach((r) => set.add(String(r.tahun)));
+
+        const opsiTahun = [...set]
+            .sort()
+            .map((y) => '<option value="' + y + '"' + (y === t ? ' selected' : '') + '>' + y + '</option>')
+            .join('');
+
+        $('f-bl').innerHTML = opsiBulan;
+        $('bl').innerHTML = opsiBulan;
+        $('f-th').innerHTML = opsiTahun;
+        $('th').innerHTML = opsiTahun;
+
+        ['f-bl', 'f-th', 'bl', 'th'].forEach(syncDd);
+    }
+
+    function renderEmpList(term) {
+        const q = (term || '').trim().toLowerCase();
+        const daftar = pegawai.filter(
+            (e) =>
+                !q ||
+                String(e.nama).toLowerCase().includes(q) ||
+                String(e.nik).toLowerCase().includes(q),
+        );
+
+        $('cb-list').innerHTML = daftar.length
+            ? daftar
+                  .map(
+                      (e) =>
+                          '<button type="button" class="cb-opt' +
+                          (e.id === selEmp ? ' sel' : '') +
+                          '" role="option" data-id="' +
+                          e.id +
+                          '"><b>' +
+                          esc(e.nama) +
+                          '</b><small>' +
+                          esc(e.nik) +
+                          ' &bull; ' +
+                          esc(e.jabatan || '-') +
+                          '</small></button>',
+                  )
+                  .join('')
+            : '<div class="cb-emp">Karyawan tidak ditemukan</div>';
+    }
+
+    function setEmp(id) {
+        selEmp = pegawai.some((e) => e.id === id) ? id : null;
+        const e = pegawai.filter((x) => x.id === selEmp)[0];
+        const val = $('cb-val');
+
+        if (e) {
+            val.textContent = e.nik + ' - ' + e.nama;
+            val.classList.remove('ph');
+            err('emp', '');
         } else {
-          valEl.textContent = "--Pilih Karyawan--";
-          valEl.classList.add("ph");
+            val.textContent = '--Pilih Karyawan--';
+            val.classList.add('ph');
         }
-        renderEmpList($("cb-s").value);
-      }
 
-      function toggleCb(force) {
-        var cb = $("cb");
-        var open = typeof force === "boolean" ? force : !cb.classList.contains("open");
-        cb.classList.toggle("open", open);
-        $("cb-btn").setAttribute("aria-expanded", open ? "true" : "false");
+        renderEmpList($('cb-s').value);
+    }
+
+    function toggleCb(force) {
+        const cb = $('cb');
+        const open = typeof force === 'boolean' ? force : !cb.classList.contains('open');
+
+        cb.classList.toggle('open', open);
+        $('cb-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+
         if (open) {
-          $("cb-s").value = "";
-          renderEmpList("");
-          setTimeout(function() { $("cb-s").focus(); }, 10);
+            $('cb-s').value = '';
+            renderEmpList('');
+            setTimeout(function () {
+                $('cb-s').focus();
+            }, 10);
         }
-      }
+    }
 
-      $("cb-btn").onclick = function() { toggleCb(); };
-      $("cb-s").oninput = function() { renderEmpList(this.value); };
-      $("cb-s").onkeydown = function(e) {
-        if (e.key === "Escape") { toggleCb(false); $("cb-btn").focus(); }
-      };
-      $("cb-list").addEventListener("click", function(e) {
-        var opt = e.target.closest("[data-idx]");
-        if (opt) {
-          setEmp(+opt.dataset.idx);
-          toggleCb(false);
+    function closeDd(wrap) {
+        wrap.classList.remove('open');
+        wrap.querySelector('.cb-btn').setAttribute('aria-expanded', 'false');
+    }
+
+    function closeAllDd() {
+        document.querySelectorAll('#payroll-makan-lembur .cb.dd.open').forEach(closeDd);
+    }
+
+    function syncDd(id) {
+        const d = dds[id];
+
+        if (!d) {
+            return;
         }
-      });
-      document.addEventListener("click", function(e) {
-        if (!$("cb").contains(e.target)) toggleCb(false);
-      });
 
-      function defForm() {
-        setEmp(-1);
-        $("f-bl").value = DEF_BL;
-        $("f-th").value = DEF_TH;
-        $("f-jml").value = "";
-        ["emp", "jml"].forEach(function(k) { err(k, ""); });
-      }
-      function defFilter() {
-        $("q").value = "";
-        $("bl").value = DEF_BL;
-        $("th").value = DEF_TH;
-      }
-      defForm();
-      defFilter();
+        const opt = d.sel.options[d.sel.selectedIndex];
+        d.val.textContent = opt ? opt.textContent : '';
+        d.list.innerHTML = [].map
+            .call(
+                d.sel.options,
+                (o) =>
+                    '<button type="button" class="cb-opt' +
+                    (o.selected ? ' sel' : '') +
+                    '" role="option" aria-selected="' +
+                    (o.selected ? 'true' : 'false') +
+                    '" data-value="' +
+                    esc(o.value) +
+                    '">' +
+                    esc(o.textContent) +
+                    '</button>',
+            )
+            .join('');
+    }
 
-      var ED = '<svg class="i" viewBox="0 0 16 16"><path d="M10.5 2.5l3 3-8 8H2.5v-3z"/></svg>',
-          RM = '<svg class="i" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5M7 7v4M9 7v4"/></svg>';
+    function daftar() {
+        const q = $('q').value.trim().toLowerCase();
+        const b = +$('bl').value;
+        const t = +$('th').value;
 
-      function list() {
-        var q = $("q").value.trim().toLowerCase(),
-            m = +$("bl").value,
-            y = +$("th").value;
-        return D.filter(function(r) {
-          if (q && r.nama.toLowerCase().indexOf(q) < 0 && r.nik.toLowerCase().indexOf(q) < 0) return false;
-          return +r.bl === m && +r.th === y;
-        });
-      }
+        return data
+            .filter((r) => +r.bulan === b && +r.tahun === t)
+            .filter(
+                (r) =>
+                    !q ||
+                    String(r.nama).toLowerCase().includes(q) ||
+                    String(r.nik).toLowerCase().includes(q),
+            );
+    }
 
-      function render() {
-        var L = list();
-        $("tb").innerHTML = L.length ? L.map(function(r, i) {
-          return '<tr>' +
-            '<td class="no n">' + (i + 1) + '</td>' +
-            '<td class="dt"><div class="nik">' + esc(r.nik) + '</div><div class="nm">' + esc(r.nama) + '</div><div class="jb">' + esc(r.jab) + '</div></td>' +
-            '<td data-l="Periode" class="nw"><span class="tp">' + MON[r.bl - 1] + ' ' + r.th + '</span></td>' +
-            '<td data-l="Jumlah" class="n">' + fmtNum(r.jml) + '</td>' +
-            '<td data-l="Tgl. Input" class="nw n">' + esc(r.input) + '</td>' +
-            '<td class="ac">' +
-              '<button type="button" class="ib" data-e="' + r.id + '" title="Edit" aria-label="Edit">' + ED + '</button>' +
-              (cf === r.id
-                ? '<button type="button" class="ib cf" data-d="' + r.id + '">Yakin?</button>'
-                : '<button type="button" class="ib rm" data-d="' + r.id + '" title="Hapus" aria-label="Hapus">' + RM + '</button>') +
-            '</td>' +
-          '</tr>';
-        }).join("") : '<tr class="er"><td colspan="6" class="empty" style="display:block;text-align:center">Tidak ada data makan lembur pada periode ini.</td></tr>';
-      }
+    function render() {
+        const baris = daftar();
 
-      function valid() {
-        var bad = 0;
-        if (selEmpIdx < 0) { err("emp", "Pilih karyawan terlebih dahulu."); bad++; } else err("emp", "");
-        var j = $("f-jml").value.trim();
-        if (j === "" || isNaN(+j) || +j < 0) { err("jml", "Isi jumlah yang valid."); bad++; } else err("jml", "");
-        if (bad) say("Lengkapi kolom bertanda *) dengan benar.");
-        return !bad;
-      }
+        $('tb').innerHTML = baris.length
+            ? baris
+                  .map(
+                      (r, i) =>
+                          '<tr>' +
+                          '<td class="no n">' +
+                          (i + 1) +
+                          '</td>' +
+                          '<td class="dt"><div class="nik">' +
+                          esc(r.nik) +
+                          '</div><div class="nm">' +
+                          esc(r.nama) +
+                          '</div><div class="jb">' +
+                          esc(r.jabatan || '-') +
+                          '</div></td>' +
+                          '<td data-l="Periode" class="nw"><span class="tp">' +
+                          MON[r.bulan - 1] +
+                          ' ' +
+                          r.tahun +
+                          '</span></td>' +
+                          '<td data-l="Jumlah" class="n">' +
+                          fmtNum(r.jumlah) +
+                          '</td>' +
+                          '<td data-l="Tgl. Input" class="nw n">' +
+                          esc(r.input || '-') +
+                          '</td>' +
+                          '<td class="ac">' +
+                          '<button type="button" class="ib" data-edit="' +
+                          r.id +
+                          '" title="Edit" aria-label="Edit">' +
+                          ikon('ico-edit') +
+                          '</button>' +
+                          '<button type="button" class="ib rm" data-hapus="' +
+                          r.id +
+                          '" title="Hapus" aria-label="Hapus">' +
+                          ikon('ico-hapus') +
+                          '</button>' +
+                          '</td>' +
+                          '</tr>',
+                  )
+                  .join('')
+            : '<tr><td colspan="6" class="empty">Tidak ada data makan lembur pada periode ini.</td></tr>';
+    }
 
-      $("f-jml").oninput = function() { err("jml", ""); };
+    function load() {
+        return window.axios
+            .get('/api/makan-lembur')
+            .then(function (res) {
+                data = res.data.data || [];
+                pegawai = res.data.pegawai || [];
+                isiPeriode();
+                renderEmpList($('cb-s').value);
+                render();
+                return true;
+            })
+            .catch(function (e) {
+                window.Alert.error(errMsg(e), 'Gagal memuat data');
+                return false;
+            });
+    }
 
-      function reset() {
+    function resetForm() {
         editId = null;
-        defForm();
-        $("t1").textContent = "Tambah makan lembur";
-        $("sub").textContent = "Submit";
-      }
-      $("rs").onclick = reset;
+        setEmp(null);
+        $('f-jml').value = '';
+        $('t1').textContent = 'Tambah makan lembur';
+        $('sub').textContent = 'Simpan';
+        ['emp', 'jml'].forEach(function (k) {
+            err(k, '');
+        });
+    }
 
-      $("sub").onclick = function() {
-        if (!valid()) return;
-        var e = EMP[selEmpIdx],
-            bl = +$("f-bl").value,
-            th = +$("f-th").value,
-            jml = +$("f-jml").value;
+    function valid() {
+        let bad = false;
 
-        var rec = {
-          id: editId || Date.now().toString(36),
-          nik: e.nik,
-          nama: e.nama,
-          jab: e.jab,
-          bl: bl,
-          th: th,
-          jml: jml,
-          input: stamp()
+        if (!selEmp) {
+            err('emp', 'Pilih karyawan terlebih dahulu.');
+            bad = true;
+        } else {
+            err('emp', '');
+        }
+
+        const j = $('f-jml').value.trim();
+
+        if (j === '' || isNaN(+j) || +j < 0) {
+            err('jml', 'Isi jumlah yang valid.');
+            bad = true;
+        } else {
+            err('jml', '');
+        }
+
+        return !bad;
+    }
+
+    function bukaEdit(id) {
+        const r = data.filter((x) => String(x.id) === String(id))[0];
+
+        if (!r) {
+            return;
+        }
+
+        editId = r.id;
+        setEmp(r.pegawai_id);
+        $('f-bl').value = r.bulan;
+        $('f-th').value = r.tahun;
+        $('f-jml').value = r.jumlah;
+        syncDd('f-bl');
+        syncDd('f-th');
+        $('t1').textContent = 'Edit makan lembur';
+        $('sub').textContent = 'Simpan Perubahan';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        $('f-jml').focus();
+    }
+
+    function hapus(id) {
+        const r = data.filter((x) => String(x.id) === String(id))[0];
+
+        if (!r) {
+            return;
+        }
+
+        window.Alert.confirm({
+            title: 'Hapus makan lembur?',
+            message:
+                'Data ' +
+                r.nama +
+                ' periode ' +
+                MON[r.bulan - 1] +
+                ' ' +
+                r.tahun +
+                ' akan dihapus.',
+            yes: 'Ya, hapus',
+            no: 'Batal',
+            danger: true,
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            window.axios
+                .delete('/api/makan-lembur/' + r.id)
+                .then(function () {
+                    return load().then(function (selesai) {
+                        if (selesai) {
+                            window.Alert.success('Data makan lembur berhasil dihapus.', 'Berhasil');
+                        }
+                    });
+                })
+                .catch(function (e) {
+                    window.Alert.error(errMsg(e), 'Gagal menghapus');
+                });
+        });
+    }
+
+    $('cb-btn').addEventListener('click', function () {
+        closeAllDd();
+        toggleCb();
+    });
+    $('cb-s').addEventListener('input', function () {
+        renderEmpList(this.value);
+    });
+    $('cb-s').addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            toggleCb(false);
+            $('cb-btn').focus();
+        }
+    });
+    $('cb-list').addEventListener('click', function (e) {
+        const opt = e.target.closest('[data-id]');
+
+        if (opt) {
+            setEmp(+opt.dataset.id);
+            toggleCb(false);
+            $('cb-btn').focus();
+        }
+    });
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('#payroll-makan-lembur .cb.dd.open').forEach(function (wrap) {
+            if (!wrap.contains(e.target)) {
+                closeDd(wrap);
+            }
+        });
+
+        if (!$('cb').contains(e.target)) {
+            toggleCb(false);
+        }
+    });
+
+    $('f-jml').addEventListener('input', function () {
+        err('jml', '');
+    });
+
+    $('rs').addEventListener('click', resetForm);
+
+    $('sub').addEventListener('click', function () {
+        if (!valid()) {
+            window.Alert.error('Lengkapi kolom bertanda *) dengan benar.', 'Data belum lengkap');
+            return;
+        }
+
+        const body = {
+            employee_id: selEmp,
+            bulan: +$('f-bl').value,
+            tahun: +$('f-th').value,
+            jumlah: +$('f-jml').value,
+        };
+        const pesan = editId
+            ? 'Data makan lembur berhasil diperbarui.'
+            : 'Data makan lembur berhasil disimpan.';
+        const tombol = this;
+        tombol.disabled = true;
+
+        (editId
+            ? window.axios.put('/api/makan-lembur/' + editId, body)
+            : window.axios.post('/api/makan-lembur', body)
+        )
+            .then(function () {
+                $('bl').value = body.bulan;
+                $('th').value = body.tahun;
+                resetForm();
+
+                return load().then(function (ok) {
+                    if (ok) {
+                        window.Alert.success(pesan, 'Berhasil');
+                    }
+                });
+            })
+            .catch(function (e) {
+                window.Alert.error(errMsg(e), 'Gagal menyimpan');
+            })
+            .then(function () {
+                tombol.disabled = false;
+            });
+    });
+
+    $('tb').addEventListener('click', function (e) {
+        const edit = e.target.closest('[data-edit]');
+
+        if (edit) {
+            bukaEdit(edit.dataset.edit);
+            return;
+        }
+
+        const hapusBtn = e.target.closest('[data-hapus]');
+
+        if (hapusBtn) {
+            hapus(hapusBtn.dataset.hapus);
+        }
+    });
+
+    ['q', 'bl', 'th'].forEach(function (k) {
+        $(k).addEventListener('input', render);
+    });
+
+    $('imp').addEventListener('click', function () {
+        const file = $('file').files[0];
+
+        if (!file) {
+            window.Alert.error('Pilih file Excel terlebih dahulu.', 'File belum dipilih');
+            return;
+        }
+
+        const form = new FormData();
+        form.append('file', file);
+        const tombol = this;
+        tombol.disabled = true;
+
+        window.axios
+            .post('/api/makan-lembur/import', form)
+            .then(function (res) {
+                const h = res.data.hasil || {};
+                $('file').value = '';
+
+                return load().then(function (ok) {
+                    if (!ok) {
+                        return;
+                    }
+
+                    // Tampilkan periode terbaru supaya hasil import langsung terlihat.
+                    if (data[0]) {
+                        $('bl').value = data[0].bulan;
+                        $('th').value = data[0].tahun;
+                        syncDd('bl');
+                        syncDd('th');
+                        render();
+                    }
+
+                    window.Alert.success(
+                        (h.ditambahkan || 0) + ' ditambahkan, ' + (h.diperbarui || 0) + ' diperbarui.',
+                        'Import selesai',
+                    );
+                });
+            })
+            .catch(function (e) {
+                window.Alert.error(errMsg(e), 'Gagal mengimpor');
+            })
+            .then(function () {
+                tombol.disabled = false;
+            });
+    });
+
+    document.addEventListener('livewire:navigating', function () {
+        if (root.isConnected) {
+            toggleCb(false);
+            closeAllDd();
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeAllDd();
+            toggleCb(false);
+        }
+    });
+
+    ['f-bl', 'f-th', 'bl', 'th'].forEach(function (id) {
+        const wrap = $('dd-' + id);
+
+        if (!wrap) {
+            return;
+        }
+
+        dds[id] = {
+            sel: $(id),
+            val: $(id + '-val'),
+            list: $(id + '-list'),
         };
 
-        if (editId) D = D.filter(function(r) { return r.id !== editId; });
-        // Menimpa data lama jika kombinasi karyawan + bulan + tahun sama
-        D = D.filter(function(r) { return !(r.nik === rec.nik && +r.bl === rec.bl && +r.th === rec.th); });
-        D.unshift(rec);
-        save();
+        const btn = $(id + '-btn');
 
-        document.dispatchEvent(new CustomEvent("makan-lembur-save", { detail: rec }));
-        $("bl").value = bl;
-        $("th").value = th;
-        say(editId ? "Data makan lembur diperbarui." : "Data makan lembur disimpan.");
-        reset();
-        render();
-      };
+        btn.addEventListener('click', function () {
+            const open = !wrap.classList.contains('open');
+            closeAllDd();
+            toggleCb(false);
 
-      $("tb").addEventListener("click", function(ev) {
-        var ed = ev.target.closest("[data-e]"),
-            d = ev.target.closest("[data-d]");
-        if (ed) {
-          var r = D.filter(function(x) { return x.id === ed.dataset.e; })[0];
-          if (!r) return;
-          editId = r.id;
-          var idx = EMP.findIndex(function(e) { return e.nik === r.nik; });
-          setEmp(idx);
-          $("f-bl").value = r.bl;
-          $("f-th").value = r.th;
-          $("f-jml").value = r.jml;
-          $("t1").textContent = "Edit makan lembur";
-          $("sub").textContent = "Simpan Perubahan";
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } else if (d) {
-          var id = d.dataset.d;
-          if (cf === id) {
-            var g = D.filter(function(x) { return x.id === id; })[0];
-            D = D.filter(function(x) { return x.id !== id; });
-            cf = null;
-            clearTimeout(ct);
-            if (editId === id) reset();
-            save();
-            render();
-            say("Data makan lembur dihapus.");
-            document.dispatchEvent(new CustomEvent("makan-lembur-delete", { detail: g }));
-          } else {
-            cf = id;
-            render();
-            clearTimeout(ct);
-            ct = setTimeout(function() { cf = null; render(); }, 3000);
-          }
-        }
-      });
+            if (open) {
+                wrap.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        });
 
-      // Live filter otomatis saat pencarian, bulan, atau tahun diubah
-      ["q", "bl", "th"].forEach(function(k) {
-        $(k).addEventListener("input", function() { cf = null; render(); });
-      });
+        dds[id].list.addEventListener('click', function (e) {
+            const opt = e.target.closest('[data-value]');
 
-      $("tpl").onclick = function() {
-        var csv = "\ufeffNIK,Nama Karyawan,Bulan,Tahun,Jumlah\n1225.12.02.05,FADHILAH FATHUL JANAH,11,2026,2\n";
-        var u = URL.createObjectURL(new Blob([csv], { type: "text/csv" })),
-            a = document.createElement("a");
-        a.href = u;
-        a.download = "template-makan-lembur.csv";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function() { URL.revokeObjectURL(u); }, 1000);
-      };
+            if (!opt) {
+                return;
+            }
 
-      $("imp").onclick = function() {
-        var f = $("file").files[0];
-        if (!f) { say("Pilih file terlebih dahulu."); return; }
-        document.dispatchEvent(new CustomEvent("makan-lembur-import", { detail: f }));
-        say("Mengimpor " + f.name + "...");
-      };
+            dds[id].sel.value = opt.dataset.value;
+            closeDd(wrap);
+            syncDd(id);
+            dds[id].sel.dispatchEvent(new Event('input', { bubbles: true }));
+            btn.focus();
+        });
+    });
 
-      render();
+    const terbaru = data[0];
+    isiPeriode(terbaru ? terbaru.bulan : undefined, terbaru ? terbaru.tahun : undefined);
+    renderEmpList('');
+    render();
 }
 
 if (document.readyState === 'loading') {
