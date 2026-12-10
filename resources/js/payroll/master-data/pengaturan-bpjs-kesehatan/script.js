@@ -10,13 +10,6 @@ function initPayrollPengaturanBpjsKesehatan() {
     initPayrollPengaturanBpjsKesehatanRoots.add(root);
 
     const API = '/api/pengaturan-bpjs-kesehatan';
-    const FIELDS = [
-        ['reguler_c', 'Reguler C %'],
-        ['reguler_e', 'Reguler E %'],
-        ['dependent_1', 'Dependent 1 %'],
-        ['dependent_2', 'Dependent 2 %'],
-        ['dependent_3', 'Dependent 3 %'],
-    ];
     const BULAN = [
         'Januari',
         'Februari',
@@ -35,25 +28,11 @@ function initPayrollPengaturanBpjsKesehatan() {
     const $ = (id) => document.getElementById(id);
     const num = (v) => String(v ?? '').replace('.', ',');
     const rupiah = (v) => Number(v || 0).toLocaleString('id-ID');
+    const FIELDS = [...root.querySelectorAll('#iuran input')].map((input) => input.id);
+    const KUNCI = [...FIELDS, 'batas_upah', 'bulan_mulai', 'tahun_mulai'];
+    const dataAwal = ($('bpjs-kes-record') || {}).textContent;
 
-    let record = null;
-
-    $('iuran').innerHTML = FIELDS.map(
-        ([key, label]) =>
-            '<div class="f" data-f="' +
-            key +
-            '"><label for="' +
-            key +
-            '">' +
-            label +
-            '<i>*</i></label><div class="ig"><input class="fld" id="' +
-            key +
-            '" inputmode="decimal" autocomplete="off" disabled><span class="r">%</span></div><div class="er"></div></div>',
-    ).join('');
-
-    $('bulan_mulai').innerHTML =
-        '<option value="">--Pilih--</option>' +
-        BULAN.map((m, i) => '<option value="' + (i + 1) + '">' + m + '</option>').join('');
+    let record = dataAwal ? JSON.parse(dataAwal) : null;
 
     function errMsg(e) {
         const body = (e && e.response && e.response.data) || {};
@@ -96,7 +75,7 @@ function initPayrollPengaturanBpjsKesehatan() {
     }
 
     function isiForm() {
-        FIELDS.forEach(([key]) => {
+        FIELDS.forEach((key) => {
             $(key).value = record ? num(record[key]) : '';
             err(key, '');
         });
@@ -108,7 +87,7 @@ function initPayrollPengaturanBpjsKesehatan() {
     }
 
     function kunci() {
-        [...FIELDS.map(([key]) => key), 'batas_upah', 'bulan_mulai', 'tahun_mulai'].forEach((key) => {
+        KUNCI.forEach((key) => {
             $(key).disabled = true;
         });
         $('ed').hidden = false;
@@ -116,27 +95,12 @@ function initPayrollPengaturanBpjsKesehatan() {
     }
 
     function buka() {
-        [...FIELDS.map(([key]) => key), 'batas_upah', 'bulan_mulai', 'tahun_mulai'].forEach((key) => {
+        KUNCI.forEach((key) => {
             $(key).disabled = false;
         });
         $('ed').hidden = true;
         $('sv').hidden = false;
-        $(FIELDS[0][0]).focus();
-    }
-
-    function load() {
-        return window.axios
-            .get(API)
-            .then(function (res) {
-                record = (res.data.data || [])[0] || null;
-                isiForm();
-                kunci();
-                return true;
-            })
-            .catch(function (e) {
-                window.Alert.error(errMsg(e), 'Gagal memuat data');
-                return false;
-            });
+        $(FIELDS[0]).focus();
     }
 
     function payload() {
@@ -148,7 +112,7 @@ function initPayrollPengaturanBpjsKesehatan() {
             first = first || key;
         }
 
-        FIELDS.forEach(([key]) => {
+        FIELDS.forEach((key) => {
             const raw = $(key).value.trim().replace(',', '.');
 
             if (raw === '') {
@@ -198,7 +162,7 @@ function initPayrollPengaturanBpjsKesehatan() {
         return out;
     }
 
-    FIELDS.forEach(([key]) => {
+    FIELDS.forEach((key) => {
         $(key).addEventListener('input', function () {
             const v = this.value.replace(/[^\d.,]/g, '');
             const i = v.search(/[.,]/);
@@ -255,15 +219,14 @@ function initPayrollPengaturanBpjsKesehatan() {
             const kirim = ubah ? window.axios.put(API + '/' + record.id, out) : window.axios.post(API, out);
 
             kirim
-                .then(function () {
-                    return load().then(function (selesai) {
-                        if (selesai) {
-                            window.Alert.success(
-                                'Pengaturan BPJS Kesehatan berhasil ' + (ubah ? 'diperbarui' : 'disimpan') + '.',
-                                'Berhasil',
-                            );
-                        }
-                    });
+                .then(function (res) {
+                    record = (res.data && res.data.data) || null;
+                    isiForm();
+                    kunci();
+                    window.Alert.success(
+                        'Pengaturan BPJS Kesehatan berhasil ' + (ubah ? 'diperbarui' : 'disimpan') + '.',
+                        'Berhasil',
+                    );
                 })
                 .catch(function (e) {
                     const errors = (e.response && e.response.data && e.response.data.errors) || {};
@@ -276,8 +239,6 @@ function initPayrollPengaturanBpjsKesehatan() {
                 });
         });
     });
-
-    load();
 }
 
 if (document.readyState === 'loading') {

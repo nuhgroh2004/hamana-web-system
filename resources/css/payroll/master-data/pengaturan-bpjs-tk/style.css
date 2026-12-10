@@ -4,7 +4,7 @@
 #payroll-pengaturan-bpjs-tk{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
 #payroll-pengaturan-bpjs-tk button,#payroll-pengaturan-bpjs-tk input,#payroll-pengaturan-bpjs-tk select{font:inherit;color:inherit}
 #payroll-pengaturan-bpjs-tk svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#payroll-pengaturan-bpjs-tk .pg{max-width:900px;margin:0 auto;padding:24px 20px calc(48px + env(safe-area-inset-bottom,0px))}
+#payroll-pengaturan-bpjs-tk .pg{max-width:1100px;margin:0 auto;padding:24px 20px calc(48px + env(safe-area-inset-bottom,0px))}
 #payroll-pengaturan-bpjs-tk h1{margin:0;padding:0 0 12px;font-size:28px;font-weight:400;line-height:1.25;border-bottom:1px solid var(--bd)}
 #payroll-pengaturan-bpjs-tk .ds{margin:12px 0 20px;color:var(--mute)}
 #payroll-pengaturan-bpjs-tk .box{border:1px solid var(--bd);border-radius:6px;overflow:hidden;background:var(--bg);margin-bottom:16px}
@@ -37,3 +37,9 @@
   #payroll-pengaturan-bpjs-tk .fld{height:38px}#payroll-pengaturan-bpjs-tk .ig .fld{height:36px}
   #payroll-pengaturan-bpjs-tk .btn{width:100%;height:38px}
 }
+#payroll-pengaturan-bpjs-tk [hidden]{display:none!important}
+#payroll-pengaturan-bpjs-tk svg.i.i-fill{fill:currentColor;stroke:none}
+#payroll-pengaturan-bpjs-tk #iuran{display:contents}
+#payroll-pengaturan-bpjs-tk .ft{grid-column:1/-1;display:flex;gap:8px}
+#payroll-pengaturan-bpjs-tk .btn[disabled]{opacity:.6;cursor:progress}
+#payroll-pengaturan-bpjs-tk .fld:disabled{background:var(--bg2);color:var(--mute);cursor:not-allowed}

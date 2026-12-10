@@ -8,55 +8,237 @@ function initPayrollPengaturanBpjsTk() {
     }
 
     initPayrollPengaturanBpjsTkRoots.add(root);
-    var KEY="pengaturan-bpjs-tk-v1";
-      var $=function(i){return document.getElementById(i)};
-      var P=[["jkk","Jaminan Kecelakaan Kerja (JKK) %"],["jkm_c","JKM (Jaminan Kematian) C %"],["jht_c","JHT (Jaminan Hari Tua) C %"],["jht_e","JHT (Jaminan Hari Tua) E %"],["jp_c","JP (Jaminan Pensiun) C %"],["jp_e","JP (Jaminan Pensiun) E %"]];
-      var MON=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-      var V={};try{V=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 
-      $("iuran").innerHTML=P.map(function(p){
-        return '<div class="f" data-f="'+p[0]+'"><label for="'+p[0]+'">'+p[1]+'<i>*</i></label><div class="ig"><input class="fld" id="'+p[0]+'" inputmode="decimal" autocomplete="off"><span class="r">%</span></div><div class="er"></div></div>';
-      }).join("");
-      $("bulan").innerHTML='<option value="">--Pilih--</option>'+MON.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join("");
-      var ys='<option value="">--Pilih--</option>';for(var y=2020;y<=2027;y++)ys+='<option>'+y+'</option>';
-      $("tahun").innerHTML=ys;
+    const API = '/api/pengaturan-bpjs-tenaga-kerja';
+    const BULAN = [
+        'Januari',
+        'Februari',
+        'Maret',
+        'April',
+        'Mei',
+        'Juni',
+        'Juli',
+        'Agustus',
+        'September',
+        'Oktober',
+        'November',
+        'Desember',
+    ];
 
-      function digits(s){return String(s).replace(/\D/g,"")}
-      function rupiah(s){var d=digits(s);return d?Number(d).toLocaleString("id-ID"):""}
-      function say(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t.t);t.t=setTimeout(function(){t.classList.remove("on")},2400)}
-      function err(k,m){var f=document.querySelector('[data-f="'+k+'"]');f.classList.toggle("bad",!!m);f.querySelector(".er").textContent=m||""}
+    const $ = (id) => document.getElementById(id);
+    const num = (v) => String(v ?? '').replace('.', ',');
+    const rupiah = (v) => Number(v || 0).toLocaleString('id-ID');
+    const FIELDS = [...root.querySelectorAll('#iuran input')].map((input) => input.id);
+    const KUNCI = [...FIELDS, 'batas_upah', 'bulan_mulai', 'tahun_mulai'];
+    const dataAwal = ($('bpjs-tk-record') || {}).textContent;
 
-      // isi nilai tersimpan
-      P.forEach(function(p){if(V[p[0]]!==undefined)$(p[0]).value=String(V[p[0]]).replace(".",",")});
-      if(V.batas)$("batas").value=rupiah(V.batas);
-      if(V.bulan)$("bulan").value=V.bulan;if(V.tahun)$("tahun").value=V.tahun;
+    let record = dataAwal ? JSON.parse(dataAwal) : null;
 
-      // input: persen hanya angka dan satu pemisah desimal; upah diformat ribuan
-      P.forEach(function(p){$(p[0]).addEventListener("input",function(){
-        var v=this.value.replace(/[^\d.,]/g,""),i=v.search(/[.,]/);
-        if(i>-1)v=v.slice(0,i+1)+v.slice(i+1).replace(/[.,]/g,"");this.value=v;err(p[0],"")})});
-      $("batas").addEventListener("input",function(){this.value=rupiah(this.value);err("batas","")});
-      $("bulan").onchange=function(){err("bulan","")};$("tahun").onchange=function(){err("tahun","")};
+    function errMsg(e) {
+        const body = (e && e.response && e.response.data) || {};
+        const errors = body.errors ? Object.values(body.errors) : [];
+        const first = errors.length ? errors[0] : null;
 
-      $("sv").onclick=function(){
-        var out={},bad=0,first=null;
-        function fail(k,m){err(k,m);bad++;if(!first)first=k}
-        P.forEach(function(p){
-          var raw=$(p[0]).value.trim().replace(",",".");
-          if(raw===""||raw==="."){fail(p[0],"Wajib diisi.");return}
-          var n=parseFloat(raw);
-          if(isNaN(n)||n<0||n>100){fail(p[0],"Isi angka antara 0 dan 100.");return}
-          err(p[0],"");out[p[0]]=n;
+        return (Array.isArray(first) ? first[0] : first) || body.message || 'Data gagal diproses.';
+    }
+
+    function err(key, message) {
+        const field = document.querySelector('[data-f="' + key + '"]');
+
+        if (!field) {
+            return;
+        }
+
+        field.classList.toggle('bad', !!message);
+        field.querySelector('.er').textContent = message || '';
+    }
+
+    function syncYears() {
+        const set = new Set();
+        const now = new Date().getFullYear();
+        const current = record ? String(record.tahun_mulai) : '';
+
+        for (let y = now - 1; y <= now + 5; y++) {
+            set.add(String(y));
+        }
+
+        if (current) {
+            set.add(current);
+        }
+
+        $('tahun_mulai').innerHTML =
+            '<option value="">--Pilih--</option>' +
+            [...set]
+                .sort()
+                .map((y) => '<option value="' + y + '"' + (y === current ? ' selected' : '') + '>' + y + '</option>')
+                .join('');
+    }
+
+    function isiForm() {
+        FIELDS.forEach((key) => {
+            $(key).value = record ? num(record[key]) : '';
+            err(key, '');
         });
-        var b=digits($("batas").value);
-        if(!b||+b<=0)fail("batas","Wajib diisi.");else{err("batas","");out.batas=+b}
-        if(!$("bulan").value)fail("bulan","Pilih bulan mulai.");else{err("bulan","");out.bulan=$("bulan").value}
-        if(!$("tahun").value)fail("tahun","Pilih tahun mulai.");else{err("tahun","");out.tahun=$("tahun").value}
-        if(bad){say("Periksa kolom yang ditandai.");$(first).focus();return}
-        try{localStorage.setItem(KEY,JSON.stringify(out))}catch(e){}
-        document.dispatchEvent(new CustomEvent("bpjs-tk-save",{detail:out}));
-        say("Pengaturan BPJS Tenaga Kerja berhasil disimpan.");
-      };
+        $('batas_upah').value = record ? rupiah(record.batas_upah) : '';
+        $('bulan_mulai').value = record ? String(record.bulan_mulai) : '';
+        syncYears();
+        $('tahun_mulai').value = record ? String(record.tahun_mulai) : '';
+        ['batas_upah', 'bulan_mulai', 'tahun_mulai'].forEach((key) => err(key, ''));
+    }
+
+    function kunci() {
+        KUNCI.forEach((key) => {
+            $(key).disabled = true;
+        });
+        $('ed').hidden = false;
+        $('sv').hidden = true;
+    }
+
+    function buka() {
+        KUNCI.forEach((key) => {
+            $(key).disabled = false;
+        });
+        $('ed').hidden = true;
+        $('sv').hidden = false;
+        $(FIELDS[0]).focus();
+    }
+
+    function payload() {
+        const out = {};
+        let first = null;
+
+        function fail(key, message) {
+            err(key, message);
+            first = first || key;
+        }
+
+        FIELDS.forEach((key) => {
+            const raw = $(key).value.trim().replace(',', '.');
+
+            if (raw === '') {
+                fail(key, 'Wajib diisi.');
+                return;
+            }
+
+            const angka = parseFloat(raw);
+
+            if (Number.isNaN(angka) || angka < 0 || angka > 100) {
+                fail(key, 'Isi angka antara 0 dan 100.');
+                return;
+            }
+
+            err(key, '');
+            out[key] = angka;
+        });
+
+        const batas = $('batas_upah').value.replace(/\D/g, '');
+
+        if (!batas || Number(batas) <= 0) {
+            fail('batas_upah', 'Wajib diisi.');
+        } else {
+            err('batas_upah', '');
+            out.batas_upah = Number(batas);
+        }
+
+        if (!$('bulan_mulai').value) {
+            fail('bulan_mulai', 'Pilih bulan mulai.');
+        } else {
+            err('bulan_mulai', '');
+            out.bulan_mulai = Number($('bulan_mulai').value);
+        }
+
+        if (!$('tahun_mulai').value) {
+            fail('tahun_mulai', 'Pilih tahun mulai.');
+        } else {
+            err('tahun_mulai', '');
+            out.tahun_mulai = Number($('tahun_mulai').value);
+        }
+
+        if (first) {
+            $(first).focus();
+            return null;
+        }
+
+        return out;
+    }
+
+    FIELDS.forEach((key) => {
+        $(key).addEventListener('input', function () {
+            const v = this.value.replace(/[^\d.,]/g, '');
+            const i = v.search(/[.,]/);
+
+            this.value = i > -1 ? v.slice(0, i + 1) + v.slice(i + 1).replace(/[.,]/g, '') : v;
+            err(key, '');
+        });
+    });
+
+    $('batas_upah').addEventListener('input', function () {
+        const d = this.value.replace(/\D/g, '');
+
+        this.value = d ? Number(d).toLocaleString('id-ID') : '';
+        err('batas_upah', '');
+    });
+
+    $('bulan_mulai').addEventListener('change', () => err('bulan_mulai', ''));
+    $('tahun_mulai').addEventListener('change', () => err('tahun_mulai', ''));
+
+    $('ed').addEventListener('click', buka);
+
+    $('sv').addEventListener('click', function () {
+        const out = payload();
+
+        if (!out) {
+            window.Alert.error('Periksa kolom yang ditandai.', 'Data belum lengkap');
+            return;
+        }
+
+        const periode = BULAN[out.bulan_mulai - 1] + ' ' + out.tahun_mulai;
+        const ubah = record !== null;
+        const ask = ubah
+            ? window.Alert.update({
+                  title: 'Ubah pengaturan?',
+                  message: 'Pengaturan BPJS Tenaga Kerja periode ' + periode + ' akan diperbarui.',
+                  yes: 'Ya, ubah',
+                  no: 'Batal',
+              })
+            : window.Alert.save({
+                  title: 'Simpan pengaturan?',
+                  message: 'Pengaturan BPJS Tenaga Kerja periode ' + periode + ' akan disimpan.',
+                  yes: 'Ya, simpan',
+                  no: 'Batal',
+              });
+
+        ask.then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            const tombol = $('sv');
+            tombol.disabled = true;
+
+            const kirim = ubah ? window.axios.put(API + '/' + record.id, out) : window.axios.post(API, out);
+
+            kirim
+                .then(function (res) {
+                    record = (res.data && res.data.data) || null;
+                    isiForm();
+                    kunci();
+                    window.Alert.success(
+                        'Pengaturan BPJS Tenaga Kerja berhasil ' + (ubah ? 'diperbarui' : 'disimpan') + '.',
+                        'Berhasil',
+                    );
+                })
+                .catch(function (e) {
+                    const errors = (e.response && e.response.data && e.response.data.errors) || {};
+
+                    Object.keys(errors).forEach((key) => err(key, [].concat(errors[key])[0]));
+                    window.Alert.error(errMsg(e), ubah ? 'Gagal memperbarui' : 'Gagal menyimpan');
+                })
+                .then(function () {
+                    tombol.disabled = false;
+                });
+        });
+    });
 }
 
 if (document.readyState === 'loading') {
