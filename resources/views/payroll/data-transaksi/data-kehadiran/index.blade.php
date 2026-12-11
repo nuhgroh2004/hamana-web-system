@@ -62,8 +62,20 @@
     <!-- Panel Tambah Kehadiran Manual -->
     <div class="add-box" id="add-box" hidden>
       <div class="f">
-        <label for="m-emp">Karyawan tidak aktif</label>
-        <select class="fld" id="m-emp"></select>
+        <label id="m-emp-lbl">Karyawan tidak aktif</label>
+        <div class="cb" id="cb">
+          <button type="button" class="cb-btn" id="cb-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="m-emp-lbl">
+            <span class="cb-val ph" id="cb-val">-- Pilih karyawan --</span>
+            <x-master-komponen::icon name="down" />
+          </button>
+          <div class="cb-menu">
+            <div class="cb-sw">
+              <input type="search" class="cb-s" id="cb-s" placeholder="Cari nama atau NIK karyawan..." autocomplete="off">
+            </div>
+            <div class="cb-list" id="cb-list" role="listbox" aria-labelledby="m-emp-lbl"></div>
+          </div>
+        </div>
+        <div class="er" id="m-emp-er"></div>
       </div>
       <div class="f">
         <label for="m-jml">Jumlah Hadir</label>
@@ -73,7 +85,6 @@
         <x-master-komponen::icon name="save" /><span>Simpan</span>
       </button>
       <button type="button" class="btn" id="m-cancel">Batal</button>
-      <div class="add-list" id="add-list"></div>
     </div>
 
     <!-- Tabel Data Kehadiran -->

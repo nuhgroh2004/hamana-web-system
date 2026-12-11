@@ -79,11 +79,15 @@ class KehadiranApiTest extends TestCase
         ]);
 
         // Bulan lain tidak terpengaruh oleh data bulan November.
-        $this->actingAs($admin)
+        $desember = $this->actingAs($admin)
             ->getJson('/api/kehadiran?bulan=12&tahun=2026')
             ->assertOk()
-            ->assertJsonPath('data.0.entry_id', null)
-            ->assertJsonPath('data.0.jumlah', 0);
+            ->json();
+
+        $barisDesember = collect($desember['data'])->firstWhere('employee_id', $employee->id);
+
+        $this->assertNull($barisDesember['entry_id']);
+        $this->assertSame(0, $barisDesember['jumlah']);
 
         $this->actingAs($admin)->postJson('/api/kehadiran', [
             'employee_id' => $employee->id,

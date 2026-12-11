@@ -10,6 +10,8 @@
   --green: #1f883d;
   --err: #cf222e;
   --bbg: #ddf4ff;
+  --warn-bg: #fff8c5;
+  --warn-hov: #fdf3b3;
   --sh: 0 8px 24px rgba(31, 35, 40, 0.12);
   color-scheme: light;
 }
@@ -25,6 +27,8 @@
     --green: #238636;
     --err: #ff7b72;
     --bbg: #102a43;
+    --warn-bg: #3a3111;
+    --warn-hov: #4a3f17;
     --sh: 0 8px 24px rgba(1, 4, 9, 0.6);
     color-scheme: dark;
   }
@@ -174,30 +178,77 @@
   align-items: end;
 }
 #payroll-data-kehadiran .add-box[hidden] { display: none; }
-#payroll-data-kehadiran .add-list {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-#payroll-data-kehadiran .add-list:empty { display: none; }
-#payroll-data-kehadiran .add-list > span { color: var(--mute); font-size: 12.5px; }
-#payroll-data-kehadiran .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 4px 0 10px;
+#payroll-data-kehadiran .er { font-size: 12px; color: var(--err); }
+#payroll-data-kehadiran .f.bad .cb-btn { border-color: var(--err); }
+
+/* Searchable Dropdown (Combobox) */
+#payroll-data-kehadiran .cb { position: relative; }
+#payroll-data-kehadiran .cb-btn {
+  width: 100%;
+  height: 34px;
+  padding: 5px 12px;
   border: 1px solid var(--bd);
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--bg);
-  font-size: 12px;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-#payroll-data-kehadiran .chip svg { width: 13px; height: 13px; }
-#payroll-data-kehadiran .chip:hover { border-color: var(--err); color: var(--err); }
+#payroll-data-kehadiran .cb-btn:focus,#payroll-data-kehadiran  .cb.open .cb-btn {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+  outline: 0;
+}
+#payroll-data-kehadiran .cb-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#payroll-data-kehadiran .cb-val.ph { color: var(--mute); }
+#payroll-data-kehadiran .cb-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: var(--sh);
+  overflow: hidden;
+  display: none;
+}
+#payroll-data-kehadiran .cb.open .cb-menu { display: block; }
+#payroll-data-kehadiran .cb-sw { padding: 8px; border-bottom: 1px solid var(--bd); background: var(--bg2); }
+#payroll-data-kehadiran .cb-s {
+  width: 100%;
+  height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+  outline: 0;
+}
+#payroll-data-kehadiran .cb-s:focus { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+#payroll-data-kehadiran .cb-list { max-height: 220px; overflow-y: auto; }
+#payroll-data-kehadiran .cb-opt {
+  width: 100%;
+  padding: 8px 12px;
+  cursor: pointer;
+  border: 0;
+  border-top: 1px solid var(--bd);
+  border-radius: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+#payroll-data-kehadiran .cb-opt:first-child { border-top: 0; }
+#payroll-data-kehadiran .cb-opt:hover { background: var(--hov); }
+#payroll-data-kehadiran .cb-opt.sel { background: var(--bbg); }
+#payroll-data-kehadiran .cb-opt b { font-weight: 600; font-size: 13px; }
+#payroll-data-kehadiran .cb-opt small { color: var(--mute); font-size: 12px; }
+#payroll-data-kehadiran .cb-emp { padding: 14px 12px; text-align: center; color: var(--mute); font-size: 13px; }
 
 /* Table */
 #payroll-data-kehadiran .tw { overflow-x: auto; border-radius: 0 0 6px 6px; }
@@ -217,6 +268,26 @@
 #payroll-data-kehadiran td { padding: 12px 14px; border-top: 1px solid var(--bd); vertical-align: middle; }
 #payroll-data-kehadiran tbody tr:first-child td { border-top: 0; }
 #payroll-data-kehadiran tbody tr:hover { background: var(--bg2); }
+#payroll-data-kehadiran tbody tr.manual,
+#payroll-data-kehadiran tbody tr.manual:hover { background: var(--warn-bg); }
+#payroll-data-kehadiran tbody tr.manual:hover { background: var(--warn-hov); }
+#payroll-data-kehadiran .del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--err);
+  cursor: pointer;
+  vertical-align: middle;
+}
+#payroll-data-kehadiran .del:hover { border-color: var(--err); }
+#payroll-data-kehadiran .del svg { width: 13px; height: 13px; }
 #payroll-data-kehadiran .no { width: 56px; color: var(--mute); }
 #payroll-data-kehadiran .nik { font-weight: 600; }
 #payroll-data-kehadiran .nm { text-transform: uppercase; }
@@ -234,6 +305,22 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+#payroll-data-kehadiran .jml::-webkit-outer-spin-button,
+#payroll-data-kehadiran .jml::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+#payroll-data-kehadiran input#m-jml {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+#payroll-data-kehadiran input#m-jml::-webkit-outer-spin-button,
+#payroll-data-kehadiran input#m-jml::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 #payroll-data-kehadiran .jml[readonly] { cursor: default; }
 #payroll-data-kehadiran .jml.on {
@@ -303,7 +390,7 @@
   #payroll-data-kehadiran tbody tr:first-child { border-top: 0; }
   #payroll-data-kehadiran td { display: block; padding: 0; border: 0; }
   #payroll-data-kehadiran td.no { display: none; }
-  #payroll-data-kehadiran td.dt { grid-column: 1 / -1; padding-right: 92px; }
+  #payroll-data-kehadiran td.dt { grid-column: 1 / -1; }
   #payroll-data-kehadiran td[data-l]::before {
     content: attr(data-l);
     display: block;

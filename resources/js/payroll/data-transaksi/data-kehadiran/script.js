@@ -41,6 +41,7 @@ function initPayrollDataKehadiran() {
     let nonaktif = [];
     let bulan = new Date().getMonth() + 1;
     let tahun = new Date().getFullYear();
+    let selManual = null;
 
     try {
         const awal = JSON.parse(($('kehadiran-awal') || {}).textContent || '{}');
@@ -69,42 +70,76 @@ function initPayrollDataKehadiran() {
         $('tpl').href = '/api/kehadiran/template?bulan=' + bulan + '&tahun=' + tahun;
     }
 
-    function renderNonaktif() {
-        $('m-emp').innerHTML =
-            '<option value="">' +
-            (nonaktif.length ? '-- Pilih karyawan --' : 'Tidak ada karyawan tidak aktif') +
-            '</option>' +
-            nonaktif
-                .map(
-                    (e) =>
-                        '<option value="' +
-                        e.id +
-                        '">' +
-                        esc(e.nik) +
-                        ' - ' +
-                        esc(e.nama) +
-                        '</option>',
-                )
-                .join('');
+    function errEmp(m) {
+        const f = $('cb').closest('.f');
 
-        const ditambahkan = data.filter((r) => !r.aktif);
+        if (f) {
+            f.classList.toggle('bad', !!m);
+        }
 
-        $('add-list').innerHTML = ditambahkan.length
-            ? '<span>Ditambahkan manual:</span>' +
-              ditambahkan
+        $('m-emp-er').textContent = m || '';
+    }
+
+    function renderEmpList(term) {
+        const q = (term || '').trim().toLowerCase();
+        const daftar = nonaktif.filter(
+            (e) =>
+                !q ||
+                String(e.nama).toLowerCase().includes(q) ||
+                String(e.nik).toLowerCase().includes(q),
+        );
+
+        $('cb-list').innerHTML = daftar.length
+            ? daftar
                   .map(
-                      (r) =>
-                          '<button type="button" class="chip" data-hapus="' +
-                          r.entry_id +
-                          '" title="Keluarkan ' +
-                          esc(r.nama) +
-                          ' dari periode ini">' +
-                          esc(r.nama) +
-                          ikon('ico-hapus') +
-                          '</button>',
+                      (e) =>
+                          '<button type="button" class="cb-opt' +
+                          (e.id === selManual ? ' sel' : '') +
+                          '" role="option" data-id="' +
+                          e.id +
+                          '"><b>' +
+                          esc(e.nama) +
+                          '</b><small>' +
+                          esc(e.nik) +
+                          ' &bull; ' +
+                          esc(e.jabatan || '-') +
+                          '</small></button>',
                   )
                   .join('')
-            : '';
+            : '<div class="cb-emp">Karyawan tidak ditemukan</div>';
+    }
+
+    function setEmp(id) {
+        selManual = nonaktif.some((e) => e.id === id) ? id : null;
+        const e = nonaktif.filter((x) => x.id === selManual)[0];
+        const val = $('cb-val');
+
+        if (e) {
+            val.textContent = e.nik + ' - ' + e.nama;
+            val.classList.remove('ph');
+            errEmp('');
+        } else {
+            val.textContent = '-- Pilih karyawan --';
+            val.classList.add('ph');
+        }
+
+        renderEmpList($('cb-s').value);
+    }
+
+    function toggleCb(force) {
+        const cb = $('cb');
+        const open = typeof force === 'boolean' ? force : !cb.classList.contains('open');
+
+        cb.classList.toggle('open', open);
+        $('cb-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+
+        if (open) {
+            $('cb-s').value = '';
+            renderEmpList('');
+            setTimeout(function () {
+                $('cb-s').focus();
+            }, 10);
+        }
     }
 
     function render() {
@@ -123,7 +158,9 @@ function initPayrollDataKehadiran() {
             ? baris
                   .map(
                       (r, i) =>
-                          '<tr>' +
+                          '<tr' +
+                          (r.aktif ? '' : ' class="manual"') +
+                          '>' +
                           '<td class="no n">' +
                           (i + 1) +
                           '</td>' +
@@ -133,7 +170,15 @@ function initPayrollDataKehadiran() {
                           esc(r.nama) +
                           '</div><div class="jb">' +
                           esc(r.jabatan || '-') +
-                          (r.aktif ? '' : ' &bull; tidak aktif') +
+                          (r.aktif
+                              ? ''
+                              : ' &bull; tidak aktif <button type="button" class="del" data-hapus="' +
+                                r.entry_id +
+                                '" title="Keluarkan dari periode" aria-label="Hapus ' +
+                                esc(r.nama) +
+                                ' dari periode ini">' +
+                                ikon('ico-hapus') +
+                                '</button>') +
                           '</div></td>' +
                           '<td data-l="Periode" class="nw"><span class="tp">' +
                           periode() +
@@ -159,7 +204,7 @@ function initPayrollDataKehadiran() {
                   .join('')
             : '<tr><td colspan="5" class="empty">Tidak ada karyawan pada periode ini.</td></tr>';
 
-        renderNonaktif();
+        renderEmpList($('cb-s').value);
     }
 
     function load() {
@@ -243,9 +288,11 @@ function initPayrollDataKehadiran() {
     $('q').addEventListener('input', render);
 
     $('periode').addEventListener('change', function () {
-        if (load()) {
-            $('add-box').hidden = true;
-        }
+        $('add-box').hidden = true;
+        setEmp(null);
+        $('m-jml').value = '';
+        errEmp('');
+        load();
     });
 
     $('tb').addEventListener('dblclick', function (e) {
@@ -291,21 +338,52 @@ function initPayrollDataKehadiran() {
         box.hidden = !box.hidden;
 
         if (!box.hidden) {
-            $('m-emp').value = '';
+            setEmp(null);
             $('m-jml').value = '';
-            $('m-emp').focus();
+            errEmp('');
+            $('cb-btn').focus();
+        } else {
+            toggleCb(false);
         }
     });
 
     $('m-cancel').addEventListener('click', function () {
+        toggleCb(false);
         $('add-box').hidden = true;
     });
 
+    $('cb-btn').addEventListener('click', function () {
+        toggleCb();
+    });
+    $('cb-s').addEventListener('input', function () {
+        renderEmpList(this.value);
+    });
+    $('cb-s').addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            toggleCb(false);
+            $('cb-btn').focus();
+        }
+    });
+    $('cb-list').addEventListener('click', function (e) {
+        const opt = e.target.closest('[data-id]');
+
+        if (opt) {
+            setEmp(+opt.dataset.id);
+            toggleCb(false);
+            $('cb-btn').focus();
+        }
+    });
+    document.addEventListener('click', function (e) {
+        if (!$('cb').contains(e.target)) {
+            toggleCb(false);
+        }
+    });
+
     $('m-save').addEventListener('click', function () {
-        const employee = $('m-emp').value;
         const jumlah = $('m-jml').value.trim();
 
-        if (employee === '') {
+        if (!selManual) {
+            errEmp('Pilih karyawan terlebih dahulu.');
             window.Alert.error('Pilih karyawan terlebih dahulu.', 'Data belum lengkap');
             return;
         }
@@ -315,48 +393,92 @@ function initPayrollDataKehadiran() {
             return;
         }
 
-        const tombol = this;
-        tombol.disabled = true;
+        const emp = nonaktif.filter((e) => e.id === selManual)[0];
+        const hari = Math.round(+jumlah);
 
-        window.axios
-            .post('/api/kehadiran', {
-                employee_id: +employee,
-                bulan: bulan,
-                tahun: tahun,
-                jumlah: Math.round(+jumlah),
-            })
-            .then(function () {
-                $('add-box').hidden = true;
+        window.Alert.confirm({
+            title: 'Tambah kehadiran manual?',
+            message:
+                emp.nama +
+                ' (' +
+                emp.nik +
+                ') akan ditambahkan ke periode ' +
+                periode() +
+                ' dengan ' +
+                hari +
+                ' hari.',
+            yes: 'Ya, tambahkan',
+            no: 'Batal',
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
 
-                return load().then(function (ok) {
-                    if (ok) {
-                        window.Alert.success('Karyawan ditambahkan ke periode ini.', 'Berhasil');
-                    }
+            const tombol = $('m-save');
+            tombol.disabled = true;
+
+            window.axios
+                .post('/api/kehadiran', {
+                    employee_id: selManual,
+                    bulan: bulan,
+                    tahun: tahun,
+                    jumlah: hari,
+                })
+                .then(function () {
+                    $('add-box').hidden = true;
+
+                    return load().then(function (selesai) {
+                        if (selesai) {
+                            window.Alert.success('Karyawan ditambahkan ke periode ini.', 'Berhasil');
+                        }
+                    });
+                })
+                .catch(function (e) {
+                    window.Alert.error(errMsg(e), 'Gagal menyimpan');
+                })
+                .then(function () {
+                    tombol.disabled = false;
                 });
-            })
-            .catch(function (e) {
-                window.Alert.error(errMsg(e), 'Gagal menyimpan');
-            })
-            .then(function () {
-                tombol.disabled = false;
-            });
+        });
     });
 
-    $('add-list').addEventListener('click', function (e) {
+    $('tb').addEventListener('click', function (e) {
         const btn = e.target.closest('[data-hapus]');
 
         if (!btn || !btn.dataset.hapus) {
             return;
         }
 
-        window.axios
-            .delete('/api/kehadiran/' + btn.dataset.hapus)
-            .then(function () {
-                return load();
-            })
-            .catch(function (e) {
-                window.Alert.error(errMsg(e), 'Gagal menghapus');
-            });
+        const r = data.filter((x) => String(x.entry_id) === String(btn.dataset.hapus))[0];
+
+        if (!r) {
+            return;
+        }
+
+        window.Alert.confirm({
+            title: 'Keluarkan dari periode?',
+            message: r.nama + ' akan dikeluarkan dari periode ' + periode() + '.',
+            yes: 'Ya, hapus',
+            no: 'Batal',
+            danger: true,
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            window.axios
+                .delete('/api/kehadiran/' + r.entry_id)
+                .then(function () {
+                    return load().then(function (selesai) {
+                        if (selesai) {
+                            window.Alert.success('Karyawan dikeluarkan dari periode ini.', 'Berhasil');
+                        }
+                    });
+                })
+                .catch(function (e) {
+                    window.Alert.error(errMsg(e), 'Gagal menghapus');
+                });
+        });
     });
 
     $('btn-imp').addEventListener('click', function () {
@@ -367,38 +489,54 @@ function initPayrollDataKehadiran() {
             return;
         }
 
-        const form = new FormData();
-        form.append('file', file);
-        form.append('bulan', bulan);
-        form.append('tahun', tahun);
+        window.Alert.confirm({
+            title: 'Import data kehadiran?',
+            message:
+                'Data pada ' +
+                file.name +
+                ' akan diimpor ke periode ' +
+                periode() +
+                '. Baris dengan NIK dan nama yang cocok akan diisi.',
+            yes: 'Ya, import',
+            no: 'Batal',
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
 
-        const tombol = this;
-        tombol.disabled = true;
+            const form = new FormData();
+            form.append('file', file);
+            form.append('bulan', bulan);
+            form.append('tahun', tahun);
 
-        window.axios
-            .post('/api/kehadiran/import', form)
-            .then(function (res) {
-                const h = res.data.hasil || {};
-                $('file-imp').value = '';
+            const tombol = $('btn-imp');
+            tombol.disabled = true;
 
-                return load().then(function (ok) {
-                    if (ok) {
-                        window.Alert.success(
-                            (h.ditambahkan || 0) +
-                                ' ditambahkan, ' +
-                                (h.diperbarui || 0) +
-                                ' diperbarui.',
-                            'Import selesai',
-                        );
-                    }
+            window.axios
+                .post('/api/kehadiran/import', form)
+                .then(function (res) {
+                    const h = res.data.hasil || {};
+                    $('file-imp').value = '';
+
+                    return load().then(function (selesai) {
+                        if (selesai) {
+                            window.Alert.success(
+                                (h.ditambahkan || 0) +
+                                    ' ditambahkan, ' +
+                                    (h.diperbarui || 0) +
+                                    ' diperbarui.',
+                                'Import selesai',
+                            );
+                        }
+                    });
+                })
+                .catch(function (e) {
+                    window.Alert.error(errMsg(e), 'Gagal mengimpor');
+                })
+                .then(function () {
+                    tombol.disabled = false;
                 });
-            })
-            .catch(function (e) {
-                window.Alert.error(errMsg(e), 'Gagal mengimpor');
-            })
-            .then(function () {
-                tombol.disabled = false;
-            });
+        });
     });
 
     render();
