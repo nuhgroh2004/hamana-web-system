@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProductionProject extends Model
 {
@@ -29,5 +30,10 @@ class ProductionProject extends Model
             'progress' => 'array',
             'progress_at' => 'array',
         ];
+    }
+
+    public function incidents(): HasMany
+    {
+        return $this->hasMany(ProductionIncident::class, 'project_id');
     }
 }

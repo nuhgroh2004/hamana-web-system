@@ -14,6 +14,6 @@ class GetProjectService
      */
     public function handle(): Collection
     {
-        return ProductionProject::query()->latest('id')->get();
+        return ProductionProject::query()->with('incidents')->latest('id')->get();
     }
 }

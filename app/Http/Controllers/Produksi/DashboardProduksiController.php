@@ -15,9 +15,11 @@ class DashboardProduksiController extends Controller
         ]);
     }
 
-    public function safety(): View
+    public function safety(GetProjectService $getProject): View
     {
-        return view('dashboard-produksi.safety');
+        return view('dashboard-produksi.safety', [
+            'projects' => $getProject->handle(),
+        ]);
     }
 
     public function quality(GetProjectService $getProject): View

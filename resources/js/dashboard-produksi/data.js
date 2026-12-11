@@ -33,6 +33,17 @@ export const daysUntil = s => {
     return Math.round((new Date(String(s).slice(0, 10) + 'T00:00:00') - today) / 864e5);
 };
 
+// Insiden dari server dipetakan ke bentuk yang dipakai safety.js.
+export const toIncident = i => ({
+    id: String(i.id),
+    date: String(i.date).slice(0, 10),
+    t: i.title,
+    s: i.severity,
+    p: Number(i.step),
+    n: i.note || '',
+    d: daysUntil(i.date),
+});
+
 // Satu proyek untuk tampilan. Angka produksi masih nol karena belum ada
 // pencatatan progres, insiden, quality, dan unit.
 export const toProject = p => ({
@@ -48,7 +59,7 @@ export const toProject = p => ({
     due: daysUntil(p.pickup_date),
     prog: STEPS.map((_, i) => Number((p.progress || [])[i]) || 0),
     progAt: STEPS.map((_, i) => (p.progress_at || [])[i] || null),
-    inc: [],
+    inc: (p.incidents || []).map(toIncident),
     q: { fpy: 0, def: 0, rew: 0, ins: STEPS.map(() => null), types: [], chk: [] },
     units: [],
 });
@@ -59,6 +70,6 @@ const source = document.getElementById('project-data');
 
 export const PROJ = (source ? JSON.parse(source.textContent) : []).map(toProject);
 
-export const ALLINC = () => PROJ.flatMap(p => p.inc.map(i => ({ ...i, pj: p, date: D(i.d) })));
+export const ALLINC = () => PROJ.flatMap(p => p.inc.map(i => ({ ...i, pj: p, date: new Date(i.date + 'T00:00:00') })));
 
 export const currentProject = () => PROJ.find(p => p.id === location.hash.slice(1)) || PROJ[0] || BLANK;

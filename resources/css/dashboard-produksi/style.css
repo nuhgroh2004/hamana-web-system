@@ -693,6 +693,19 @@ body:has(#dashboard-produksi) #menu {
     text-overflow: ellipsis;
 }
 
+/* Kartu tanggal bisa diklik untuk mencatat insiden pada hari itu. */
+#dashboard-produksi .dc[data-date] {
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+#dashboard-produksi .dc[data-date]:hover {
+    outline: 2px solid var(--link);
+    outline-offset: -2px;
+}
+
 #dashboard-produksi .right {
     padding: 24px 20px;
     display: flex;
@@ -941,7 +954,9 @@ body:has(#dashboard-produksi) #menu {
     font-weight: 600;
 }
 
-#dashboard-produksi .pdlg input {
+#dashboard-produksi .pdlg input,
+#dashboard-produksi .pdlg select,
+#dashboard-produksi .pdlg textarea {
     height: 34px;
     padding: 0 10px;
     border: 1px solid var(--bd);
@@ -952,7 +967,15 @@ body:has(#dashboard-produksi) #menu {
     font-weight: 400;
 }
 
-#dashboard-produksi .pdlg input:focus {
+#dashboard-produksi .pdlg textarea {
+    height: auto;
+    padding: 8px 10px;
+    resize: vertical;
+}
+
+#dashboard-produksi .pdlg input:focus,
+#dashboard-produksi .pdlg select:focus,
+#dashboard-produksi .pdlg textarea:focus {
     outline: 2px solid var(--link);
     outline-offset: -1px;
 }
@@ -1003,6 +1026,22 @@ body:has(#dashboard-produksi) #menu {
 #dashboard-produksi .pbtn.x svg {
     width: 14px;
     height: 14px;
+}
+
+#dashboard-produksi .pbtn.sm {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 12px;
+}
+
+#dashboard-produksi .pbtn.danger {
+    color: var(--bad);
+}
+
+#dashboard-produksi .iact {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
 }
 
 /* Kartu proses bisa diklik untuk mengisi progres. */
