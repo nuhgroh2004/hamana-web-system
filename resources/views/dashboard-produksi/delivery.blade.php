@@ -27,16 +27,19 @@
                 </div>
                 <div class="pbody">
                     <input type="hidden" name="project_id">
-                    <div><small>Proyek</small><b data-project>-</b></div>
+                    <div class="pinfo">
+                        <div><small>Proyek</small><b data-project>-</b></div>
+                        <span class="pl pur" data-pill>Belum dijadwalkan</span>
+                    </div>
                     <label>Tanggal pengambilan<input name="pickup_date" type="date"></label>
                     <label>Jam<input name="pickup_time" type="time"></label>
-                    <label>Pengambil<input name="picker" maxlength="150" autocomplete="off"></label>
+                    <label>Pengambil<input name="picker" maxlength="150" placeholder="Nama pengambil" autocomplete="off"></label>
                     <label>Status
-                        <select name="status" required>
-                            <option value="wait">Belum dijadwalkan</option>
-                            <option value="sched">Belum diambil</option>
-                            <option value="done">Sudah diambil</option>
-                        </select>
+                        <div class="dd" data-dd="status">
+                            <button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span data-dd-label>Belum dijadwalkan</span><x-master-komponen::icon name="chevron-down" /></button>
+                            <div class="ddm" role="listbox" hidden></div>
+                            <input type="hidden" name="status">
+                        </div>
                     </label>
                 </div>
                 <div class="pf">

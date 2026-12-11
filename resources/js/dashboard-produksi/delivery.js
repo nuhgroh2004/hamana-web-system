@@ -1,4 +1,4 @@
-import { DEL, PROJ, currentProject, daysUntil, fmt, rel, toDelivery } from './data';
+import { DEL, PROJ, currentProject, daysUntil, fmt, toDelivery } from './data';
 import { kpi, syncTabs, updateBadges } from './ui';
 
 const root = document.getElementById('dashboard-produksi');
@@ -10,7 +10,6 @@ function init(root) {
     const dlg = $('del-dlg'), form = dlg.querySelector('form');
     const cur = currentProject();
 
-    const S = { done: ['ok', 'Sudah diambil'], sched: ['info', 'Belum diambil'], wait: ['mut', 'Belum dijadwalkan'] };
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const asDate = s => new Date(s + 'T00:00:00');
     const schedule = id => DEL.find(d => d.project_id === id);
@@ -18,6 +17,62 @@ function init(root) {
 
     let project = null;
     let editing = null;
+
+    const STATUS = [['wait', 'Belum dijadwalkan'], ['sched', 'Belum diambil'], ['done', 'Sudah diambil']];
+    const PILL = { wait: 'pur', sched: 'info', done: 'ok' };
+    const pillEl = dlg.querySelector('[data-pill]');
+
+    function setPill(value) {
+        const option = STATUS.find(o => o[0] === value) || STATUS[0];
+        pillEl.className = 'pl ' + PILL[option[0]];
+        pillEl.textContent = option[1];
+    }
+
+    function dropdown(name, options) {
+        const box = form.querySelector(`.dd[data-dd="${name}"]`);
+        const menu = box.querySelector('.ddm');
+        const input = box.querySelector('input');
+        const label = box.querySelector('[data-dd-label]');
+        const button = box.querySelector('.ddb');
+
+        menu.innerHTML = options.map(([value, text]) => `<button type="button" data-value="${value}">${text}</button>`).join('');
+
+        const close = () => {
+            menu.hidden = true;
+            button.setAttribute('aria-expanded', 'false');
+        };
+
+        const set = value => {
+            const option = options.find(o => String(o[0]) === String(value)) || options[0];
+            input.value = option[0];
+            label.textContent = option[1];
+            menu.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.value === String(option[0])));
+            if (name === 'status') setPill(option[0]);
+        };
+
+        button.onclick = () => {
+            const open = menu.hidden;
+            document.querySelectorAll('.dd .ddm').forEach(m => m.hidden = true);
+            menu.hidden = !open;
+            button.setAttribute('aria-expanded', String(open));
+        };
+
+        menu.onclick = e => {
+            const option = e.target.closest('button');
+            if (!option) return;
+            set(option.dataset.value);
+            close();
+            button.focus();
+        };
+
+        return { set, close };
+    }
+
+    const status = dropdown('status', STATUS);
+
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.dd')) dlg.querySelectorAll('.ddm').forEach(m => m.hidden = true);
+    });
 
     function renderHead() {
         const nx = DEL.filter(d => d.status === 'sched' && d.date).map(d => d.date).sort()[0];
@@ -36,14 +91,16 @@ function init(root) {
     }
 
     function delivery() {
-        const g = 'grid-template-columns:1.15fr .5fr .8fr 1.2fr 1fr .9fr 1.45fr';
-        const hd = `<div class="row hd2" style="${g}"><span>Tanggal</span><span>Jam</span><span>No. unit</span><span>Model</span><span>Customer</span><span>Pengambil</span><span>Status</span></div>`;
+        const g = 'grid-template-columns:1fr 1fr .8fr 1.2fr 1.5fr 1.5fr';
+        const hd = `<div class="row hd2" style="${g}"><span>Nomor unit</span><span>Model</span><span>Type</span><span>Customer</span><span>Jadwal pengambilan</span><span>Status</span></div>`;
         const active = PROJ.filter(p => statusOf(p) !== 'done');
         const rows = active.map(p => {
             const d = schedule(p.id), s = pill(p);
-            const date = d && d.date ? `${fmt(asDate(d.date))} <span class="mu">(${rel(daysUntil(d.date))})</span>` : '-';
+            const at = d && d.date
+                ? `${fmt(asDate(d.date))}${d.time ? `<span class="mu" style="display:block">${esc(d.time)}</span>` : ''}`
+                : '-';
 
-            return `<div class="row drow" data-id="${p.id}" style="${g}"><span data-field="pickup_date">${date}</span><span data-field="pickup_time">${esc((d && d.time) || '-')}</span><b>${esc(p.unit_number)}</b><span>${esc(p.name)}</span><span class="mu" style="font-size:13px">${esc(p.cust)}</span><span data-field="picker">${esc((d && d.picker) || '-')}</span><span class="pl ${s[0]}" data-field="status" style="justify-self:start">${s[1]}</span></div>`;
+            return `<div class="row drow" data-id="${p.id}" style="${g}"><b>${esc(p.unit_number)}</b><span>${esc(p.model)}</span><span>${esc(p.type)}</span><span class="mu" style="font-size:13px">${esc(p.customer)}</span><span data-field="pickup_date">${at}</span><span class="pl ${s[0]}" data-field="status" style="justify-self:start">${s[1]}</span></div>`;
         }).join('');
 
         return `<div class="sec g"><div class="sh"><span>Jadwal pengambilan unit</span><span class="pl info">${active.length} unit</span></div><div class="box" style="overflow:auto">${active.length ? hd + rows : '<div class="empty">Belum ada proyek berjalan.</div>'}</div></div>`;
@@ -51,16 +108,18 @@ function init(root) {
 
     // Sudah diambil = unit yang status jadwalnya selesai, terbaru dulu.
     function history() {
-        const g = 'grid-template-columns:1.15fr .5fr .8fr 1.2fr 1fr .9fr 1.45fr';
-        const hd = `<div class="row hd2" style="${g}"><span>Tanggal diambil</span><span>Jam</span><span>No. unit</span><span>Model</span><span>Customer</span><span>Pengambil</span><span>Status</span></div>`;
+        const g = 'grid-template-columns:1fr 1fr .8fr 1.2fr 1.5fr 1.5fr';
+        const hd = `<div class="row hd2" style="${g}"><span>Nomor unit</span><span>Model</span><span>Type</span><span>Customer</span><span>Jadwal pengambilan</span><span>Status</span></div>`;
         const done = DEL.filter(d => d.status === 'done');
         const rows = done
             .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.time || '').localeCompare(a.time || ''))
             .map(d => {
-                const p = PROJ.find(x => x.id === d.project_id) || { name: '-', unit_number: '-', cust: '-' };
-                const date = d.date ? `${fmt(asDate(d.date))} <span class="mu">(${rel(daysUntil(d.date))})</span>` : '-';
+                const p = PROJ.find(x => x.id === d.project_id) || { model: '-', unit_number: '-', type: '-', customer: '-' };
+                const at = d.date
+                    ? `${fmt(asDate(d.date))}${d.time ? `<span class="mu" style="display:block">${esc(d.time)}</span>` : ''}`
+                    : '-';
 
-                return `<div class="row drow" data-id="${d.project_id}" style="${g}"><span>${date}</span><span>${esc(d.time || '-')}</span><b>${esc(p.unit_number)}</b><span>${esc(p.name)}</span><span class="mu" style="font-size:13px">${esc(p.cust)}</span><span>${esc(d.picker || '-')}</span><span class="pl ok" style="justify-self:start">${S.done[1]}</span></div>`;
+                return `<div class="row drow" data-id="${d.project_id}" style="${g}"><b>${esc(p.unit_number)}</b><span>${esc(p.model)}</span><span>${esc(p.type)}</span><span class="mu" style="font-size:13px">${esc(p.customer)}</span><span>${at}</span><span class="pl ok" style="justify-self:start">Sudah diambil</span></div>`;
             })
             .join('');
 
@@ -81,7 +140,8 @@ function init(root) {
         form.elements.pickup_date.value = editing ? editing.date || '' : '';
         form.elements.pickup_time.value = editing ? editing.time || '' : '';
         form.elements.picker.value = editing ? editing.picker : '';
-        form.elements.status.value = editing ? editing.status : 'wait';
+        status.set(editing ? editing.status : 'wait');
+        status.close();
         dlg.querySelector('[data-project]').textContent = project.name;
         dlg.querySelector('[data-del-hapus]').hidden = !editing;
         dlg.showModal();
@@ -189,3 +249,6 @@ function init(root) {
     syncTabs();
     render();
 }
+
+
+

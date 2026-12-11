@@ -16,6 +16,8 @@
     --warnbg: #fff8c5;
     --info: #0969da;
     --infobg: #ddf4ff;
+    --pur: #8250df;
+    --purbg: #f5f0ff;
     --sh: 0 1px 0 rgba(31, 35, 40, .04);
     height: 100%;
     color: var(--ink);
@@ -38,6 +40,8 @@
         --warnbg: #272115;
         --info: #4493f8;
         --infobg: #121d2f;
+        --pur: #d2a8ff;
+        --purbg: #271b3d;
         --sh: none;
     }
 }
@@ -554,6 +558,11 @@ body:has(#dashboard-produksi) #menu {
     color: var(--info);
 }
 
+#dashboard-produksi .pur {
+    background: var(--purbg);
+    color: var(--pur);
+}
+
 #dashboard-produksi .mut {
     background: var(--soft);
     color: var(--mute);
@@ -776,6 +785,11 @@ body:has(#dashboard-produksi) #menu {
     #dashboard-produksi .right {
         display: none;
     }
+
+    /* Dua tabel delivery ditumpuk saat ruang tidak cukup. */
+    #dashboard-produksi .cols.dt {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-height: 720px) {
@@ -844,6 +858,27 @@ body:has(#dashboard-produksi) #menu {
 
     #dashboard-produksi .cols {
         grid-template-columns: 1fr !important;
+    }
+
+    /* Tabel delivery harus muat tanpa scroll samping di layar sempit. */
+    #dashboard-produksi .dt .row {
+        gap: 5px;
+        padding: 0 8px;
+        font-size: 12px;
+    }
+
+    #dashboard-produksi .dt .row.hd2 {
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+
+    #dashboard-produksi .dt .row .pl {
+        padding: 2px 5px;
+        border-radius: 8px;
+        font-size: 9.5px;
+        line-height: 1.35;
+        text-align: center;
+        white-space: normal;
     }
 }
 
@@ -987,6 +1022,22 @@ body:has(#dashboard-produksi) #menu {
     font-weight: 500;
 }
 
+/* Kotak info proyek + status jadwal di atas form. */
+#dashboard-produksi .pdlg .pinfo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+}
+
+#dashboard-produksi .pdlg .pinfo b {
+    display: block;
+    margin-top: 2px;
+}
+
 /* Dropdown form: tombol + panel, tanpa ikon di daftar pilihan. */
 #dashboard-produksi .dd {
     position: relative;
@@ -1045,6 +1096,12 @@ body:has(#dashboard-produksi) #menu {
     background: var(--soft);
 }
 
+/* Menu status ada di field terakhir: buka ke atas agar tidak terpotong dialog. */
+#dashboard-produksi .dd[data-dd="status"] .ddm {
+    top: auto;
+    bottom: calc(100% + 4px);
+}
+
 #dashboard-produksi .incitem {
     cursor: pointer;
 }
@@ -1064,8 +1121,21 @@ body:has(#dashboard-produksi) #menu {
     min-width: 0;
 }
 
-#dashboard-produksi .dt .row {
-    min-width: 640px;
+#dashboard-produksi .dt .box {
+    overflow-x: hidden;
+}
+
+#dashboard-produksi .dt .row.hd2 {
+    font-size: 11px;
+}
+
+/* Baris berselang-seling agar tabel mudah dibaca. */
+#dashboard-produksi .dt .row.drow:nth-child(even) {
+    background: var(--sub);
+}
+
+#dashboard-produksi .dt .row.drow:hover {
+    background: var(--soft);
 }
 
 #dashboard-produksi .drow:hover {
