@@ -48,6 +48,7 @@
   stroke-linejoin: round;
   flex: none;
 }
+#payroll-data-rapel svg.i.i-fill { fill: currentColor; stroke: none; }
 
 /* Layout Utama */
 #payroll-data-rapel .pg {
@@ -96,7 +97,7 @@
 
 /* Grid Form & Filter */
 #payroll-data-rapel .fr { display: grid; gap: 16px; align-items: start; }
-#payroll-data-rapel .f1 { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1.1fr); }
+#payroll-data-rapel .f1 { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1fr); }
 #payroll-data-rapel .f3 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.8fr); }
 #payroll-data-rapel .f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 #payroll-data-rapel .f label { font-size: 13px; font-weight: 600; }
@@ -141,7 +142,9 @@
   white-space: nowrap;
   transition: background 0.15s, filter 0.15s;
 }
+#payroll-data-rapel a.btn { text-decoration: none; }
 #payroll-data-rapel .btn:hover { background: var(--hov); }
+#payroll-data-rapel .btn[disabled] { opacity: 0.6; cursor: progress; }
 #payroll-data-rapel .btn.go { background: var(--green); border-color: var(--green); color: #ffffff; }
 #payroll-data-rapel .btn.go:hover { filter: brightness(1.1); background: var(--green); }
 #payroll-data-rapel .btn.bl { color: var(--blue); }
@@ -186,6 +189,9 @@
   display: none;
 }
 #payroll-data-rapel .cb.open .cb-menu { display: block; }
+#payroll-data-rapel .cb.dd .cb-btn { background: var(--bg2); border-radius: 8px; }
+#payroll-data-rapel .cb.dd .cb-menu { border-radius: 10px; }
+#payroll-data-rapel .cb.dd .cb-list { max-height: 420px; }
 #payroll-data-rapel .cb-sw { padding: 8px; border-bottom: 1px solid var(--bd); background: var(--bg2); }
 #payroll-data-rapel .cb-s {
   width: 100%;
@@ -204,6 +210,16 @@
   border-top: 1px solid var(--bd);
   display: flex;
   flex-direction: column;
+}
+#payroll-data-rapel button.cb-opt {
+  width: 100%;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
 }
 #payroll-data-rapel .cb-opt:first-child { border-top: 0; }
 #payroll-data-rapel .cb-opt:hover,#payroll-data-rapel  .cb-opt.act { background: var(--hov); }
@@ -262,35 +278,7 @@
 }
 #payroll-data-rapel .ib:hover { background: var(--hov); }
 #payroll-data-rapel .ib.rm { color: var(--err); }
-#payroll-data-rapel .ib.cf {
-  width: auto;
-  padding: 0 10px;
-  background: var(--err);
-  border-color: var(--err);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-}
 #payroll-data-rapel .empty { padding: 32px 16px; text-align: center; color: var(--mute); }
-
-/* Toast Notification */
-#payroll-data-rapel .toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  transform: translate(-50%, 20px);
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  padding: 10px 16px;
-  border-radius: 6px;
-  background: var(--fg);
-  color: var(--bg);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s, transform 0.25s;
-  z-index: 50;
-}
-#payroll-data-rapel .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* Responsive Breakpoints */
 @media (max-width: 960px) {

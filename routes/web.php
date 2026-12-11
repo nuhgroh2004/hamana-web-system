@@ -17,6 +17,7 @@ use App\Http\Controllers\Payroll\GolonganBpjsController;
 use App\Http\Controllers\Payroll\HariLiburController;
 use App\Http\Controllers\Payroll\KehadiranController;
 use App\Http\Controllers\Payroll\MakanLemburController;
+use App\Http\Controllers\Payroll\RapelController;
 use App\Http\Controllers\Payroll\MasterDataPegawaiController;
 use App\Http\Controllers\Payroll\PengaturanBpjsKesehatanController;
 use App\Http\Controllers\Payroll\PengaturanBpjsTkController;
@@ -119,6 +120,16 @@ Route::middleware('auth')->group(function () {
             Route::post('import', [MakanLemburController::class, 'import'])->name('import');
             Route::put('{makanLembur}', [MakanLemburController::class, 'update'])->name('update');
             Route::delete('{makanLembur}', [MakanLemburController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::middleware('module.access:transaksi-rapel')->prefix('rapel')->name('rapel.')->group(function () {
+            Route::get('/', [RapelController::class, 'index'])->name('index');
+            Route::post('/', [RapelController::class, 'store'])->name('store');
+            Route::get('export', [RapelController::class, 'export'])->name('export');
+            Route::get('template', [RapelController::class, 'template'])->name('template');
+            Route::post('import', [RapelController::class, 'import'])->name('import');
+            Route::put('{rapel}', [RapelController::class, 'update'])->name('update');
+            Route::delete('{rapel}', [RapelController::class, 'destroy'])->name('destroy');
         });
 
         Route::middleware('module.access:transaksi-kehadiran')->prefix('kehadiran')->name('kehadiran.')->group(function () {

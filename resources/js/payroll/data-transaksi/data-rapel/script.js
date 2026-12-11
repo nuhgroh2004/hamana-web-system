@@ -8,313 +8,578 @@ function initPayrollDataRapel() {
     }
 
     initPayrollDataRapelRoots.add(root);
-    var KEY = "data-rapel-v1";
-      var $ = function(id) { return document.getElementById(id); };
 
-      // Daftar master karyawan (ganti dengan data dari server)
-      var EMP = [
-        { nik: "0220.05.01.06", nama: "M. ALMI HANIF", jab: "Leader" },
-        { nik: "0821.15.01.06", nama: "DIVALIN HERLAMBANG", jab: "Operator" },
-        { nik: "0126.01.01.06", nama: "AZRUL MUZAKIR", jab: "Operator" },
-        { nik: "0126.02.01.06", nama: "EKO MURIYANTO", jab: "Operator" },
-        { nik: "0626.09.01.06", nama: "MUHAMMAD SYARIFUL ISLAM", jab: "Operator" },
-        { nik: "0926.23.01.06", nama: "AS. HURI", jab: "Operator" }
-      ];
+    const $ = (id) => document.getElementById(id);
+    const MON = [
+        'Januari',
+        'Februari',
+        'Maret',
+        'April',
+        'Mei',
+        'Juni',
+        'Juli',
+        'Agustus',
+        'September',
+        'Oktober',
+        'November',
+        'Desember',
+    ];
+    const esc = (v) =>
+        String(v ?? '').replace(
+            /[&<>"']/g,
+            (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        );
+    const fmtNum = (v) => Number(v).toLocaleString('id-ID');
+    const ikon = (id) => {
+        const t = document.getElementById(id);
 
-      var MON = [
-        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-      ];
+        return t ? t.innerHTML : '';
+    };
 
-      // Data awal November 2026
-      var SEED = [
-        { id: "rp1", nik: "0220.05.01.06", nama: "M. ALMI HANIF", jab: "Leader", bl: 11, th: 2026, tot: 311306, input: "2026-11-20 14:21:15" },
-        { id: "rp2", nik: "0821.15.01.06", nama: "DIVALIN HERLAMBANG", jab: "Operator", bl: 11, th: 2026, tot: 243422, input: "2026-11-20 14:21:15" },
-        { id: "rp3", nik: "0126.01.01.06", nama: "AZRUL MUZAKIR", jab: "Operator", bl: 11, th: 2026, tot: 229827, input: "2026-11-20 14:21:15" },
-        { id: "rp4", nik: "0126.02.01.06", nama: "EKO MURIYANTO", jab: "Operator", bl: 11, th: 2026, tot: 229827, input: "2026-11-20 14:21:15" },
-        { id: "rp5", nik: "0626.09.01.06", nama: "MUHAMMAD SYARIFUL ISLAM", jab: "Operator", bl: 11, th: 2026, tot: 229827, input: "2026-11-20 14:21:15" },
-        { id: "rp6", nik: "0926.23.01.06", nama: "AS. HURI", jab: "Operator", bl: 11, th: 2026, tot: 229827, input: "2026-11-20 14:21:15" }
-      ];
+    // Data awal ikut dirender server supaya tabel langsung terisi tanpa
+    // menunggu permintaan API setelah halaman tampil.
+    let data = [];
+    let pegawai = [];
 
-      var D = null;
-      try { D = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-      if (!D || !Array.isArray(D) || !D.length) D = SEED.slice();
+    try {
+        const awal = JSON.parse(($('rapel-awal') || {}).textContent || '{}');
+        data = awal.data || [];
+        pegawai = awal.pegawai || [];
+    } catch (e) {
+        data = [];
+        pegawai = [];
+    }
 
-      var selEmpIdx = -1, editId = null, cf = null, ct = null;
-      var now = new Date();
-      var DEF_BL = now.getMonth() + 1;
-      var DEF_TH = now.getFullYear();
+    let editId = null;
+    let selEmp = null;
+    const dds = {};
 
-      function p2(n) { return String(n).padStart(2, "0"); }
-      function stamp() {
-        var d = new Date();
-        return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " +
-               p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
-      }
-      function esc(v) {
-        return String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-      }
-      function fmtRp(v) {
-        var num = Number(v) || 0;
-        return num.toLocaleString("id-ID");
-      }
-      function parseRp(str) {
-        var clean = String(str || "").replace(/[^\d]/g, "");
-        return clean === "" ? NaN : parseInt(clean, 10);
-      }
-      function say(m) {
-        var t = $("toast");
-        t.textContent = m;
-        t.classList.add("on");
-        clearTimeout(t.t);
-        t.t = setTimeout(function() { t.classList.remove("on"); }, 2600);
-      }
-      function save() {
-        try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {}
-      }
-      function err(k, m) {
-        var f = document.querySelector('[data-f="' + k + '"]');
-        if (!f) return;
-        f.classList.toggle("bad", !!m);
-        var e = f.querySelector(".er");
-        if (e) e.textContent = m || "";
-      }
+    function errMsg(e) {
+        const body = (e && e.response && e.response.data) || {};
+        const errors = body.errors ? Object.values(body.errors) : [];
+        const first = errors.length ? errors[0] : null;
 
-      // Isi opsi Bulan & Tahun
-      var monOpts = MON.map(function(m, i) {
-        return '<option value="' + (i + 1) + '">' + m + '</option>';
-      }).join("");
-      $("f-bl").innerHTML = monOpts;
-      $("bl").innerHTML = monOpts;
+        return (Array.isArray(first) ? first[0] : first) || body.message || 'Data gagal diproses.';
+    }
 
-      var ys = "";
-      for (var y = DEF_TH - 3; y <= DEF_TH + 1; y++) {
-        ys += '<option value="' + y + '">' + y + '</option>';
-      }
-      $("f-th").innerHTML = ys;
-      $("th").innerHTML = ys;
+    function err(k, m) {
+        const f = document.querySelector('[data-f="' + k + '"]');
 
-      // Format pemisah ribuan otomatis pada input Total (Rp)
-      $("f-tot").addEventListener("input", function() {
-        err("tot", "");
-        var raw = this.value.replace(/[^\d]/g, "");
-        this.value = raw === "" ? "" : parseInt(raw, 10).toLocaleString("id-ID");
-      });
+        if (!f) {
+            return;
+        }
 
-      // Logika Custom Searchable Dropdown Karyawan
-      function renderEmpList(term) {
-        var q = (term || "").trim().toLowerCase();
-        var filtered = EMP.map(function(e, i) { return { e: e, i: i }; }).filter(function(x) {
-          return !q || x.e.nama.toLowerCase().indexOf(q) > -1 || x.e.nik.toLowerCase().indexOf(q) > -1;
-        });
-        $("cb-list").innerHTML = filtered.length ? filtered.map(function(x) {
-          return '<div class="cb-opt' + (x.i === selEmpIdx ? ' sel' : '') + '" role="option" data-idx="' + x.i + '">' +
-            '<b>' + esc(x.e.nama) + '</b>' +
-            '<small>' + esc(x.e.nik) + ' &bull; ' + esc(x.e.jab) + '</small>' +
-          '</div>';
-        }).join("") : '<div class="cb-emp">Karyawan tidak ditemukan</div>';
-      }
+        f.classList.toggle('bad', !!m);
+        const e = f.querySelector('.er');
 
-      function setEmp(idx) {
-        selEmpIdx = idx;
-        var valEl = $("cb-val");
-        if (idx >= 0 && EMP[idx]) {
-          valEl.textContent = EMP[idx].nik + " - " + EMP[idx].nama;
-          valEl.classList.remove("ph");
-          err("emp", "");
+        if (e) {
+            e.textContent = m || '';
+        }
+    }
+
+    function isiPeriode(bulan, tahun) {
+        const b = String(bulan || $('f-bl').value || new Date().getMonth() + 1);
+        const t = String(tahun || $('f-th').value || new Date().getFullYear());
+        const opsiBulan = MON.map(
+            (m, i) =>
+                '<option value="' + (i + 1) + '"' + (String(i + 1) === b ? ' selected' : '') + '>' + m + '</option>',
+        ).join('');
+        const set = new Set();
+
+        for (let y = new Date().getFullYear() - 2; y <= new Date().getFullYear() + 2; y++) {
+            set.add(String(y));
+        }
+
+        data.forEach((r) => set.add(String(r.tahun)));
+
+        const opsiTahun = [...set]
+            .sort()
+            .map((y) => '<option value="' + y + '"' + (y === t ? ' selected' : '') + '>' + y + '</option>')
+            .join('');
+
+        $('f-bl').innerHTML = opsiBulan;
+        $('bl').innerHTML = opsiBulan;
+        $('f-th').innerHTML = opsiTahun;
+        $('th').innerHTML = opsiTahun;
+
+        ['f-bl', 'f-th', 'bl', 'th'].forEach(syncDd);
+    }
+
+    function renderEmpList(term) {
+        const q = (term || '').trim().toLowerCase();
+        const daftar = pegawai.filter(
+            (e) =>
+                !q ||
+                String(e.nama).toLowerCase().includes(q) ||
+                String(e.nik).toLowerCase().includes(q),
+        );
+
+        $('cb-list').innerHTML = daftar.length
+            ? daftar
+                  .map(
+                      (e) =>
+                          '<button type="button" class="cb-opt' +
+                          (e.id === selEmp ? ' sel' : '') +
+                          '" role="option" data-id="' +
+                          e.id +
+                          '"><b>' +
+                          esc(e.nama) +
+                          '</b><small>' +
+                          esc(e.nik) +
+                          ' &bull; ' +
+                          esc(e.jabatan || '-') +
+                          '</small></button>',
+                  )
+                  .join('')
+            : '<div class="cb-emp">Karyawan tidak ditemukan</div>';
+    }
+
+    function setEmp(id) {
+        selEmp = pegawai.some((e) => e.id === id) ? id : null;
+        const e = pegawai.filter((x) => x.id === selEmp)[0];
+        const val = $('cb-val');
+
+        if (e) {
+            val.textContent = e.nik + ' - ' + e.nama;
+            val.classList.remove('ph');
+            err('emp', '');
         } else {
-          valEl.textContent = "--Pilih Karyawan--";
-          valEl.classList.add("ph");
+            val.textContent = '--Pilih Karyawan--';
+            val.classList.add('ph');
         }
-        renderEmpList($("cb-s").value);
-      }
 
-      function toggleCb(force) {
-        var cb = $("cb");
-        var open = typeof force === "boolean" ? force : !cb.classList.contains("open");
-        cb.classList.toggle("open", open);
-        $("cb-btn").setAttribute("aria-expanded", open ? "true" : "false");
+        renderEmpList($('cb-s').value);
+    }
+
+    function toggleCb(force) {
+        const cb = $('cb');
+        const open = typeof force === 'boolean' ? force : !cb.classList.contains('open');
+
+        cb.classList.toggle('open', open);
+        $('cb-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+
         if (open) {
-          $("cb-s").value = "";
-          renderEmpList("");
-          setTimeout(function() { $("cb-s").focus(); }, 10);
+            $('cb-s').value = '';
+            renderEmpList('');
+            setTimeout(function () {
+                $('cb-s').focus();
+            }, 10);
         }
-      }
+    }
 
-      $("cb-btn").onclick = function() { toggleCb(); };
-      $("cb-s").oninput = function() { renderEmpList(this.value); };
-      $("cb-s").onkeydown = function(e) {
-        if (e.key === "Escape") { toggleCb(false); $("cb-btn").focus(); }
-      };
-      $("cb-list").addEventListener("click", function(e) {
-        var opt = e.target.closest("[data-idx]");
-        if (opt) {
-          setEmp(+opt.dataset.idx);
-          toggleCb(false);
+    function closeDd(wrap) {
+        wrap.classList.remove('open');
+        wrap.querySelector('.cb-btn').setAttribute('aria-expanded', 'false');
+    }
+
+    function closeAllDd() {
+        document.querySelectorAll('#payroll-data-rapel .cb.dd.open').forEach(closeDd);
+    }
+
+    function syncDd(id) {
+        const d = dds[id];
+
+        if (!d) {
+            return;
         }
-      });
-      document.addEventListener("click", function(e) {
-        if (!$("cb").contains(e.target)) toggleCb(false);
-      });
 
-      function defForm() {
-        setEmp(-1);
-        $("f-bl").value = DEF_BL;
-        $("f-th").value = DEF_TH;
-        $("f-tot").value = "";
-        ["emp", "tot"].forEach(function(k) { err(k, ""); });
-      }
-      function defFilter() {
-        $("q").value = "";
-        $("bl").value = DEF_BL;
-        $("th").value = DEF_TH;
-      }
-      defForm();
-      defFilter();
+        const opt = d.sel.options[d.sel.selectedIndex];
+        d.val.textContent = opt ? opt.textContent : '';
+        d.list.innerHTML = [].map
+            .call(
+                d.sel.options,
+                (o) =>
+                    '<button type="button" class="cb-opt' +
+                    (o.selected ? ' sel' : '') +
+                    '" role="option" aria-selected="' +
+                    (o.selected ? 'true' : 'false') +
+                    '" data-value="' +
+                    esc(o.value) +
+                    '">' +
+                    esc(o.textContent) +
+                    '</button>',
+            )
+            .join('');
+    }
 
-      // Ikon Edit & Ikon Tong Sampah (Trash Can)
-      var ED = '<svg class="i" viewBox="0 0 16 16"><path d="M10.5 2.5l3 3-8 8H2.5v-3z"/></svg>';
-      var RM = '<svg class="i" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5M7 7v4M9 7v4"/></svg>';
+    function daftar() {
+        const q = $('q').value.trim().toLowerCase();
+        const b = +$('bl').value;
+        const t = +$('th').value;
 
-      function list() {
-        var q = $("q").value.trim().toLowerCase(),
-            m = +$("bl").value,
-            y = +$("th").value;
-        return D.filter(function(r) {
-          if (q && r.nama.toLowerCase().indexOf(q) < 0 && r.nik.toLowerCase().indexOf(q) < 0) return false;
-          return +r.bl === m && +r.th === y;
-        });
-      }
+        return data
+            .filter((r) => +r.bulan === b && +r.tahun === t)
+            .filter(
+                (r) =>
+                    !q ||
+                    String(r.nama).toLowerCase().includes(q) ||
+                    String(r.nik).toLowerCase().includes(q),
+            );
+    }
 
-      function render() {
-        var L = list();
-        $("tb").innerHTML = L.length ? L.map(function(r, i) {
-          return '<tr>' +
-            '<td class="no n">' + (i + 1) + '</td>' +
-            '<td class="dt"><div class="nik">' + esc(r.nik) + '</div><div class="nm">' + esc(r.nama) + '</div><div class="jb">' + esc(r.jab) + '</div></td>' +
-            '<td data-l="Periode" class="nw"><span class="tp">' + MON[r.bl - 1] + ' ' + r.th + '</span></td>' +
-            '<td data-l="Total (Rp)" class="n">' + fmtRp(r.tot) + '</td>' +
-            '<td data-l="Tgl. Input" class="nw n">' + esc(r.input) + '</td>' +
-            '<td class="ac">' +
-              '<button type="button" class="ib" data-e="' + r.id + '" title="Edit" aria-label="Edit">' + ED + '</button>' +
-              (cf === r.id
-                ? '<button type="button" class="ib cf" data-d="' + r.id + '">Yakin?</button>'
-                : '<button type="button" class="ib rm" data-d="' + r.id + '" title="Hapus" aria-label="Hapus">' + RM + '</button>') +
-            '</td>' +
-          '</tr>';
-        }).join("") : '<tr class="er"><td colspan="6" class="empty" style="display:block;text-align:center">Tidak ada data rapel pada periode ini.</td></tr>';
-      }
+    function render() {
+        const baris = daftar();
 
-      function valid() {
-        var bad = 0;
-        if (selEmpIdx < 0) { err("emp", "Pilih karyawan terlebih dahulu."); bad++; } else err("emp", "");
-        var totVal = parseRp($("f-tot").value);
-        if (isNaN(totVal) || totVal < 0) { err("tot", "Isi total rapel yang valid."); bad++; } else err("tot", "");
-        if (bad) say("Lengkapi kolom bertanda *) dengan benar.");
-        return !bad;
-      }
+        $('tb').innerHTML = baris.length
+            ? baris
+                  .map(
+                      (r, i) =>
+                          '<tr>' +
+                          '<td class="no n">' +
+                          (i + 1) +
+                          '</td>' +
+                          '<td class="dt"><div class="nik">' +
+                          esc(r.nik) +
+                          '</div><div class="nm">' +
+                          esc(r.nama) +
+                          '</div><div class="jb">' +
+                          esc(r.jabatan || '-') +
+                          '</div></td>' +
+                          '<td data-l="Periode" class="nw"><span class="tp">' +
+                          MON[r.bulan - 1] +
+                          ' ' +
+                          r.tahun +
+                          '</span></td>' +
+                          '<td data-l="Total (Rp)" class="n">' +
+                          fmtNum(r.jumlah) +
+                          '</td>' +
+                          '<td data-l="Tgl. Input" class="nw n">' +
+                          esc(r.input || '-') +
+                          '</td>' +
+                          '<td class="ac">' +
+                          '<button type="button" class="ib" data-edit="' +
+                          r.id +
+                          '" title="Edit" aria-label="Edit">' +
+                          ikon('ico-edit') +
+                          '</button>' +
+                          '<button type="button" class="ib rm" data-hapus="' +
+                          r.id +
+                          '" title="Hapus" aria-label="Hapus">' +
+                          ikon('ico-hapus') +
+                          '</button>' +
+                          '</td>' +
+                          '</tr>',
+                  )
+                  .join('')
+            : '<tr><td colspan="6" class="empty">Tidak ada data rapel pada periode ini.</td></tr>';
+    }
 
-      function reset() {
+    function load() {
+        return window.axios
+            .get('/api/rapel')
+            .then(function (res) {
+                data = res.data.data || [];
+                pegawai = res.data.pegawai || [];
+                isiPeriode();
+                renderEmpList($('cb-s').value);
+                render();
+                return true;
+            })
+            .catch(function (e) {
+                window.Alert.error(errMsg(e), 'Gagal memuat data');
+                return false;
+            });
+    }
+
+    function resetForm() {
         editId = null;
-        defForm();
-        $("t1").textContent = "Tambah rapel";
-        $("sub").textContent = "Submit";
-      }
-      $("rs").onclick = reset;
+        setEmp(null);
+        $('f-jml').value = '';
+        $('t1').textContent = 'Tambah rapel';
+        $('sub').textContent = 'Simpan';
+        ['emp', 'jml'].forEach(function (k) {
+            err(k, '');
+        });
+    }
 
-      $("sub").onclick = function() {
-        if (!valid()) return;
-        var e = EMP[selEmpIdx],
-            bl = +$("f-bl").value,
-            th = +$("f-th").value,
-            tot = parseRp($("f-tot").value);
+    function valid() {
+        let bad = false;
 
-        var rec = {
-          id: editId || Date.now().toString(36),
-          nik: e.nik,
-          nama: e.nama,
-          jab: e.jab,
-          bl: bl,
-          th: th,
-          tot: tot,
-          input: stamp()
+        if (!selEmp) {
+            err('emp', 'Pilih karyawan terlebih dahulu.');
+            bad = true;
+        } else {
+            err('emp', '');
+        }
+
+        const j = $('f-jml').value.trim();
+
+        if (j === '' || isNaN(+j) || +j < 0) {
+            err('jml', 'Isi total rapel yang valid.');
+            bad = true;
+        } else {
+            err('jml', '');
+        }
+
+        return !bad;
+    }
+
+    function bukaEdit(id) {
+        const r = data.filter((x) => String(x.id) === String(id))[0];
+
+        if (!r) {
+            return;
+        }
+
+        editId = r.id;
+        setEmp(r.pegawai_id);
+        $('f-bl').value = r.bulan;
+        $('f-th').value = r.tahun;
+        $('f-jml').value = r.jumlah;
+        syncDd('f-bl');
+        syncDd('f-th');
+        $('t1').textContent = 'Edit rapel';
+        $('sub').textContent = 'Simpan Perubahan';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        $('f-jml').focus();
+    }
+
+    function hapus(id) {
+        const r = data.filter((x) => String(x.id) === String(id))[0];
+
+        if (!r) {
+            return;
+        }
+
+        window.Alert.confirm({
+            title: 'Hapus rapel?',
+            message:
+                'Data ' +
+                r.nama +
+                ' periode ' +
+                MON[r.bulan - 1] +
+                ' ' +
+                r.tahun +
+                ' akan dihapus.',
+            yes: 'Ya, hapus',
+            no: 'Batal',
+            danger: true,
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            window.axios
+                .delete('/api/rapel/' + r.id)
+                .then(function () {
+                    return load().then(function (selesai) {
+                        if (selesai) {
+                            window.Alert.success('Data rapel berhasil dihapus.', 'Berhasil');
+                        }
+                    });
+                })
+                .catch(function (e) {
+                    window.Alert.error(errMsg(e), 'Gagal menghapus');
+                });
+        });
+    }
+
+    $('cb-btn').addEventListener('click', function () {
+        closeAllDd();
+        toggleCb();
+    });
+    $('cb-s').addEventListener('input', function () {
+        renderEmpList(this.value);
+    });
+    $('cb-s').addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            toggleCb(false);
+            $('cb-btn').focus();
+        }
+    });
+    $('cb-list').addEventListener('click', function (e) {
+        const opt = e.target.closest('[data-id]');
+
+        if (opt) {
+            setEmp(+opt.dataset.id);
+            toggleCb(false);
+            $('cb-btn').focus();
+        }
+    });
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('#payroll-data-rapel .cb.dd.open').forEach(function (wrap) {
+            if (!wrap.contains(e.target)) {
+                closeDd(wrap);
+            }
+        });
+
+        if (!$('cb').contains(e.target)) {
+            toggleCb(false);
+        }
+    });
+
+    $('f-jml').addEventListener('input', function () {
+        err('jml', '');
+    });
+
+    $('rs').addEventListener('click', resetForm);
+
+    $('sub').addEventListener('click', function () {
+        if (!valid()) {
+            window.Alert.error('Lengkapi kolom bertanda *) dengan benar.', 'Data belum lengkap');
+            return;
+        }
+
+        const body = {
+            employee_id: selEmp,
+            bulan: +$('f-bl').value,
+            tahun: +$('f-th').value,
+            jumlah: +$('f-jml').value,
+        };
+        const pesan = editId
+            ? 'Data rapel berhasil diperbarui.'
+            : 'Data rapel berhasil disimpan.';
+        const tombol = this;
+        tombol.disabled = true;
+
+        (editId
+            ? window.axios.put('/api/rapel/' + editId, body)
+            : window.axios.post('/api/rapel', body)
+        )
+            .then(function () {
+                $('bl').value = body.bulan;
+                $('th').value = body.tahun;
+                resetForm();
+
+                return load().then(function (ok) {
+                    if (ok) {
+                        window.Alert.success(pesan, 'Berhasil');
+                    }
+                });
+            })
+            .catch(function (e) {
+                window.Alert.error(errMsg(e), 'Gagal menyimpan');
+            })
+            .then(function () {
+                tombol.disabled = false;
+            });
+    });
+
+    $('tb').addEventListener('click', function (e) {
+        const edit = e.target.closest('[data-edit]');
+
+        if (edit) {
+            bukaEdit(edit.dataset.edit);
+            return;
+        }
+
+        const hapusBtn = e.target.closest('[data-hapus]');
+
+        if (hapusBtn) {
+            hapus(hapusBtn.dataset.hapus);
+        }
+    });
+
+    ['q', 'bl', 'th'].forEach(function (k) {
+        $(k).addEventListener('input', render);
+    });
+
+    $('imp').addEventListener('click', function () {
+        const file = $('file').files[0];
+
+        if (!file) {
+            window.Alert.error('Pilih file Excel terlebih dahulu.', 'File belum dipilih');
+            return;
+        }
+
+        const form = new FormData();
+        form.append('file', file);
+        const tombol = this;
+        tombol.disabled = true;
+
+        window.axios
+            .post('/api/rapel/import', form)
+            .then(function (res) {
+                const h = res.data.hasil || {};
+                $('file').value = '';
+
+                return load().then(function (ok) {
+                    if (!ok) {
+                        return;
+                    }
+
+                    // Tampilkan periode terbaru supaya hasil import langsung terlihat.
+                    if (data[0]) {
+                        $('bl').value = data[0].bulan;
+                        $('th').value = data[0].tahun;
+                        syncDd('bl');
+                        syncDd('th');
+                        render();
+                    }
+
+                    window.Alert.success(
+                        (h.ditambahkan || 0) + ' ditambahkan, ' + (h.diperbarui || 0) + ' diperbarui.',
+                        'Import selesai',
+                    );
+                });
+            })
+            .catch(function (e) {
+                window.Alert.error(errMsg(e), 'Gagal mengimpor');
+            })
+            .then(function () {
+                tombol.disabled = false;
+            });
+    });
+
+    document.addEventListener('livewire:navigating', function () {
+        if (root.isConnected) {
+            toggleCb(false);
+            closeAllDd();
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeAllDd();
+            toggleCb(false);
+        }
+    });
+
+    ['f-bl', 'f-th', 'bl', 'th'].forEach(function (id) {
+        const wrap = $('dd-' + id);
+
+        if (!wrap) {
+            return;
+        }
+
+        dds[id] = {
+            sel: $(id),
+            val: $(id + '-val'),
+            list: $(id + '-list'),
         };
 
-        if (editId) D = D.filter(function(r) { return r.id !== editId; });
-        // Menimpa data lama jika kombinasi karyawan + bulan + tahun sama
-        D = D.filter(function(r) { return !(r.nik === rec.nik && +r.bl === rec.bl && +r.th === rec.th); });
-        D.unshift(rec);
-        save();
+        const btn = $(id + '-btn');
 
-        document.dispatchEvent(new CustomEvent("rapel-save", { detail: rec }));
-        $("bl").value = bl;
-        $("th").value = th;
-        say(editId ? "Data rapel diperbarui." : "Data rapel disimpan.");
-        reset();
-        render();
-      };
+        btn.addEventListener('click', function () {
+            const open = !wrap.classList.contains('open');
+            closeAllDd();
+            toggleCb(false);
 
-      $("tb").addEventListener("click", function(ev) {
-        var ed = ev.target.closest("[data-e]"),
-            d = ev.target.closest("[data-d]");
-        if (ed) {
-          var r = D.filter(function(x) { return x.id === ed.dataset.e; })[0];
-          if (!r) return;
-          editId = r.id;
-          var idx = EMP.findIndex(function(e) { return e.nik === r.nik; });
-          setEmp(idx);
-          $("f-bl").value = r.bl;
-          $("f-th").value = r.th;
-          $("f-tot").value = fmtRp(r.tot);
-          $("t1").textContent = "Edit rapel";
-          $("sub").textContent = "Simpan Perubahan";
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } else if (d) {
-          var id = d.dataset.d;
-          if (cf === id) {
-            var g = D.filter(function(x) { return x.id === id; })[0];
-            D = D.filter(function(x) { return x.id !== id; });
-            cf = null;
-            clearTimeout(ct);
-            if (editId === id) reset();
-            save();
-            render();
-            say("Data rapel dihapus.");
-            document.dispatchEvent(new CustomEvent("rapel-delete", { detail: g }));
-          } else {
-            cf = id;
-            render();
-            clearTimeout(ct);
-            ct = setTimeout(function() { cf = null; render(); }, 3000);
-          }
-        }
-      });
+            if (open) {
+                wrap.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        });
 
-      // Live filter otomatis saat pencarian, bulan, atau tahun diubah
-      ["q", "bl", "th"].forEach(function(k) {
-        $(k).addEventListener("input", function() { cf = null; render(); });
-      });
+        dds[id].list.addEventListener('click', function (e) {
+            const opt = e.target.closest('[data-value]');
 
-      $("tpl").onclick = function() {
-        var csv = "\ufeffNIK,Nama Karyawan,Bulan,Tahun,Total (Rp)\n0220.05.01.06,M. ALMI HANIF,11,2026,311306\n";
-        var u = URL.createObjectURL(new Blob([csv], { type: "text/csv" })),
-            a = document.createElement("a");
-        a.href = u;
-        a.download = "template-rapel.csv";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function() { URL.revokeObjectURL(u); }, 1000);
-      };
+            if (!opt) {
+                return;
+            }
 
-      $("imp").onclick = function() {
-        var f = $("file").files[0];
-        if (!f) { say("Pilih file terlebih dahulu."); return; }
-        document.dispatchEvent(new CustomEvent("rapel-import", { detail: f }));
-        say("Mengimpor " + f.name + "...");
-      };
+            dds[id].sel.value = opt.dataset.value;
+            closeDd(wrap);
+            syncDd(id);
+            dds[id].sel.dispatchEvent(new Event('input', { bubbles: true }));
+            btn.focus();
+        });
+    });
 
-      render();
+    const terbaru = data[0];
+    isiPeriode(terbaru ? terbaru.bulan : undefined, terbaru ? terbaru.tahun : undefined);
+    renderEmpList('');
+    render();
 }
 
 if (document.readyState === 'loading') {
