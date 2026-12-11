@@ -10,10 +10,11 @@ use Illuminate\Contracts\View\View;
 
 class DashboardProduksiController extends Controller
 {
-    public function produksi(GetProjectService $getProject, GetIncidentService $getIncident): View
+    public function produksi(GetProjectService $getProject, GetDeliveryService $getDelivery, GetIncidentService $getIncident): View
     {
         return view('dashboard-produksi.produksi', [
             'projects' => $getProject->handle(),
+            'deliveries' => $getDelivery->handle(),
             'incidents' => $getIncident->handle(),
         ]);
     }
@@ -26,10 +27,11 @@ class DashboardProduksiController extends Controller
         ]);
     }
 
-    public function quality(GetProjectService $getProject, GetIncidentService $getIncident): View
+    public function quality(GetProjectService $getProject, GetDeliveryService $getDelivery, GetIncidentService $getIncident): View
     {
         return view('dashboard-produksi.quality', [
             'projects' => $getProject->handle(),
+            'deliveries' => $getDelivery->handle(),
             'incidents' => $getIncident->handle(),
         ]);
     }

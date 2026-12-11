@@ -1059,6 +1059,15 @@ body:has(#dashboard-produksi) #menu {
     cursor: pointer;
 }
 
+/* Dua tabel delivery tetap terbaca di layar sempit lewat scroll horizontal. */
+#dashboard-produksi .dt > .sec {
+    min-width: 0;
+}
+
+#dashboard-produksi .dt .row {
+    min-width: 640px;
+}
+
 #dashboard-produksi .drow:hover {
     background: var(--sub);
 }

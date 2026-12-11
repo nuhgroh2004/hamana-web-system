@@ -14,35 +14,63 @@ function init(root) {
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const asDate = s => new Date(s + 'T00:00:00');
     const schedule = id => DEL.find(d => d.project_id === id);
+    const statusOf = p => (schedule(p.id) || {}).status || 'wait';
 
     let project = null;
     let editing = null;
 
     function renderHead() {
         const nx = DEL.filter(d => d.status === 'sched' && d.date).map(d => d.date).sort()[0];
-        const statusOf = p => (schedule(p.id) || {}).status || 'wait';
         tag.className = 'tag';
         tag.textContent = nx ? 'Pengambilan terdekat ' + fmt(asDate(nx)) : 'Belum ada jadwal';
         sum.innerHTML = kpi([['Total unit', PROJ.length], ['Sudah diambil', PROJ.filter(p => statusOf(p) === 'done').length], ['Belum diambil, sudah terjadwal', PROJ.filter(p => statusOf(p) === 'sched').length], ['Belum dijadwalkan', PROJ.filter(p => statusOf(p) === 'wait').length]]);
     }
 
+    // Status tabel jadwal: hari ini, terjadwal, terlambat, atau belum dijadwalkan.
+    function pill(p) {
+        const d = schedule(p.id);
+        if (!d || !d.date) return ['mut', 'Belum dijadwalkan'];
+
+        const n = daysUntil(d.date);
+        return n < 0 ? ['warn', 'Terlambat'] : n === 0 ? ['info', 'Hari ini'] : ['info', 'Terjadwal'];
+    }
+
     function delivery() {
-        const g = 'grid-template-columns:1fr 1.7fr 1.6fr 1.5fr .6fr 1.4fr 1.2fr';
-        const hd = `<div class="row hd2" style="${g}"><span>No. unit</span><span>Model</span><span>Customer</span><span>Tanggal pengambilan</span><span>Jam</span><span>Pengambil</span><span>Status</span></div>`;
-        const rows = PROJ.map(p => {
-            const d = schedule(p.id), s = S[d ? d.status : 'wait'];
+        const g = 'grid-template-columns:1.15fr .5fr .8fr 1.2fr 1fr .9fr 1.45fr';
+        const hd = `<div class="row hd2" style="${g}"><span>Tanggal</span><span>Jam</span><span>No. unit</span><span>Model</span><span>Customer</span><span>Pengambil</span><span>Status</span></div>`;
+        const active = PROJ.filter(p => statusOf(p) !== 'done');
+        const rows = active.map(p => {
+            const d = schedule(p.id), s = pill(p);
             const date = d && d.date ? `${fmt(asDate(d.date))} <span class="mu">(${rel(daysUntil(d.date))})</span>` : '-';
 
-            return `<div class="row drow" data-id="${p.id}" style="${g}"><b>${esc(p.unit_number)}</b><span>${esc(p.name)}</span><span class="mu" style="font-size:13px">${esc(p.cust)}</span><span data-field="pickup_date">${date}</span><span data-field="pickup_time">${esc((d && d.time) || '-')}</span><span data-field="picker">${esc((d && d.picker) || '-')}</span><span class="pl ${s[0]}" data-field="status" style="justify-self:start">${s[1]}</span></div>`;
+            return `<div class="row drow" data-id="${p.id}" style="${g}"><span data-field="pickup_date">${date}</span><span data-field="pickup_time">${esc((d && d.time) || '-')}</span><b>${esc(p.unit_number)}</b><span>${esc(p.name)}</span><span class="mu" style="font-size:13px">${esc(p.cust)}</span><span data-field="picker">${esc((d && d.picker) || '-')}</span><span class="pl ${s[0]}" data-field="status" style="justify-self:start">${s[1]}</span></div>`;
         }).join('');
 
-        return `<div class="sec g"><div class="sh"><span>Jadwal pengambilan proyek berjalan</span><span class="mu" style="font-weight:400">${PROJ.length} unit</span></div><div class="box" style="overflow:auto">${PROJ.length ? hd + rows : '<div class="empty">Belum ada proyek berjalan.</div>'}</div></div>`;
+        return `<div class="sec g"><div class="sh"><span>Jadwal pengambilan unit</span><span class="pl info">${active.length} unit</span></div><div class="box" style="overflow:auto">${active.length ? hd + rows : '<div class="empty">Belum ada proyek berjalan.</div>'}</div></div>`;
+    }
+
+    // Sudah diambil = unit yang status jadwalnya selesai, terbaru dulu.
+    function history() {
+        const g = 'grid-template-columns:1.15fr .5fr .8fr 1.2fr 1fr .9fr 1.45fr';
+        const hd = `<div class="row hd2" style="${g}"><span>Tanggal diambil</span><span>Jam</span><span>No. unit</span><span>Model</span><span>Customer</span><span>Pengambil</span><span>Status</span></div>`;
+        const done = DEL.filter(d => d.status === 'done');
+        const rows = done
+            .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.time || '').localeCompare(a.time || ''))
+            .map(d => {
+                const p = PROJ.find(x => x.id === d.project_id) || { name: '-', unit_number: '-', cust: '-' };
+                const date = d.date ? `${fmt(asDate(d.date))} <span class="mu">(${rel(daysUntil(d.date))})</span>` : '-';
+
+                return `<div class="row drow" data-id="${d.project_id}" style="${g}"><span>${date}</span><span>${esc(d.time || '-')}</span><b>${esc(p.unit_number)}</b><span>${esc(p.name)}</span><span class="mu" style="font-size:13px">${esc(p.cust)}</span><span>${esc(d.picker || '-')}</span><span class="pl ok" style="justify-self:start">${S.done[1]}</span></div>`;
+            })
+            .join('');
+
+        return `<div class="sec g"><div class="sh"><span>Sudah diambil</span><span class="pl ok">${done.length} unit</span></div><div class="box" style="overflow:auto">${rows ? hd + rows : '<div class="empty">Belum ada unit yang sudah diambil.</div>'}</div></div>`;
     }
 
     function render() {
         renderHead();
         updateBadges(cur);
-        view.innerHTML = delivery();
+        view.innerHTML = `<div class="cols dt">${delivery()}${history()}</div>`;
     }
 
     function open(projectId, field) {

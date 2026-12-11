@@ -1,5 +1,6 @@
 <script type="application/json" id="project-data">@json($projects)</script>
 <script type="application/json" id="incident-data">@json($incidents)</script>
+<script type="application/json" id="delivery-data">@json($deliveries ?? [])</script>
 
 <div class="pmenu" id="pmenu" hidden>
     <button type="button" data-act="edit"><x-master-komponen::icon name="edit" />Edit</button>

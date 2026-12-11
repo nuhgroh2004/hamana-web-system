@@ -1,4 +1,4 @@
-import { ALLINC, D, PROJ, STEPS, avg, daysUntil, fmt, rel } from './data';
+import { ALLINC, D, DEL, PROJ, STEPS, avg, daysUntil, fmt, rel } from './data';
 
 // Ikon dirender oleh Blade (<x-master-komponen::icon>) ke <template data-icon>,
 // lalu dipakai ulang oleh JS agar tidak ada path SVG yang ditulis manual.
@@ -47,18 +47,24 @@ export function syncTabs() {
 }
 
 // Sidebar proyek dipakai produksi dan quality: cari, pilih, render ulang.
+// Proyek yang sudah diambil (status jadwal "done") pindah ke bagian History.
 export function initSidebar(getCur, onPick) {
     const list = document.getElementById('list'), sq = document.getElementById('sq'), more = document.getElementById('more');
     if (!list) return () => {};
 
     let filter = '';
 
+    const delivered = p => DEL.some(d => d.project_id === p.id && d.status === 'done');
+    const row = p => `<button class="pr ${p === getCur() ? 'on' : ''}" data-id="${p.id}"><span class="pi">${I('box-seam')}</span><span class="t">${p.name}<small>${p.cust}</small></span><span class="mu">${avg(p.prog)}%</span></button>`;
     const draw = () => {
-        const l = PROJ.filter(p => (p.name + p.cust).toLowerCase().includes(filter));
-        list.innerHTML = l.length
-            ? l.map(p => `<button class="pr ${p === getCur() ? 'on' : ''}" data-id="${p.id}"><span class="pi">${I('box-seam')}</span><span class="t">${p.name}<small>${p.cust}</small></span><span class="mu">${avg(p.prog)}%</span></button>`).join('')
+        const match = p => (p.name + p.cust).toLowerCase().includes(filter);
+        const active = PROJ.filter(p => !delivered(p));
+        const hist = PROJ.filter(delivered);
+        const a = active.filter(match), h = hist.filter(match);
+        list.innerHTML = a.length || h.length
+            ? a.map(row).join('') + (h.length ? `<div class="ttl" style="padding-top:10px">Proyek selesai</div>` + h.map(row).join('') : '')
             : `<div class="more">${PROJ.length ? 'Proyek tidak ditemukan.' : 'Belum ada proyek.'}</div>`;
-        more.textContent = PROJ.length + ' proyek aktif';
+        more.textContent = active.length + ' proyek aktif';
     };
 
     list.onclick = e => {
