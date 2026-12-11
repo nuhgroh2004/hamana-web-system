@@ -77,6 +77,7 @@ class GolonganBpjsApiTest extends TestCase
             ->get('/modul/master-data-aturan-potongan-bpjs')
             ->assertOk()
             ->assertSee('id="golongan-bpjs-awal"', false)
+            ->assertSee('Aturan Potongan BPJS')
             ->assertSee('Golongan Awal');
     }
 

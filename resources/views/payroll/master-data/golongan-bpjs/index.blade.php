@@ -2,6 +2,11 @@
 
 <div id="payroll-golongan-bpjs">
 <div class="pg">
+  <div class="pg-head">
+    <h1>Aturan Potongan BPJS</h1>
+    <p class="ds">Kelola golongan potongan BPJS beserta komponen jaminan yang termasuk. Tekan Edit untuk mengubah data golongan.</p>
+  </div>
+
   <div class="box">
     <div class="hd"><h2 id="t1">Tambah Golongan BPJS</h2><p>Isi kode dan nama golongan, lalu pilih komponen BPJS yang termasuk di dalamnya.</p></div>
     <div class="bd">
