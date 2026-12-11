@@ -1038,6 +1038,21 @@ body:has(#dashboard-produksi) #menu {
     margin-top: 2px;
 }
 
+/* Dialog insiden dipadatkan dua kolom agar tidak perlu scroll. */
+#dashboard-produksi #inc-dlg .pbody {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+    padding: 12px 16px;
+}
+
+#dashboard-produksi #inc-dlg .pbody .fw {
+    grid-column: 1 / -1;
+}
+
+#dashboard-produksi #inc-dlg .pbody label {
+    gap: 4px;
+}
+
 /* Dropdown form: tombol + panel, tanpa ikon di daftar pilihan. */
 #dashboard-produksi .dd {
     position: relative;
@@ -1072,6 +1087,8 @@ body:has(#dashboard-produksi) #menu {
     top: calc(100% + 4px);
     left: 0;
     right: 0;
+    max-height: 240px;
+    overflow-y: auto;
     padding: 4px;
     border: 1px solid var(--bd);
     border-radius: 8px;
@@ -1079,13 +1096,27 @@ body:has(#dashboard-produksi) #menu {
     box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
 }
 
+#dashboard-produksi .dd .ddm.up {
+    top: auto;
+    bottom: calc(100% + 4px);
+}
+
+#dashboard-produksi .dd .ddb [data-dd-label] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 #dashboard-produksi .dd .ddm button {
     display: block;
     width: 100%;
-    padding: 7px 10px;
+    padding: 4px 10px;
     border-radius: 6px;
     color: inherit;
     font: inherit;
+    font-size: 12px;
+    line-height: 1.4;
     font-weight: 400;
     text-align: left;
     cursor: pointer;
@@ -1248,3 +1279,4 @@ body:has(#dashboard-produksi) #menu {
     outline: 2px solid var(--link);
     outline-offset: -1px;
 }
+

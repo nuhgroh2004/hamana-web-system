@@ -35,14 +35,18 @@ export function updateBadges(cur) {
     });
 }
 
-// Tab antar halaman tetap membawa proyek yang sedang dibuka (#CC-6).
+// Tab antar halaman produksi/quality tetap membawa proyek yang sedang dibuka
+// (#CC-6). Safety dan delivery tidak memakai proyek terpilih, jadi tanpa #.
 export function syncTabs() {
     const nav = document.getElementById('tabs');
     if (!nav) return;
 
     nav.addEventListener('click', e => {
         const a = e.target.closest('a[data-tab]');
-        if (a) a.href = a.href.split('#')[0] + location.hash;
+        if (!a) return;
+
+        const keep = ['produksi', 'quality'].includes(a.dataset.tab);
+        a.href = a.href.split('#')[0] + (keep ? location.hash : '');
     });
 }
 

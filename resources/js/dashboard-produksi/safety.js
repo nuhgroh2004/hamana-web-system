@@ -28,7 +28,19 @@ function init(root) {
         const label = box.querySelector('[data-dd-label]');
         const button = box.querySelector('.ddb');
 
-        menu.innerHTML = options.map(([value, text]) => `<button type="button" data-value="${value}">${text}</button>`).join('');
+        menu.innerHTML = options.map(([value, text]) => `<button type="button" data-value="${esc(value)}">${esc(text)}</button>`).join('');
+
+        // Menu panjang dibuka ke arah yang muat dan dibatasi agar dialog tidak ikut scroll.
+        const place = () => {
+            menu.classList.remove('up');
+            menu.style.maxHeight = '';
+            const dr = dlg.getBoundingClientRect(), br = box.getBoundingClientRect();
+            const need = Math.min(menu.scrollHeight, 240);
+            const below = dr.bottom - br.bottom - 12, above = br.top - dr.top - 12;
+            if (below < need && above > below) menu.classList.add('up');
+            const space = menu.classList.contains('up') ? above : below;
+            menu.style.maxHeight = Math.max(120, Math.min(240, space)) + 'px';
+        };
 
         const close = () => {
             menu.hidden = true;
@@ -47,6 +59,7 @@ function init(root) {
             document.querySelectorAll('.dd .ddm').forEach(m => m.hidden = true);
             menu.hidden = !open;
             button.setAttribute('aria-expanded', String(open));
+            if (open) place();
         };
 
         menu.onclick = e => {
@@ -62,8 +75,7 @@ function init(root) {
 
     const severity = dropdown('severity', Object.keys(SEV).map(s => [s, s]));
     const step = dropdown('step', STEPS.map((s, i) => [i, s[0]]));
-
-    form.elements.project_id.innerHTML = '<option value="">-- tidak berdampak --</option>' + PROJ.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    const project = dropdown('project', [['', 'Tidak berdampak'], ...PROJ.map(p => [p.id, p.name])]);
 
     document.addEventListener('click', e => {
         if (!e.target.closest('.dd')) document.querySelectorAll('.dd .ddm').forEach(m => m.hidden = true);
@@ -75,7 +87,7 @@ function init(root) {
         form.elements.date.value = incident ? incident.date : date || iso(new Date());
         form.elements.title.value = incident ? incident.t : '';
         form.elements.note.value = incident ? incident.n : '';
-        form.elements.project_id.value = incident ? (incident.project_id || '') : (cur.id || '');
+        project.set(incident ? incident.project_id || '' : '');
         severity.set(incident ? incident.s : 'Sedang');
         step.set(incident ? incident.p : 0);
         dlg.querySelector('[data-title]').textContent = incident ? 'Edit insiden' : 'Tambah insiden';

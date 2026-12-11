@@ -26,7 +26,7 @@
                 </div>
                 <div class="pbody">
                     <label>Tanggal<input name="date" type="date" required></label>
-                    <label>Insiden yang terjadi<input name="title" maxlength="150" autocomplete="off" required></label>
+                    <label class="fw">Insiden yang terjadi<input name="title" maxlength="150" autocomplete="off" required></label>
                     <label>Skala
                         <div class="dd" data-dd="severity">
                             <button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span data-dd-label>Sedang</span><x-master-komponen::icon name="chevron-down" /></button>
@@ -41,8 +41,14 @@
                             <input type="hidden" name="step">
                         </div>
                     </label>
-                    <label>Berdampak pada proyek<select name="project_id"></select></label>
-                    <label>Keterangan<textarea name="note" rows="3" maxlength="500"></textarea></label>
+                    <label class="fw">Berdampak pada proyek
+                        <div class="dd" data-dd="project">
+                            <button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span data-dd-label>Tidak berdampak</span><x-master-komponen::icon name="chevron-down" /></button>
+                            <div class="ddm" role="listbox" hidden></div>
+                            <input type="hidden" name="project_id">
+                        </div>
+                    </label>
+                    <label class="fw">Keterangan<textarea name="note" rows="2" maxlength="500"></textarea></label>
                 </div>
                 <div class="pf">
                     <button type="button" class="pbtn" data-close>Batal</button>
