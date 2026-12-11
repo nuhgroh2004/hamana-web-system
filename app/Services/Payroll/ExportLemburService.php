@@ -21,7 +21,7 @@ class ExportLemburService
      * Detail upah lembur per baris, ditotal per karyawan.
      * Upah sejam = gaji total / 173, upah lembur = gaji total x overtime / 173.
      */
-    public function handle(?string $dari = null, ?string $sampai = null): string
+    public function handle(string $dari, string $sampai): string
     {
         $path = tempnam(sys_get_temp_dir(), 'lembur-');
         abort_if($path === false, 500);
@@ -30,8 +30,8 @@ class ExportLemburService
 
         $rows = Lembur::query()
             ->with('employee:id,nik,nama,jabatan', 'employee.payroll')
-            ->when($dari, fn ($query) => $query->whereDate('tanggal', '>=', $dari))
-            ->when($sampai, fn ($query) => $query->whereDate('tanggal', '<=', $sampai))
+            ->whereDate('tanggal', '>=', $dari)
+            ->whereDate('tanggal', '<=', $sampai)
             ->orderBy('tanggal')
             ->get()
             ->filter(fn (Lembur $row) => $row->employee !== null)
@@ -93,15 +93,15 @@ class ExportLemburService
         $totalUangStyle = $gaya(CellAlignment::RIGHT, true, $uangBulat);
         $totalStyles = [...array_fill(0, self::KOLOM - 1, $totalStyle), $totalUangStyle];
 
-        $awal = $dari ? Carbon::parse($dari) : $rows->min('tanggal');
-        $akhir = $sampai ? Carbon::parse($sampai) : $rows->max('tanggal');
+        $awal = Carbon::parse($dari);
+        $akhir = Carbon::parse($sampai);
 
         $writer = new Writer($options);
         $writer->openToFile($path);
 
         $writer->addRow(Row::fromValues(['DETAIL UPAH LEMBUR KARYAWAN', ...array_fill(1, self::KOLOM - 1, '')], $judulStyle));
         $writer->addRow(Row::fromValues([
-            'Periode: '.($awal?->format('d/m/Y') ?: '-').' - '.($akhir?->format('d/m/Y') ?: '-'),
+            'Periode: '.$awal->format('d/m/Y').' - '.$akhir->format('d/m/Y'),
             ...array_fill(1, self::KOLOM - 1, ''),
         ], $periodeStyle));
         $writer->addRow(Row::fromValues([]));

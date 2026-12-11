@@ -50,19 +50,19 @@ class LemburController extends Controller
     public function export(Request $request, ExportLemburService $exportLembur)
     {
         $data = $request->validate([
-            'dari' => ['nullable', 'date_format:Y-m-d'],
-            'sampai' => ['nullable', 'date_format:Y-m-d'],
+            'dari' => ['required', 'date_format:Y-m-d'],
+            'sampai' => ['required', 'date_format:Y-m-d'],
         ]);
 
-        $dari = $data['dari'] ?? null;
-        $sampai = $data['sampai'] ?? null;
+        $dari = $data['dari'];
+        $sampai = $data['sampai'];
 
-        if ($dari && $sampai && $dari > $sampai) {
+        if ($dari > $sampai) {
             [$dari, $sampai] = [$sampai, $dari];
         }
 
         $path = $exportLembur->handle($dari, $sampai);
-        $nama = 'rekap-lembur-'.($dari ?: 'awal').'-'.($sampai ?: 'akhir').'.xlsx';
+        $nama = 'rekap-lembur-'.$dari.'-'.$sampai.'.xlsx';
 
         return response()
             ->download($path, $nama, [

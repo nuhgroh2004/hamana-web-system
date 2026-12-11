@@ -148,7 +148,17 @@ class LemburApiTest extends TestCase
     {
         $admin = $this->admin();
 
-        $this->actingAs($admin)->get('/api/lembur/export')->assertOk()->assertDownload();
+        $this->actingAs($admin)
+            ->get('/api/lembur/export?dari=2026-12-01&sampai=2026-12-31')
+            ->assertOk()
+            ->assertDownload();
+
+        // Rentang tanggal wajib; export tanpa periode ditolak.
+        $this->actingAs($admin)
+            ->getJson('/api/lembur/export')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['dari', 'sampai']);
+
         $this->actingAs($admin)->get('/api/lembur/template')->assertOk()->assertDownload();
     }
 

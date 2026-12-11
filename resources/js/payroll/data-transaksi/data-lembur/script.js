@@ -572,17 +572,19 @@ function initPayrollDataLembur() {
     });
 
     $('exp').addEventListener('click', function () {
-        const q = [];
+        const dari = $('d1').value;
+        const sampai = $('d2').value;
 
-        if ($('d1').value) {
-            q.push('dari=' + encodeURIComponent($('d1').value));
+        if (!dari || !sampai) {
+            window.Alert.error(
+                'Isi Dari Tanggal dan Sampai Tanggal terlebih dahulu. Export diambil dari rentang tanggal tersebut.',
+                'Periode belum lengkap',
+            );
+            return;
         }
 
-        if ($('d2').value) {
-            q.push('sampai=' + encodeURIComponent($('d2').value));
-        }
-
-        window.location.href = '/api/lembur/export' + (q.length ? '?' + q.join('&') : '');
+        window.location.href =
+            '/api/lembur/export?dari=' + encodeURIComponent(dari) + '&sampai=' + encodeURIComponent(sampai);
     });
 
     $('imp').addEventListener('click', function () {
