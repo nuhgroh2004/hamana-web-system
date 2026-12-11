@@ -2,6 +2,7 @@
     @include('dashboard-produksi._icons')
 
     <script type="application/json" id="project-data">@json($projects)</script>
+    <script type="application/json" id="incident-data">@json($incidents)</script>
 
     <div id="dashboard-produksi" data-tab="safety">
         <div class="app nosb">
@@ -25,10 +26,22 @@
                 </div>
                 <div class="pbody">
                     <label>Tanggal<input name="date" type="date" required></label>
-                    <label>Judul<input name="title" maxlength="150" autocomplete="off" required></label>
-                    <label>Skala<select name="severity" required></select></label>
-                    <label>Di proses apa<select name="step" required></select></label>
-                    <label>Berdampak pada proyek<select name="project_id" required></select></label>
+                    <label>Insiden yang terjadi<input name="title" maxlength="150" autocomplete="off" required></label>
+                    <label>Skala
+                        <div class="dd" data-dd="severity">
+                            <button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span data-dd-label>Sedang</span><x-master-komponen::icon name="chevron-down" /></button>
+                            <div class="ddm" role="listbox" hidden></div>
+                            <input type="hidden" name="severity">
+                        </div>
+                    </label>
+                    <label>Di proses apa
+                        <div class="dd" data-dd="step">
+                            <button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span data-dd-label>Cutting</span><x-master-komponen::icon name="chevron-down" /></button>
+                            <div class="ddm" role="listbox" hidden></div>
+                            <input type="hidden" name="step">
+                        </div>
+                    </label>
+                    <label>Berdampak pada proyek<select name="project_id"></select></label>
                     <label>Keterangan<textarea name="note" rows="3" maxlength="500"></textarea></label>
                 </div>
                 <div class="pf">
@@ -36,6 +49,19 @@
                     <button type="submit" class="pbtn go">Simpan</button>
                 </div>
             </form>
+        </dialog>
+
+        <dialog class="pdlg" id="inc-view" aria-labelledby="inc-view-title">
+            <div class="ph">
+                <b id="inc-view-title" data-title></b>
+                <button type="button" class="pbtn x" data-close aria-label="Tutup"><x-master-komponen::icon name="close" /></button>
+            </div>
+            <div class="pbody" data-body></div>
+            <div class="pf">
+                <button type="button" class="pbtn" data-close>Tutup</button>
+                <button type="button" class="pbtn danger" data-view-del>Hapus</button>
+                <button type="button" class="pbtn go" data-view-edit>Edit</button>
+            </div>
         </dialog>
     </div>
 </x-layouts.app>

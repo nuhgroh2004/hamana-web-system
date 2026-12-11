@@ -46,7 +46,7 @@ class ProductionIncidentController extends Controller
     private function rules(): array
     {
         return [
-            'project_id' => ['required', 'integer', 'exists:production_projects,id'],
+            'project_id' => ['nullable', 'integer', 'exists:production_projects,id'],
             'date' => ['required', 'date'],
             'title' => ['required', 'string', 'max:150'],
             'severity' => ['required', 'in:Tinggi,Sedang,Rendah'],

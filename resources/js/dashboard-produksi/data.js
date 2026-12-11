@@ -42,6 +42,8 @@ export const toIncident = i => ({
     p: Number(i.step),
     n: i.note || '',
     d: daysUntil(i.date),
+    project_id: i.project_id == null ? null : String(i.project_id),
+    pj: i.project ? { id: String(i.project.id), name: `${i.project.model || ''} ${i.project.unit_number || ''}`.trim() } : null,
 });
 
 // Satu proyek untuk tampilan. Angka produksi masih nol karena belum ada
@@ -59,7 +61,6 @@ export const toProject = p => ({
     due: daysUntil(p.pickup_date),
     prog: STEPS.map((_, i) => Number((p.progress || [])[i]) || 0),
     progAt: STEPS.map((_, i) => (p.progress_at || [])[i] || null),
-    inc: (p.incidents || []).map(toIncident),
     q: { fpy: 0, def: 0, rew: 0, ins: STEPS.map(() => null), types: [], chk: [] },
     units: [],
 });
@@ -70,6 +71,11 @@ const source = document.getElementById('project-data');
 
 export const PROJ = (source ? JSON.parse(source.textContent) : []).map(toProject);
 
-export const ALLINC = () => PROJ.flatMap(p => p.inc.map(i => ({ ...i, pj: p, date: new Date(i.date + 'T00:00:00') })));
+const incidentSource = document.getElementById('incident-data');
+
+// Insiden tidak selalu terikat proyek, jadi daftarnya berdiri sendiri.
+export const INC = (incidentSource ? JSON.parse(incidentSource.textContent) : []).map(toIncident);
+
+export const ALLINC = () => INC.map(i => ({ ...i, date: new Date(i.date + 'T00:00:00') }));
 
 export const currentProject = () => PROJ.find(p => p.id === location.hash.slice(1)) || PROJ[0] || BLANK;

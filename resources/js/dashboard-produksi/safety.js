@@ -1,4 +1,4 @@
-import { ALLINC, PROJ, SEV, STEPS, currentProject, day, fmt, toIncident } from './data';
+import { ALLINC, INC, PROJ, SEV, STEPS, currentProject, day, fmt, toIncident } from './data';
 import { I, kpi, sec, syncTabs, updateBadges } from './ui';
 
 const root = document.getElementById('dashboard-produksi');
@@ -8,36 +8,90 @@ function init(root) {
     const $ = id => document.getElementById(id);
     const view = $('view'), tag = $('tag'), sum = $('sum');
     const dlg = $('inc-dlg'), form = dlg.querySelector('form');
+    const vdlg = $('inc-view'), vbody = vdlg.querySelector('[data-body]');
     const cur = currentProject();
 
     let mo = 0;
     let editing = null;
+    let viewing = null;
 
     const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const find = id => PROJ.flatMap(p => p.inc).find(i => i.id === id);
-    const owner = incident => PROJ.find(p => p.inc.includes(incident));
+    const asDate = s => new Date(s + 'T00:00:00');
+    const find = id => INC.find(i => i.id === id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const noProject = 'Tidak berdampak pada proyek';
 
-    form.elements.severity.innerHTML = Object.keys(SEV).map(s => `<option>${s}</option>`).join('');
-    form.elements.step.innerHTML = STEPS.map((s, i) => `<option value="${i}">${s[0]}</option>`).join('');
-    form.elements.project_id.innerHTML = PROJ.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    function dropdown(name, options) {
+        const box = form.querySelector(`.dd[data-dd="${name}"]`);
+        const menu = box.querySelector('.ddm');
+        const input = box.querySelector('input');
+        const label = box.querySelector('[data-dd-label]');
+        const button = box.querySelector('.ddb');
+
+        menu.innerHTML = options.map(([value, text]) => `<button type="button" data-value="${value}">${text}</button>`).join('');
+
+        const close = () => {
+            menu.hidden = true;
+            button.setAttribute('aria-expanded', 'false');
+        };
+
+        const set = value => {
+            const option = options.find(o => String(o[0]) === String(value)) || options[0];
+            input.value = option[0];
+            label.textContent = option[1];
+            menu.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.value === String(option[0])));
+        };
+
+        button.onclick = () => {
+            const open = menu.hidden;
+            document.querySelectorAll('.dd .ddm').forEach(m => m.hidden = true);
+            menu.hidden = !open;
+            button.setAttribute('aria-expanded', String(open));
+        };
+
+        menu.onclick = e => {
+            const option = e.target.closest('button');
+            if (!option) return;
+            set(option.dataset.value);
+            close();
+            button.focus();
+        };
+
+        return { set, close };
+    }
+
+    const severity = dropdown('severity', Object.keys(SEV).map(s => [s, s]));
+    const step = dropdown('step', STEPS.map((s, i) => [i, s[0]]));
+
+    form.elements.project_id.innerHTML = '<option value="">-- tidak berdampak --</option>' + PROJ.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.dd')) document.querySelectorAll('.dd .ddm').forEach(m => m.hidden = true);
+    });
 
     function open(incident, date) {
-        if (!incident && !PROJ.length) {
-            window.Alert.error('Tambahkan proyek terlebih dahulu sebelum mencatat insiden.');
-            return;
-        }
-
         editing = incident;
         form.reset();
         form.elements.date.value = incident ? incident.date : date || iso(new Date());
         form.elements.title.value = incident ? incident.t : '';
-        form.elements.severity.value = incident ? incident.s : 'Sedang';
-        form.elements.step.value = incident ? incident.p : 0;
         form.elements.note.value = incident ? incident.n : '';
-        form.elements.project_id.value = incident ? owner(incident).id : (cur.id || PROJ[0].id);
+        form.elements.project_id.value = incident ? (incident.project_id || '') : (cur.id || '');
+        severity.set(incident ? incident.s : 'Sedang');
+        step.set(incident ? incident.p : 0);
         dlg.querySelector('[data-title]').textContent = incident ? 'Edit insiden' : 'Tambah insiden';
         dlg.showModal();
         form.elements.title.focus();
+    }
+
+    function showDetail(incident) {
+        viewing = incident;
+        vdlg.querySelector('[data-title]').textContent = incident.t;
+        vbody.innerHTML = `<div><small>Tanggal</small><b>${esc(day(asDate(incident.date)) + ', ' + fmt(asDate(incident.date)))}</b></div>
+            <div><small>Skala</small><span class="pl ${SEV[incident.s]}">${esc(incident.s)}</span></div>
+            <div><small>Di proses apa</small><b>${esc(STEPS[incident.p][0])}</b></div>
+            <div><small>Berdampak pada proyek</small><b>${esc(incident.pj ? incident.pj.name : noProject)}</b></div>
+            <div><small>Keterangan</small><div>${esc(incident.n || '-')}</div></div>`;
+        vdlg.showModal();
     }
 
     function fail(e) {
@@ -52,8 +106,9 @@ function init(root) {
     function save(e) {
         e.preventDefault();
 
+        const projectId = form.elements.project_id.value;
         const data = {
-            project_id: Number(form.elements.project_id.value),
+            project_id: projectId ? Number(projectId) : null,
             date: form.elements.date.value,
             title: form.elements.title.value.trim(),
             severity: form.elements.severity.value,
@@ -85,15 +140,10 @@ function init(root) {
             request
                 .then(res => {
                     const incident = toIncident(res.data.data);
+                    const i = INC.findIndex(x => x.id === incident.id);
 
-                    // Pindahkan insiden bila proyeknya diganti saat edit.
-                    PROJ.forEach(p => {
-                        const i = p.inc.findIndex(x => x.id === incident.id);
-                        if (i >= 0) p.inc.splice(i, 1);
-                    });
-
-                    const project = PROJ.find(p => p.id === String(data.project_id));
-                    if (project) project.inc.push(incident);
+                    if (i >= 0) INC[i] = incident;
+                    else INC.unshift(incident);
 
                     window.Alert.success('Insiden berhasil ' + (target ? 'diperbarui' : 'disimpan') + '.');
                     renderHead();
@@ -105,6 +155,9 @@ function init(root) {
     }
 
     function remove(incident) {
+        // Dialog detail berada di top layer, jadi harus ditutup dulu agar alert konfirmasi tidak tertimpa.
+        if (vdlg.open) vdlg.close();
+
         window.Alert.confirm({
             title: 'Hapus insiden?',
             message: `Insiden "${incident.t}" akan dihapus. Tindakan ini tidak dapat dibatalkan.`,
@@ -117,10 +170,8 @@ function init(root) {
             window.axios
                 .delete('/dashboard-produksi/insiden/' + incident.id)
                 .then(() => {
-                    PROJ.forEach(p => {
-                        const i = p.inc.indexOf(incident);
-                        if (i >= 0) p.inc.splice(i, 1);
-                    });
+                    const i = INC.indexOf(incident);
+                    if (i >= 0) INC.splice(i, 1);
 
                     window.Alert.success('Insiden berhasil dihapus.');
                     renderHead();
@@ -136,7 +187,7 @@ function init(root) {
         const clean = past.length ? -Math.max(...past.map(i => i.d)) : '30+';
         tag.className = 'tag' + (inc.length && clean < 7 ? ' bad' : '');
         tag.textContent = clean + ' hari tanpa insiden';
-        sum.innerHTML = kpi([['Hari tanpa insiden', clean], ['Insiden 30 hari terakhir', inc.length], ['Tingkat sedang / tinggi', inc.filter(i => i.s !== 'Rendah').length], ['Proyek terdampak', new Set(inc.map(i => i.pj.id)).size + ' dari ' + PROJ.length]]);
+        sum.innerHTML = kpi([['Hari tanpa insiden', clean], ['Insiden 30 hari terakhir', inc.length], ['Tingkat sedang / tinggi', inc.filter(i => i.s !== 'Rendah').length], ['Proyek terdampak', new Set(inc.filter(i => i.pj).map(i => i.pj.id)).size + ' dari ' + PROJ.length]]);
     }
 
     function safety() {
@@ -148,12 +199,12 @@ function init(root) {
         for (let d = 1; d <= dim; d++) {
             const dt = new Date(y, m, d), hs = inc.filter(i => i.date.toDateString() === dt.toDateString());
             const w = hs.length ? SEV[hs.sort((a, b) => rank[b.s] - rank[a.s])[0].s] : '';
-            c += `<button type="button" class="dc ${w} ${dt.toDateString() === now.toDateString() ? 't' : ''}" data-date="${iso(dt)}" aria-label="Tambah insiden ${fmt(dt)}"><span class="n">${d}</span>` + hs.slice(0, 2).map(h => `<span class="ev">${h.t}</span>`).join('') + (hs.length > 2 ? `<span class="ev">+${hs.length - 2} lainnya</span>` : '') + `</button>`;
+            c += `<button type="button" class="dc ${w} ${dt.toDateString() === now.toDateString() ? 't' : ''}" data-date="${iso(dt)}" aria-label="Tambah insiden ${fmt(dt)}"><span class="n">${d}</span>` + hs.slice(0, 2).map(h => `<span class="ev">${esc(h.t)}</span>`).join('') + (hs.length > 2 ? `<span class="ev">+${hs.length - 2} lainnya</span>` : '') + `</button>`;
         }
         for (let i = (lead + dim) % 7; i && i < 7; i++) c += '<div class="dc e"></div>';
         const mn = m0.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
         const cal = `<div class="sec g"><div class="sh"><span>${mn}</span><span style="display:flex;gap:6px"><button class="nb" data-mo="-1" aria-label="Bulan sebelumnya">${I('chevron-left')}</button><button class="nb" data-mo="1" aria-label="Bulan berikutnya">${I('chevron-right')}</button></span></div><div class="box"><div class="mcal"><div class="dh">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(x => `<span>${x}</span>`).join('')}</div><div class="dg">${c}</div></div></div></div>`;
-        const list = inM.length ? inM.map(i => `<div class="row top"><span class="ic ${SEV[i.s]}">${I('exclamation-triangle')}</span><div><b>${i.t}</b> <span class="pl ${SEV[i.s]}">${i.s}</span><div class="mu">${day(i.date)}, ${fmt(i.date)} di proses ${STEPS[i.p][0]}</div><div>${i.n}</div><div class="mu">${i.pj.name}</div><div class="iact"><button type="button" class="pbtn sm" data-edit="${i.id}">Edit</button><button type="button" class="pbtn sm danger" data-del="${i.id}">Hapus</button></div></div></div>`).join('') : `<div class="empty">Tidak ada insiden pada bulan ini.</div>`;
+        const list = inM.length ? inM.map(i => `<div class="row top incitem" data-open="${i.id}"><span class="ic ${SEV[i.s]}">${I('exclamation-triangle')}</span><div><b>${esc(i.t)}</b> <span class="pl ${SEV[i.s]}">${esc(i.s)}</span><div class="mu">${esc(day(i.date) + ', ' + fmt(i.date))} di proses ${esc(STEPS[i.p][0])}</div><div>${esc(i.n)}</div><div class="mu">${esc(i.pj ? i.pj.name : noProject)}</div></div></div>`).join('') : `<div class="empty">Tidak ada insiden pada bulan ini.</div>`;
         return `<div class="cols" style="grid-template-columns:1.45fr 1fr">${cal}${sec('Daftar insiden', `${inM.length} insiden`, list, 'g')}</div>`;
     }
 
@@ -171,23 +222,28 @@ function init(root) {
             return;
         }
 
-        const edit = e.target.closest('[data-edit]');
-        if (edit) {
-            open(find(edit.dataset.edit));
-            return;
-        }
-
-        const del = e.target.closest('[data-del]');
-        if (del) remove(find(del.dataset.del));
+        const item = e.target.closest('[data-open]');
+        if (item) showDetail(find(item.dataset.open));
     };
 
     form.addEventListener('submit', save);
-    dlg.querySelectorAll('[data-close]').forEach(button => {
-        button.onclick = () => dlg.close();
+
+    [dlg, vdlg].forEach(d => {
+        d.querySelectorAll('[data-close]').forEach(button => {
+            button.onclick = () => d.close();
+        });
+        d.addEventListener('click', e => {
+            if (e.target === d) d.close();
+        });
     });
-    dlg.addEventListener('click', e => {
-        if (e.target === dlg) dlg.close();
-    });
+
+    vdlg.querySelector('[data-view-edit]').onclick = () => {
+        const incident = viewing;
+        vdlg.close();
+        open(incident);
+    };
+
+    vdlg.querySelector('[data-view-del]').onclick = () => remove(viewing);
 
     syncTabs();
     renderHead();

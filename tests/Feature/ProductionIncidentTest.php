@@ -61,11 +61,31 @@ class ProductionIncidentTest extends TestCase
         $this->assertDatabaseMissing('production_incidents', ['id' => $id]);
     }
 
+    public function test_incident_can_be_saved_without_impacted_project(): void
+    {
+        $id = $this->postJson(route('dashboard-produksi.insiden.store'), [
+            'date' => '2026-12-11',
+            'title' => 'Tidak terkait proyek',
+            'severity' => 'Rendah',
+            'step' => 0,
+            'note' => '',
+        ])->assertCreated()
+            ->assertJsonPath('data.project_id', null)
+            ->json('data.id');
+
+        $this->get(route('dashboard-produksi.safety'))
+            ->assertOk()
+            ->assertSee('Tidak terkait proyek');
+
+        $this->deleteJson(route('dashboard-produksi.insiden.destroy', ['incident' => $id]))
+            ->assertNoContent();
+    }
+
     public function test_incident_fields_are_validated(): void
     {
         $this->postJson(route('dashboard-produksi.insiden.store'), [])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['project_id', 'date', 'title', 'severity', 'step']);
+            ->assertJsonValidationErrors(['date', 'title', 'severity', 'step']);
 
         $this->postJson(route('dashboard-produksi.insiden.store'), [
             'project_id' => 999999,

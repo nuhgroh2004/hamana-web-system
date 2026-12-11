@@ -3,29 +3,33 @@
 namespace App\Http\Controllers\Produksi;
 
 use App\Http\Controllers\Controller;
+use App\Services\DashboardProduksi\GetIncidentService;
 use App\Services\DashboardProduksi\GetProjectService;
 use Illuminate\Contracts\View\View;
 
 class DashboardProduksiController extends Controller
 {
-    public function produksi(GetProjectService $getProject): View
+    public function produksi(GetProjectService $getProject, GetIncidentService $getIncident): View
     {
         return view('dashboard-produksi.produksi', [
             'projects' => $getProject->handle(),
+            'incidents' => $getIncident->handle(),
         ]);
     }
 
-    public function safety(GetProjectService $getProject): View
+    public function safety(GetProjectService $getProject, GetIncidentService $getIncident): View
     {
         return view('dashboard-produksi.safety', [
             'projects' => $getProject->handle(),
+            'incidents' => $getIncident->handle(),
         ]);
     }
 
-    public function quality(GetProjectService $getProject): View
+    public function quality(GetProjectService $getProject, GetIncidentService $getIncident): View
     {
         return view('dashboard-produksi.quality', [
             'projects' => $getProject->handle(),
+            'incidents' => $getIncident->handle(),
         ]);
     }
 

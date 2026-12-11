@@ -980,6 +980,79 @@ body:has(#dashboard-produksi) #menu {
     outline-offset: -1px;
 }
 
+#dashboard-produksi .pbody small {
+    display: block;
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Dropdown form: tombol + panel, tanpa ikon di daftar pilihan. */
+#dashboard-produksi .dd {
+    position: relative;
+}
+
+#dashboard-produksi .dd .ddb {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    color: inherit;
+    font: inherit;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+#dashboard-produksi .dd .ddb svg {
+    width: 14px;
+    height: 14px;
+    color: var(--mute);
+}
+
+#dashboard-produksi .dd .ddm {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    padding: 4px;
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    background: var(--bg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+}
+
+#dashboard-produksi .dd .ddm button {
+    display: block;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+    font-weight: 400;
+    text-align: left;
+    cursor: pointer;
+}
+
+#dashboard-produksi .dd .ddm button:hover,
+#dashboard-produksi .dd .ddm button.on {
+    background: var(--soft);
+}
+
+#dashboard-produksi .incitem {
+    cursor: pointer;
+}
+
+#dashboard-produksi .incitem:hover {
+    background: var(--sub);
+}
+
 #dashboard-produksi .pdlg .pf {
     display: flex;
     justify-content: flex-end;
