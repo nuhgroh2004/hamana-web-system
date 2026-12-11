@@ -23,6 +23,7 @@ use App\Http\Controllers\Profile\DataPribadiController;
 use App\Http\Controllers\Profile\KelolaFileController;
 use App\Http\Controllers\Profile\RiwayatPendidikanController;
 use App\Http\Controllers\Produksi\DashboardProduksiController;
+use App\Http\Controllers\Produksi\ProductionDeliveryController;
 use App\Http\Controllers\Produksi\ProductionIncidentController;
 use App\Http\Controllers\Produksi\ProductionProjectController;
 use App\Livewire\Dashboard;
@@ -70,6 +71,15 @@ Route::put('/dashboard-produksi/insiden/{incident}', [ProductionIncidentControll
 
 Route::delete('/dashboard-produksi/insiden/{incident}', [ProductionIncidentController::class, 'destroy'])
     ->name('dashboard-produksi.insiden.destroy');
+
+Route::post('/dashboard-produksi/pengiriman', [ProductionDeliveryController::class, 'store'])
+    ->name('dashboard-produksi.pengiriman.store');
+
+Route::put('/dashboard-produksi/pengiriman/{delivery}', [ProductionDeliveryController::class, 'update'])
+    ->name('dashboard-produksi.pengiriman.update');
+
+Route::delete('/dashboard-produksi/pengiriman/{delivery}', [ProductionDeliveryController::class, 'destroy'])
+    ->name('dashboard-produksi.pengiriman.destroy');
 
 Route::middleware('auth')->group(function () {
     Route::redirect('/', '/dashboard');

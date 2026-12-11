@@ -1053,6 +1053,16 @@ body:has(#dashboard-produksi) #menu {
     background: var(--sub);
 }
 
+#dashboard-produksi .drow {
+    flex: none;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+#dashboard-produksi .drow:hover {
+    background: var(--sub);
+}
+
 #dashboard-produksi .pdlg .pf {
     display: flex;
     justify-content: flex-end;
@@ -1065,6 +1075,7 @@ body:has(#dashboard-produksi) #menu {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     height: 32px;
     padding: 0 14px;
     border: 1px solid var(--bd);

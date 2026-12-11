@@ -57,12 +57,10 @@ export const toProject = p => ({
     pickup_date: p.pickup_date ? String(p.pickup_date).slice(0, 10) : '',
     name: `${p.model || ''} ${p.unit_number || ''}`.trim(),
     cust: p.customer || '',
-    qty: 0,
     due: daysUntil(p.pickup_date),
     prog: STEPS.map((_, i) => Number((p.progress || [])[i]) || 0),
     progAt: STEPS.map((_, i) => (p.progress_at || [])[i] || null),
     q: { fpy: 0, def: 0, rew: 0, ins: STEPS.map(() => null), types: [], chk: [] },
-    units: [],
 });
 
 export const BLANK = toProject({});
@@ -77,5 +75,19 @@ const incidentSource = document.getElementById('incident-data');
 export const INC = (incidentSource ? JSON.parse(incidentSource.textContent) : []).map(toIncident);
 
 export const ALLINC = () => INC.map(i => ({ ...i, date: new Date(i.date + 'T00:00:00') }));
+
+// Satu jadwal pengambilan. Model dan customer dibaca dari proyek terkait.
+export const toDelivery = d => ({
+    id: String(d.id),
+    project_id: String(d.project_id),
+    date: d.pickup_date ? String(d.pickup_date).slice(0, 10) : null,
+    time: d.pickup_time ? String(d.pickup_time).slice(0, 5) : '',
+    picker: d.picker || '',
+    status: d.status,
+});
+
+const deliverySource = document.getElementById('delivery-data');
+
+export const DEL = (deliverySource ? JSON.parse(deliverySource.textContent) : []).map(toDelivery);
 
 export const currentProject = () => PROJ.find(p => p.id === location.hash.slice(1)) || PROJ[0] || BLANK;
