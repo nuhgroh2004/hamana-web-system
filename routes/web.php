@@ -16,6 +16,7 @@ use App\Http\Controllers\Pegawai\WizardPegawaiController;
 use App\Http\Controllers\Payroll\GolonganBpjsController;
 use App\Http\Controllers\Payroll\HariLiburController;
 use App\Http\Controllers\Payroll\KehadiranController;
+use App\Http\Controllers\Payroll\LemburController;
 use App\Http\Controllers\Payroll\MakanLemburController;
 use App\Http\Controllers\Payroll\RapelController;
 use App\Http\Controllers\Payroll\MasterDataPegawaiController;
@@ -120,6 +121,16 @@ Route::middleware('auth')->group(function () {
             Route::post('import', [MakanLemburController::class, 'import'])->name('import');
             Route::put('{makanLembur}', [MakanLemburController::class, 'update'])->name('update');
             Route::delete('{makanLembur}', [MakanLemburController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::middleware('module.access:transaksi-lembur')->prefix('lembur')->name('lembur.')->group(function () {
+            Route::get('/', [LemburController::class, 'index'])->name('index');
+            Route::post('/', [LemburController::class, 'store'])->name('store');
+            Route::get('export', [LemburController::class, 'export'])->name('export');
+            Route::get('template', [LemburController::class, 'template'])->name('template');
+            Route::post('import', [LemburController::class, 'import'])->name('import');
+            Route::put('{lembur}', [LemburController::class, 'update'])->name('update');
+            Route::delete('{lembur}', [LemburController::class, 'destroy'])->name('destroy');
         });
 
         Route::middleware('module.access:transaksi-rapel')->prefix('rapel')->name('rapel.')->group(function () {
