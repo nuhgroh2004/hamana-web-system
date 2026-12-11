@@ -66,7 +66,8 @@ body:has(#dashboard-produksi) #menu {
     display: none;
 }
 
-#dashboard-produksi button:not(.alert-btn) {
+/* :where menjaga spesifisitas rendah agar tombol berwarna (mis. .addp) menang. */
+#dashboard-produksi button:where(:not(.alert-btn)) {
     background: none;
     border: 0;
 }
