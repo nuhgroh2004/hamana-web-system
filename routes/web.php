@@ -15,6 +15,7 @@ use App\Http\Controllers\Pegawai\DataPegawaiController;
 use App\Http\Controllers\Pegawai\WizardPegawaiController;
 use App\Http\Controllers\Payroll\GolonganBpjsController;
 use App\Http\Controllers\Payroll\HariLiburController;
+use App\Http\Controllers\Payroll\KehadiranController;
 use App\Http\Controllers\Payroll\MakanLemburController;
 use App\Http\Controllers\Payroll\MasterDataPegawaiController;
 use App\Http\Controllers\Payroll\PengaturanBpjsKesehatanController;
@@ -118,6 +119,15 @@ Route::middleware('auth')->group(function () {
             Route::post('import', [MakanLemburController::class, 'import'])->name('import');
             Route::put('{makanLembur}', [MakanLemburController::class, 'update'])->name('update');
             Route::delete('{makanLembur}', [MakanLemburController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::middleware('module.access:transaksi-kehadiran')->prefix('kehadiran')->name('kehadiran.')->group(function () {
+            Route::get('/', [KehadiranController::class, 'index'])->name('index');
+            Route::post('/', [KehadiranController::class, 'store'])->name('store');
+            Route::get('template', [KehadiranController::class, 'template'])->name('template');
+            Route::post('import', [KehadiranController::class, 'import'])->name('import');
+            Route::put('{kehadiran}', [KehadiranController::class, 'update'])->name('update');
+            Route::delete('{kehadiran}', [KehadiranController::class, 'destroy'])->name('destroy');
         });
 
         Route::middleware('module.access:master-data-aturan-potongan-bpjs')->prefix('golongan-bpjs')->name('golongan-bpjs.')->group(function () {

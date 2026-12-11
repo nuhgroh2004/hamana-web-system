@@ -109,14 +109,7 @@
   white-space: nowrap;
 }
 
-/* Grid Form Periode Kehadiran */
-#payroll-data-kehadiran .f-per {
-  display: grid;
-  grid-template-columns: minmax(0, 220px) minmax(0, 180px) auto auto;
-  gap: 12px;
-  align-items: end;
-  justify-content: start;
-}
+/* Form Tambah Manual */
 #payroll-data-kehadiran .f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 #payroll-data-kehadiran .f label { font-size: 13px; font-weight: 600; }
 #payroll-data-kehadiran .f label .req { color: var(--err); }
@@ -168,6 +161,7 @@
   flex-wrap: wrap;
 }
 #payroll-data-kehadiran .srch { flex: 1 1 280px; max-width: 380px; }
+#payroll-data-kehadiran .mon { width: 165px; flex: none; }
 
 /* Panel Tambah Manual Ringkas (Collapsible) */
 #payroll-data-kehadiran .add-box {
@@ -180,6 +174,30 @@
   align-items: end;
 }
 #payroll-data-kehadiran .add-box[hidden] { display: none; }
+#payroll-data-kehadiran .add-list {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#payroll-data-kehadiran .add-list:empty { display: none; }
+#payroll-data-kehadiran .add-list > span { color: var(--mute); font-size: 12.5px; }
+#payroll-data-kehadiran .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--bd);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#payroll-data-kehadiran .chip svg { width: 13px; height: 13px; }
+#payroll-data-kehadiran .chip:hover { border-color: var(--err); color: var(--err); }
 
 /* Table */
 #payroll-data-kehadiran .tw { overflow-x: auto; border-radius: 0 0 6px 6px; }
@@ -200,10 +218,31 @@
 #payroll-data-kehadiran tbody tr:first-child td { border-top: 0; }
 #payroll-data-kehadiran tbody tr:hover { background: var(--bg2); }
 #payroll-data-kehadiran .no { width: 56px; color: var(--mute); }
-#payroll-data-kehadiran .ac { width: 130px; white-space: nowrap; }
 #payroll-data-kehadiran .nik { font-weight: 600; }
 #payroll-data-kehadiran .nm { text-transform: uppercase; }
 #payroll-data-kehadiran .jb { color: var(--mute); font-size: 12.5px; }
+
+/* Kolom jumlah kehadiran: isi hanya setelah double-click */
+#payroll-data-kehadiran .jml {
+  width: 96px;
+  height: 32px;
+  padding: 2px 8px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg2);
+  color: var(--fg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+#payroll-data-kehadiran .jml[readonly] { cursor: default; }
+#payroll-data-kehadiran .jml.on {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+  background: var(--bg);
+  cursor: text;
+  outline: 0;
+}
 #payroll-data-kehadiran .tp {
   display: inline-block;
   padding: 2px 10px;
@@ -216,44 +255,6 @@
 }
 #payroll-data-kehadiran .nw { white-space: nowrap; }
 #payroll-data-kehadiran .n { font-variant-numeric: tabular-nums; }
-#payroll-data-kehadiran .ed-inp {
-  width: 84px;
-  height: 30px;
-  padding: 2px 8px;
-  border: 1px solid var(--blue);
-  border-radius: 6px;
-  background: var(--bg);
-  font-weight: 600;
-  box-shadow: 0 0 0 1px var(--blue);
-  outline: 0;
-}
-
-/* Icon Buttons */
-#payroll-data-kehadiran .ib {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin-right: 4px;
-  border: 1px solid var(--bd);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--fg);
-  cursor: pointer;
-  transition: background 0.15s;
-}
-#payroll-data-kehadiran .ib:hover { background: var(--hov); }
-#payroll-data-kehadiran .ib.rm { color: var(--err); }
-#payroll-data-kehadiran .ib.ok { background: var(--green); border-color: var(--green); color: #ffffff; }
-#payroll-data-kehadiran .ib.cf {
-  width: auto;
-  padding: 0 10px;
-  background: var(--err);
-  border-color: var(--err);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-}
 #payroll-data-kehadiran .empty { padding: 32px 16px; text-align: center; color: var(--mute); }
 
 /* Toast Notification */
@@ -277,8 +278,6 @@
 
 /* Responsive Mobile & Tablet */
 @media (max-width: 820px) {
-  #payroll-data-kehadiran .f-per { grid-template-columns: 1fr 1fr; }
-  #payroll-data-kehadiran .f-per .btn { width: 100%; }
   #payroll-data-kehadiran .add-box { grid-template-columns: 1fr 1fr; }
   #payroll-data-kehadiran .add-box .f:first-child { grid-column: 1 / -1; }
 }
@@ -313,6 +312,5 @@
     text-transform: uppercase;
     color: var(--mute);
   }
-  #payroll-data-kehadiran td.ac { position: absolute; top: 12px; right: 12px; width: auto; }
   #payroll-data-kehadiran tr.er { display: block; }
 }
