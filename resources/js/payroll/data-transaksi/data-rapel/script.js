@@ -426,33 +426,56 @@ function initPayrollDataRapel() {
             tahun: +$('f-th').value,
             jumlah: +$('f-jml').value,
         };
+        const emp = pegawai.filter((e) => e.id === selEmp)[0] || {};
         const pesan = editId
             ? 'Data rapel berhasil diperbarui.'
             : 'Data rapel berhasil disimpan.';
         const tombol = this;
-        tombol.disabled = true;
 
-        (editId
-            ? window.axios.put('/api/rapel/' + editId, body)
-            : window.axios.post('/api/rapel', body)
-        )
-            .then(function () {
-                $('bl').value = body.bulan;
-                $('th').value = body.tahun;
-                resetForm();
+        window.Alert.confirm({
+            title: editId ? 'Simpan perubahan?' : 'Simpan rapel?',
+            message:
+                (emp.nama || 'Karyawan') +
+                ' (' +
+                (emp.nik || '-') +
+                ') periode ' +
+                MON[body.bulan - 1] +
+                ' ' +
+                body.tahun +
+                ' dengan total Rp ' +
+                fmtNum(body.jumlah) +
+                '.',
+            yes: editId ? 'Ya, simpan perubahan' : 'Ya, simpan',
+            no: 'Batal',
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
 
-                return load().then(function (ok) {
-                    if (ok) {
-                        window.Alert.success(pesan, 'Berhasil');
-                    }
+            tombol.disabled = true;
+
+            (editId
+                ? window.axios.put('/api/rapel/' + editId, body)
+                : window.axios.post('/api/rapel', body)
+            )
+                .then(function () {
+                    $('bl').value = body.bulan;
+                    $('th').value = body.tahun;
+                    resetForm();
+
+                    return load().then(function (ok) {
+                        if (ok) {
+                            window.Alert.success(pesan, 'Berhasil');
+                        }
+                    });
+                })
+                .catch(function (e) {
+                    window.Alert.error(errMsg(e), 'Gagal menyimpan');
+                })
+                .then(function () {
+                    tombol.disabled = false;
                 });
-            })
-            .catch(function (e) {
-                window.Alert.error(errMsg(e), 'Gagal menyimpan');
-            })
-            .then(function () {
-                tombol.disabled = false;
-            });
+        });
     });
 
     $('tb').addEventListener('click', function (e) {
@@ -485,40 +508,53 @@ function initPayrollDataRapel() {
         const form = new FormData();
         form.append('file', file);
         const tombol = this;
-        tombol.disabled = true;
 
-        window.axios
-            .post('/api/rapel/import', form)
-            .then(function (res) {
-                const h = res.data.hasil || {};
-                $('file').value = '';
+        window.Alert.confirm({
+            title: 'Import data rapel?',
+            message:
+                'Data pada ' + file.name + ' akan diimpor. Baris dengan NIK dan nama yang cocok akan disimpan atau diperbarui.',
+            yes: 'Ya, import',
+            no: 'Batal',
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
 
-                return load().then(function (ok) {
-                    if (!ok) {
-                        return;
-                    }
+            tombol.disabled = true;
 
-                    // Tampilkan periode terbaru supaya hasil import langsung terlihat.
-                    if (data[0]) {
-                        $('bl').value = data[0].bulan;
-                        $('th').value = data[0].tahun;
-                        syncDd('bl');
-                        syncDd('th');
-                        render();
-                    }
+            window.axios
+                .post('/api/rapel/import', form)
+                .then(function (res) {
+                    const h = res.data.hasil || {};
+                    $('file').value = '';
 
-                    window.Alert.success(
-                        (h.ditambahkan || 0) + ' ditambahkan, ' + (h.diperbarui || 0) + ' diperbarui.',
-                        'Import selesai',
-                    );
+                    return load().then(function (ok) {
+                        if (!ok) {
+                            return;
+                        }
+
+                        // Tampilkan periode terbaru supaya hasil import langsung terlihat.
+                        if (data[0]) {
+                            $('bl').value = data[0].bulan;
+                            $('th').value = data[0].tahun;
+                            syncDd('bl');
+                            syncDd('th');
+                            render();
+                        }
+
+                        window.Alert.success(
+                            (h.ditambahkan || 0) + ' ditambahkan, ' + (h.diperbarui || 0) + ' diperbarui.',
+                            'Import selesai',
+                        );
+                    });
+                })
+                .catch(function (e) {
+                    window.Alert.error(errMsg(e), 'Gagal mengimpor');
+                })
+                .then(function () {
+                    tombol.disabled = false;
                 });
-            })
-            .catch(function (e) {
-                window.Alert.error(errMsg(e), 'Gagal mengimpor');
-            })
-            .then(function () {
-                tombol.disabled = false;
-            });
+        });
     });
 
     document.addEventListener('livewire:navigating', function () {
