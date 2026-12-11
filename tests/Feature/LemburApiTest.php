@@ -3,13 +3,18 @@
 namespace Tests\Feature;
 
 use App\Models\Employee;
+use App\Models\EmployeePayroll;
 use App\Models\Holiday;
 use App\Models\Lembur;
 use App\Models\User;
+use App\Services\Payroll\ExportLemburService;
 use App\Support\LemburCalculator;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use OpenSpout\Common\Entity\Row;
+use OpenSpout\Reader\SheetWithMergeCellsInterface;
+use OpenSpout\Reader\XLSX\Options as ReaderOptions;
+use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Writer\XLSX\Writer;
 use Tests\TestCase;
 
@@ -204,6 +209,71 @@ class LemburApiTest extends TestCase
         $karyawan = User::factory()->create(['role' => User::ROLE_KARYAWAN]);
 
         $this->actingAs($karyawan)->getJson('/api/lembur')->assertForbidden();
+    }
+
+    public function test_export_rekap_rupiah_berisi_detail_dan_total_per_karyawan(): void
+    {
+        $employee = Employee::create(['nik' => 'TEST.33.00.06', 'nama' => 'Pegawai Lembur Rekap']);
+        EmployeePayroll::create(['employee_id' => $employee->id, 'gaji_pokok' => 6182000]);
+        Lembur::create([
+            'employee_id' => $employee->id,
+            'tanggal' => '2031-03-15',
+            'jam_masuk' => '08:00',
+            'jam_keluar' => '18:00',
+            'tipe' => 'H',
+            'jam_kerja' => 9,
+            'overtime' => 9,
+            'normal' => 0,
+            'cal_satulima' => 0,
+            'cal_dua' => 8,
+            'cal_tiga' => 1,
+            'cal_empat' => 0,
+            'overtime_total' => 19,
+        ]);
+
+        $path = app(ExportLemburService::class)->handle('2031-03-01', '2031-03-31');
+
+        $readerOptions = new ReaderOptions;
+        $readerOptions->SHOULD_LOAD_MERGE_CELLS = true;
+        $readerOptions->SHOULD_PRESERVE_EMPTY_ROWS = true;
+        $reader = new Reader($readerOptions);
+        $reader->open($path);
+        $rows = [];
+
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $rows[] = $row->toArray();
+            }
+
+            $this->assertInstanceOf(SheetWithMergeCellsInterface::class, $sheet);
+            $this->assertContains('A1:H1', $sheet->getMergeCells());
+            $this->assertContains('A2:H2', $sheet->getMergeCells());
+            $this->assertContains('A6:G6', $sheet->getMergeCells());
+            $this->assertContains('A7:G7', $sheet->getMergeCells());
+
+            break;
+        }
+
+        $reader->close();
+        @unlink($path);
+
+        $this->assertSame('DETAIL UPAH LEMBUR KARYAWAN', $rows[0][0]);
+        $this->assertSame('Periode: 01/03/2031 - 31/03/2031', $rows[1][0]);
+        $this->assertSame(
+            ['No.', 'Detail Karyawan', 'Tanggal', 'Tipe', 'Mulai', 'Selesai', 'Upah Rp', 'Overtime Rp'],
+            $rows[3],
+        );
+
+        $this->assertSame('TEST.33.00.06 - PEGAWAI LEMBUR REKAP', $rows[4][1]);
+        $this->assertSame('15/03/2031', $rows[4][2]);
+        $this->assertSame('Holiday', $rows[4][3]);
+        $this->assertEqualsWithDelta(6182000 / 173, $rows[4][6], 0.01);
+        $this->assertEqualsWithDelta(6182000 * 19 / 173, $rows[4][7], 0.01);
+
+        $this->assertSame('Total Overtime - TEST.33.00.06 PEGAWAI LEMBUR REKAP', $rows[5][0]);
+        $this->assertSame(678948.0, (float) $rows[5][7]);
+        $this->assertSame('TOTAL OVERTIME SELURUH KARYAWAN', $rows[6][0]);
+        $this->assertSame(678948.0, (float) $rows[6][7]);
     }
 
     /**
