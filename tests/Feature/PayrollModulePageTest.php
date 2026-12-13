@@ -29,6 +29,7 @@ class PayrollModulePageTest extends TestCase
             'transaksi-makan-lembur' => 'payroll-makan-lembur',
             'transaksi-lembur' => 'payroll-data-lembur',
             'transaksi-rapel' => 'payroll-data-rapel',
+            'transaksi-adjustment' => 'payroll-data-adjustment',
             'transaksi-kehadiran' => 'payroll-data-kehadiran',
         ];
 

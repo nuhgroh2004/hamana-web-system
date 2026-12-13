@@ -11,17 +11,18 @@ use App\Http\Controllers\DataAdmin\JabatanController;
 use App\Http\Controllers\DataAdmin\ListAdminController;
 use App\Http\Controllers\DataAdmin\SatpamController;
 use App\Http\Controllers\DataAdmin\TingkatController;
-use App\Http\Controllers\Pegawai\DataPegawaiController;
-use App\Http\Controllers\Pegawai\WizardPegawaiController;
+use App\Http\Controllers\Payroll\AdjustmentController;
 use App\Http\Controllers\Payroll\GolonganBpjsController;
 use App\Http\Controllers\Payroll\HariLiburController;
 use App\Http\Controllers\Payroll\KehadiranController;
 use App\Http\Controllers\Payroll\LemburController;
 use App\Http\Controllers\Payroll\MakanLemburController;
-use App\Http\Controllers\Payroll\RapelController;
 use App\Http\Controllers\Payroll\MasterDataPegawaiController;
 use App\Http\Controllers\Payroll\PengaturanBpjsKesehatanController;
 use App\Http\Controllers\Payroll\PengaturanBpjsTkController;
+use App\Http\Controllers\Payroll\RapelController;
+use App\Http\Controllers\Pegawai\DataPegawaiController;
+use App\Http\Controllers\Pegawai\WizardPegawaiController;
 use App\Http\Controllers\Permohonan\PermohonanController;
 use App\Http\Controllers\Permohonan\PermohonanPageController;
 use App\Http\Controllers\Permohonan\TandaTanganController;
@@ -141,6 +142,15 @@ Route::middleware('auth')->group(function () {
             Route::post('import', [RapelController::class, 'import'])->name('import');
             Route::put('{rapel}', [RapelController::class, 'update'])->name('update');
             Route::delete('{rapel}', [RapelController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::middleware('module.access:transaksi-adjustment')->prefix('adjustment')->name('adjustment.')->group(function () {
+            Route::get('/', [AdjustmentController::class, 'index'])->name('index');
+            Route::post('/', [AdjustmentController::class, 'store'])->name('store');
+            Route::get('template', [AdjustmentController::class, 'template'])->name('template');
+            Route::post('import', [AdjustmentController::class, 'import'])->name('import');
+            Route::put('{adjustment}', [AdjustmentController::class, 'update'])->name('update');
+            Route::delete('{adjustment}', [AdjustmentController::class, 'destroy'])->name('destroy');
         });
 
         Route::middleware('module.access:transaksi-kehadiran')->prefix('kehadiran')->name('kehadiran.')->group(function () {

@@ -68,7 +68,7 @@ return [
                     ['label' => 'Makan Lembur', 'slug' => 'transaksi-makan-lembur', 'view_path' => 'payroll.data-transaksi.makan-lembur.index'],
                     ['label' => 'Kehadiran', 'slug' => 'transaksi-kehadiran', 'view_path' => 'payroll.data-transaksi.data-kehadiran.index'],
                     ['label' => 'Rapel', 'slug' => 'transaksi-rapel', 'view_path' => 'payroll.data-transaksi.data-rapel.index'],
-                    ['label' => 'Adjustment', 'slug' => 'transaksi-adjustment'],
+                    ['label' => 'Adjustment', 'slug' => 'transaksi-adjustment', 'view_path' => 'payroll.data-transaksi.data-adjustment.index'],
                     ['label' => 'Tunjangan Lain-lain', 'slug' => 'transaksi-tunjangan-lain-lain'],
                 ]],
                 ['label' => 'Generate Payroll', 'icon' => 'calc', 'slug' => 'generate-payroll', 'view_path' => 'payroll.generate-payroll.index'],

@@ -55,4 +55,5 @@ import './payroll/slip-gaji-payroll/script';
 import './payroll/data-transaksi/makan-lembur/script';
 import './payroll/data-transaksi/data-lembur/script';
 import './payroll/data-transaksi/data-rapel/script';
+import './payroll/data-transaksi/data-adjustment/script';
 import './payroll/data-transaksi/data-kehadiran/script';
