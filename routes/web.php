@@ -15,6 +15,7 @@ use App\Http\Controllers\Payroll\AdjustmentController;
 use App\Http\Controllers\Payroll\GolonganBpjsController;
 use App\Http\Controllers\Payroll\HariLiburController;
 use App\Http\Controllers\Payroll\KehadiranController;
+use App\Http\Controllers\Payroll\LainLainController;
 use App\Http\Controllers\Payroll\LemburController;
 use App\Http\Controllers\Payroll\MakanLemburController;
 use App\Http\Controllers\Payroll\MasterDataPegawaiController;
@@ -151,6 +152,15 @@ Route::middleware('auth')->group(function () {
             Route::post('import', [AdjustmentController::class, 'import'])->name('import');
             Route::put('{adjustment}', [AdjustmentController::class, 'update'])->name('update');
             Route::delete('{adjustment}', [AdjustmentController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::middleware('module.access:transaksi-tunjangan-lain-lain')->prefix('tunjangan-lain-lain')->name('tunjangan-lain-lain.')->group(function () {
+            Route::get('/', [LainLainController::class, 'index'])->name('index');
+            Route::post('/', [LainLainController::class, 'store'])->name('store');
+            Route::get('template', [LainLainController::class, 'template'])->name('template');
+            Route::post('import', [LainLainController::class, 'import'])->name('import');
+            Route::put('{lainLain}', [LainLainController::class, 'update'])->name('update');
+            Route::delete('{lainLain}', [LainLainController::class, 'destroy'])->name('destroy');
         });
 
         Route::middleware('module.access:transaksi-kehadiran')->prefix('kehadiran')->name('kehadiran.')->group(function () {

@@ -69,7 +69,7 @@ return [
                     ['label' => 'Kehadiran', 'slug' => 'transaksi-kehadiran', 'view_path' => 'payroll.data-transaksi.data-kehadiran.index'],
                     ['label' => 'Rapel', 'slug' => 'transaksi-rapel', 'view_path' => 'payroll.data-transaksi.data-rapel.index'],
                     ['label' => 'Adjustment', 'slug' => 'transaksi-adjustment', 'view_path' => 'payroll.data-transaksi.data-adjustment.index'],
-                    ['label' => 'Tunjangan Lain-lain', 'slug' => 'transaksi-tunjangan-lain-lain'],
+                    ['label' => 'Tunjangan Lain-lain', 'slug' => 'transaksi-tunjangan-lain-lain', 'view_path' => 'payroll.data-transaksi.data-lain-lain.index'],
                 ]],
                 ['label' => 'Generate Payroll', 'icon' => 'calc', 'slug' => 'generate-payroll', 'view_path' => 'payroll.generate-payroll.index'],
                 ['label' => 'Slip Gaji', 'icon' => 'money', 'slug' => 'payroll-slip-gaji', 'view_path' => 'payroll.slip-gaji-payroll.index'],

@@ -1,0 +1,346 @@
+/* Design Tokens gaya GitHub Primer (Light & Dark Mode otomatis) */
+#payroll-data-lain-lain {
+  --bg: #ffffff;
+  --bg2: #f6f8fa;
+  --fg: #1f2328;
+  --mute: #59636e;
+  --bd: #d1d9e0;
+  --hov: #eff2f5;
+  --blue: #0969da;
+  --green: #1f883d;
+  --err: #cf222e;
+  --bbg: #ddf4ff;
+  --sh: 0 8px 24px rgba(31, 35, 40, 0.12);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  #payroll-data-lain-lain {
+    --bg: #0d1117;
+    --bg2: #151b23;
+    --fg: #f0f6fc;
+    --mute: #9198a1;
+    --bd: #3d444d;
+    --hov: #262c36;
+    --blue: #4493f8;
+    --green: #238636;
+    --err: #ff7b72;
+    --bbg: #102a43;
+    --sh: 0 8px 24px rgba(1, 4, 9, 0.6);
+    color-scheme: dark;
+  }
+}
+
+#payroll-data-lain-lain * { box-sizing: border-box; }
+#payroll-data-lain-lain {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+#payroll-data-lain-lain button,#payroll-data-lain-lain  input,#payroll-data-lain-lain  select { font: inherit; color: inherit; }
+#payroll-data-lain-lain svg.i {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+#payroll-data-lain-lain svg.i.i-fill { fill: currentColor; stroke: none; }
+
+/* Layout Utama */
+#payroll-data-lain-lain .pg {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px calc(48px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Header Halaman Utama (GitHub Page Header Style) */
+#payroll-data-lain-lain .pg-head h1 {
+  margin: 0;
+  padding: 0 0 12px;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.25;
+  border-bottom: 1px solid var(--bd);
+}
+#payroll-data-lain-lain .pg-head .ds {
+  margin: 12px 0 0;
+  color: var(--mute);
+}
+
+/* GitHub Box / Card */
+#payroll-data-lain-lain .box {
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+}
+#payroll-data-lain-lain .hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--bd);
+  border-radius: 6px 6px 0 0;
+}
+#payroll-data-lain-lain .hd h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
+#payroll-data-lain-lain .hd p { margin: 2px 0 0; color: var(--mute); }
+#payroll-data-lain-lain .bd { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+/* Grid Form & Filter */
+#payroll-data-lain-lain .fr { display: grid; gap: 16px; align-items: start; }
+#payroll-data-lain-lain .f1 { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1fr); }
+#payroll-data-lain-lain .f3 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.8fr); }
+#payroll-data-lain-lain .f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#payroll-data-lain-lain .f label { font-size: 13px; font-weight: 600; }
+#payroll-data-lain-lain .f label .req { color: var(--err); }
+#payroll-data-lain-lain .f3 .f label {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+/* Form Controls */
+#payroll-data-lain-lain .fld {
+  width: 100%;
+  height: 34px;
+  padding: 5px 12px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+  outline: 0;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+#payroll-data-lain-lain .fld:focus { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+#payroll-data-lain-lain .fld::placeholder { color: var(--mute); opacity: 0.8; }
+#payroll-data-lain-lain .f.bad .fld,#payroll-data-lain-lain  .f.bad .cb-btn { border-color: var(--err); }
+#payroll-data-lain-lain .er { font-size: 12px; color: var(--err); }
+#payroll-data-lain-lain input[type=file].fld { padding: 3px 6px; height: 34px; cursor: pointer; }
+
+/* Buttons */
+#payroll-data-lain-lain .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg2);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, filter 0.15s;
+}
+#payroll-data-lain-lain a.btn { text-decoration: none; }
+#payroll-data-lain-lain .btn:hover { background: var(--hov); }
+#payroll-data-lain-lain .btn[disabled] { opacity: 0.6; cursor: progress; }
+#payroll-data-lain-lain .btn.go { background: var(--green); border-color: var(--green); color: #ffffff; }
+#payroll-data-lain-lain .btn.go:hover { filter: brightness(1.1); background: var(--green); }
+#payroll-data-lain-lain .btn.bl { color: var(--blue); }
+#payroll-data-lain-lain .ft { display: flex; gap: 8px; padding-top: 16px; border-top: 1px solid var(--bd); }
+#payroll-data-lain-lain .fb { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Searchable Dropdown (Combobox) */
+#payroll-data-lain-lain .cb { position: relative; }
+#payroll-data-lain-lain .cb-btn {
+  width: 100%;
+  height: 34px;
+  padding: 5px 12px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+#payroll-data-lain-lain .cb-btn:focus,#payroll-data-lain-lain  .cb.open .cb-btn {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+  outline: 0;
+}
+#payroll-data-lain-lain .cb-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#payroll-data-lain-lain .cb-val.ph { color: var(--mute); }
+#payroll-data-lain-lain .cb-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: var(--sh);
+  overflow: hidden;
+  display: none;
+}
+#payroll-data-lain-lain .cb.open .cb-menu { display: block; }
+#payroll-data-lain-lain .cb.dd .cb-btn { background: var(--bg2); border-radius: 8px; }
+#payroll-data-lain-lain .cb.dd .cb-menu { border-radius: 10px; }
+#payroll-data-lain-lain .cb.dd .cb-list { max-height: 420px; }
+#payroll-data-lain-lain .cb-sw { padding: 8px; border-bottom: 1px solid var(--bd); background: var(--bg2); }
+#payroll-data-lain-lain .cb-s {
+  width: 100%;
+  height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+  outline: 0;
+}
+#payroll-data-lain-lain .cb-s:focus { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+#payroll-data-lain-lain .cb-list { max-height: 220px; overflow-y: auto; }
+#payroll-data-lain-lain .cb-opt {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-top: 1px solid var(--bd);
+  display: flex;
+  flex-direction: column;
+}
+#payroll-data-lain-lain button.cb-opt {
+  width: 100%;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+#payroll-data-lain-lain .cb-opt:first-child { border-top: 0; }
+#payroll-data-lain-lain .cb-opt:hover,#payroll-data-lain-lain  .cb-opt.act { background: var(--hov); }
+#payroll-data-lain-lain .cb-opt.sel { background: var(--bbg); }
+#payroll-data-lain-lain .cb-opt b { font-weight: 600; font-size: 13px; }
+#payroll-data-lain-lain .cb-opt small { color: var(--mute); font-size: 12px; }
+#payroll-data-lain-lain .cb-emp { padding: 14px 12px; text-align: center; color: var(--mute); font-size: 13px; }
+
+/* Table */
+#payroll-data-lain-lain .tw { overflow-x: auto; border-radius: 0 0 6px 6px; }
+#payroll-data-lain-lain table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+#payroll-data-lain-lain th {
+  padding: 10px 14px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--bd);
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mute);
+  white-space: nowrap;
+}
+#payroll-data-lain-lain td { padding: 12px 14px; border-top: 1px solid var(--bd); vertical-align: middle; }
+#payroll-data-lain-lain tbody tr:first-child td { border-top: 0; }
+#payroll-data-lain-lain tbody tr:hover { background: var(--bg2); }
+#payroll-data-lain-lain .no { width: 56px; color: var(--mute); }
+#payroll-data-lain-lain .ac { width: 100px; white-space: nowrap; }
+#payroll-data-lain-lain .nik { font-weight: 600; }
+#payroll-data-lain-lain .nm { text-transform: uppercase; }
+#payroll-data-lain-lain .jb { color: var(--mute); font-size: 12.5px; }
+#payroll-data-lain-lain .tp {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bbg);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#payroll-data-lain-lain .nw { white-space: nowrap; }
+#payroll-data-lain-lain .n { font-variant-numeric: tabular-nums; }
+#payroll-data-lain-lain .ib {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-right: 4px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+#payroll-data-lain-lain .ib:hover { background: var(--hov); }
+#payroll-data-lain-lain .ib.rm { color: var(--err); }
+#payroll-data-lain-lain .empty { padding: 32px 16px; text-align: center; color: var(--mute); }
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  #payroll-data-lain-lain .f1 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #payroll-data-lain-lain .f1 .f:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  #payroll-data-lain-lain .pg { padding: 16px 12px calc(40px + env(safe-area-inset-bottom, 0px)); gap: 16px; }
+  #payroll-data-lain-lain .pg-head h1 { font-size: 22px; }
+  #payroll-data-lain-lain .fld,#payroll-data-lain-lain  .cb-btn,#payroll-data-lain-lain  input[type=file].fld,#payroll-data-lain-lain  .btn { height: 38px; }
+  #payroll-data-lain-lain .f1,#payroll-data-lain-lain  .f3 { grid-template-columns: 1fr 1fr; }
+  #payroll-data-lain-lain .f1 .f:first-child,#payroll-data-lain-lain  .f3 .f:first-child { grid-column: 1 / -1; }
+  #payroll-data-lain-lain .f1 .f:last-child { grid-column: 1 / -1; }
+  #payroll-data-lain-lain .ft .btn { flex: 1; }
+  #payroll-data-lain-lain .hd .btn { width: 100%; }
+  #payroll-data-lain-lain .imp { flex-direction: column; align-items: stretch; }
+  #payroll-data-lain-lain .imp .btn,#payroll-data-lain-lain  .imp .fld { width: 100%; max-width: none !important; }
+  #payroll-data-lain-lain thead { display: none; }
+  #payroll-data-lain-lain table,#payroll-data-lain-lain  tbody { display: block; }
+  #payroll-data-lain-lain tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--bd);
+  }
+  #payroll-data-lain-lain tbody tr:first-child { border-top: 0; }
+  #payroll-data-lain-lain td { display: block; padding: 0; border: 0; }
+  #payroll-data-lain-lain td.no { display: none; }
+  #payroll-data-lain-lain td.dt { grid-column: 1 / -1; padding-right: 92px; }
+  #payroll-data-lain-lain td[data-l]::before {
+    content: attr(data-l);
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  #payroll-data-lain-lain td.ac { position: absolute; top: 12px; right: 12px; width: auto; }
+  #payroll-data-lain-lain tr.er { display: block; }
+}
+
+/* Form nominal dan keterangan */
+#payroll-data-lain-lain .f-money { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#payroll-data-lain-lain .kom { display: flex; gap: 6px; min-width: 0; }
+#payroll-data-lain-lain .kom-mode { width: 88px; flex: none; padding-left: 8px; padding-right: 4px; background: var(--bg2); }
+#payroll-data-lain-lain .ketin { height: 30px; font-size: 12.5px; }
+#payroll-data-lain-lain .amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#payroll-data-lain-lain th.amt,#payroll-data-lain-lain  td.amt { text-align: right; }
+#payroll-data-lain-lain .ket { margin-top: 2px; color: var(--mute); font-size: 12px; white-space: normal; word-break: break-word; }
+#payroll-data-lain-lain .zero { color: var(--mute); }
+
+@media (max-width: 1100px) {
+  #payroll-data-lain-lain .f-money { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  #payroll-data-lain-lain .f-money { grid-template-columns: 1fr 1fr; }
+  #payroll-data-lain-lain .kom { flex-direction: column; }
+  #payroll-data-lain-lain .kom-mode { width: 100%; }
+}
+@media (max-width: 520px) {
+  #payroll-data-lain-lain .f-money { grid-template-columns: 1fr; }
+}
+
