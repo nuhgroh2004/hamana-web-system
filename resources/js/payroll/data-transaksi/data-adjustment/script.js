@@ -208,21 +208,20 @@ function initPayrollDataAdjustment() {
         return v === '' || isNaN(+v) ? 0 : +v;
     }
 
-    // Keterangan hanya berarti saat nominalnya diisi, jadi input dimatikan saat 0.
+    // Keterangan hanya berarti saat nominalnya diisi, jadi disembunyikan saat 0.
     function syncKet() {
-        const pro = nominal('f-pro');
-        const ded = nominal('f-ded');
+        [
+            ['f-pro', 'f-ketp'],
+            ['f-ded', 'f-ketd'],
+        ].forEach(function (pair) {
+            const on = nominal(pair[0]) > 0;
 
-        $('f-ketp').disabled = pro === 0;
-        $('f-ketd').disabled = ded === 0;
+            $(pair[1]).hidden = !on;
 
-        if (pro === 0) {
-            $('f-ketp').value = '';
-        }
-
-        if (ded === 0) {
-            $('f-ketd').value = '';
-        }
+            if (!on) {
+                $(pair[1]).value = '';
+            }
+        });
     }
 
     function daftar() {

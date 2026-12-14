@@ -122,6 +122,9 @@
 }
 #payroll-data-adjustment .fld:focus { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
 #payroll-data-adjustment .fld::placeholder { color: var(--mute); opacity: 0.8; }
+#payroll-data-adjustment input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+#payroll-data-adjustment input[type=number]::-webkit-outer-spin-button,
+#payroll-data-adjustment input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 #payroll-data-adjustment .f.bad .fld,#payroll-data-adjustment  .f.bad .cb-btn { border-color: var(--err); }
 #payroll-data-adjustment .er { font-size: 12px; color: var(--err); }
 #payroll-data-adjustment input[type=file].fld { padding: 3px 6px; height: 34px; cursor: pointer; }
@@ -322,22 +325,21 @@
   #payroll-data-adjustment tr.er { display: block; }
 }
 
-/* Form baris kedua: deduction, keterangan proporsional, keterangan deduction */
-#payroll-data-adjustment .f2 { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 1.4fr); }
+/* Form nominal dan keterangan */
+#payroll-data-adjustment .f-money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #payroll-data-adjustment .ded { display: flex; gap: 8px; min-width: 0; }
 #payroll-data-adjustment .ded-jenis { width: 132px; flex: none; }
+#payroll-data-adjustment .ketin { height: 30px; font-size: 12.5px; }
 #payroll-data-adjustment .ket { margin-top: 2px; color: var(--mute); font-size: 12px; }
 #payroll-data-adjustment .amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
 #payroll-data-adjustment .add { color: var(--green); }
 #payroll-data-adjustment .zero { color: var(--mute); }
 
-@media (max-width: 960px) {
-  #payroll-data-adjustment .f2 { grid-template-columns: 1fr 1fr; }
-  #payroll-data-adjustment .f2 .f:first-child { grid-column: 1 / -1; }
-}
 @media (max-width: 760px) {
-  #payroll-data-adjustment .f2 { grid-template-columns: 1fr; }
-  #payroll-data-adjustment .f2 .f:first-child { grid-column: auto; }
+  #payroll-data-adjustment .f-money { grid-template-columns: 1fr 1fr; }
   #payroll-data-adjustment .ded { flex-direction: column; }
   #payroll-data-adjustment .ded-jenis { width: 100%; }
+}
+@media (max-width: 520px) {
+  #payroll-data-adjustment .f-money { grid-template-columns: 1fr; }
 }

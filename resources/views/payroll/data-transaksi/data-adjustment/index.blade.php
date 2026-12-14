@@ -14,7 +14,7 @@
     <div class="hd">
       <div>
         <h2 id="t1">Tambah adjustment</h2>
-        <p>Pilih karyawan dan periode, lalu isi nominal adjustment. Kolom yang kosong dianggap 0.</p>
+        <p>Pilih karyawan dan periode, lalu isi nominal adjustment. Kolom yang kosong dianggap 0 dan keterangan muncul saat nominalnya diisi.</p>
       </div>
     </div>
     <div class="bd">
@@ -63,15 +63,16 @@
             </div>
           </div>
         </div>
+      </div>
 
+      <div class="fr f-money">
         <div class="f" data-f="pro">
           <label for="f-pro">Adjustment Proporsional (Rp)</label>
           <input class="fld n" type="number" id="f-pro" step="any" placeholder="0">
+          <input class="fld ketin" type="text" id="f-ketp" maxlength="255" placeholder="Keterangan proporsional" autocomplete="off" hidden>
           <div class="er"></div>
         </div>
-      </div>
 
-      <div class="fr f2">
         <div class="f" data-f="ded">
           <label for="f-ded">Adjustment Deduction (Rp)</label>
           <div class="ded">
@@ -81,17 +82,8 @@
             </select>
             <input class="fld n" type="number" id="f-ded" min="0" step="any" placeholder="0">
           </div>
+          <input class="fld ketin" type="text" id="f-ketd" maxlength="255" placeholder="Keterangan deduction" autocomplete="off" hidden>
           <div class="er"></div>
-        </div>
-
-        <div class="f" data-f="ketp">
-          <label for="f-ketp">Keterangan Proporsional</label>
-          <input class="fld" type="text" id="f-ketp" maxlength="255" placeholder="Opsional" autocomplete="off">
-        </div>
-
-        <div class="f" data-f="ketd">
-          <label for="f-ketd">Keterangan Deduction</label>
-          <input class="fld" type="text" id="f-ketd" maxlength="255" placeholder="Opsional" autocomplete="off">
         </div>
       </div>
 

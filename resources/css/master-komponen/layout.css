@@ -436,7 +436,7 @@ header .dot.read::after {
     display: none;
 }
 
-.bd {
+#bd {
     display: none;
 }
 
@@ -506,7 +506,7 @@ main {
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     }
 
-    .bd {
+    #bd {
         display: block;
         position: fixed;
         inset: var(--hh) 0 0 0;
@@ -517,7 +517,7 @@ main {
         transition: opacity 0.3s;
     }
 
-    body.nav-open .bd {
+    body.nav-open #bd {
         opacity: 1;
         pointer-events: auto;
     }
