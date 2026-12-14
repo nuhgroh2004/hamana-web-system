@@ -1,4 +1,14 @@
-{{-- Kerangka laporan finance staff; isi laporan menyusul. --}}
 <div id="payroll-laporan-finance-staff">
-  <p>Belum ada data.</p>
+  <div class="lm-bar">
+    <label class="lm-f" for="lfs-bulan">Bulan</label>
+    <select class="fld" id="lfs-bulan"></select>
+    <label class="lm-f" for="lfs-tahun">Tahun</label>
+    <select class="fld" id="lfs-tahun"></select>
+    <button type="button" class="btn go" id="lfs-download">
+      <x-master-komponen::icon name="download" /><span>Download Excel</span>
+    </button>
+  </div>
+  <div class="lm-scroll">
+    <table id="lfs-table" class="lm-t" aria-label="Laporan finance staff payroll"></table>
+  </div>
 </div>

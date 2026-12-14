@@ -60,3 +60,4 @@ import './payroll/data-transaksi/data-lain-lain/script';
 import './payroll/data-transaksi/data-kehadiran/script';
 import './payroll/laporan/laporan-master/script';
 import './payroll/laporan/laporan-bod/script';
+import './payroll/laporan/laporan-finance-staff/script';
