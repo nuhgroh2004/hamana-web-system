@@ -105,20 +105,30 @@ function initLaporanKenaikanGaji() {
 
     susunHeader(columns, 0);
 
-    const karyawan = (no, posisi, lalu, akhir) => ({
-        row_type: 'employee',
-        no,
-        nik: '0000.00.00.0' + no,
-        nama: 'Karyawan Contoh ' + no,
-        posisi,
-        gaji_lalu: lalu,
-        gaji_akhir: akhir,
-        selisih: akhir - lalu,
-        status: akhir > lalu ? 'Naik' : akhir < lalu ? 'Turun' : 'Tetap',
-        naik_x:
-            (akhir / lalu).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + 'x',
-        total_kenaikan: akhir - lalu,
-    });
+    const karyawanDb = (() => {
+        const el = document.getElementById('lrg-karyawan');
+
+        return el ? JSON.parse(el.textContent) : [];
+    })();
+
+    const karyawan = (no, orang, lalu, delta) => {
+        const akhir = lalu + delta;
+
+        return {
+            row_type: 'employee',
+            no,
+            nik: orang.nik,
+            nama: orang.nama,
+            posisi: orang.posisi ?? '',
+            gaji_lalu: lalu,
+            gaji_akhir: akhir,
+            selisih: delta,
+            status: delta > 0 ? 'Naik' : delta < 0 ? 'Turun' : 'Tetap',
+            naik_x:
+                (akhir / lalu).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + 'x',
+            total_kenaikan: delta,
+        };
+    };
 
     const jumlah = (rows, field) =>
         rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
@@ -136,15 +146,11 @@ function initLaporanKenaikanGaji() {
     };
 
     const periode = (dasar) => {
-        const rows = [
-            karyawan(1, 'Staff General Affair', dasar, dasar + 500000),
-            karyawan(2, 'Inventory', dasar + 250000, dasar + 150000),
-            karyawan(3, 'Driver', dasar + 350000, dasar + 350000),
-            karyawan(4, 'Staff Accounting', dasar + 300000, dasar + 750000),
-            karyawan(5, 'Staff Purchasing', dasar + 400000, dasar + 600000),
-        ];
+        const rows = karyawanDb.map((orang, index) =>
+            karyawan(index + 1, orang, dasar + index * 100000, [500000, -100000, 0][index % 3]),
+        );
 
-        return rows.concat([totalBaris(rows)]);
+        return rows.length ? rows.concat([totalBaris(rows)]) : [];
     };
 
     const DATA = {

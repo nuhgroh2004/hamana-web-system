@@ -189,7 +189,13 @@ function initLaporanBod() {
 
     susunHeader(columns, 0);
 
-    const karyawan = (no, group, gajiPokok) => {
+    const karyawanDb = (() => {
+        const el = document.getElementById('lb-karyawan');
+
+        return el ? JSON.parse(el.textContent) : [];
+    })();
+
+    const karyawan = (no, group, gajiPokok, orang) => {
         const tetap = 800000;
         const allowance = 1050000;
         const potongan = 425000;
@@ -197,8 +203,8 @@ function initLaporanBod() {
         return {
             row_type: 'employee',
             no,
-            nik: '0000.00.00.0' + no,
-            nama: 'Karyawan Contoh ' + no,
+            nik: orang.nik,
+            nama: orang.nama,
             departemen: group === 'SGA' ? 'Staff General Affair' : group === 'IN' ? 'Inventory' : 'Driver',
             tgl_masuk: '01/01/2024',
             tgl_keluar: '',
@@ -252,15 +258,14 @@ function initLaporanBod() {
         return row;
     };
 
-    const periode = (gajiPokok) => {
-        const rows = [
-            karyawan(1, 'SGA', gajiPokok),
-            karyawan(2, 'SGA', gajiPokok + 250000),
-            karyawan(3, 'IN', gajiPokok + 100000),
-            karyawan(4, 'D', gajiPokok + 300000),
-        ];
+    const GRUP = ['SGA', 'IN', 'D'];
 
-        return rows.concat([totalBaris(rows)]);
+    const periode = (gajiPokok) => {
+        const rows = karyawanDb.map((orang, index) =>
+            karyawan(index + 1, GRUP[index % GRUP.length], gajiPokok + index * 100000, orang),
+        );
+
+        return rows.length ? rows.concat([totalBaris(rows)]) : [];
     };
 
     const DATA = {

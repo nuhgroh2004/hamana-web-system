@@ -101,13 +101,19 @@ function initLaporanFinanceStaff() {
 
     susunHeader(columns, 0);
 
-    const karyawan = (no, bank, thp) => ({
+    const karyawanDb = (() => {
+        const el = document.getElementById('lfs-karyawan');
+
+        return el ? JSON.parse(el.textContent) : [];
+    })();
+
+    const karyawan = (no, orang, thp) => ({
         row_type: 'employee',
         no,
-        nik: '0000.00.00.0' + no,
-        nama: 'Karyawan Contoh ' + no,
-        bank,
-        norek: '000000000' + no,
+        nik: orang.nik,
+        nama: orang.nama,
+        bank: 'Mandiri',
+        norek: orang.rekening_mandiri || '-- null --',
         thp,
     });
 
@@ -127,14 +133,11 @@ function initLaporanFinanceStaff() {
     };
 
     const periode = (dasar) => {
-        const rows = [
-            karyawan(1, 'Mandiri', dasar),
-            karyawan(2, 'BRI', dasar + 250000),
-            karyawan(3, 'BCA', dasar + 100000),
-            karyawan(4, 'BNI', dasar + 300000),
-        ];
+        const rows = karyawanDb.map((orang, index) =>
+            karyawan(index + 1, orang, dasar + index * 100000),
+        );
 
-        return rows.concat([totalBaris(rows)]);
+        return rows.length ? rows.concat([totalBaris(rows)]) : [];
     };
 
     const DATA = {

@@ -1,4 +1,5 @@
 <div id="payroll-laporan-master">
+  <script type="application/json" id="lm-karyawan">@json($initialData['karyawan'] ?? [])</script>
   <div class="lm-bar">
     <label class="lm-f" for="lm-bulan">Bulan</label>
     <select class="fld" id="lm-bulan"></select>

@@ -10,6 +10,7 @@ use App\Services\DataAdmin\GetSatpamService;
 use App\Services\DataAdmin\GetTingkatService;
 use App\Services\Employee\ResolveEmployeeService;
 use App\Services\Hris\InitialHrisPageDataService;
+use App\Services\Payroll\GetLaporanKaryawanService;
 use App\Services\Pegawai\GetDaftarPegawaiService;
 use App\Services\Profile\GetAnggotaKeluargaService;
 use App\Services\Profile\GetCiriFisikService;
@@ -118,6 +119,12 @@ class ModulePage extends Component
             'profil-kelola-file' => app(GetDokumenService::class)->handle(
                 app(ResolveEmployeeService::class)->handle(auth()->user(), $request->query('nik')),
             ),
+            'laporan-master',
+            'laporan-bod',
+            'laporan-finance-staff',
+            'laporan-rekap-kenaikan-gaji' => [
+                'karyawan' => app(GetLaporanKaryawanService::class)->handle(),
+            ],
             'page-satpam',
             'input-cuti-dan-sakit',
             'buku-hamana',
