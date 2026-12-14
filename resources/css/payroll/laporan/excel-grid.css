@@ -1,11 +1,11 @@
 /* Grid laporan bergaya Excel, dipakai halaman Laporan Master, Laporan BOD,
    dan Laporan Finance Staff: filter tipis di atas, tabel memenuhi sisanya. */
-main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff)) {
+main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji)) {
   padding: 12px 16px;
   overflow: hidden;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) {
   --lm-line: #000000;
   --lm-ui: #b7b7b7;
   --lm-gutter: #f0f0f0;
@@ -23,11 +23,11 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
   font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) * {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) * {
   box-sizing: border-box;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-bar {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-bar {
   display: flex;
   align-items: center;
   gap: 6px 8px;
@@ -35,16 +35,16 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
   flex: none;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-f {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-f {
   font-size: 13px;
   color: var(--mute);
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-f:not(:first-child) {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-f:not(:first-child) {
   margin-left: 6px;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .fld {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .fld {
   height: 32px;
   min-width: 130px;
   padding: 0 8px;
@@ -57,12 +57,12 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
   cursor: pointer;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .fld:focus-visible {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .fld:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 1px;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .btn {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -80,16 +80,16 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
   cursor: pointer;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .btn:hover {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .btn:hover {
   filter: brightness(1.08);
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .btn:focus-visible {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .btn:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-scroll {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-scroll {
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -99,7 +99,7 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
 }
 
 /* Tabel dibuat seperti lembar kerja: garis rapat, huruf kolom, dan nomor baris tetap. */
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t {
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -110,15 +110,15 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
   user-select: none;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t th,
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t td {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t th,
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t td {
   border-right: 1px solid var(--lm-line);
   border-bottom: 1px solid var(--lm-line);
   padding: 0 4px;
   overflow: hidden;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t thead th {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t thead th {
   position: sticky;
   z-index: 3;
   height: var(--lm-head);
@@ -130,19 +130,19 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
   white-space: nowrap;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t tr.lm-h1 > th {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t tr.lm-h1 > th {
   top: var(--lm-letters);
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t tr.lm-h2 > th {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t tr.lm-h2 > th {
   top: calc(var(--lm-letters) + var(--lm-head));
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t tr.lm-h3 > th {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t tr.lm-h3 > th {
   top: calc(var(--lm-letters) + var(--lm-head) * 2);
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t thead .lm-lt {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t thead .lm-lt {
   top: 0;
   z-index: 3;
   height: var(--lm-letters);
@@ -155,22 +155,22 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
   border-color: var(--lm-ui);
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t thead .lm-corner {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t thead .lm-corner {
   top: 0;
   z-index: 7;
   height: var(--lm-letters);
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t tbody td {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t tbody td {
   height: 19px;
   white-space: nowrap;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t tbody th.lm-rn {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t tbody th.lm-rn {
   height: 19px;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-rn {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-rn {
   position: sticky;
   left: 0;
   z-index: 2;
@@ -185,72 +185,72 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
   border-color: var(--lm-ui);
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t thead .lm-rn {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t thead .lm-rn {
   z-index: 4;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-pin-a,
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-pin-b,
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-pin-c {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-pin-a,
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-pin-b,
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-pin-c {
   position: sticky;
   background: #ffffff;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-pin-a {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-pin-a {
   left: var(--lm-pin-a);
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-pin-b {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-pin-b {
   left: var(--lm-pin-b);
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-pin-c {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-pin-c {
   left: var(--lm-pin-c);
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t thead th.lm-pin-a,
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t thead th.lm-pin-b,
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t thead th.lm-pin-c {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t thead th.lm-pin-a,
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t thead th.lm-pin-b,
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t thead th.lm-pin-c {
   z-index: 5;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t thead th.lm-lt {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t thead th.lm-lt {
   background: var(--lm-gutter);
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t thead th.lm-lt.lm-pin-a,
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t thead th.lm-lt.lm-pin-b,
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t thead th.lm-lt.lm-pin-c {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t thead th.lm-lt.lm-pin-a,
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t thead th.lm-lt.lm-pin-b,
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t thead th.lm-lt.lm-pin-c {
   z-index: 6;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t tbody td.lm-pin-a,
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t tbody td.lm-pin-b,
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t tbody td.lm-pin-c {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t tbody td.lm-pin-a,
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t tbody td.lm-pin-b,
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t tbody td.lm-pin-c {
   z-index: 1;
 }
 
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-a-r {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-a-r {
   text-align: right;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-a-c {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-a-c {
   text-align: center;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-a-l {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-a-l {
   text-align: left;
 }
 
 /* Seleksi ala Excel: klik sel, tarik rentang, atau klik huruf/angka baris.
    Warna hijau transparan supaya warna asli sel masih terlihat. */
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-sel {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-sel {
   background-image: linear-gradient(var(--lm-sel), var(--lm-sel)) !important;
 }
 
 /* Sel hasil merge hanya diwarnai selebar kolom yang dipilih, sisanya tetap warna asli. */
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-sel.lm-slice {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-sel.lm-slice {
   background-image: linear-gradient(
     90deg,
     transparent 0 var(--lm-a),
@@ -260,7 +260,7 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
 }
 
 /* Sama untuk merge vertikal: hanya setinggi baris yang dipilih. */
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-sel.lm-slice-v {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-sel.lm-slice-v {
   background-image: linear-gradient(
     180deg,
     transparent 0 var(--lm-a),
@@ -269,12 +269,12 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
   ) !important;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-lt,
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t th.lm-rn {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-lt,
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t th.lm-rn {
   cursor: pointer;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-empty {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-empty {
   height: 120px;
   background: #ffffff;
   color: #666666;
@@ -282,41 +282,41 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
   cursor: default;
 }
 
-:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t ::selection {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t ::selection {
   background: #b6d7ff;
   color: #000000;
 }
 
 @media (max-width: 760px) {
-  main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff)) {
+  main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji)) {
     padding: 8px 10px;
   }
 
-  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) {
+  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) {
     height: calc(100dvh - var(--hh) - 16px);
     gap: 8px;
   }
 
-  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-f:not(:first-child) {
+  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-f:not(:first-child) {
     margin-left: 0;
   }
 
-  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .fld {
+  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .fld {
     flex: 1 1 110px;
     min-width: 0;
     height: 44px;
   }
 
-  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .btn {
+  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .btn {
     width: 100%;
     height: 44px;
     margin-left: 0;
   }
 
   /* Di layar sempit kolom A-C tidak dibekukan agar tabel tetap bisa digeser. */
-  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-pin-a,
-  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-pin-b,
-  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff) .lm-t .lm-pin-c {
+  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-pin-a,
+  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-pin-b,
+  :is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji) .lm-t .lm-pin-c {
     position: static;
   }
 }
@@ -333,5 +333,10 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
 
 /* Sheet3 menggabung header A1:F2, jadi baris header Laporan Finance Staff dua kali tinggi baris Excel. */
 #payroll-laporan-finance-staff .lm-t tr.lm-h1 > th {
+  height: 38px;
+}
+
+/* Header Sheet4 juga setinggi dua baris Excel (28,8 pt). */
+#payroll-laporan-rekap-kenaikan-gaji .lm-t tr.lm-h1 > th {
   height: 38px;
 }
