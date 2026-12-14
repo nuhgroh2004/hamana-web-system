@@ -63,11 +63,14 @@ Route::middleware('auth')->group(function () {
         ->middleware('module.access:data-pegawai')
         ->name('data-pegawai.tambah');
 
-    Route::view('/modul/generate-payroll/priview', 'hris.plain-page', [
+    Route::get('/modul/generate-payroll/priview', fn () => view('hris.plain-page', [
         'title' => 'Preview Payroll',
         'active' => 'generate-payroll',
         'content' => 'payroll.generate-payroll.priview',
-    ])
+        'initialData' => [
+            'karyawan' => app(\App\Services\Payroll\GetLaporanKaryawanService::class)->handle(),
+        ],
+    ]))
         ->middleware('module.access:generate-payroll')
         ->name('generate-payroll.priview');
 

@@ -1,1 +1,70 @@
+/* Penyesuaian tampilan Sheet5 (Book1.xlsx) untuk halaman Preview Generate Payroll. */
+#payroll-generate-payroll-priview .gpv-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg2);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
 
+#payroll-generate-payroll-priview .gpv-back:hover {
+  background: var(--hov);
+}
+
+#payroll-generate-payroll-priview .gpv-back:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+#payroll-generate-payroll-priview #gpv-cari {
+  width: min(360px, 100%);
+  min-width: 280px;
+}
+
+@media (max-width: 760px) {
+  #payroll-generate-payroll-priview .gpv-back {
+    height: 44px;
+  }
+
+  #payroll-generate-payroll-priview #gpv-cari {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 200px;
+  }
+}
+
+#payroll-generate-payroll-priview .lm-t thead th {
+  white-space: normal;
+}
+
+#payroll-generate-payroll-priview .lm-t tr.lm-h1 > th {
+  height: 36px;
+}
+
+#payroll-generate-payroll-priview .lm-t tbody td,
+#payroll-generate-payroll-priview .lm-t tbody th.lm-rn {
+  height: 44px;
+}
+
+#payroll-generate-payroll-priview .lm-t tbody td.lm-pin-a {
+  white-space: normal;
+  line-height: 1.35;
+}
+
+#payroll-generate-payroll-priview .gpv-sub {
+  color: #59636e;
+  font-size: 10.5px;
+}
+
+#payroll-generate-payroll-priview .lm-t tr.lm-total td {
+  height: 24px;
+  font-weight: 600;
+}
