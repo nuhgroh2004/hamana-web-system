@@ -1,0 +1,393 @@
+#payroll-laporan-master {
+  --bg: #ffffff;
+  --bg2: #f6f8fa;
+  --fg: #1f2328;
+  --mute: #59636e;
+  --bd: #d1d9e0;
+  --hov: #eff2f5;
+  --blue: #0969da;
+  --green: #1f883d;
+  --err: #cf222e;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  #payroll-laporan-master {
+    --bg: #0d1117;
+    --bg2: #151b23;
+    --fg: #f0f6fc;
+    --mute: #9198a1;
+    --bd: #3d444d;
+    --hov: #262c36;
+    --blue: #4493f8;
+    --green: #3fb950;
+    --err: #ff7b72;
+    color-scheme: dark;
+  }
+}
+
+#payroll-laporan-master * {
+  box-sizing: border-box;
+}
+
+#payroll-laporan-master {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+#payroll-laporan-master button,
+#payroll-laporan-master input,
+#payroll-laporan-master select {
+  font: inherit;
+  color: inherit;
+}
+
+#payroll-laporan-master svg.i {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+#payroll-laporan-master svg.i-fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+#payroll-laporan-master .pg {
+  max-width: none;
+  margin: 0 auto;
+  padding: 24px 20px calc(48px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#payroll-laporan-master .pg-head h1 {
+  margin: 0;
+  padding: 0 0 12px;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.25;
+  border-bottom: 1px solid var(--bd);
+}
+
+#payroll-laporan-master .pg-head .ds {
+  margin: 12px 0 0;
+  color: var(--mute);
+}
+
+#payroll-laporan-master .box {
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+#payroll-laporan-master .hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--bd);
+  border-radius: 6px 6px 0 0;
+}
+
+#payroll-laporan-master .hd h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+#payroll-laporan-master .hd p {
+  margin: 2px 0 0;
+  color: var(--mute);
+}
+
+#payroll-laporan-master .bd {
+  padding: 16px;
+}
+
+#payroll-laporan-master .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#payroll-laporan-master .btn:hover {
+  background: var(--hov);
+}
+
+#payroll-laporan-master .btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+#payroll-laporan-master .btn.go {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+#payroll-laporan-master .btn.go:hover {
+  filter: brightness(1.08);
+}
+
+#payroll-laporan-master .lm-toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+#payroll-laporan-master .lm-toolbar .f {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 168px;
+}
+
+#payroll-laporan-master .lm-toolbar label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+#payroll-laporan-master .fld {
+  width: 100%;
+  height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  outline: 0;
+  cursor: pointer;
+}
+
+#payroll-laporan-master .fld:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+
+#payroll-laporan-master .lm-info {
+  margin: 0 0 7px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+#payroll-laporan-master .lm-box {
+  min-width: 0;
+}
+
+#payroll-laporan-master .lm-bd {
+  padding: 0;
+  min-width: 0;
+}
+
+#payroll-laporan-master .lm-grid {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Tabel dibuat rapat seperti lembar kerja, bukan tabel data biasa. */
+#payroll-laporan-master .tabulator {
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 12px;
+}
+
+#payroll-laporan-master .tabulator .tabulator-header {
+  background: #f3f4f6;
+  border-bottom: 1px solid var(--bd);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+#payroll-laporan-master .tabulator .tabulator-header .tabulator-col {
+  background: #f3f4f6;
+  border-right: 1px solid var(--bd);
+}
+
+#payroll-laporan-master .tabulator .tabulator-header .tabulator-col-group {
+  background: #e9edf1;
+}
+
+#payroll-laporan-master .tabulator .tabulator-header .tabulator-col .tabulator-col-content {
+  padding: 5px 8px;
+  justify-content: center;
+  text-align: center;
+}
+
+#payroll-laporan-master .tabulator .tabulator-header .tabulator-col-title {
+  white-space: normal;
+  line-height: 1.25;
+}
+
+#payroll-laporan-master .tabulator .tabulator-header .tabulator-col-group-cols {
+  border-top: 1px solid var(--bd);
+}
+
+#payroll-laporan-master .tabulator .tabulator-header .tabulator-col.tabulator-range-highlight,
+#payroll-laporan-master .tabulator .tabulator-header .tabulator-col.tabulator-range-selected {
+  background: #dbeafe;
+  color: var(--fg);
+}
+
+#payroll-laporan-master .tabulator .tabulator-tableholder {
+  background: var(--bg);
+}
+
+#payroll-laporan-master .tabulator-row {
+  background: var(--bg);
+  color: var(--fg);
+  border-bottom: 1px solid var(--bd);
+}
+
+#payroll-laporan-master .tabulator-row.tabulator-row-even {
+  background: var(--bg);
+}
+
+#payroll-laporan-master .tabulator-row.tabulator-selectable:hover {
+  background: var(--hov);
+}
+
+#payroll-laporan-master .tabulator-row .tabulator-cell,
+#payroll-laporan-master .tabulator-row .tabulator-cell.tabulator-row-header {
+  border-right: 1px solid var(--bd);
+  padding: 4px 8px;
+  cursor: cell;
+}
+
+#payroll-laporan-master .tabulator-row .tabulator-cell:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+#payroll-laporan-master .tabulator-row .tabulator-cell.tabulator-row-header {
+  background: #f3f4f6;
+  color: var(--mute);
+  font-weight: 600;
+  text-align: center;
+  cursor: cell;
+}
+
+#payroll-laporan-master .tabulator-row .tabulator-cell.tabulator-range-selected:not(.tabulator-range-only-cell-selected):not(.tabulator-range-row-header) {
+  background: rgba(56, 139, 253, 0.2);
+}
+
+#payroll-laporan-master .tabulator .tabulator-tableholder .tabulator-range-overlay .tabulator-range-cell-active {
+  border: 2px solid var(--green);
+}
+
+#payroll-laporan-master .tabulator .tabulator-placeholder .tabulator-placeholder-contents {
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Baris ringkasan pada Excel dipisahkan dengan teks tebal dan latar abu. */
+#payroll-laporan-master .tabulator-row.lm-summary,
+#payroll-laporan-master .tabulator-row.lm-total {
+  background: var(--bg2);
+  font-weight: 600;
+}
+
+#payroll-laporan-master .tabulator-row.lm-summary .tabulator-cell,
+#payroll-laporan-master .tabulator-row.lm-total .tabulator-cell {
+  border-bottom-color: var(--bd);
+}
+
+@media (prefers-color-scheme: dark) {
+  #payroll-laporan-master .tabulator .tabulator-header,
+  #payroll-laporan-master .tabulator .tabulator-header .tabulator-col {
+    background: #161b22;
+  }
+
+  #payroll-laporan-master .tabulator .tabulator-header .tabulator-col-group {
+    background: #1c2430;
+  }
+
+  #payroll-laporan-master .tabulator .tabulator-header .tabulator-col.tabulator-range-highlight,
+  #payroll-laporan-master .tabulator .tabulator-header .tabulator-col.tabulator-range-selected {
+    background: #1f3a5f;
+  }
+
+  #payroll-laporan-master .tabulator-row .tabulator-cell.tabulator-row-header {
+    background: #161b22;
+  }
+
+  #payroll-laporan-master .tabulator-row .tabulator-cell.tabulator-range-selected:not(.tabulator-range-only-cell-selected):not(.tabulator-range-row-header) {
+    background: rgba(56, 139, 253, 0.3);
+  }
+}
+
+@media (max-width: 760px) {
+  #payroll-laporan-master .pg {
+    padding: 16px 12px calc(40px + env(safe-area-inset-bottom, 0px));
+    gap: 14px;
+  }
+
+  #payroll-laporan-master .pg-head h1 {
+    font-size: 22px;
+  }
+
+  #payroll-laporan-master .hd {
+    padding: 12px;
+  }
+
+  #payroll-laporan-master .hd .btn {
+    width: 100%;
+  }
+
+  #payroll-laporan-master .bd {
+    padding: 12px;
+  }
+
+  #payroll-laporan-master .lm-toolbar {
+    gap: 12px;
+  }
+
+  #payroll-laporan-master .lm-toolbar .f {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  #payroll-laporan-master .lm-toolbar .lm-info {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  #payroll-laporan-master .lm-bd {
+    padding: 0;
+  }
+
+  #payroll-laporan-master .btn,
+  #payroll-laporan-master .fld {
+    min-height: 44px;
+  }
+}

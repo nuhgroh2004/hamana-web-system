@@ -74,7 +74,7 @@ return [
                 ['label' => 'Generate Payroll', 'icon' => 'calc', 'slug' => 'generate-payroll', 'view_path' => 'payroll.generate-payroll.index'],
                 ['label' => 'Slip Gaji', 'icon' => 'money', 'slug' => 'payroll-slip-gaji', 'view_path' => 'payroll.slip-gaji-payroll.index'],
                 ['label' => 'Laporan', 'icon' => 'chart', 'children' => [
-                    ['label' => 'Laporan Akhir', 'slug' => 'laporan-akhir'],
+                    ['label' => 'Laporan Master', 'slug' => 'laporan-master', 'view_path' => 'payroll.laporan.laporan-master.index'],
                     ['label' => 'Rekap ke Direksi', 'slug' => 'laporan-rekap-ke-direksi'],
                     ['label' => 'Rekap Lembur', 'slug' => 'laporan-rekap-lembur'],
                     ['label' => 'Rekap Gaji', 'slug' => 'laporan-rekap-gaji'],
