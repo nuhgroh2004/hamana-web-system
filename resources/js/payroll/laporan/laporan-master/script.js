@@ -439,68 +439,95 @@ function initLaporanMaster() {
     let drag = false;
 
     const angka = (nilai) => (nilai === undefined || nilai === '' ? null : Number(nilai));
+    const batas = (a, b) => [Math.min(a, b), Math.max(a, b)];
 
     const dipilih = (el) => {
         if (!pilihan) {
             return false;
         }
 
-        if (pilihan.kind === 'col') {
-            const cs = angka(el.dataset.cs ?? el.dataset.c);
-            const ce = angka(el.dataset.ce ?? el.dataset.c);
+        const cs = angka(el.dataset.cs ?? el.dataset.c);
+        const ce = angka(el.dataset.ce ?? el.dataset.c);
+        const rs = angka(el.dataset.rs ?? el.dataset.r);
+        const re = angka(el.dataset.re ?? el.dataset.r);
 
-            return el.dataset.col === String(pilihan.c) || (cs !== null && ce !== null && cs <= pilihan.c && pilihan.c <= ce);
+        if (pilihan.kind === 'col') {
+            const [c1, c2] = batas(pilihan.c1, pilihan.c2);
+            const kolom = angka(el.dataset.col);
+
+            if (kolom !== null) {
+                return c1 <= kolom && kolom <= c2;
+            }
+
+            return cs !== null && ce !== null && cs <= c2 && ce >= c1;
         }
 
         if (pilihan.kind === 'row') {
-            const rs = angka(el.dataset.rs ?? el.dataset.r);
-            const re = angka(el.dataset.re ?? el.dataset.r);
+            const [r1, r2] = batas(pilihan.r1, pilihan.r2);
 
             if (rs !== null) {
-                return rs <= pilihan.r && pilihan.r <= re;
+                return rs <= r2 && re >= r1;
             }
 
             const tr = el.closest('tr');
 
-            return Boolean(tr) && tr.dataset.row === String(pilihan.r);
+            return Boolean(tr) && Number(tr.dataset.row) >= r1 && Number(tr.dataset.row) <= r2;
         }
 
-        const r1 = Math.min(pilihan.r1, pilihan.r2);
-        const r2 = Math.max(pilihan.r1, pilihan.r2);
-        const c1 = Math.min(pilihan.c1, pilihan.c2);
-        const c2 = Math.max(pilihan.c1, pilihan.c2);
-        const rs = angka(el.dataset.rs ?? el.dataset.r);
-        const re = angka(el.dataset.re ?? el.dataset.r);
-        const cs = angka(el.dataset.cs ?? el.dataset.c);
-        const ce = angka(el.dataset.ce ?? el.dataset.c);
+        const [r1, r2] = batas(pilihan.r1, pilihan.r2);
+        const [c1, c2] = batas(pilihan.c1, pilihan.c2);
 
         return rs !== null && cs !== null && !(re < r1 || rs > r2 || ce < c1 || cs > c2);
     };
 
     const paint = () => {
+        const kolom = pilihan && pilihan.kind === 'col' ? batas(pilihan.c1, pilihan.c2) : null;
+        const baris = pilihan && pilihan.kind === 'row' ? batas(pilihan.r1, pilihan.r2) : null;
+
         table.querySelectorAll('td, th').forEach((el) => {
             const hit = dipilih(el);
             const cs = angka(el.dataset.cs ?? el.dataset.c);
             const ce = angka(el.dataset.ce ?? el.dataset.c);
-            // Kolom yang di-merge hanya diwarnai pada bagian kolom yang diklik, seperti Excel.
-            const slice =
-                hit && pilihan.kind === 'col' && cs !== null && ce !== null && cs < ce && cs <= pilihan.c && pilihan.c <= ce;
+            const rs = angka(el.dataset.rs ?? el.dataset.r);
+            const re = angka(el.dataset.re ?? el.dataset.r);
+            // Sel hasil merge hanya diwarnai pada bagian baris/kolom yang dipilih, seperti Excel.
+            let a = null;
+            let b = null;
+            let arah = 'lm-slice';
+
+            if (hit && kolom && cs !== null && ce !== null && cs < ce && (cs < kolom[0] || ce > kolom[1])) {
+                const awal = Math.max(cs, kolom[0]);
+                const akhir = Math.min(ce, kolom[1]);
+
+                a = leaves.slice(cs, awal).reduce((total, leaf) => total + leaf.width, 0);
+                b =
+                    a +
+                    leaves.slice(awal, akhir + 1).reduce((total, leaf) => total + leaf.width, 0);
+            }
+
+            if (hit && baris && rs !== null && re !== null && rs < re && (rs < baris[0] || re > baris[1])) {
+                const akhir = Math.min(re, baris[1]);
+                const tinggi = el.offsetHeight / (re - rs + 1);
+
+                a = (Math.max(rs, baris[0]) - rs) * tinggi;
+                b = (akhir - rs + 1) * tinggi;
+                arah = 'lm-slice-v';
+            }
 
             el.classList.toggle('lm-sel', hit);
-            el.classList.toggle('lm-slice', slice);
+            el.classList.toggle('lm-slice', a !== null && arah === 'lm-slice');
+            el.classList.toggle('lm-slice-v', a !== null && arah === 'lm-slice-v');
 
-            if (!slice) {
+            if (a === null) {
                 el.style.removeProperty('--lm-base');
                 el.style.removeProperty('--lm-a');
                 el.style.removeProperty('--lm-b');
                 return;
             }
 
-            const off = leaves.slice(cs, pilihan.c).reduce((total, leaf) => total + leaf.width, 0);
-
             el.style.setProperty('--lm-base', el.dataset.base || '#ffffff');
-            el.style.setProperty('--lm-a', off + 'px');
-            el.style.setProperty('--lm-b', off + leaves[pilihan.c].width + 'px');
+            el.style.setProperty('--lm-a', a + 'px');
+            el.style.setProperty('--lm-b', b + 'px');
         });
     };
 
@@ -642,7 +669,15 @@ function initLaporanMaster() {
         const kolom = e.target.closest('.lm-lt[data-col]');
 
         if (kolom) {
-            pilihan = { kind: 'col', c: Number(kolom.dataset.col) };
+            const c = Number(kolom.dataset.col);
+
+            if (e.shiftKey && pilihan && pilihan.kind === 'col') {
+                pilihan.c2 = c;
+            } else {
+                pilihan = { kind: 'col', c1: c, c2: c };
+                drag = 'col';
+            }
+
             paint();
             e.preventDefault();
             return;
@@ -651,7 +686,15 @@ function initLaporanMaster() {
         const nomor = e.target.closest('.lm-rn[data-row]');
 
         if (nomor) {
-            pilihan = { kind: 'row', r: Number(nomor.dataset.row) };
+            const r = Number(nomor.dataset.row);
+
+            if (e.shiftKey && pilihan && pilihan.kind === 'row') {
+                pilihan.r2 = r;
+            } else {
+                pilihan = { kind: 'row', r1: r, r2: r };
+                drag = 'row';
+            }
+
             paint();
             e.preventDefault();
             return;
@@ -667,13 +710,35 @@ function initLaporanMaster() {
         const c = Number(cell.dataset.c ?? cell.dataset.cs);
 
         pilihan = { kind: 'range', r1: r, r2: r, c1: c, c2: c };
-        drag = true;
+        drag = 'range';
         paint();
         e.preventDefault();
     });
 
     table.addEventListener('mouseover', (e) => {
-        if (!drag || !pilihan || pilihan.kind !== 'range') {
+        if (!drag) {
+            return;
+        }
+
+        if (drag === 'col') {
+            const kolom = e.target.closest('.lm-lt[data-col]');
+
+            if (kolom) {
+                pilihan.c2 = Number(kolom.dataset.col);
+                paint();
+            }
+
+            return;
+        }
+
+        if (drag === 'row') {
+            const nomor = e.target.closest('.lm-rn[data-row]');
+
+            if (nomor) {
+                pilihan.r2 = Number(nomor.dataset.row);
+                paint();
+            }
+
             return;
         }
 

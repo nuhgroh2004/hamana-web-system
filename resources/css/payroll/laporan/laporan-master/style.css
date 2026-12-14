@@ -256,6 +256,16 @@ main:has(#payroll-laporan-master) {
   ) !important;
 }
 
+/* Sama untuk merge vertikal: hanya setinggi baris yang dipilih. */
+#payroll-laporan-master .lm-t .lm-sel.lm-slice-v {
+  background: linear-gradient(
+    180deg,
+    var(--lm-base) 0 var(--lm-a),
+    #d6e9d6 var(--lm-a) var(--lm-b),
+    var(--lm-base) var(--lm-b) 100%
+  ) !important;
+}
+
 #payroll-laporan-master .lm-t .lm-lt,
 #payroll-laporan-master .lm-t th.lm-rn {
   cursor: pointer;
