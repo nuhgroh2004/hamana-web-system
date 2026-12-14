@@ -30,6 +30,11 @@ function initPayrollDataLainLain() {
             (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
         );
     const fmtNum = (v) => Number(v).toLocaleString('id-ID');
+    const tgl = (v) => {
+        const s = String(v || '');
+
+        return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(2, 4) : '-';
+    };
     const ikon = (id) => {
         const t = document.getElementById(id);
 
@@ -262,7 +267,7 @@ function initPayrollDataLainLain() {
             '" class="amt' +
             (value ? '' : ' zero') +
             '">' +
-            (value ? money(value) : '0') +
+            (value ? fmtNum(value) : '0') +
             (ket ? '<div class="ket">' + esc(ket) + '</div>' : '') +
             '</td>'
         );
@@ -285,20 +290,18 @@ function initPayrollDataLainLain() {
                           esc(r.nama) +
                           '</div><div class="jb">' +
                           esc(r.jabatan || '-') +
-                          '</div></td>' +
-                          '<td data-l="Periode" class="nw"><span class="tp">' +
+                          '</div><div class="meta"><span class="tp">' +
                           MON[r.bulan - 1] +
                           ' ' +
                           r.tahun +
-                          '</span></td>' +
+                          '</span><span>Input ' +
+                          tgl(r.input) +
+                          '</span></div></td>' +
                           amountCell(r.project, r.ket_project, 'Project (Rp)') +
                           amountCell(r.kompensasi, r.ket_kompensasi, 'Kompensasi (Rp)') +
                           amountCell(r.others, r.ket_others, 'Others (Rp)') +
                           amountCell(r.thr, r.ket_thr, 'THR (Rp)') +
                           amountCell(r.bonus, r.ket_bonus, 'Bonus (Rp)') +
-                          '<td data-l="Tgl. Input" class="nw n">' +
-                          esc(r.input || '-') +
-                          '</td>' +
                           '<td class="ac">' +
                           '<button type="button" class="ib" data-edit="' +
                           r.id +
@@ -314,7 +317,7 @@ function initPayrollDataLainLain() {
                           '</tr>',
                   )
                   .join('')
-            : '<tr><td colspan="10" class="empty">Tidak ada data tunjangan lain-lain pada periode ini.</td></tr>';
+            : '<tr><td colspan="8" class="empty">Tidak ada data tunjangan lain-lain pada periode ini.</td></tr>';
     }
 
     function load() {

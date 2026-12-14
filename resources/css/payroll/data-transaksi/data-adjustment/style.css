@@ -97,7 +97,7 @@
 
 /* Grid Form & Filter */
 #payroll-data-adjustment .fr { display: grid; gap: 16px; align-items: start; }
-#payroll-data-adjustment .f1 { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1fr); }
+#payroll-data-adjustment .f1 { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr); }
 #payroll-data-adjustment .f3 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.8fr); }
 #payroll-data-adjustment .f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 #payroll-data-adjustment .f label { font-size: 13px; font-weight: 600; }
@@ -284,8 +284,8 @@
 #payroll-data-adjustment .empty { padding: 32px 16px; text-align: center; color: var(--mute); }
 
 /* Responsive Breakpoints */
-@media (max-width: 960px) {
-  #payroll-data-adjustment .f1 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1200px) {
+  #payroll-data-adjustment .f1 { grid-template-columns: 1fr 1fr; }
   #payroll-data-adjustment .f1 .f:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
