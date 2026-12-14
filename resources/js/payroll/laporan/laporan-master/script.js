@@ -620,9 +620,23 @@ function initLaporanMaster() {
                   .map((row, index) => {
                       const nomor = index + 4;
                       const blokRow = index < 3 ? blok[index + 1] || {} : {};
-                      const cells = leaves
-                          .map((leaf) => sel(leaf, leaf.blok ? blokRow : row, atribut(leaf, nomor)))
-                          .join('');
+                      // Baris ringkasan (SGA/IN/D), Total, Selisih, dan baris kosong: A:C di-merge
+                      // seperti Sheet1, dikenali dari tipe baris supaya tetap benar saat baris bertambah.
+                      const gabung = ['total-group', 'summary', 'total', 'selisih', 'blank'].includes(row.row_type);
+                      const cells =
+                          (gabung
+                              ? '<td class="lm-c lm-a-c lm-pin-a" colspan="3" data-r="' +
+                                nomor +
+                                '" data-c="0" data-cs="0" data-ce="2"' +
+                                gayaLatar(latarBaris(row, leaves[0])) +
+                                '>' +
+                                (row[leaves[0].field] ?? '') +
+                                '</td>'
+                              : '') +
+                          leaves
+                              .slice(gabung ? 3 : 0)
+                              .map((leaf) => sel(leaf, leaf.blok ? blokRow : row, atribut(leaf, nomor)))
+                              .join('');
 
                       return (
                           '<tr class="lm-row lm-' +
