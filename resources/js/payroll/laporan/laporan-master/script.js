@@ -229,6 +229,48 @@ function initLaporanMaster() {
         nama: orang.nama,
     }));
 
+    const jumlah = (rows, field) =>
+        rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
+
+    // Ringkasan Total/SGA/IN/D seperti Sheet1. SGA/IN/D selalu 0 karena
+    // employees tidak menyimpan kolom grup.
+    const ringkasan = (label, baris, type = 'summary') => {
+        const row = { row_type: type, no: label };
+
+        leaves.forEach((leaf) => {
+            if (leaf.money && leaf.field.indexOf('group_') !== 0) {
+                row[leaf.field] = jumlah(baris, leaf.field);
+            }
+        });
+
+        row.group_be = label;
+        row.group_jumlah = baris.length;
+        row.group_total_gross = jumlah(baris, 'gross_salary');
+        row.group_total_bpjs_tk_p = jumlah(baris, 'ded_jht') + jumlah(baris, 'ded_jp');
+        row.group_total_bpjs_kes_p = jumlah(baris, 'ded_bpjs');
+        row.group_thr = jumlah(baris, 'variable_thr');
+        row.group_total_bpjs_tk_e = jumlah(baris, 'ded_jht_e') + jumlah(baris, 'ded_jp_e');
+        row.group_total_bpjs_kes_e = jumlah(baris, 'ded_bpjs_e');
+
+        return row;
+    };
+
+    const perGroup = (group) => rows.filter((row) => row.group === group);
+
+    // Urutan baris mengikuti Sheet1: karyawan, Total, baris kosong,
+    // ringkasan per grup, Total, lalu Selisih.
+    const semuaBaris = rows.length
+        ? rows.concat([
+              ringkasan('Total', rows, 'total-group'),
+              { row_type: 'blank', no: '' },
+              ringkasan('SGA', perGroup('SGA')),
+              ringkasan('IN', perGroup('IN')),
+              ringkasan('D', perGroup('D')),
+              ringkasan('Total', rows, 'total'),
+              { row_type: 'selisih', no: 'Selisih' },
+          ])
+        : [];
+
     const table = $('lm-table');
     const gutter = 30;
 
@@ -254,7 +296,7 @@ function initLaporanMaster() {
         tahun.value = String(sekarang.getFullYear());
     };
 
-    const barisTerpilih = () => rows;
+    const barisTerpilih = () => semuaBaris;
 
     const gayaLatar = (warna) => (warna ? ' style="background:' + FILL[warna] + '"' : '');
 
@@ -440,7 +482,9 @@ function initLaporanMaster() {
             '</tr>';
 
         // Blok TUNJANGAN di BE..BL: SGA di baris header ke-3, lalu IN, D, Total.
-        const blok = rows.filter((row) => row.row_type === 'summary' || row.row_type === 'total');
+        const blok = semuaBaris.filter(
+            (row) => row.row_type === 'summary' || row.row_type === 'total',
+        );
         const blokHead = leaves
             .filter((leaf) => leaf.blok)
             .map((leaf) => sel(leaf, blok[0] || {}, ' data-r="3" data-c="' + leaf.index + '"', 'th'))
@@ -566,7 +610,9 @@ function initLaporanMaster() {
         );
 
         render(
-            tampil.map((row, index) => ({ ...row, no: index + 1 })),
+            tampil.map((row, index) =>
+                row.row_type === 'employee' ? { ...row, no: index + 1 } : row,
+            ),
             kunci ? 'Tidak ada karyawan yang cocok dengan pencarian.' : undefined,
         );
     };

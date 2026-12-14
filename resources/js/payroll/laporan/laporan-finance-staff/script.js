@@ -116,6 +116,23 @@ function initLaporanFinanceStaff() {
         norek: orang.rekening_mandiri || '-- null --',
     }));
 
+    const jumlah = (rows, field) =>
+        rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
+
+    const totalBaris = (rows) => {
+        const row = { row_type: 'total', no: 'Total' };
+
+        leaves.forEach((leaf) => {
+            if ((leaf.money || leaf.angka) && leaf.total) {
+                row[leaf.field] = jumlah(rows, leaf.field);
+            }
+        });
+
+        return row;
+    };
+
+    const semuaBaris = rows.length ? rows.concat([totalBaris(rows)]) : [];
+
     const table = $('lfs-table');
     const gutter = 30;
 
@@ -141,7 +158,7 @@ function initLaporanFinanceStaff() {
         tahun.value = String(sekarang.getFullYear());
     };
 
-    const barisTerpilih = () => rows;
+    const barisTerpilih = () => semuaBaris;
 
     const gayaLatar = (warna) => (warna ? ' style="background:' + FILL[warna] + '"' : '');
 
@@ -414,7 +431,9 @@ function initLaporanFinanceStaff() {
         );
 
         render(
-            tampil.map((row, index) => ({ ...row, no: index + 1 })),
+            tampil.map((row, index) =>
+                row.row_type === 'employee' ? { ...row, no: index + 1 } : row,
+            ),
             kunci ? 'Tidak ada karyawan yang cocok dengan pencarian.' : undefined,
         );
     };
