@@ -7,13 +7,14 @@ use App\Models\Employee;
 class GetLaporanKaryawanService
 {
     /**
-     * Daftar karyawan untuk halaman laporan, diurutkan sesuai abjad nama.
+     * Daftar karyawan aktif untuk halaman laporan, diurutkan sesuai abjad nama.
      *
      * @return list<array{nik: string, nama: string, posisi: string|null, rekening_mandiri: string|null}>
      */
     public function handle(): array
     {
         return Employee::query()
+            ->where('status_pegawai', 'Aktif')
             ->with('profile:employee_id,rekening_mandiri')
             ->orderBy('nama')
             ->get(['nik', 'nama', 'posisi'])
