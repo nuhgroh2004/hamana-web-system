@@ -1,6 +1,8 @@
 <div id="payroll-laporan-master">
   <script type="application/json" id="lm-karyawan">@json($initialData['karyawan'] ?? [])</script>
   <div class="lm-bar">
+    <label class="lm-f" for="lm-cari">Cari</label>
+    <input type="search" class="fld" id="lm-cari" placeholder="NIK atau Nama" autocomplete="off">
     <label class="lm-f" for="lm-bulan">Bulan</label>
     <select class="fld" id="lm-bulan"></select>
     <label class="lm-f" for="lm-tahun">Tahun</label>

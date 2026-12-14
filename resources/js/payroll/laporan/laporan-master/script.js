@@ -412,7 +412,7 @@ function initLaporanMaster() {
         });
     };
 
-    const render = (rows) => {
+    const render = (rows, kosong = 'Belum ada data untuk periode ini.') => {
         pilihan = null;
         drag = false;
 
@@ -538,7 +538,9 @@ function initLaporanMaster() {
                   .join('')
             : '<tr><td class="lm-empty" colspan="' +
               (leaves.length + 1) +
-              '">Belum ada data untuk periode ini.</td></tr>';
+              '">' +
+              kosong +
+              '</td></tr>';
 
         table.style.width = gutter + leaves.reduce((total, leaf) => total + leaf.width, 0) + 'px';
         table.innerHTML =
@@ -549,7 +551,25 @@ function initLaporanMaster() {
         root.style.setProperty('--lm-pin-c', gutter + leaves[0].width + leaves[1].width + 'px');
     };
 
-    const renderPeriode = () => render(barisTerpilih());
+    // Pencarian hanya menyaring kolom B (NIK) dan C (Nama).
+    const renderPeriode = () => {
+        const kunci = $('lm-cari').value.trim().toLowerCase();
+        const tampil = barisTerpilih().filter(
+            (row) =>
+                !kunci ||
+                String(row.nik ?? '')
+                    .toLowerCase()
+                    .includes(kunci) ||
+                String(row.nama ?? '')
+                    .toLowerCase()
+                    .includes(kunci),
+        );
+
+        render(
+            tampil.map((row, index) => ({ ...row, no: index + 1 })),
+            kunci ? 'Tidak ada karyawan yang cocok dengan pencarian.' : undefined,
+        );
+    };
 
     isiPilihan();
     renderPeriode();
@@ -692,6 +712,7 @@ function initLaporanMaster() {
 
     $('lm-bulan').addEventListener('change', renderPeriode);
     $('lm-tahun').addEventListener('change', renderPeriode);
+    $('lm-cari').addEventListener('input', renderPeriode);
 
     $('lm-download').addEventListener('click', () => {
         const bulan = BULAN[Number($('lm-bulan').value) - 1];
