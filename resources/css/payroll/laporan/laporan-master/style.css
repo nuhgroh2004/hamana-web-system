@@ -5,10 +5,11 @@ main:has(#payroll-laporan-master) {
 }
 
 #payroll-laporan-master {
-  --lm-line: #c8c8c8;
+  --lm-line: #000000;
+  --lm-ui: #b7b7b7;
   --lm-gutter: #f0f0f0;
-  --lm-letters: 22px;
-  --lm-head: 32px;
+  --lm-letters: 19px;
+  --lm-head: 19px;
   height: calc(100dvh - var(--hh) - 24px);
   min-height: 0;
   display: flex;
@@ -91,7 +92,7 @@ main:has(#payroll-laporan-master) {
   min-height: 0;
   overflow: auto;
   background: #ffffff;
-  border: 1px solid var(--lm-line);
+  border: 1px solid var(--lm-ui);
   overscroll-behavior: contain;
 }
 
@@ -102,7 +103,7 @@ main:has(#payroll-laporan-master) {
   table-layout: fixed;
   background: #ffffff;
   color: #000000;
-  font: 11px/1.2 Arial, "Segoe UI", sans-serif;
+  font: 11px/1.3 "Aptos Narrow", Calibri, "Segoe UI", sans-serif;
   cursor: cell;
   user-select: text;
 }
@@ -111,7 +112,7 @@ main:has(#payroll-laporan-master) {
 #payroll-laporan-master .lm-t td {
   border-right: 1px solid var(--lm-line);
   border-bottom: 1px solid var(--lm-line);
-  padding: 0 5px;
+  padding: 0 4px;
   overflow: hidden;
 }
 
@@ -119,12 +120,12 @@ main:has(#payroll-laporan-master) {
   position: sticky;
   z-index: 3;
   height: var(--lm-head);
-  padding: 2px 4px;
+  padding: 0 4px;
   text-align: center;
   vertical-align: middle;
   font-weight: 400;
   line-height: 1.15;
-  white-space: normal;
+  white-space: nowrap;
 }
 
 #payroll-laporan-master .lm-t tr.lm-h1 > th {
@@ -149,6 +150,7 @@ main:has(#payroll-laporan-master) {
   font-size: 10px;
   line-height: var(--lm-letters);
   text-align: center;
+  border-color: var(--lm-ui);
 }
 
 #payroll-laporan-master .lm-t thead .lm-corner {
@@ -158,12 +160,12 @@ main:has(#payroll-laporan-master) {
 }
 
 #payroll-laporan-master .lm-t tbody td {
-  height: 26px;
+  height: 19px;
   white-space: nowrap;
 }
 
 #payroll-laporan-master .lm-t tbody th.lm-rn {
-  height: 26px;
+  height: 19px;
 }
 
 #payroll-laporan-master .lm-t .lm-rn {
@@ -178,6 +180,7 @@ main:has(#payroll-laporan-master) {
   font-size: 10px;
   font-weight: 400;
   text-align: center;
+  border-color: var(--lm-ui);
 }
 
 #payroll-laporan-master .lm-t thead .lm-rn {
@@ -223,6 +226,16 @@ main:has(#payroll-laporan-master) {
 #payroll-laporan-master .lm-t tbody td.lm-pin-b,
 #payroll-laporan-master .lm-t tbody td.lm-pin-c {
   z-index: 1;
+}
+
+#payroll-laporan-master .lm-t .lm-bd,
+#payroll-laporan-master .lm-t .lm-blank-merge {
+  background: #ffffff;
+}
+
+/* BD tampil sebagai satu kolom kosong penuh: garis header–body di BD dihilangkan. */
+#payroll-laporan-master .lm-t thead th.lm-bd-h {
+  border-bottom: 0;
 }
 
 #payroll-laporan-master .lm-t .lm-a-r {

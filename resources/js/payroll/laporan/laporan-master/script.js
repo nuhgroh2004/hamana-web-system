@@ -25,17 +25,18 @@ function initLaporanMaster() {
         'Desember',
     ];
 
-    // Warna sel mengikuti isi Book1.xlsx (Sheet1).
+    // Warna sel diambil langsung dari Book1.xlsx (Sheet1).
     const FILL = {
-        biruMuda: '#c5d8e1',
-        biruSedang: '#8aafc0',
-        biruLangit: '#6fc5e6',
+        biru: '#a6c9ec',
+        biruTua: '#4d93d9',
+        hijau: '#47d359',
         kuning: '#ffff00',
-        abu: '#d1d1d1',
-        hijauMuda: '#a3c4a7',
-        hijauSedang: '#75a67c',
+        abu: '#d0d0d0',
+        peach: '#f7c7ac',
+        salmon: '#f1a983',
         oranye: '#ffc000',
-        merahMuda: '#ff7c80',
+        pink: '#ff7c80',
+        putih: '#ffffff',
     };
 
     const kolom = (field, title, width, opsi = {}) => ({
@@ -53,36 +54,36 @@ function initLaporanMaster() {
         kolom(field, title, width, { align: 'right', money: true, bg, bodyBg });
 
     const columns = [
-        kolom('no', 'No ', 49, { align: 'center', bg: 'biruMuda' }),
-        kolom('nik', 'NIK', 148, { bg: 'biruMuda' }),
-        kolom('nama', 'Nama', 239, { bg: 'biruMuda' }),
-        kolom('tgl_masuk', 'Tanggal Bergabung', 114, { align: 'center', bg: 'biruMuda' }),
-        kolom('tgl_keluar', 'Tanggal Keluar', 114, { align: 'center', bg: 'biruMuda' }),
-        kolom('group', 'GROUP', 99, { align: 'center', bg: 'biruMuda' }),
-        kolom('status_kawin', 'Setatus Perkawinan', 99, { bg: 'biruMuda' }),
-        kolom('status_pajak', 'Setatus Perpajakkan', 99, { bg: 'biruMuda' }),
-        kolom('npwp', 'NPWP', 187, { bg: 'biruMuda' }),
-        kolom('work_days', 'Works Days', 114, { align: 'right', bg: 'biruMuda' }),
-        uang('basic_salary', 'Basic Salaray', 168, 'biruLangit', 'biruLangit'),
+        kolom('no', 'No', 49, { align: 'center', bg: 'biru' }),
+        kolom('nik', 'NIK', 148, { bg: 'biru' }),
+        kolom('nama', 'Nama', 239, { bg: 'biru' }),
+        kolom('tgl_masuk', 'Tanggal Bergabung', 114, { align: 'center', bg: 'biru' }),
+        kolom('tgl_keluar', 'Tanggal Keluar', 114, { align: 'center', bg: 'biru' }),
+        kolom('group', 'GROUP', 99, { align: 'center', bg: 'biru' }),
+        kolom('status_kawin', 'Setatus Perkawinan', 99, { bg: 'biru' }),
+        kolom('status_pajak', 'Setatus Perpajakkan', 99, { bg: 'biru' }),
+        kolom('npwp', 'NPWP', 187, { bg: 'biru' }),
+        kolom('work_days', 'Works Days', 114, { align: 'right', bg: 'biru' }),
+        uang('basic_salary', 'Basic Salaray', 168, 'hijau', 'hijau'),
         {
             title: 'ALLOWANCE',
-            bg: 'biruSedang',
+            bg: 'biruTua',
             columns: [
                 {
                     title: 'FIXED',
-                    bg: 'biruSedang',
+                    bg: 'biruTua',
                     columns: [
-                        uang('allowance_fixed_profesional', 'Profesional', 157, 'biruSedang'),
-                        uang('allowance_fixed_position', 'Position', 157, 'biruSedang'),
-                        uang('allowance_fixed_eksternal', 'Eksternal PR Allowance', 157, 'biruSedang'),
+                        uang('allowance_fixed_profesional', 'Profesional', 157, 'biruTua'),
+                        uang('allowance_fixed_position', 'Position', 157, 'biruTua'),
+                        uang('allowance_fixed_eksternal', 'Eksternal PR Allowance', 157, 'biruTua'),
                         uang('allowance_fixed_subtotal', 'Sub Total', 157, 'kuning', 'kuning'),
                     ],
                 },
             ],
         },
-        uang('fixed_salary', 'Fixed Salary', 157, 'biruLangit', 'biruLangit'),
+        uang('fixed_salary', 'Fixed Salary', 157, 'hijau', 'hijau'),
         uang('adjustment_proporsional', 'Adjusment Proportional Salary', 157, 'kuning', 'kuning'),
-        uang('fixed_salary_after', 'Fixed Salary Setelah Adjustment', 157, 'biruLangit', 'biruLangit'),
+        uang('fixed_salary_after', 'Fixed Salary Setelah Adjustment', 157, 'hijau', 'hijau'),
         {
             title: 'ALLOWANCE',
             bg: 'abu',
@@ -109,60 +110,60 @@ function initLaporanMaster() {
         },
         {
             title: 'ALLOWANCE',
-            bg: 'hijauMuda',
+            bg: 'peach',
             columns: [
                 {
                     title: 'OTHERS',
-                    bg: 'hijauMuda',
+                    bg: 'peach',
                     columns: [
-                        uang('others_jkk', 'JKK (0.89%)', 144, 'hijauMuda'),
-                        uang('others_jkk_2', 'JKK (0.89%)', 144, 'hijauMuda'),
-                        uang('others_jht', 'JHT (3,7%)', 144, 'hijauMuda'),
-                        uang('others_jp', 'JP (2%)', 144, 'hijauMuda'),
-                        uang('others_jp_2', 'JP (2%)', 144, 'hijauMuda'),
+                        uang('others_jkk', 'JKK (0.89%)', 144, 'peach'),
+                        uang('others_jkk_2', 'JKK (0.89%)', 144, 'peach'),
+                        uang('others_jht', 'JHT (3,7%)', 144, 'peach'),
+                        uang('others_jp', 'JP (2%)', 144, 'peach'),
+                        uang('others_jp_2', 'JP (2%)', 144, 'peach'),
                         uang('others_subtotal', 'Sub Total', 144, 'kuning', 'kuning'),
                     ],
                 },
             ],
         },
-        uang('gross_salary', 'GROSS SALARY', 128, 'biruLangit', 'biruLangit'),
+        uang('gross_salary', 'GROSS SALARY', 128, 'hijau', 'hijau'),
         {
             title: 'DEDUCTION',
-            bg: 'hijauSedang',
+            bg: 'salmon',
             columns: [
-                { title: 'JKK', bg: 'hijauSedang', columns: [uang('ded_jkk', '0,89%', 162, 'hijauSedang')] },
-                { title: 'JKM', bg: 'hijauSedang', columns: [uang('ded_jkm', '0,30%', 162, 'hijauSedang')] },
-                { title: 'JHT', bg: 'hijauSedang', columns: [uang('ded_jht', '3,70%', 162, 'hijauSedang')] },
-                { title: 'JHT E', bg: 'hijauSedang', columns: [uang('ded_jht_e', '2,00%', 162, 'hijauSedang')] },
+                uang('ded_jkk', '0,89%', 162, 'salmon'),
+                uang('ded_jkm', '0,30%', 162, 'salmon'),
+                uang('ded_jht', '3,70%', 162, 'salmon'),
+                uang('ded_jht_e', '2%', 162, 'salmon'),
                 uang('ded_jht_total', 'total', 162, 'kuning', 'kuning'),
-                { title: 'JP', bg: 'hijauSedang', columns: [uang('ded_jp', '2,00%', 162, 'hijauSedang')] },
-                { title: 'JP E', bg: 'hijauSedang', columns: [uang('ded_jp_e', '1,00%', 162, 'hijauSedang')] },
+                uang('ded_jp', '2%', 162, 'salmon'),
+                uang('ded_jp_e', '1%', 162, 'salmon'),
                 uang('ded_jp_total', 'total', 162, 'kuning', 'kuning'),
-                { title: 'BPJS', bg: 'hijauSedang', columns: [uang('ded_bpjs', '4,00%', 162, 'hijauSedang')] },
-                { title: 'BPJS E', bg: 'hijauSedang', columns: [uang('ded_bpjs_e', '1,00%', 162, 'hijauSedang')] },
+                uang('ded_bpjs', '4%', 162, 'salmon'),
+                uang('ded_bpjs_e', '1%', 162, 'salmon'),
                 uang('ded_bpjs_total', 'total', 162, 'kuning', 'kuning'),
-                { title: 'BPJS - Add 1', bg: 'hijauSedang', columns: [uang('ded_bpjs_add1', '1,00%', 162, 'hijauSedang')] },
-                { title: 'BPJS - Add 2', bg: 'hijauSedang', columns: [uang('ded_bpjs_add2', '1,00%', 162, 'hijauSedang')] },
-                { title: 'BPJS - Add 3', bg: 'hijauSedang', columns: [uang('ded_bpjs_add3', '1,00%', 162, 'hijauSedang')] },
-                uang('ded_adjustment', 'Adjustmen Deduction', 201, 'hijauSedang'),
-                kolom('ded_ket', 'Keterangan Adjustment Deduction', 243, { bg: 'hijauSedang' }),
+                uang('ded_bpjs_add1', '1%', 162, 'salmon'),
+                uang('ded_bpjs_add2', '1%', 162, 'salmon'),
+                uang('ded_bpjs_add3', '1%', 162, 'salmon'),
+                uang('ded_adjustment', 'Adjustmen Deduction', 201, 'salmon'),
+                kolom('ded_ket', 'Keterangan Adjustment Deduction', 243, { bg: 'salmon' }),
             ],
         },
         uang('sub_total', 'Sub Total', 127, 'kuning', 'kuning'),
-        uang('take_home_pay', 'Take Home Pay', 153, 'biruLangit', 'biruLangit'),
-        kolom('spacer', '', 24, { spacer: true }),
+        uang('take_home_pay', 'Take Home Pay', 153, 'hijau', 'hijau'),
+        kolom('spacer', '', 48, { spacer: true, bg: 'putih' }),
         {
             title: 'TUNJANGAN BPJS',
-            bg: 'biruMuda',
+            bg: 'biru',
             columns: [
-                kolom('group_be', 'GROUP', 121, { align: 'center', bg: 'biruMuda' }),
-                uang('group_jumlah', 'Jumlah Karyawan', 121, 'biruMuda'),
-                uang('group_total_gross', 'Total Gross', 153, 'biruMuda'),
-                uang('group_total_bpjs_tk_p', 'Total BPJS TK(P)', 149, 'biruMuda'),
-                uang('group_total_bpjs_kes_p', 'Total BPJS KES (P)', 149, 'biruMuda'),
-                uang('group_thr', 'THR', 149, 'biruMuda'),
-                uang('group_total_bpjs_tk_e', 'Total BPJS TK (E)', 149, 'biruMuda'),
-                uang('group_total_bpjs_kes_e', 'Total BPJS Kesehatan (E)', 162, 'biruMuda'),
+                kolom('group_be', 'GROUP', 121, { align: 'center', bg: 'biru' }),
+                uang('group_jumlah', 'Jumlah Karyawan', 121, 'biru'),
+                uang('group_total_gross', 'Total Gross', 153, 'biru'),
+                uang('group_total_bpjs_tk_p', 'Total BPJS TK(P)', 149, 'biru'),
+                uang('group_total_bpjs_kes_p', 'Total BPJS KES (P)', 149, 'biru'),
+                uang('group_thr', 'THR', 149, 'biru'),
+                uang('group_total_bpjs_tk_e', 'Total BPJS TK (E)', 149, 'biru'),
+                uang('group_total_bpjs_kes_e', 'Total BPJS Kesehatan (E)', 162, 'biru'),
             ],
         },
     ];
@@ -177,7 +178,7 @@ function initLaporanMaster() {
             }
 
             node.index = leaves.length;
-            node.letter = node.spacer ? '' : hurufKolom(leaves.length + 1);
+            node.letter = hurufKolom(leaves.length + 1);
             node.pin = ['lm-pin-a', 'lm-pin-b', 'lm-pin-c'][leaves.length] || '';
             leaves.push(node);
         });
@@ -275,18 +276,26 @@ function initLaporanMaster() {
     const jumlah = (rows, field) =>
         rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
 
-    const ringkasan = (label, rows, type = 'summary') => ({
-        row_type: type,
-        no: label,
-        group_be: label,
-        group_jumlah: rows.length,
-        group_total_gross: jumlah(rows, 'gross_salary'),
-        group_total_bpjs_tk_p: jumlah(rows, 'ded_jht') + jumlah(rows, 'ded_jp'),
-        group_total_bpjs_kes_p: jumlah(rows, 'ded_bpjs'),
-        group_thr: jumlah(rows, 'variable_thr'),
-        group_total_bpjs_tk_e: jumlah(rows, 'ded_jht_e') + jumlah(rows, 'ded_jp_e'),
-        group_total_bpjs_kes_e: jumlah(rows, 'ded_bpjs_e'),
-    });
+    const ringkasan = (label, rows, type = 'summary') => {
+        const row = { row_type: type, no: label };
+
+        leaves.forEach((leaf) => {
+            if (leaf.money && leaf.field.indexOf('group_') !== 0) {
+                row[leaf.field] = jumlah(rows, leaf.field);
+            }
+        });
+
+        row.group_be = label;
+        row.group_jumlah = rows.length;
+        row.group_total_gross = jumlah(rows, 'gross_salary');
+        row.group_total_bpjs_tk_p = jumlah(rows, 'ded_jht') + jumlah(rows, 'ded_jp');
+        row.group_total_bpjs_kes_p = jumlah(rows, 'ded_bpjs');
+        row.group_thr = jumlah(rows, 'variable_thr');
+        row.group_total_bpjs_tk_e = jumlah(rows, 'ded_jht_e') + jumlah(rows, 'ded_jp_e');
+        row.group_total_bpjs_kes_e = jumlah(rows, 'ded_bpjs_e');
+
+        return row;
+    };
 
     const periode = (bulan, tahun, gajiPokok) => {
         const rows = [
@@ -298,7 +307,11 @@ function initLaporanMaster() {
 
         const perGroup = (group) => rows.filter((row) => row.group === group);
 
+        // Urutan baris mengikuti Sheet1: karyawan, Total, baris kosong,
+        // ringkasan per grup, Total, lalu Selisih.
         return rows.concat([
+            ringkasan('Total', rows, 'total-group'),
+            { row_type: 'blank', no: '' },
             ringkasan('SGA', perGroup('SGA')),
             ringkasan('IN', perGroup('IN')),
             ringkasan('D', perGroup('D')),
@@ -306,7 +319,6 @@ function initLaporanMaster() {
             {
                 row_type: 'selisih',
                 no: 'Selisih',
-                group_be: '',
             },
         ]);
     };
@@ -359,19 +371,25 @@ function initLaporanMaster() {
             return '';
         }
 
+        const stripe = leaf.bodyBg;
+
         if (row.row_type === 'selisih') {
-            return 'merahMuda';
+            return leaf.index <= 54 ? 'pink' : '';
         }
 
         if (row.row_type === 'total') {
-            return 'oranye';
+            return leaf.index <= 54 ? 'oranye' : '';
         }
 
-        if (row.row_type === 'summary') {
-            return leaf.bodyBg || 'oranye';
+        if (row.row_type === 'total-group') {
+            return stripe || (leaf.index <= 52 ? 'oranye' : '');
         }
 
-        return leaf.bodyBg || '';
+        if (row.row_type === 'summary' || row.row_type === 'blank') {
+            return '';
+        }
+
+        return stripe || '';
     };
 
     const sel = (leaf, row) => {
@@ -442,6 +460,7 @@ function initLaporanMaster() {
                                 cell.rowspan +
                                 '" class="lm-hd' +
                                 pin +
+                                (node.spacer ? ' lm-bd-h' : '') +
                                 '"' +
                                 gayaLatar(node.bg) +
                                 '>' +
@@ -455,18 +474,40 @@ function initLaporanMaster() {
             })
             .join('');
 
+        const bdIndex = leaves.findIndex((leaf) => leaf.spacer);
+
         const body = rows.length
             ? rows
-                  .map(
-                      (row, index) =>
+                  .map((row, index) => {
+                      const kiri =
+                          row.row_type === 'blank'
+                              ? '<td class="lm-blank-merge" colspan="' + bdIndex + '"></td>'
+                              : leaves
+                                    .slice(0, bdIndex)
+                                    .map((leaf) => sel(leaf, row))
+                                    .join('');
+                      // Kolom BD di-merge vertikal untuk semua baris data.
+                      const bd =
+                          index === 0
+                              ? '<td class="lm-bd" rowspan="' + rows.length + '"></td>'
+                              : '';
+                      const kanan = leaves
+                          .slice(bdIndex + 1)
+                          .map((leaf) => sel(leaf, row))
+                          .join('');
+
+                      return (
                           '<tr class="lm-row lm-' +
                           row.row_type +
                           '"><th class="lm-rn lm-pin-rn" scope="row">' +
                           (index + 4) +
                           '</th>' +
-                          leaves.map((leaf) => sel(leaf, row)).join('') +
-                          '</tr>',
-                  )
+                          kiri +
+                          bd +
+                          kanan +
+                          '</tr>'
+                      );
+                  })
                   .join('')
             : '<tr><td class="lm-empty" colspan="' +
               (leaves.length + 1) +
@@ -501,7 +542,7 @@ function initLaporanMaster() {
 
         // shortcut: ekspor .xls berbasis HTML; Excel bisa menampilkan peringatan format. Ganti ke XLSX server-side saat data asli sudah tersedia.
         const gaya =
-            '<style>table{border-collapse:collapse;font:11px Arial,sans-serif;color:#000}td,th{border:1px solid #b7b7b7;padding:2px 5px;vertical-align:middle}.lm-a-r{text-align:right}.lm-a-c{text-align:center}</style>';
+            '<style>table{border-collapse:collapse;font:11px Arial,sans-serif;color:#000}td,th{border:1px solid #000;padding:2px 5px;vertical-align:middle}.lm-a-r{text-align:right}.lm-a-c{text-align:center}</style>';
         const html =
             '<html><head><meta charset="utf-8">' +
             gaya +
