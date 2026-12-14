@@ -181,7 +181,9 @@
           <tr>
             <th class="no" rowspan="2">No</th>
             <th rowspan="2">Detail Karyawan</th>
+            <th class="pd" rowspan="2">Periode</th>
             <th class="grp" colspan="5">Tunjangan Lain-lain (Rp)</th>
+            <th class="tg" rowspan="2">Tanggal Input</th>
             <th class="ac" rowspan="2">Aksi</th>
           </tr>
           <tr>

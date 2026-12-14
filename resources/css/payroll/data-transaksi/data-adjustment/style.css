@@ -284,7 +284,7 @@
 #payroll-data-adjustment .empty { padding: 32px 16px; text-align: center; color: var(--mute); }
 
 /* Responsive Breakpoints */
-@media (max-width: 1200px) {
+@media (max-width: 1240px) {
   #payroll-data-adjustment .f1 { grid-template-columns: 1fr 1fr; }
   #payroll-data-adjustment .f1 .f:first-child { grid-column: 1 / -1; }
 }

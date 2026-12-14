@@ -290,18 +290,22 @@ function initPayrollDataLainLain() {
                           esc(r.nama) +
                           '</div><div class="jb">' +
                           esc(r.jabatan || '-') +
-                          '</div><div class="meta"><span class="tp">' +
-                          MON[r.bulan - 1] +
+                          '</div></td>' +
+                          '<td data-l="Periode" class="nw pd"><span class="tp">' +
+                          MON[r.bulan - 1].slice(0, 3) +
                           ' ' +
                           r.tahun +
-                          '</span><span>Input ' +
-                          tgl(r.input) +
-                          '</span></div></td>' +
+                          '</span></td>' +
                           amountCell(r.project, r.ket_project, 'Project (Rp)') +
                           amountCell(r.kompensasi, r.ket_kompensasi, 'Kompensasi (Rp)') +
                           amountCell(r.others, r.ket_others, 'Others (Rp)') +
                           amountCell(r.thr, r.ket_thr, 'THR (Rp)') +
                           amountCell(r.bonus, r.ket_bonus, 'Bonus (Rp)') +
+                          '<td data-l="Tgl. Input" class="nw n tg" title="' +
+                          esc(r.input || '') +
+                          '">' +
+                          tgl(r.input) +
+                          '</td>' +
                           '<td class="ac">' +
                           '<button type="button" class="ib" data-edit="' +
                           r.id +
@@ -317,7 +321,7 @@ function initPayrollDataLainLain() {
                           '</tr>',
                   )
                   .join('')
-            : '<tr><td colspan="8" class="empty">Tidak ada data tunjangan lain-lain pada periode ini.</td></tr>';
+            : '<tr><td colspan="10" class="empty">Tidak ada data tunjangan lain-lain pada periode ini.</td></tr>';
     }
 
     function load() {
