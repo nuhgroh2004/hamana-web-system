@@ -27,6 +27,7 @@ class PayrollModulePageTest extends TestCase
             'generate-payroll' => 'payroll-generate-payroll',
             'payroll-slip-gaji' => 'payroll-slip-gaji',
             'laporan-master' => 'payroll-laporan-master',
+            'laporan-bod' => 'payroll-laporan-bod',
             'transaksi-makan-lembur' => 'payroll-makan-lembur',
             'transaksi-lembur' => 'payroll-data-lembur',
             'transaksi-rapel' => 'payroll-data-rapel',

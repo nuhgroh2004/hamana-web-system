@@ -1,0 +1,14 @@
+<div id="payroll-laporan-bod">
+  <div class="lm-bar">
+    <label class="lm-f" for="lb-bulan">Bulan</label>
+    <select class="fld" id="lb-bulan"></select>
+    <label class="lm-f" for="lb-tahun">Tahun</label>
+    <select class="fld" id="lb-tahun"></select>
+    <button type="button" class="btn go" id="lb-download">
+      <x-master-komponen::icon name="download" /><span>Download Excel</span>
+    </button>
+  </div>
+  <div class="lm-scroll">
+    <table id="lb-table" class="lm-t" aria-label="Laporan BOD payroll"></table>
+  </div>
+</div>
