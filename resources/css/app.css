@@ -44,6 +44,7 @@
 @import './payroll/master-data/pengaturan-bpjs-kesehatan/style.css';
 @import './payroll/master-data/golongan-bpjs/style.css';
 @import './payroll/generate-payroll/style.css';
+@import './payroll/generate-payroll/priview.css';
 @import './payroll/slip-gaji-payroll/style.css';
 @import './payroll/data-transaksi/makan-lembur/style.css';
 @import './payroll/data-transaksi/data-lembur/style.css';

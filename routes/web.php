@@ -63,6 +63,14 @@ Route::middleware('auth')->group(function () {
         ->middleware('module.access:data-pegawai')
         ->name('data-pegawai.tambah');
 
+    Route::view('/modul/generate-payroll/priview', 'hris.plain-page', [
+        'title' => 'Preview Payroll',
+        'active' => 'generate-payroll',
+        'content' => 'payroll.generate-payroll.priview',
+    ])
+        ->middleware('module.access:generate-payroll')
+        ->name('generate-payroll.priview');
+
     Route::get('/modul/{module}', PermohonanPageController::class)
         ->middleware('module.access')
         ->name('module');

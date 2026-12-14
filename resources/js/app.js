@@ -51,6 +51,7 @@ import './payroll/master-data/pengaturan-bpjs-tk/script';
 import './payroll/master-data/pengaturan-bpjs-kesehatan/script';
 import './payroll/master-data/golongan-bpjs/script';
 import './payroll/generate-payroll/script';
+import './payroll/generate-payroll/priview';
 import './payroll/slip-gaji-payroll/script';
 import './payroll/data-transaksi/makan-lembur/script';
 import './payroll/data-transaksi/data-lembur/script';

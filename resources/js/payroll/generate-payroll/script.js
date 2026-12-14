@@ -42,10 +42,10 @@ function initPayrollGeneratePayroll() {
         if(!a||!b){say("Tanggal wajib diisi.");return}
         if(a>b){say("Tanggal awal tidak boleh melebihi tanggal akhir.");return}
         var r;
-        if(editId){r=rows.filter(function(x){return x.id===editId})[0];r.dari=a;r.sampai=b;r.at=Date.now();say("Payroll berhasil diperbarui.")}
-        else{r={id:Date.now().toString(36),user:USER,dari:a,sampai:b,at:Date.now()};rows.unshift(r);say("Payroll "+bulan(b)+" berhasil di-generate.")}
-        save();render();reset();
+        if(editId){r=rows.filter(function(x){return x.id===editId})[0];r.dari=a;r.sampai=b;r.at=Date.now();say("Payroll berhasil diperbarui.");save();render();reset();document.dispatchEvent(new CustomEvent("payroll-generate",{detail:r}));return}
+        r={id:Date.now().toString(36),user:USER,dari:a,sampai:b,at:Date.now()};rows.unshift(r);save();
         document.dispatchEvent(new CustomEvent("payroll-generate",{detail:r}));
+        window.location.href="/modul/generate-payroll/priview";
       };
 
       var mn=$("mn");
