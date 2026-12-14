@@ -35,6 +35,7 @@ function initPayrollDataLainLain() {
 
         return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(2, 4) : '-';
     };
+    const jam = (v) => String(v || '').slice(11, 16);
     const ikon = (id) => {
         const t = document.getElementById(id);
 
@@ -305,6 +306,7 @@ function initPayrollDataLainLain() {
                           esc(r.input || '') +
                           '">' +
                           tgl(r.input) +
+                          (r.input ? '<span class="jam">' + jam(r.input) + '</span>' : '') +
                           '</td>' +
                           '<td class="ac">' +
                           '<button type="button" class="ib" data-edit="' +
