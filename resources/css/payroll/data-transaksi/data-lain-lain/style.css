@@ -332,6 +332,8 @@
 #payroll-data-lain-lain .ketin { height: 30px; font-size: 12.5px; }
 #payroll-data-lain-lain .amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
 #payroll-data-lain-lain th.amt,#payroll-data-lain-lain  td.amt { text-align: right; }
+#payroll-data-lain-lain th.grp { text-align: center; background: var(--bg); border-left: 1px solid var(--bd); border-right: 1px solid var(--bd); color: var(--fg); }
+#payroll-data-lain-lain th.sub { text-align: center; font-weight: 500; }
 #payroll-data-lain-lain .ket { margin-top: 2px; color: var(--mute); font-size: 12px; white-space: normal; word-break: break-word; }
 #payroll-data-lain-lain .zero { color: var(--mute); }
 

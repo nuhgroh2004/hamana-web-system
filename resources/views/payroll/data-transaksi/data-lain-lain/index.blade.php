@@ -179,16 +179,19 @@
       <table>
         <thead>
           <tr>
-            <th class="no">No.</th>
-            <th>Detail Karyawan</th>
-            <th>Periode</th>
-            <th class="amt">Project (Rp)</th>
-            <th class="amt">Kompensasi (Rp)</th>
-            <th class="amt">Others (Rp)</th>
-            <th class="amt">THR (Rp)</th>
-            <th class="amt">Bonus (Rp)</th>
-            <th>Tgl. Input</th>
-            <th class="ac">Aksi</th>
+            <th class="no" rowspan="2">No</th>
+            <th rowspan="2">Detail Karyawan</th>
+            <th rowspan="2">Periode</th>
+            <th class="grp" colspan="5">Tunjangan Lain-lain (Rp)</th>
+            <th rowspan="2">Tanggal Input</th>
+            <th class="ac" rowspan="2">Aksi</th>
+          </tr>
+          <tr>
+            <th class="amt sub">Project</th>
+            <th class="amt sub">Kompensasi</th>
+            <th class="amt sub">Others</th>
+            <th class="amt sub">THR</th>
+            <th class="amt sub">Bonus</th>
           </tr>
         </thead>
         <tbody id="tb"></tbody>
