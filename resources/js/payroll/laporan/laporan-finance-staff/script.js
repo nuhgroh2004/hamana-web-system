@@ -107,44 +107,14 @@ function initLaporanFinanceStaff() {
         return el ? JSON.parse(el.textContent) : [];
     })();
 
-    const karyawan = (no, orang, thp) => ({
+    const rows = karyawanDb.map((orang, index) => ({
         row_type: 'employee',
-        no,
+        no: index + 1,
         nik: orang.nik,
         nama: orang.nama,
         bank: 'Mandiri',
         norek: orang.rekening_mandiri || '-- null --',
-        thp,
-    });
-
-    const jumlah = (rows, field) =>
-        rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
-
-    const totalBaris = (rows) => {
-        const row = { row_type: 'total', no: 'Total' };
-
-        leaves.forEach((leaf) => {
-            if ((leaf.money || leaf.angka) && leaf.total) {
-                row[leaf.field] = jumlah(rows, leaf.field);
-            }
-        });
-
-        return row;
-    };
-
-    const periode = (dasar) => {
-        const rows = karyawanDb.map((orang, index) =>
-            karyawan(index + 1, orang, dasar + index * 100000),
-        );
-
-        return rows.length ? rows.concat([totalBaris(rows)]) : [];
-    };
-
-    const DATA = {
-        '2026-10': periode(4600000),
-        '2026-11': periode(4800000),
-        '2026-12': periode(5000000),
-    };
+    }));
 
     const table = $('lfs-table');
     const gutter = 30;
@@ -152,8 +122,8 @@ function initLaporanFinanceStaff() {
     const isiPilihan = () => {
         const bulan = $('lfs-bulan');
         const tahun = $('lfs-tahun');
-        const tahunTersedia = new Set(Object.keys(DATA).map((key) => Number(key.slice(0, 4))));
         const sekarang = new Date();
+        const tahunTersedia = new Set();
 
         for (let y = sekarang.getFullYear() - 1; y <= sekarang.getFullYear() + 1; y++) {
             tahunTersedia.add(y);
@@ -167,19 +137,11 @@ function initLaporanFinanceStaff() {
             .map((y) => '<option value="' + y + '">' + y + '</option>')
             .join('');
 
-        const terbaru = Object.keys(DATA).sort().pop();
-
-        if (terbaru) {
-            bulan.value = String(Number(terbaru.slice(5, 7)));
-            tahun.value = terbaru.slice(0, 4);
-        }
+        bulan.value = String(sekarang.getMonth() + 1);
+        tahun.value = String(sekarang.getFullYear());
     };
 
-    const barisTerpilih = () => {
-        const key = $('lfs-tahun').value + '-' + String($('lfs-bulan').value).padStart(2, '0');
-
-        return DATA[key] || [];
-    };
+    const barisTerpilih = () => rows;
 
     const gayaLatar = (warna) => (warna ? ' style="background:' + FILL[warna] + '"' : '');
 

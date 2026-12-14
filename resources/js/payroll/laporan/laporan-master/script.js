@@ -222,130 +222,12 @@ function initLaporanMaster() {
         return el ? JSON.parse(el.textContent) : [];
     })();
 
-    const karyawan = (no, group, gajiPokok, orang) => {
-        const tetap = gajiPokok + 800000;
-        const variabel = 850000;
-        const bruto = tetap + variabel;
-        const potongan = 720000;
-
-        return {
-            row_type: 'employee',
-            no,
-            nik: orang.nik,
-            nama: orang.nama,
-            tgl_masuk: '01/01/2024',
-            tgl_keluar: '',
-            group,
-            status_kawin: no % 2 === 0 ? 'Kawin' : 'Belum Kawin',
-            status_pajak: no % 2 === 0 ? 'K/1' : 'TK/0',
-            npwp: '00.000.000.0-000.000',
-            work_days: 22,
-            basic_salary: gajiPokok,
-            allowance_fixed_profesional: 500000,
-            allowance_fixed_position: 300000,
-            allowance_fixed_eksternal: null,
-            allowance_fixed_subtotal: 800000,
-            fixed_salary: tetap,
-            adjustment_proporsional: null,
-            fixed_salary_after: tetap,
-            variable_transport: 300000,
-            variable_performance: 400000,
-            variable_lunch: 150000,
-            variable_overtime: null,
-            variable_rapel: null,
-            variable_thr: null,
-            variable_project: null,
-            variable_add_job: null,
-            variable_bonus: null,
-            variable_kompensasi: null,
-            variable_others: null,
-            variable_subtotal: variabel,
-            others_jkk: null,
-            others_jkk_2: null,
-            others_jht: null,
-            others_jp: null,
-            others_jp_2: null,
-            others_subtotal: null,
-            gross_salary: bruto,
-            ded_jkk: 45000,
-            ded_jkm: 15000,
-            ded_jht: 180000,
-            ded_jht_e: 90000,
-            ded_jht_total: 270000,
-            ded_jp: 90000,
-            ded_jp_e: 45000,
-            ded_jp_total: 135000,
-            ded_bpjs: 180000,
-            ded_bpjs_e: 45000,
-            ded_bpjs_total: 225000,
-            ded_bpjs_add1: null,
-            ded_bpjs_add2: null,
-            ded_bpjs_add3: null,
-            ded_adjustment: null,
-            ded_ket: '',
-            sub_total: potongan,
-            take_home_pay: bruto - potongan,
-        };
-    };
-
-    const jumlah = (rows, field) =>
-        rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
-
-    const ringkasan = (label, rows, type = 'summary') => {
-        const row = { row_type: type, no: label };
-
-        leaves.forEach((leaf) => {
-            if (leaf.money && leaf.field.indexOf('group_') !== 0) {
-                row[leaf.field] = jumlah(rows, leaf.field);
-            }
-        });
-
-        row.group_be = label;
-        row.group_jumlah = rows.length;
-        row.group_total_gross = jumlah(rows, 'gross_salary');
-        row.group_total_bpjs_tk_p = jumlah(rows, 'ded_jht') + jumlah(rows, 'ded_jp');
-        row.group_total_bpjs_kes_p = jumlah(rows, 'ded_bpjs');
-        row.group_thr = jumlah(rows, 'variable_thr');
-        row.group_total_bpjs_tk_e = jumlah(rows, 'ded_jht_e') + jumlah(rows, 'ded_jp_e');
-        row.group_total_bpjs_kes_e = jumlah(rows, 'ded_bpjs_e');
-
-        return row;
-    };
-
-    const GRUP = ['SGA', 'IN', 'D'];
-
-    const periode = (bulan, tahun, gajiPokok) => {
-        const rows = karyawanDb.map((orang, index) =>
-            karyawan(index + 1, GRUP[index % GRUP.length], gajiPokok + index * 100000, orang),
-        );
-
-        if (!rows.length) {
-            return [];
-        }
-
-        const perGroup = (group) => rows.filter((row) => row.group === group);
-
-        // Urutan baris mengikuti Sheet1: karyawan, Total, baris kosong,
-        // ringkasan per grup, Total, lalu Selisih.
-        return rows.concat([
-            ringkasan('Total', rows, 'total-group'),
-            { row_type: 'blank', no: '' },
-            ringkasan('SGA', perGroup('SGA')),
-            ringkasan('IN', perGroup('IN')),
-            ringkasan('D', perGroup('D')),
-            ringkasan('Total', rows, 'total'),
-            {
-                row_type: 'selisih',
-                no: 'Selisih',
-            },
-        ]);
-    };
-
-    const DATA = {
-        '2026-10': periode(10, 2026, 4600000),
-        '2026-11': periode(11, 2026, 4800000),
-        '2026-12': periode(12, 2026, 5000000),
-    };
+    const rows = karyawanDb.map((orang, index) => ({
+        row_type: 'employee',
+        no: index + 1,
+        nik: orang.nik,
+        nama: orang.nama,
+    }));
 
     const table = $('lm-table');
     const gutter = 30;
@@ -353,8 +235,8 @@ function initLaporanMaster() {
     const isiPilihan = () => {
         const bulan = $('lm-bulan');
         const tahun = $('lm-tahun');
-        const tahunTersedia = new Set(Object.keys(DATA).map((key) => Number(key.slice(0, 4))));
         const sekarang = new Date();
+        const tahunTersedia = new Set();
 
         for (let y = sekarang.getFullYear() - 1; y <= sekarang.getFullYear() + 1; y++) {
             tahunTersedia.add(y);
@@ -368,19 +250,11 @@ function initLaporanMaster() {
             .map((y) => '<option value="' + y + '">' + y + '</option>')
             .join('');
 
-        const terbaru = Object.keys(DATA).sort().pop();
-
-        if (terbaru) {
-            bulan.value = String(Number(terbaru.slice(5, 7)));
-            tahun.value = terbaru.slice(0, 4);
-        }
+        bulan.value = String(sekarang.getMonth() + 1);
+        tahun.value = String(sekarang.getFullYear());
     };
 
-    const barisTerpilih = () => {
-        const key = $('lm-tahun').value + '-' + String($('lm-bulan').value).padStart(2, '0');
-
-        return DATA[key] || [];
-    };
+    const barisTerpilih = () => rows;
 
     const gayaLatar = (warna) => (warna ? ' style="background:' + FILL[warna] + '"' : '');
 

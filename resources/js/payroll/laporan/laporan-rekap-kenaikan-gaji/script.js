@@ -111,53 +111,13 @@ function initLaporanKenaikanGaji() {
         return el ? JSON.parse(el.textContent) : [];
     })();
 
-    const karyawan = (no, orang, lalu, delta) => {
-        const akhir = lalu + delta;
-
-        return {
-            row_type: 'employee',
-            no,
-            nik: orang.nik,
-            nama: orang.nama,
-            posisi: orang.posisi ?? '',
-            gaji_lalu: lalu,
-            gaji_akhir: akhir,
-            selisih: delta,
-            status: delta > 0 ? 'Naik' : delta < 0 ? 'Turun' : 'Tetap',
-            naik_x:
-                (akhir / lalu).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + 'x',
-            total_kenaikan: delta,
-        };
-    };
-
-    const jumlah = (rows, field) =>
-        rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
-
-    const totalBaris = (rows) => {
-        const row = { row_type: 'total', no: 'Total' };
-
-        leaves.forEach((leaf) => {
-            if ((leaf.money || leaf.angka) && leaf.total) {
-                row[leaf.field] = jumlah(rows, leaf.field);
-            }
-        });
-
-        return row;
-    };
-
-    const periode = (dasar) => {
-        const rows = karyawanDb.map((orang, index) =>
-            karyawan(index + 1, orang, dasar + index * 100000, [500000, -100000, 0][index % 3]),
-        );
-
-        return rows.length ? rows.concat([totalBaris(rows)]) : [];
-    };
-
-    const DATA = {
-        '2026-10': periode(4600000),
-        '2026-11': periode(4800000),
-        '2026-12': periode(5000000),
-    };
+    const rows = karyawanDb.map((orang, index) => ({
+        row_type: 'employee',
+        no: index + 1,
+        nik: orang.nik,
+        nama: orang.nama,
+        posisi: orang.posisi ?? '',
+    }));
 
     const table = $('lrg-table');
     const gutter = 30;
@@ -165,8 +125,8 @@ function initLaporanKenaikanGaji() {
     const isiPilihan = () => {
         const bulan = $('lrg-bulan');
         const tahun = $('lrg-tahun');
-        const tahunTersedia = new Set(Object.keys(DATA).map((key) => Number(key.slice(0, 4))));
         const sekarang = new Date();
+        const tahunTersedia = new Set();
 
         for (let y = sekarang.getFullYear() - 1; y <= sekarang.getFullYear() + 1; y++) {
             tahunTersedia.add(y);
@@ -180,19 +140,11 @@ function initLaporanKenaikanGaji() {
             .map((y) => '<option value="' + y + '">' + y + '</option>')
             .join('');
 
-        const terbaru = Object.keys(DATA).sort().pop();
-
-        if (terbaru) {
-            bulan.value = String(Number(terbaru.slice(5, 7)));
-            tahun.value = terbaru.slice(0, 4);
-        }
+        bulan.value = String(sekarang.getMonth() + 1);
+        tahun.value = String(sekarang.getFullYear());
     };
 
-    const barisTerpilih = () => {
-        const key = $('lrg-tahun').value + '-' + String($('lrg-bulan').value).padStart(2, '0');
-
-        return DATA[key] || [];
-    };
+    const barisTerpilih = () => rows;
 
     const gayaLatar = (warna) => (warna ? ' style="background:' + FILL[warna] + '"' : '');
 

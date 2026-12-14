@@ -195,84 +195,12 @@ function initLaporanBod() {
         return el ? JSON.parse(el.textContent) : [];
     })();
 
-    const karyawan = (no, group, gajiPokok, orang) => {
-        const tetap = 800000;
-        const allowance = 1050000;
-        const potongan = 425000;
-
-        return {
-            row_type: 'employee',
-            no,
-            nik: orang.nik,
-            nama: orang.nama,
-            departemen: group === 'SGA' ? 'Staff General Affair' : group === 'IN' ? 'Inventory' : 'Driver',
-            tgl_masuk: '01/01/2024',
-            tgl_keluar: '',
-            group,
-            status_kawin: no % 2 === 0 ? 'Kawin' : 'Belum Kawin',
-            status_pajak: no % 2 === 0 ? 'K/1' : 'TK/0',
-            gaji_pokok: gajiPokok,
-            tunj_profesional: 500000,
-            tunj_position: 300000,
-            tunj_pr: null,
-            tunj_subtotal: tetap,
-            gaji_tetap: gajiPokok + tetap,
-            var_transport: 300000,
-            var_performance: 400000,
-            var_lunch: 150000,
-            var_overtime_jam: 4,
-            var_overtime: 200000,
-            var_rapel: null,
-            var_rapel_ket: '',
-            var_thr: null,
-            var_project: null,
-            var_add_job: null,
-            var_bonus: null,
-            var_pkwt: '',
-            var_kompensasi: null,
-            var_others: null,
-            var_subtotal: allowance,
-            pot_tk_p: 200000,
-            pot_tk_e: 100000,
-            pot_kes_p: 100000,
-            pot_kes_e: 25000,
-            pot_adjustment: null,
-            pot_ket: '',
-            sub_total: potongan,
-            take_home_pay: gajiPokok + tetap + allowance - potongan,
-        };
-    };
-
-    const jumlah = (rows, field) =>
-        rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
-
-    const totalBaris = (rows) => {
-        const row = { row_type: 'total', no: 'Total' };
-
-        leaves.forEach((leaf) => {
-            if ((leaf.money || leaf.angka) && leaf.total) {
-                row[leaf.field] = jumlah(rows, leaf.field);
-            }
-        });
-
-        return row;
-    };
-
-    const GRUP = ['SGA', 'IN', 'D'];
-
-    const periode = (gajiPokok) => {
-        const rows = karyawanDb.map((orang, index) =>
-            karyawan(index + 1, GRUP[index % GRUP.length], gajiPokok + index * 100000, orang),
-        );
-
-        return rows.length ? rows.concat([totalBaris(rows)]) : [];
-    };
-
-    const DATA = {
-        '2026-10': periode(4600000),
-        '2026-11': periode(4800000),
-        '2026-12': periode(5000000),
-    };
+    const rows = karyawanDb.map((orang, index) => ({
+        row_type: 'employee',
+        no: index + 1,
+        nik: orang.nik,
+        nama: orang.nama,
+    }));
 
     const table = $('lb-table');
     const gutter = 30;
@@ -280,8 +208,8 @@ function initLaporanBod() {
     const isiPilihan = () => {
         const bulan = $('lb-bulan');
         const tahun = $('lb-tahun');
-        const tahunTersedia = new Set(Object.keys(DATA).map((key) => Number(key.slice(0, 4))));
         const sekarang = new Date();
+        const tahunTersedia = new Set();
 
         for (let y = sekarang.getFullYear() - 1; y <= sekarang.getFullYear() + 1; y++) {
             tahunTersedia.add(y);
@@ -295,19 +223,11 @@ function initLaporanBod() {
             .map((y) => '<option value="' + y + '">' + y + '</option>')
             .join('');
 
-        const terbaru = Object.keys(DATA).sort().pop();
-
-        if (terbaru) {
-            bulan.value = String(Number(terbaru.slice(5, 7)));
-            tahun.value = terbaru.slice(0, 4);
-        }
+        bulan.value = String(sekarang.getMonth() + 1);
+        tahun.value = String(sekarang.getFullYear());
     };
 
-    const barisTerpilih = () => {
-        const key = $('lb-tahun').value + '-' + String($('lb-bulan').value).padStart(2, '0');
-
-        return DATA[key] || [];
-    };
+    const barisTerpilih = () => rows;
 
     const gayaLatar = (warna) => (warna ? ' style="background:' + FILL[warna] + '"' : '');
 
