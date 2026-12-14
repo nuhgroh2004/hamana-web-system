@@ -10,6 +10,7 @@ main:has(#payroll-laporan-master) {
   --lm-gutter: #f0f0f0;
   --lm-letters: 19px;
   --lm-head: 19px;
+  --lm-sel: rgba(214, 233, 214, 0.5);
   height: calc(100dvh - var(--hh) - 24px);
   min-height: 0;
   display: flex;
@@ -241,28 +242,29 @@ main:has(#payroll-laporan-master) {
   text-align: left;
 }
 
-/* Seleksi ala Excel: klik sel, tarik rentang, atau klik huruf/angka baris. */
+/* Seleksi ala Excel: klik sel, tarik rentang, atau klik huruf/angka baris.
+   Warna hijau transparan supaya warna asli sel masih terlihat. */
 #payroll-laporan-master .lm-t .lm-sel {
-  background: #d6e9d6 !important;
+  background-image: linear-gradient(var(--lm-sel), var(--lm-sel)) !important;
 }
 
 /* Sel hasil merge hanya diwarnai selebar kolom yang dipilih, sisanya tetap warna asli. */
 #payroll-laporan-master .lm-t .lm-sel.lm-slice {
-  background: linear-gradient(
+  background-image: linear-gradient(
     90deg,
-    var(--lm-base) 0 var(--lm-a),
-    #d6e9d6 var(--lm-a) var(--lm-b),
-    var(--lm-base) var(--lm-b) 100%
+    transparent 0 var(--lm-a),
+    var(--lm-sel) var(--lm-a) var(--lm-b),
+    transparent var(--lm-b) 100%
   ) !important;
 }
 
 /* Sama untuk merge vertikal: hanya setinggi baris yang dipilih. */
 #payroll-laporan-master .lm-t .lm-sel.lm-slice-v {
-  background: linear-gradient(
+  background-image: linear-gradient(
     180deg,
-    var(--lm-base) 0 var(--lm-a),
-    #d6e9d6 var(--lm-a) var(--lm-b),
-    var(--lm-base) var(--lm-b) 100%
+    transparent 0 var(--lm-a),
+    var(--lm-sel) var(--lm-a) var(--lm-b),
+    transparent var(--lm-b) 100%
   ) !important;
 }
 

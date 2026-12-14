@@ -519,13 +519,11 @@ function initLaporanMaster() {
             el.classList.toggle('lm-slice-v', a !== null && arah === 'lm-slice-v');
 
             if (a === null) {
-                el.style.removeProperty('--lm-base');
                 el.style.removeProperty('--lm-a');
                 el.style.removeProperty('--lm-b');
                 return;
             }
 
-            el.style.setProperty('--lm-base', el.dataset.base || '#ffffff');
             el.style.setProperty('--lm-a', a + 'px');
             el.style.setProperty('--lm-b', b + 'px');
         });
@@ -601,8 +599,6 @@ function initLaporanMaster() {
                                 (level + 1) +
                                 '" data-re="' +
                                 (level + cell.rowspan) +
-                                '" data-base="' +
-                                (node.bg ? FILL[node.bg] : '#ffffff') +
                                 '"' +
                                 gayaLatar(node.bg) +
                                 '>' +
