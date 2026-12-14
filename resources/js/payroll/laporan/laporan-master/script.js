@@ -478,7 +478,30 @@ function initLaporanMaster() {
     };
 
     const paint = () => {
-        table.querySelectorAll('td, th').forEach((el) => el.classList.toggle('lm-sel', dipilih(el)));
+        table.querySelectorAll('td, th').forEach((el) => {
+            const hit = dipilih(el);
+            const cs = angka(el.dataset.cs ?? el.dataset.c);
+            const ce = angka(el.dataset.ce ?? el.dataset.c);
+            // Kolom yang di-merge hanya diwarnai pada bagian kolom yang diklik, seperti Excel.
+            const slice =
+                hit && pilihan.kind === 'col' && cs !== null && ce !== null && cs < ce && cs <= pilihan.c && pilihan.c <= ce;
+
+            el.classList.toggle('lm-sel', hit);
+            el.classList.toggle('lm-slice', slice);
+
+            if (!slice) {
+                el.style.removeProperty('--lm-base');
+                el.style.removeProperty('--lm-a');
+                el.style.removeProperty('--lm-b');
+                return;
+            }
+
+            const off = leaves.slice(cs, pilihan.c).reduce((total, leaf) => total + leaf.width, 0);
+
+            el.style.setProperty('--lm-base', el.dataset.base || '#ffffff');
+            el.style.setProperty('--lm-a', off + 'px');
+            el.style.setProperty('--lm-b', off + leaves[pilihan.c].width + 'px');
+        });
     };
 
     const render = (rows) => {
@@ -551,6 +574,8 @@ function initLaporanMaster() {
                                 (level + 1) +
                                 '" data-re="' +
                                 (level + cell.rowspan) +
+                                '" data-base="' +
+                                (node.bg ? FILL[node.bg] : '#ffffff') +
                                 '"' +
                                 gayaLatar(node.bg) +
                                 '>' +

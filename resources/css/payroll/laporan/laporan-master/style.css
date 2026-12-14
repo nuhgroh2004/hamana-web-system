@@ -246,6 +246,16 @@ main:has(#payroll-laporan-master) {
   background: #d6e9d6 !important;
 }
 
+/* Sel hasil merge hanya diwarnai selebar kolom yang dipilih, sisanya tetap warna asli. */
+#payroll-laporan-master .lm-t .lm-sel.lm-slice {
+  background: linear-gradient(
+    90deg,
+    var(--lm-base) 0 var(--lm-a),
+    #d6e9d6 var(--lm-a) var(--lm-b),
+    var(--lm-base) var(--lm-b) 100%
+  ) !important;
+}
+
 #payroll-laporan-master .lm-t .lm-lt,
 #payroll-laporan-master .lm-t th.lm-rn {
   cursor: pointer;
