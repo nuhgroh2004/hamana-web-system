@@ -155,6 +155,7 @@ function initLaporanMaster() {
         {
             title: 'TUNJANGAN BPJS',
             bg: 'biru',
+            blok: true,
             columns: [
                 kolom('group_be', 'GROUP', 121, { align: 'center', bg: 'biru' }),
                 uang('group_jumlah', 'Jumlah Karyawan', 121, 'biru'),
@@ -166,14 +167,17 @@ function initLaporanMaster() {
                 uang('group_total_bpjs_kes_e', 'Total BPJS Kesehatan (E)', 162, 'biru'),
             ],
         },
+        kolom('spacer', '', 48, { spacer: true, bg: 'putih' }),
     ];
 
     const leaves = [];
 
-    const kumpulkan = (nodes) => {
+    const kumpulkan = (nodes, blok = false) => {
         nodes.forEach((node) => {
+            node.blok = node.blok || blok;
+
             if (node.columns) {
-                kumpulkan(node.columns);
+                kumpulkan(node.columns, node.blok);
                 return;
             }
 
@@ -189,19 +193,24 @@ function initLaporanMaster() {
     const kedalaman = 3;
     const barisHeader = [[], [], []];
 
-    const susunHeader = (nodes, level) => {
+    const susunHeader = (nodes, level, start = 0) => {
+        let cursor = start;
+
         nodes.forEach((node) => {
             const span = node.columns ? jumlahDaun(node) : 1;
 
             barisHeader[level].push({
                 node,
                 span,
-                rowspan: node.columns ? 1 : kedalaman - level,
+                start: cursor,
+                rowspan: node.columns ? 1 : node.blok ? 1 : kedalaman - level,
             });
 
             if (node.columns) {
-                susunHeader(node.columns, level + 1);
+                susunHeader(node.columns, level + 1, cursor);
             }
+
+            cursor += span;
         });
     };
 
@@ -371,6 +380,10 @@ function initLaporanMaster() {
             return '';
         }
 
+        if (leaf.blok) {
+            return row.row_type === 'total' ? 'oranye' : 'putih';
+        }
+
         const stripe = leaf.bodyBg;
 
         if (row.row_type === 'selisih') {
@@ -392,7 +405,7 @@ function initLaporanMaster() {
         return stripe || '';
     };
 
-    const sel = (leaf, row) => {
+    const sel = (leaf, row, attrs = '', tag = 'td') => {
         if (!leaf.field) {
             return '<td class="lm-c lm-sp"' + gayaLatar(latarBaris(row, leaf)) + '></td>';
         }
@@ -406,18 +419,72 @@ function initLaporanMaster() {
                   : nilai;
 
         return (
-            '<td class="lm-c lm-a-' +
+            '<' +
+            tag +
+            ' class="lm-c lm-a-' +
             leaf.align.charAt(0) +
             (leaf.pin ? ' ' + leaf.pin : '') +
             '"' +
+            attrs +
             gayaLatar(latarBaris(row, leaf)) +
             '>' +
             isi +
-            '</td>'
+            '</' +
+            tag +
+            '>'
         );
     };
 
+    let pilihan = null;
+    let drag = false;
+
+    const angka = (nilai) => (nilai === undefined || nilai === '' ? null : Number(nilai));
+
+    const dipilih = (el) => {
+        if (!pilihan) {
+            return false;
+        }
+
+        if (pilihan.kind === 'col') {
+            const cs = angka(el.dataset.cs ?? el.dataset.c);
+            const ce = angka(el.dataset.ce ?? el.dataset.c);
+
+            return el.dataset.col === String(pilihan.c) || (cs !== null && ce !== null && cs <= pilihan.c && pilihan.c <= ce);
+        }
+
+        if (pilihan.kind === 'row') {
+            const rs = angka(el.dataset.rs ?? el.dataset.r);
+            const re = angka(el.dataset.re ?? el.dataset.r);
+
+            if (rs !== null) {
+                return rs <= pilihan.r && pilihan.r <= re;
+            }
+
+            const tr = el.closest('tr');
+
+            return Boolean(tr) && tr.dataset.row === String(pilihan.r);
+        }
+
+        const r1 = Math.min(pilihan.r1, pilihan.r2);
+        const r2 = Math.max(pilihan.r1, pilihan.r2);
+        const c1 = Math.min(pilihan.c1, pilihan.c2);
+        const c2 = Math.max(pilihan.c1, pilihan.c2);
+        const rs = angka(el.dataset.rs ?? el.dataset.r);
+        const re = angka(el.dataset.re ?? el.dataset.r);
+        const cs = angka(el.dataset.cs ?? el.dataset.c);
+        const ce = angka(el.dataset.ce ?? el.dataset.c);
+
+        return rs !== null && cs !== null && !(re < r1 || rs > r2 || ce < c1 || cs > c2);
+    };
+
+    const paint = () => {
+        table.querySelectorAll('td, th').forEach((el) => el.classList.toggle('lm-sel', dipilih(el)));
+    };
+
     const render = (rows) => {
+        pilihan = null;
+        drag = false;
+
         const colgroup =
             '<colgroup><col style="width:' +
             gutter +
@@ -429,9 +496,11 @@ function initLaporanMaster() {
             '<tr class="lm-letters" aria-hidden="true"><th class="lm-rn lm-pin-rn lm-corner"></th>' +
             leaves
                 .map(
-                    (leaf) =>
+                    (leaf, index) =>
                         '<th class="lm-lt' +
                         (leaf.pin ? ' ' + leaf.pin : '') +
+                        '" data-col="' +
+                        index +
                         '">' +
                         leaf.letter +
                         '</th>',
@@ -439,12 +508,26 @@ function initLaporanMaster() {
                 .join('') +
             '</tr>';
 
+        // Blok TUNJANGAN di BE..BL: SGA di baris header ke-3, lalu IN, D, Total.
+        const blok = rows.filter((row) => row.row_type === 'summary' || row.row_type === 'total');
+        const blokHead = leaves
+            .filter((leaf) => leaf.blok)
+            .map((leaf) => sel(leaf, blok[0] || {}, ' data-r="3" data-c="' + leaf.index + '"', 'th'))
+            .join('');
+
         const header = barisHeader
             .map((cells, level) => {
-                const nomor = '<th class="lm-rn lm-pin-rn" scope="row">' + (level + 1) + '</th>';
+                const nomor =
+                    '<th class="lm-rn lm-pin-rn" scope="row" data-row="' +
+                    (level + 1) +
+                    '">' +
+                    (level + 1) +
+                    '</th>';
 
                 return (
                     '<tr class="lm-h' +
+                    (level + 1) +
+                    '" data-row="' +
                     (level + 1) +
                     '">' +
                     nomor +
@@ -460,7 +543,14 @@ function initLaporanMaster() {
                                 cell.rowspan +
                                 '" class="lm-hd' +
                                 pin +
-                                (node.spacer ? ' lm-bd-h' : '') +
+                                '" data-cs="' +
+                                cell.start +
+                                '" data-ce="' +
+                                (cell.start + cell.span - 1) +
+                                '" data-rs="' +
+                                (level + 1) +
+                                '" data-re="' +
+                                (level + cell.rowspan) +
                                 '"' +
                                 gayaLatar(node.bg) +
                                 '>' +
@@ -469,42 +559,34 @@ function initLaporanMaster() {
                             );
                         })
                         .join('') +
+                    (level === 2 ? blokHead : '') +
                     '</tr>'
                 );
             })
             .join('');
 
-        const bdIndex = leaves.findIndex((leaf) => leaf.spacer);
+        const atribut = (leaf, nomor) => ' data-r="' + nomor + '" data-c="' + leaf.index + '"';
 
         const body = rows.length
             ? rows
                   .map((row, index) => {
-                      const kiri =
-                          row.row_type === 'blank'
-                              ? '<td class="lm-blank-merge" colspan="' + bdIndex + '"></td>'
-                              : leaves
-                                    .slice(0, bdIndex)
-                                    .map((leaf) => sel(leaf, row))
-                                    .join('');
-                      // Kolom BD di-merge vertikal untuk semua baris data.
-                      const bd =
-                          index === 0
-                              ? '<td class="lm-bd" rowspan="' + rows.length + '"></td>'
-                              : '';
-                      const kanan = leaves
-                          .slice(bdIndex + 1)
-                          .map((leaf) => sel(leaf, row))
+                      const nomor = index + 4;
+                      const blokRow = index < 3 ? blok[index + 1] || {} : {};
+                      const cells = leaves
+                          .map((leaf) => sel(leaf, leaf.blok ? blokRow : row, atribut(leaf, nomor)))
                           .join('');
 
                       return (
                           '<tr class="lm-row lm-' +
                           row.row_type +
-                          '"><th class="lm-rn lm-pin-rn" scope="row">' +
-                          (index + 4) +
+                          '" data-row="' +
+                          nomor +
+                          '"><th class="lm-rn lm-pin-rn" scope="row" data-row="' +
+                          nomor +
+                          '">' +
+                          nomor +
                           '</th>' +
-                          kiri +
-                          bd +
-                          kanan +
+                          cells +
                           '</tr>'
                       );
                   })
@@ -526,6 +608,104 @@ function initLaporanMaster() {
 
     isiPilihan();
     renderPeriode();
+
+    table.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) {
+            return;
+        }
+
+        const kolom = e.target.closest('.lm-lt[data-col]');
+
+        if (kolom) {
+            pilihan = { kind: 'col', c: Number(kolom.dataset.col) };
+            paint();
+            e.preventDefault();
+            return;
+        }
+
+        const nomor = e.target.closest('.lm-rn[data-row]');
+
+        if (nomor) {
+            pilihan = { kind: 'row', r: Number(nomor.dataset.row) };
+            paint();
+            e.preventDefault();
+            return;
+        }
+
+        const cell = e.target.closest('[data-r][data-c], [data-rs][data-cs]');
+
+        if (!cell) {
+            return;
+        }
+
+        const r = Number(cell.dataset.r ?? cell.dataset.rs);
+        const c = Number(cell.dataset.c ?? cell.dataset.cs);
+
+        pilihan = { kind: 'range', r1: r, r2: r, c1: c, c2: c };
+        drag = true;
+        paint();
+        e.preventDefault();
+    });
+
+    table.addEventListener('mouseover', (e) => {
+        if (!drag || !pilihan || pilihan.kind !== 'range') {
+            return;
+        }
+
+        const cell = e.target.closest('[data-r][data-c], [data-rs][data-cs]');
+
+        if (!cell) {
+            return;
+        }
+
+        pilihan.r2 = Number(cell.dataset.r ?? cell.dataset.rs);
+        pilihan.c2 = Number(cell.dataset.c ?? cell.dataset.cs);
+        paint();
+    });
+
+    window.addEventListener('mouseup', () => {
+        drag = false;
+    });
+
+    document.addEventListener('copy', (e) => {
+        if (!pilihan) {
+            return;
+        }
+
+        const cells = [...table.querySelectorAll('.lm-sel')].filter(
+            (el) => !el.matches('.lm-lt, .lm-rn'),
+        );
+
+        if (!cells.length) {
+            return;
+        }
+
+        const lines = [];
+        let baris = null;
+        let isi = [];
+
+        cells.forEach((el) => {
+            const tr = el.closest('tr');
+
+            if (tr !== baris) {
+                if (isi.length) {
+                    lines.push(isi.join('\t'));
+                }
+
+                isi = [];
+                baris = tr;
+            }
+
+            isi.push(el.textContent.trim());
+        });
+
+        if (isi.length) {
+            lines.push(isi.join('\t'));
+        }
+
+        e.clipboardData.setData('text/plain', lines.join('\n'));
+        e.preventDefault();
+    });
 
     $('lm-bulan').addEventListener('change', renderPeriode);
     $('lm-tahun').addEventListener('change', renderPeriode);
