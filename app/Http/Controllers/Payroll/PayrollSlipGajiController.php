@@ -35,7 +35,7 @@ class PayrollSlipGajiController extends Controller
         $data = $getSlip->handle($payrollRunItem);
         $filename = 'slip-gaji-'.$data['item']->nik.'-'.$data['run']->bulan.'-'.$data['run']->tahun.'.pdf';
         $pdf = Pdf::loadView('payroll.slip-gaji-payroll.pdf', $data)
-            ->setPaper('legal', 'portrait');
+            ->setPaper([0, 0, 595.28, 935.43], 'portrait');
 
         return $request->boolean('download') ? $pdf->download($filename) : $pdf->stream($filename);
     }

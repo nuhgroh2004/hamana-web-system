@@ -163,9 +163,11 @@ class GeneratePayrollTest extends TestCase
             ->assertOk()
             ->assertSee('PEGAWAI PAYROLL')
             ->assertSee('"bersih":1713460', false);
-        $this->get(route('api.payroll-slip-gaji.pdf', ['payrollRunItem' => $item->id]))
+        $pdfResponse = $this->get(route('api.payroll-slip-gaji.pdf', ['payrollRunItem' => $item->id]))
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
+        preg_match_all('/\/Type\s*\/Page\b/', $pdfResponse->getContent(), $pdfPages);
+        $this->assertCount(1, $pdfPages[0]);
 
         $this->actingAs($admin)->postJson('/api/generate-payroll/preview', [
             'dari' => '2026-11-16',

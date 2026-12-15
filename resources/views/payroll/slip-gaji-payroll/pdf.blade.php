@@ -77,7 +77,7 @@
     <meta charset="utf-8">
     <title>Slip Gaji {{ $item->employee_name }}</title>
     <style>
-        @page { size: legal portrait; margin: 5mm 9mm; }
+        @page { size: 210mm 330mm; margin: 12mm 18mm 5mm; }
         body { font-family: Arial, sans-serif; font-size: 10px; color: #111; }
         table { width: 100%; border-collapse: collapse; }
         td { padding: 2px 3px; vertical-align: top; }
@@ -98,8 +98,9 @@
         .section td { padding-top: 5px; }
         .subtotal td { border-top: 1px solid #111; border-bottom: 2px solid #111; font-weight: bold; padding-top: 4px; padding-bottom: 4px; }
         .total td { border-top: 1px solid #111; border-bottom: 2px solid #111; font-weight: bold; padding-top: 5px; padding-bottom: 5px; }
-        .signature { margin-top: 18px; }
+        .signature { margin-top: 18px; page-break-inside: avoid; }
         .signature td { text-align: right; }
+        .signature td:last-child { padding-right: 25mm; }
     </style>
 </head>
 <body>
