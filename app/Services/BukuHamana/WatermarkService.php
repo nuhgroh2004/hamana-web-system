@@ -78,7 +78,6 @@ class WatermarkService
 
         $baris1 = $baris[0] ?? '';
         $baris2 = isset($baris[1]) && $baris[1] !== '' ? 'NIK: '.$baris[1] : '';
-        $baris3 = 'BUKU HAMANA';
         $nomorBaris = 0;
 
         for ($y = -$gapY; $y < $tinggi + $gapY * 2; $y += $gapY) {
@@ -89,7 +88,7 @@ class WatermarkService
                 $cx = $x + $geser;
                 $cy = $y;
 
-                $pdf->block(35, $cx, $cy, function (WatermarkPdf $p) use ($logo, $baris1, $baris2, $baris3, $cx, $cy, $fontSize, $fontMm, $mmKePt, $logoLebar, $logoTinggi) {
+                $pdf->block(35, $cx, $cy, function (WatermarkPdf $p) use ($logo, $baris1, $baris2, $cx, $cy, $fontSize, $fontMm, $mmKePt, $logoLebar, $logoTinggi) {
                     if ($logo !== null) {
                         $p->Image($logo, $cx - $logoLebar / 2, $cy - $fontMm * 0.9 - $logoTinggi, $logoLebar, $logoTinggi, 'PNG');
                     }
@@ -104,10 +103,6 @@ class WatermarkService
                         $p->SetFont('Helvetica', '', $ukuran);
                         $p->Text($cx - $p->GetStringWidth($baris2) / 2, $cy + $fontMm * 1.5 + $ukuran / $mmKePt * 0.35, $baris2);
                     }
-
-                    $ukuran = $fontSize * 0.7;
-                    $p->SetFont('Helvetica', 'B', $ukuran);
-                    $p->Text($cx - $p->GetStringWidth($baris3) / 2, $cy + $fontMm * 2.7 + $ukuran / $mmKePt * 0.35, $baris3);
                 });
             }
         }
@@ -195,15 +190,13 @@ class WatermarkService
         $fonttebal = $this->font(true);
         $ukuran1 = max(7, (int) round($fontSize * 0.73));
         $ukuran2 = max(6, (int) round($fontSize * 0.82 * 0.73));
-        $ukuran3 = max(6, (int) round($fontSize * 0.7 * 0.73));
 
         $baris1 = $baris[0] ?? '';
         $baris2 = isset($baris[1]) && $baris[1] !== '' ? 'NIK: '.$baris[1] : '';
-        $baris3 = 'BUKU HAMANA';
 
         $lebarTeks = 0;
 
-        foreach ([[$baris1, $fonttebal, $ukuran1], [$baris2, $fontreguler, $ukuran2], [$baris3, $fonttebal, $ukuran3]] as [$teks, $font, $ukuran]) {
+        foreach ([[$baris1, $fonttebal, $ukuran1], [$baris2, $fontreguler, $ukuran2]] as [$teks, $font, $ukuran]) {
             if ($teks === '') {
                 continue;
             }
@@ -216,7 +209,7 @@ class WatermarkService
         $lebar = max($lebarLogo, $lebarTeks) + $padding * 2;
         $originX = (int) round($lebar / 2);
         $originY = $padding + $tinggiLogo + (int) round($fontSize * 0.9);
-        $tinggi = $originY + (int) round($fontSize * 2.7) + (int) round($fontSize * 0.6) + $padding;
+        $tinggi = $originY + (int) round($fontSize * 2.3) + $padding;
 
         $tile = imagecreatetruecolor($lebar, $tinggi);
         imagealphablending($tile, false);
@@ -257,7 +250,6 @@ class WatermarkService
 
         $tulis($baris1, $fonttebal, $ukuran1, $originY);
         $tulis($baris2, $fontreguler, $ukuran2, $originY + $fontSize * 1.5);
-        $tulis($baris3, $fonttebal, $ukuran3, $originY + $fontSize * 2.7);
 
         return $tile;
     }
