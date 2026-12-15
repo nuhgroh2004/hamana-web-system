@@ -41,7 +41,14 @@
   }
 }
 
-#payroll-generate-payroll-priview .lm-t thead th {
+/* Baris Sheet5 tinggi (44 px), jadi teks 11 px bawaan grid terlalu kecil di sini.
+   `table.lm-t` perlu lebih spesifik dari `:is(#id, ...) .lm-t` di excel-grid.css,
+   yang diimpor sesudah file ini. */
+#payroll-generate-payroll-priview table.lm-t {
+  font-size: 14px;
+}
+
+#payroll-generate-payroll-priview table.lm-t thead th {
   white-space: normal;
 }
 
@@ -61,7 +68,7 @@
 
 #payroll-generate-payroll-priview .gpv-sub {
   color: #59636e;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 #payroll-generate-payroll-priview .lm-t tr.lm-total td {
