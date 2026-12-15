@@ -17,8 +17,6 @@ class DepartementController extends Controller
     {
         return response()->json($getDepartement->handle([
             'search' => $request->query('search'),
-            'page' => $request->query('page', 1),
-            'per_page' => $request->query('per_page', 10),
         ]));
     }
 

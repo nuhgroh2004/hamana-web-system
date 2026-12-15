@@ -4,7 +4,6 @@ namespace App\Livewire;
 
 use App\Services\DataAdmin\GetAdminService;
 use App\Services\DataAdmin\GetDepartementService;
-use App\Services\DataAdmin\GetDivisiService;
 use App\Services\DataAdmin\GetFaskesOptionsService;
 use App\Services\DataAdmin\GetFaskesService;
 use App\Services\DataAdmin\GetJabatanService;
@@ -84,18 +83,9 @@ class ModulePage extends Component
                 $request->query('page', 1),
                 $request->query('per_page', 10),
             ),
-            'data-admin-departement' => $this->initialListData(
-                app(GetDepartementService::class),
-                $request->query('search', ''),
-                $request->query('page', 1),
-                $request->query('per_page', 10),
-            ),
-            'data-admin-divisi' => $this->initialListData(
-                app(GetDivisiService::class),
-                $request->query('search', ''),
-                $request->query('page', 1),
-                $request->query('per_page', 10),
-            ),
+            'data-admin-departement' => app(GetDepartementService::class)->handle([
+                'search' => (string) $request->query('search', ''),
+            ]) + ['query' => ['search' => (string) $request->query('search', '')]],
             'data-admin-list-admin' => $this->initialListData(
                 app(GetAdminService::class),
                 $request->query('search', ''),

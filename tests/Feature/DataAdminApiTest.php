@@ -135,31 +135,65 @@ class DataAdminApiTest extends TestCase
     {
         $admin = $this->makeAdmin();
 
-        foreach ([
-            ['departement', 'Departement Test', 'Departement Ubah', 'employee_departements'],
-            ['divisi', 'Divisi Test', 'Divisi Ubah', 'employee_divisis'],
-        ] as [$jenis, $nama, $ubah, $tabel]) {
-            $created = $this->actingAs($admin)
-                ->postJson('/api/data-admin/'.$jenis, ['nama' => $nama])
-                ->assertCreated()
-                ->assertJsonPath('data.nama', $nama)
-                ->json('data');
+        $departement = $this->actingAs($admin)
+            ->postJson('/api/data-admin/departement', ['nama' => 'Departement Test'])
+            ->assertCreated()
+            ->assertJsonPath('data.nama', 'Departement Test')
+            ->json('data');
 
-            $this->actingAs($admin)
-                ->postJson('/api/data-admin/'.$jenis, ['nama' => $nama])
-                ->assertStatus(422);
+        $this->actingAs($admin)
+            ->postJson('/api/data-admin/departement', ['nama' => 'Departement Test'])
+            ->assertStatus(422);
 
-            $this->actingAs($admin)
-                ->putJson('/api/data-admin/'.$jenis.'/'.$created['id'], ['nama' => $ubah])
-                ->assertOk()
-                ->assertJsonPath('data.nama', $ubah);
+        $this->actingAs($admin)
+            ->getJson('/api/data-admin/departement?search=Departement%20Test')
+            ->assertOk()
+            ->assertJsonStructure(['data'])
+            ->assertJsonPath('data.0.nama', 'Departement Test')
+            ->assertJsonMissingPath('meta');
 
-            $this->actingAs($admin)
-                ->deleteJson('/api/data-admin/'.$jenis.'/'.$created['id'])
-                ->assertNoContent();
+        $divisi = $this->actingAs($admin)
+            ->postJson('/api/data-admin/departement/'.$departement['id'].'/divisi', ['nama' => 'Divisi Test'])
+            ->assertCreated()
+            ->assertJsonPath('data.nama', 'Divisi Test')
+            ->json('data');
 
-            $this->assertDatabaseMissing($tabel, ['id' => $created['id']]);
-        }
+        $this->actingAs($admin)
+            ->postJson('/api/data-admin/departement/'.$departement['id'].'/divisi', ['nama' => 'Divisi Test'])
+            ->assertStatus(422);
+
+        // Nama divisi boleh sama di departement lain.
+        $lain = $this->actingAs($admin)
+            ->postJson('/api/data-admin/departement', ['nama' => 'Departement Lain'])
+            ->json('data');
+
+        $this->actingAs($admin)
+            ->postJson('/api/data-admin/departement/'.$lain['id'].'/divisi', ['nama' => 'Divisi Test'])
+            ->assertCreated();
+
+        $this->actingAs($admin)
+            ->getJson('/api/data-admin/departement/'.$departement['id'].'/divisi')
+            ->assertOk()
+            ->assertJsonPath('data.0.nama', 'Divisi Test')
+            ->assertJsonMissingPath('meta');
+
+        $this->actingAs($admin)
+            ->putJson('/api/data-admin/divisi/'.$divisi['id'], ['nama' => 'Divisi Ubah'])
+            ->assertOk()
+            ->assertJsonPath('data.nama', 'Divisi Ubah');
+
+        $this->actingAs($admin)
+            ->putJson('/api/data-admin/departement/'.$departement['id'], ['nama' => 'Departement Ubah'])
+            ->assertOk()
+            ->assertJsonPath('data.nama', 'Departement Ubah');
+
+        // Menghapus departement ikut menghapus divisinya.
+        $this->actingAs($admin)
+            ->deleteJson('/api/data-admin/departement/'.$departement['id'])
+            ->assertNoContent();
+
+        $this->assertDatabaseMissing('employee_departements', ['id' => $departement['id']]);
+        $this->assertDatabaseMissing('employee_divisis', ['id' => $divisi['id']]);
     }
 
     public function test_admin_can_manage_faskes(): void
@@ -316,12 +350,13 @@ class DataAdminApiTest extends TestCase
     public function test_karyawan_cannot_manage_data_admin(): void
     {
         $user = $this->makeKaryawan();
+        $departement = EmployeeDepartement::query()->create(['nama' => 'Divisi Terlarang']);
 
         foreach ([
             '/api/data-admin/tingkat',
             '/api/data-admin/jabatan',
             '/api/data-admin/departement',
-            '/api/data-admin/divisi',
+            '/api/data-admin/departement/'.$departement->id.'/divisi',
             '/api/data-admin/faskes',
             '/api/data-admin/admin',
             '/api/list-satpam',
@@ -332,18 +367,18 @@ class DataAdminApiTest extends TestCase
         }
     }
 
-    public function test_new_data_admin_modules_appear_in_sidebar_and_access_settings(): void
+    public function test_new_data_admin_module_appears_in_sidebar_and_access_settings(): void
     {
         $karyawan = User::factory()->create([
             'role' => User::ROLE_KARYAWAN,
-            'permissions' => ['dashboard', 'data-admin-departement', 'data-admin-divisi'],
+            'permissions' => ['dashboard', 'data-admin-departement'],
         ]);
 
         $this->actingAs($karyawan)
             ->get('/dashboard')
             ->assertOk()
             ->assertSee(url('/modul/data-admin-departement'), false)
-            ->assertSee(url('/modul/data-admin-divisi'), false);
+            ->assertDontSee(url('/modul/data-admin-divisi'), false);
 
         $this->actingAs($this->makeAdmin());
 
@@ -351,7 +386,7 @@ class DataAdminApiTest extends TestCase
             ->viewData('moduleGroups');
         $slugs = collect($groups)->flatMap(fn (array $group) => $group['slugs'])->all();
         $this->assertContains('data-admin-departement', $slugs);
-        $this->assertContains('data-admin-divisi', $slugs);
+        $this->assertNotContains('data-admin-divisi', $slugs);
     }
 
     public function test_dashboard_shows_logged_in_employee(): void
@@ -382,7 +417,6 @@ class DataAdminApiTest extends TestCase
             'data-admin-tingkat',
             'data-admin-jabatan',
             'data-admin-departement',
-            'data-admin-divisi',
             'data-admin-faskes-bpjs',
             'list-satpam',
         ] as $module) {
@@ -390,6 +424,17 @@ class DataAdminApiTest extends TestCase
                 ->get('/modul/'.$module)
                 ->assertOk();
         }
+
+        $departement = EmployeeDepartement::query()->create(['nama' => 'Divisi Induk']);
+
+        $this->actingAs($admin)
+            ->get('/modul/data-admin-divisi?departement='.$departement->id)
+            ->assertOk()
+            ->assertSee('Divisi Induk');
+
+        $this->actingAs($admin)
+            ->get('/modul/data-admin-divisi')
+            ->assertNotFound();
     }
 
     public function test_hris_list_pages_render_their_initial_data_payloads(): void
@@ -404,8 +449,11 @@ class DataAdminApiTest extends TestCase
         ]);
         EmployeeLevel::query()->create(['nama' => 'Initial Level']);
         EmployeeJabatan::query()->create(['nama' => 'Initial Jabatan']);
-        EmployeeDepartement::query()->create(['nama' => 'Initial Departement']);
-        EmployeeDivisi::query()->create(['nama' => 'Initial Divisi']);
+        $departement = EmployeeDepartement::query()->create(['nama' => 'Initial Departement']);
+        EmployeeDivisi::query()->create([
+            'departement_id' => $departement->id,
+            'nama' => 'Initial Divisi',
+        ]);
         FaskesBpjs::query()->create([
             'nama_provinsi' => 'Initial Province',
             'kabupaten_kota' => 'Initial City',
@@ -450,12 +498,15 @@ class DataAdminApiTest extends TestCase
             'data-admin-data-departement-initial-data',
         );
         $this->assertSame('Initial Departement', $departement['data'][0]['nama']);
+        $this->assertArrayNotHasKey('meta', $departement);
 
         $divisi = $this->initialPayload(
-            '/modul/data-admin-divisi?search=Initial%20Divisi',
+            '/modul/data-admin-divisi?departement='.$departement['data'][0]['id'].'&search=Initial%20Divisi',
             'data-admin-data-divisi-initial-data',
         );
         $this->assertSame('Initial Divisi', $divisi['data'][0]['nama']);
+        $this->assertSame('Initial Departement', $divisi['departement']['nama']);
+        $this->assertArrayNotHasKey('meta', $divisi);
 
         $listAdmin = $this->initialPayload(
             '/modul/data-admin-list-admin?search=initial.admin%40example.test',

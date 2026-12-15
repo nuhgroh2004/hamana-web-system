@@ -7,14 +7,12 @@ use App\Models\EmployeeDivisi;
 class GetDivisiService
 {
     /**
-     * Return a paginated list of employee divisi.
+     * Return every divisi of one departement that matches the search.
      */
     public function handle(array $filters): array
     {
-        $perPage = min(100, max(1, (int) ($filters['per_page'] ?? 10)));
-        $page = max(1, (int) ($filters['page'] ?? 1));
-
-        $query = EmployeeDivisi::query();
+        $query = EmployeeDivisi::query()
+            ->where('departement_id', (int) ($filters['departement_id'] ?? 0));
 
         $search = trim((string) ($filters['search'] ?? ''));
 
@@ -22,23 +20,13 @@ class GetDivisiService
             $query->where('nama', 'like', '%'.$search.'%');
         }
 
-        $paginator = $query->orderBy('nama')->paginate($perPage, ['*'], 'page', $page);
-
         return [
-            'data' => collect($paginator->items())
+            'data' => $query->orderBy('nama')->get()
                 ->map(fn (EmployeeDivisi $divisi) => [
                     'id' => $divisi->id,
                     'nama' => $divisi->nama,
                 ])
                 ->all(),
-            'meta' => [
-                'current_page' => $paginator->currentPage(),
-                'last_page' => $paginator->lastPage(),
-                'per_page' => $paginator->perPage(),
-                'total' => $paginator->total(),
-                'from' => $paginator->firstItem(),
-                'to' => $paginator->lastItem(),
-            ],
         ];
     }
 }

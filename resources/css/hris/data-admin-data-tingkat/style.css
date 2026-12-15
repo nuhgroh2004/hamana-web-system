@@ -179,6 +179,27 @@
     background: var(--bg2);
 }
 
+/* Baris departement membuka daftar divisinya saat diklik. */
+#data-admin-data-departement tbody tr.cl {
+    cursor: pointer;
+}
+
+#data-admin-data-departement tbody tr.cl .lnk {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+#data-admin-data-departement tbody tr.cl:hover .lnk {
+    color: var(--blue);
+    text-decoration: underline;
+}
+
+#data-admin-data-departement tbody tr.cl .lnk:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
 :is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .c1 {
     width: 90px;
 }

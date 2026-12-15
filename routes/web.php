@@ -39,6 +39,7 @@ use App\Http\Controllers\Profile\KelolaFileController;
 use App\Http\Controllers\Profile\RiwayatPendidikanController;
 use App\Http\Controllers\Saran\SaranController;
 use App\Livewire\Dashboard;
+use App\Livewire\DivisiPage;
 use App\Livewire\Pengaturan;
 use App\Livewire\TambahPegawai;
 use Illuminate\Support\Facades\Route;
@@ -79,6 +80,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/modul/payroll-slip-gaji', [PayrollSlipGajiController::class, 'index'])
         ->middleware('module.access:payroll-slip-gaji')
         ->name('payroll-slip-gaji.index');
+
+    Route::get('/modul/data-admin-divisi', DivisiPage::class)
+        ->middleware('module.access:data-admin-departement')
+        ->name('data-admin.divisi');
 
     Route::get('/modul/{module}', PermohonanPageController::class)
         ->middleware('module.access')
@@ -293,11 +298,9 @@ Route::middleware('auth')->group(function () {
                 Route::post('departement', [DepartementController::class, 'store'])->name('departement.store');
                 Route::put('departement/{departement}', [DepartementController::class, 'update'])->name('departement.update');
                 Route::delete('departement/{departement}', [DepartementController::class, 'destroy'])->name('departement.destroy');
-            });
 
-            Route::middleware('module.access:data-admin-divisi')->group(function () {
-                Route::get('divisi', [DivisiController::class, 'index'])->name('divisi.index');
-                Route::post('divisi', [DivisiController::class, 'store'])->name('divisi.store');
+                Route::get('departement/{departement}/divisi', [DivisiController::class, 'index'])->name('divisi.index');
+                Route::post('departement/{departement}/divisi', [DivisiController::class, 'store'])->name('divisi.store');
                 Route::put('divisi/{divisi}', [DivisiController::class, 'update'])->name('divisi.update');
                 Route::delete('divisi/{divisi}', [DivisiController::class, 'destroy'])->name('divisi.destroy');
             });

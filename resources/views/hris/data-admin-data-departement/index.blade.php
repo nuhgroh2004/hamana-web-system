@@ -2,7 +2,7 @@
     <script type="application/json" id="data-admin-data-departement-initial-data">{!! json_encode($initialData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
     <div class="pg">
         <h1>Data Departement</h1>
-        <p class="ds">Daftar departement karyawan.</p>
+        <p class="ds">Klik departement untuk mengatur divisinya.</p>
 
         <div class="tbar">
             <label class="srch">
@@ -25,7 +25,7 @@
                 </table>
             </div>
             <div class="empty" id="empty" hidden>Tidak ada departement yang cocok.</div>
-            <div class="ft"><span id="cnt"></span><div class="pn" id="pn"></div></div>
+            <div class="ft"><span id="cnt"></span></div>
         </div>
     </div>
 

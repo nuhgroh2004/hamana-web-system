@@ -1,8 +1,12 @@
 <div id="data-admin-data-divisi">
     <script type="application/json" id="data-admin-data-divisi-initial-data">{!! json_encode($initialData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
     <div class="pg">
+        <a class="back" href="{{ url('/modul/data-admin-departement') }}" wire:navigate>
+            <x-master-komponen::icon name="back" />
+            Kembali ke Data Departement
+        </a>
         <h1>Data Divisi</h1>
-        <p class="ds">Daftar divisi karyawan.</p>
+        <p class="ds">Divisi pada departement {{ $initialData['departement']['nama'] }}.</p>
 
         <div class="tbar">
             <label class="srch">
@@ -24,8 +28,8 @@
                     <tbody id="tb"></tbody>
                 </table>
             </div>
-            <div class="empty" id="empty" hidden>Tidak ada divisi yang cocok.</div>
-            <div class="ft"><span id="cnt"></span><div class="pn" id="pn"></div></div>
+            <div class="empty" id="empty" hidden>Belum ada divisi pada departement ini.</div>
+            <div class="ft"><span id="cnt"></span></div>
         </div>
     </div>
 

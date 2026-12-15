@@ -1,14 +1,15 @@
 const initMasterDataRoots = new WeakSet();
 
-// Dua halaman master Data Admin memakai tampilan dan interaksi yang sama,
-// jadi satu skrip menangani keduanya. Bedanya hanya endpoint dan label.
+// Halaman master Data Admin memakai tampilan dan interaksi yang sama,
+// jadi satu skrip menangani keduanya. Bedanya endpoint, label, dan navigasi baris.
 const MASTER_DATA_PAGES = {
     'data-admin-data-departement': {
         url: '/api/data-admin/departement',
         judul: 'Departement',
+        href: (row) => '/modul/data-admin-divisi?departement=' + row.id,
     },
     'data-admin-data-divisi': {
-        url: '/api/data-admin/divisi',
+        url: (initialData) => '/api/data-admin/departement/' + initialData.departement.id + '/divisi',
         judul: 'Divisi',
     },
 };
@@ -28,15 +29,14 @@ function initMasterData() {
         const halaman = MASTER_DATA_PAGES[rootId];
         const satuan = halaman.judul.toLowerCase();
         const initialData = JSON.parse(root.querySelector('script[type="application/json"]').textContent);
+        const url = typeof halaman.url === 'function' ? halaman.url(initialData) : halaman.url;
         const $ = (id) => document.getElementById(id);
         const tb = $('tb');
         const mn = $('mn');
         const ov = $('ov');
 
         let q = initialData.query.search;
-        let page = initialData.meta.current_page || 1;
         let all = initialData.data || [];
-        let meta = initialData.meta || {};
         let searchTimer = null;
         let curBtn = null;
         let curId = null;
@@ -70,19 +70,9 @@ function initMasterData() {
             tb.innerHTML = '<tr><td colspan="3" class="empty">Memuat data…</td></tr>';
 
             return window.axios
-                .get(halaman.url, {
-                    params: { search: q.trim(), page: page, per_page: meta.per_page || 10 },
-                })
+                .get(url, { params: { search: q.trim() } })
                 .then((res) => {
                     all = res.data.data || [];
-                    meta = res.data.meta || {};
-
-                    if (meta.last_page && page > meta.last_page) {
-                        page = meta.last_page;
-                        return load();
-                    }
-
-                    page = meta.current_page || page;
                     render();
                     return true;
                 })
@@ -94,83 +84,51 @@ function initMasterData() {
         }
 
         function render() {
-            const total = meta.total || 0;
-            const current = meta.current_page || 1;
-            const pages = Math.max(1, meta.last_page || 1);
-            const from = meta.from || 0;
-
             tb.innerHTML = all
-                .map(
-                    (r, i) =>
-                        '<tr><td class="c1"><button type="button" class="btn sm" data-act="' +
+                .map((r, i) => {
+                    const href = halaman.href ? halaman.href(r) : '';
+                    const nama = href
+                        ? '<a class="lnk" href="' + href + '">' + esc(r.nama) + '</a>'
+                        : esc(r.nama);
+
+                    return (
+                        '<tr' +
+                        (href ? ' class="cl" data-href="' + href + '"' : '') +
+                        '><td class="c1"><button type="button" class="btn sm" data-act="' +
                         r.id +
                         '" aria-haspopup="menu">Aksi' +
                         ikon('aksi') +
                         '</button></td><td class="c2">' +
-                        (from + i) +
+                        (i + 1) +
                         '</td><td>' +
-                        esc(r.nama) +
-                        '</td></tr>',
-                )
+                        nama +
+                        '</td></tr>'
+                    );
+                })
                 .join('');
 
-            $('empty').hidden = total > 0;
-            $('cnt').textContent = total
-                ? 'Menampilkan ' + meta.from + '–' + meta.to + ' dari ' + total + ' ' + satuan
-                : '0 ' + satuan;
-
-            let h =
-                '<button type="button" data-p="' +
-                (current - 1) +
-                '"' +
-                (current <= 1 ? ' disabled' : '') +
-                '>Previous</button>';
-            let last = 0;
-
-            for (let n = 1; n <= pages; n++) {
-                if (!(n === 1 || n === pages || Math.abs(n - current) <= 1)) {
-                    continue;
-                }
-
-                if (last && n - last > 1) {
-                    h += '<span>…</span>';
-                }
-
-                h +=
-                    '<button type="button" data-p="' +
-                    n +
-                    '"' +
-                    (n === current ? ' class="on" aria-current="page"' : '') +
-                    '>' +
-                    n +
-                    '</button>';
-                last = n;
-            }
-
-            h +=
-                '<button type="button" data-p="' +
-                (current + 1) +
-                '"' +
-                (current >= pages ? ' disabled' : '') +
-                '>Next</button>';
-
-            $('pn').innerHTML = h;
+            $('empty').hidden = all.length > 0;
+            $('cnt').textContent = all.length + ' ' + satuan;
         }
 
         $('q').value = q;
         $('q').addEventListener('input', function () {
             q = this.value;
-            page = 1;
             clearTimeout(searchTimer);
             searchTimer = setTimeout(load, 300);
         });
 
-        $('pn').addEventListener('click', function (e) {
-            const b = e.target.closest('[data-p]');
+        // Baris departement membuka daftar divisinya. Tautan nama sudah bisa
+        // diakses dengan keyboard, klik di area baris mengikuti tautan itu.
+        tb.addEventListener('click', function (e) {
+            if (e.target.closest('[data-act]') || e.target.closest('a')) {
+                return;
+            }
 
-            if (b && !b.disabled) {
-                page = +b.dataset.p;
-                load();
+            const tr = e.target.closest('tr[data-href]');
+
+            if (tr) {
+                window.location.href = tr.dataset.href;
             }
         });
 
@@ -370,14 +328,13 @@ function initMasterData() {
             window.axios
                 .request({
                     method: ubah ? 'put' : 'post',
-                    url: ubah ? halaman.url + '/' + id : halaman.url,
+                    url: ubah ? url + '/' + id : url,
                     data: { nama: nama },
                 })
                 .then(() => {
                     close();
                     q = '';
                     $('q').value = '';
-                    page = 1;
 
                     return load().then((ok) => {
                         if (ok) {
@@ -449,7 +406,7 @@ function initMasterData() {
                 }
 
                 window.axios
-                    .delete(halaman.url + '/' + d.id)
+                    .delete(url + '/' + d.id)
                     .then(() =>
                         load().then((selesai) => {
                             if (selesai) {

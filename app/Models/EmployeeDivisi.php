@@ -10,6 +10,7 @@ class EmployeeDivisi extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'departement_id',
         'nama',
     ];
 }

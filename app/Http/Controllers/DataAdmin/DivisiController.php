@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\DataAdmin;
 
 use App\Http\Controllers\Controller;
+use App\Models\EmployeeDepartement;
 use App\Models\EmployeeDivisi;
 use App\Services\DataAdmin\CreateDivisiService;
 use App\Services\DataAdmin\DeleteDivisiService;
@@ -13,23 +14,35 @@ use Illuminate\Validation\Rule;
 
 class DivisiController extends Controller
 {
-    public function index(Request $request, GetDivisiService $getDivisi)
-    {
+    public function index(
+        Request $request,
+        EmployeeDepartement $departement,
+        GetDivisiService $getDivisi,
+    ) {
         return response()->json($getDivisi->handle([
+            'departement_id' => $departement->id,
             'search' => $request->query('search'),
-            'page' => $request->query('page', 1),
-            'per_page' => $request->query('per_page', 10),
         ]));
     }
 
-    public function store(Request $request, CreateDivisiService $createDivisi)
-    {
+    public function store(
+        Request $request,
+        EmployeeDepartement $departement,
+        CreateDivisiService $createDivisi,
+    ) {
         $data = $request->validate([
-            'nama' => ['required', 'string', 'max:100', Rule::unique('employee_divisis', 'nama')],
+            'nama' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('employee_divisis', 'nama')->where('departement_id', $departement->id),
+            ],
         ]);
 
         return response()->json([
-            'data' => $this->payload($createDivisi->handle($data)),
+            'data' => $this->payload($createDivisi->handle($data + [
+                'departement_id' => $departement->id,
+            ])),
         ], 201);
     }
 
@@ -43,7 +56,9 @@ class DivisiController extends Controller
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('employee_divisis', 'nama')->ignore($divisi->id),
+                Rule::unique('employee_divisis', 'nama')
+                    ->where('departement_id', $divisi->departement_id)
+                    ->ignore($divisi->id),
             ],
         ]);
 
