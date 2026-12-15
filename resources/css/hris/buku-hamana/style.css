@@ -448,36 +448,6 @@
     white-space: nowrap;
 }
 
-#buku-hamana .md.wd {
-    max-width: 920px;
-}
-
-#buku-hamana .pvi {
-    display: block;
-    max-width: 100%;
-    max-height: 70dvh;
-    margin: 0 auto;
-    border-radius: 6px;
-}
-
-#buku-hamana .pvf {
-    display: block;
-    width: 100%;
-    height: 70dvh;
-    border: 1px solid var(--bd);
-    border-radius: 6px;
-    background: #fff;
-}
-
-#buku-hamana .pva {
-    display: none;
-}
-
-#buku-hamana .pvk {
-    margin: 14px 0 0;
-    overflow-wrap: anywhere;
-}
-
 @media (max-width: 700px) {
     #buku-hamana h1 {
         font-size: 22px;
@@ -489,29 +459,6 @@
 
     #buku-hamana .gr {
         grid-template-columns: 1fr;
-    }
-
-    #buku-hamana .pvf {
-        display: none;
-    }
-
-    #buku-hamana .pva {
-        display: grid;
-        gap: 8px;
-        justify-items: center;
-        padding: 28px 0;
-        color: var(--mute);
-        text-align: center;
-    }
-
-    #buku-hamana .pva svg {
-        width: 44px;
-        height: 44px;
-        color: var(--err);
-    }
-
-    #buku-hamana .pva p {
-        margin: 0;
     }
 
     #buku-hamana .mf .btn {

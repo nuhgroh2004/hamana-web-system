@@ -71,8 +71,8 @@ class WatermarkService
         $mmKePt = 72 / 25.4;
         $fontSize = max(6.0, $lebar / 25.4 * 72 * 0.017);
         $fontMm = $fontSize / $mmKePt;
-        $gapX = max(46.0, $lebar * 0.44);
-        $gapY = max(32.0, $tinggi * 0.26);
+        $gapX = max(46.0, $lebar * 0.30);
+        $gapY = max(32.0, $tinggi * 0.19);
         $logoLebar = min($gapX * 0.42, $fontSize * 7 / $mmKePt);
         $logoTinggi = $logoLebar * 54 / 135;
 
@@ -134,8 +134,8 @@ class WatermarkService
         $lebar = imagesx($img);
         $tinggi = imagesy($img);
         $fontSize = max(11.0, $lebar * 0.017);
-        $gapX = max(260, (int) round($lebar * 0.44));
-        $gapY = max(170, (int) round($tinggi * 0.26));
+        $gapX = max(210, (int) round($lebar * 0.30));
+        $gapY = max(120, (int) round($tinggi * 0.19));
 
         $tile = $this->tile($baris, $fontSize, $gapX);
         $putar = imagerotate($tile, 35, imagecolorallocatealpha($tile, 0, 0, 0, 127));

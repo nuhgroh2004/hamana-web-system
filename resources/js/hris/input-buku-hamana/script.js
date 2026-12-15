@@ -57,7 +57,6 @@ function initInputBukuHamana() {
         trash: S('<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5"/>'),
         up: S('<path d="M8 11V2.5M4.5 6L8 2.5 11.5 6M2.5 10.5v3h11v-3"/>'),
         plus: S('<path d="M8 3v10M3 8h10"/>'),
-        open: S('<path d="M9 2.5h4.5V7M13.5 2.5L7.5 8.5M12 9.5v4H2.5V4H6.5"/>'),
         x: S('<path d="M4 4l8 8M12 4l-8 8"/>'),
     };
 
@@ -106,7 +105,13 @@ function initInputBukuHamana() {
             '</p></div>' +
             '<div class="ac"><div class="ab">' +
             (admin ? btn('edit', '', I.pen, 'Edit') + btn('hapus', 'dg', I.trash, 'Hapus') : '') +
-            btn('prev', admin ? '' : 'go', I.eye, 'Preview') +
+            '<a class="btn sm' +
+            (admin ? '' : ' go') +
+            '" href="' +
+            fileUrl(r) +
+            '" target="_blank" rel="noopener">' +
+            I.eye +
+            'Preview</a>' +
             '</div></div></article>'
         );
     }
@@ -153,35 +158,6 @@ function initInputBukuHamana() {
         });
 
         return { el: ov, close: close };
-    }
-
-    function preview(r, from) {
-        var u = fileUrl(r);
-        var body =
-            (isImg(r)
-                ? '<img class="pvi" src="' + u + '" alt="' + esc(r.judul) + '">'
-                : '<iframe class="pvf" src="' +
-                  u +
-                  '" title="' +
-                  esc(r.judul) +
-                  '"></iframe><div class="pva">' +
-                  I.pdf +
-                  '<p>Pratinjau PDF dibuka di tab baru.</p></div>') +
-            (r.ket ? '<p class="pvk">' + esc(r.ket) + '</p>' : '');
-        var m = mdl(
-            r.judul,
-            body,
-            '<a class="btn" href="' +
-                u +
-                '" target="_blank" rel="noopener">' +
-                I.open +
-                'Buka di Tab Baru</a><button type="button" class="btn go" data-c>Tutup</button>',
-            from,
-        );
-
-        m.el.querySelector('.md').classList.add('wd');
-        m.el.querySelector('.go').focus();
-        emit('buku-preview', { id: r.id, judul: r.judul });
     }
 
     function kind(f) {
@@ -383,8 +359,7 @@ function initInputBukuHamana() {
 
         if (!r) return;
 
-        if (a === 'prev') preview(r, b);
-        else if (a === 'edit') form(r, b);
+        if (a === 'edit') form(r, b);
         else if (a === 'hapus') hapus(r, b);
     });
     render();

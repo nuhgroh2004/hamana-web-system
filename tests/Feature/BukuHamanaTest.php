@@ -44,7 +44,7 @@ class BukuHamanaTest extends TestCase
             ->assertJsonPath('data.file.name', 'cover.png')
             ->assertJsonPath('data.file.type', 'image/png');
 
-        $document = HamanaDocument::query()->firstOrFail();
+        $document = HamanaDocument::query()->latest('id')->firstOrFail();
 
         Storage::disk('local')->assertExists($document->path);
 
@@ -75,7 +75,7 @@ class BukuHamanaTest extends TestCase
             'file' => UploadedFile::fake()->image('kegiatan.png', 500, 400),
         ])->assertCreated();
 
-        $document = HamanaDocument::query()->firstOrFail();
+        $document = HamanaDocument::query()->latest('id')->firstOrFail();
         $asli = Storage::disk('local')->get($document->path);
 
         $response = $this->actingAs($user)->get('/api/input-buku-hamana/'.$document->id.'/file');
@@ -110,7 +110,7 @@ class BukuHamanaTest extends TestCase
             'file' => UploadedFile::fake()->createWithContent('fabel.pdf', $pdf),
         ])->assertCreated();
 
-        $document = HamanaDocument::query()->firstOrFail();
+        $document = HamanaDocument::query()->latest('id')->firstOrFail();
 
         $response = $this->actingAs($user)->get('/api/input-buku-hamana/'.$document->id.'/file');
 
