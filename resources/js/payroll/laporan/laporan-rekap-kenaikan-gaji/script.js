@@ -49,15 +49,15 @@ function initLaporanKenaikanGaji() {
 
     const columns = [
         kolom('no', 'No', 44, { align: 'center', bg: 'biru' }),
-        kolom('nik', 'NIK', 127, { bg: 'biru' }),
+        kolom('nik', 'NIK', 112, { bg: 'biru' }),
         kolom('nama', 'Nama', 240, { bg: 'biru' }),
-        kolom('posisi', 'Posisi', 169, { bg: 'biru' }),
+        kolom('posisi', 'Posisi', 170, { bg: 'biru' }),
         uang('gaji_lalu', 'Gaji  Bulan Lalu', 133, 'biru'),
         uang('gaji_akhir', 'Gaji Terakhir', 110, 'biru'),
         uang('selisih', 'Selisih', 110, 'biru'),
         kolom('status', 'Status', 80, { bg: 'biru' }),
         kolom('naik_x', 'Naik berapa x', 90, { align: 'right', bg: 'biru' }),
-        uang('total_kenaikan', 'Total seluruh Kenaikan Gaji', 150, 'hijau', 'hijau'),
+        uang('total_kenaikan', 'Total seluruh Kenaikan Gaji', 168, 'hijau', 'hijau'),
     ];
 
     const leaves = [];

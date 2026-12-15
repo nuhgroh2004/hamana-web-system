@@ -49,7 +49,7 @@ function initLaporanFinanceStaff() {
 
     const columns = [
         kolom('no', 'No', 54, { align: 'center', bg: 'biru' }),
-        kolom('nik', 'NIK', 146, { bg: 'biru' }),
+        kolom('nik', 'NIK', 112, { bg: 'biru' }),
         kolom('nama', 'Nama', 240, { bg: 'biru' }),
         kolom('bank', 'Bank', 90, { bg: 'biru' }),
         kolom('norek', 'No Rekening', 202, { bg: 'biru' }),

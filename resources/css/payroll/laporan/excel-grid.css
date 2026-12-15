@@ -344,17 +344,17 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
   height: 38px;
 }
 
-/* Teks grid rekap lembur diperbesar; tinggi header dan baris ikut naik. */
-#payroll-laporan-rekap-lembur {
+/* Teks grid laporan diperbesar; tinggi header dan baris ikut naik. */
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji, #payroll-laporan-rekap-lembur) {
   --lm-head: 28px;
 }
 
-#payroll-laporan-rekap-lembur .lm-t {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji, #payroll-laporan-rekap-lembur) .lm-t {
   font-size: 14px;
 }
 
-#payroll-laporan-rekap-lembur .lm-t tbody td,
-#payroll-laporan-rekap-lembur .lm-t tbody th.lm-rn {
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji, #payroll-laporan-rekap-lembur) .lm-t tbody td,
+:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-finance-staff, #payroll-laporan-rekap-kenaikan-gaji, #payroll-laporan-rekap-lembur) .lm-t tbody th.lm-rn {
   height: 26px;
 }
 

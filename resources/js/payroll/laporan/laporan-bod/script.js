@@ -52,7 +52,7 @@ function initLaporanBod() {
 
     const columns = [
         kolom('no', 'No', 52, { align: 'center', bg: 'biru' }),
-        kolom('nik', 'NIK', 135, { bg: 'biru' }),
+        kolom('nik', 'NIK', 112, { bg: 'biru' }),
         kolom('nama', 'Nama', 300, { bg: 'biru' }),
         kolom('departemen', 'Departemen', 154, { bg: 'biru' }),
         kolom('tgl_masuk', 'Tanggal Bergabung', 94, { align: 'center', bg: 'biru' }),
