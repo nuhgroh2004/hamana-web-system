@@ -179,6 +179,7 @@ class SettingsAccessTest extends TestCase
             ->assertDontSee('Tambah Pengguna')
             ->call('selectUser', $user->id)
             ->call('toggleAccess', $user->id, 'data-pegawai')
+            ->call('saveAccess')
             ->assertHasNoErrors();
 
         $this->assertContains('data-pegawai', $user->fresh()->permissions);
@@ -228,9 +229,45 @@ class SettingsAccessTest extends TestCase
             ->assertDontSeeHtml('type="radio"');
 
         $component->call('toggleAccess', $user->id, 'data-pegawai')
+            ->call('saveAccess')
             ->assertSeeHtml('<div class="ha-mode on"')
             ->assertSee('Custom User');
         $this->assertNotNull($user->fresh()->permissions);
+    }
+
+    public function test_access_toggles_stay_in_draft_until_saved(): void
+    {
+        $admin = $this->makeUser([
+            'email' => 'settings-draft-admin@hamana.co.id',
+            'nik' => '9111.00.00.17',
+            'role' => 'admin',
+        ]);
+        $user = $this->makeUser([
+            'email' => 'settings-draft-user@hamana.co.id',
+            'nik' => '9111.00.00.18',
+            'permissions' => null,
+        ]);
+
+        $component = Livewire::actingAs($admin)
+            ->test(Pengaturan::class, ['panel' => 'hak-akses'])
+            ->call('selectUser', $user->id)
+            ->call('toggleAccess', $user->id, 'data-pegawai')
+            ->assertSee('Ada perubahan yang belum disimpan.');
+
+        $this->assertNull($user->fresh()->permissions);
+
+        // Pindah pengguna membuang draf, jadi saat kembali tampil lagi sesuai data tersimpan.
+        $component->call('selectUser', $admin->id)
+            ->call('selectUser', $user->id)
+            ->assertSet('accessDraft', null)
+            ->assertDontSee('Ada perubahan yang belum disimpan.');
+
+        $this->assertNull($user->fresh()->permissions);
+
+        $component->call('toggleAccess', $user->id, 'data-pegawai')
+            ->call('saveAccess');
+
+        $this->assertContains('data-pegawai', $user->fresh()->permissions);
     }
 
     public function test_access_returns_to_default_when_toggles_match_the_baseline(): void
@@ -248,12 +285,15 @@ class SettingsAccessTest extends TestCase
 
         $component = Livewire::actingAs($admin)
             ->test(Pengaturan::class, ['panel' => 'hak-akses'])
-            ->call('toggleAccess', $user->id, 'data-pegawai');
+            ->call('selectUser', $user->id)
+            ->call('toggleAccess', $user->id, 'data-pegawai')
+            ->call('saveAccess');
 
         $this->assertContains('data-pegawai', $user->fresh()->permissions);
         $this->assertNotNull($user->fresh()->permissions);
 
         $component->call('toggleAccess', $user->id, 'data-pegawai')
+            ->call('saveAccess')
             ->assertSee('Default User')
             ->assertSeeHtml('class="ha-mode on"');
 
@@ -280,7 +320,9 @@ class SettingsAccessTest extends TestCase
 
         Livewire::actingAs($admin)
             ->test(Pengaturan::class, ['panel' => 'hak-akses'])
+            ->call('selectUser', $user->id)
             ->call('toggleAccess', $user->id, 'permohonan-masuk')
+            ->call('saveAccess')
             ->assertHasNoErrors();
 
         $this->assertNotNull($user->fresh()->permissions);
@@ -289,7 +331,9 @@ class SettingsAccessTest extends TestCase
 
         Livewire::actingAs($admin)
             ->test(Pengaturan::class, ['panel' => 'hak-akses'])
+            ->call('selectUser', $grantUser->id)
             ->call('toggleAccess', $grantUser->id, 'data-pegawai')
+            ->call('saveAccess')
             ->assertHasNoErrors();
 
         $this->assertContains('data-pegawai', $grantUser->fresh()->permissions);

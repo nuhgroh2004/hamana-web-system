@@ -1,7 +1,7 @@
 @php
     $roleLabels = ['admin' => 'Admin', 'karyawan' => 'Karyawan', 'satpam' => 'Satpam'];
     $initial = fn ($name) => mb_strtoupper(mb_substr(trim((string) $name), 0, 1));
-    $allowed = $selectedUser ? $selectedUser->permissionList() : [];
+    $allowed = $pendingAccess;
     $selectedCount = count($allowed);
 @endphp
 
@@ -177,6 +177,18 @@
                                 @endif
                             </div>
                         </div>
+
+                        @unless ($locked)
+                            <button type="button"
+                                    class="ubtn primary ha-save"
+                                    data-ha-save
+                                    wire:loading.attr="disabled"
+                                    wire:target="saveAccess"
+                                    @disabled(! $accessDirty)>
+                                <x-master-komponen::icon name="save" />
+                                Simpan Perubahan
+                            </button>
+                        @endunless
                     </div>
 
                     <div class="ha-access">
@@ -309,10 +321,12 @@
                     </div>
                 @endif
             </section>
-            <p class="nt ha-note">
-                <x-master-komponen::icon name="info" />
-                Perubahan langsung tersimpan.
-            </p>
+            @if ($selectedUser && ! $selectedUser->isAdmin())
+                <p class="nt ha-note">
+                    <x-master-komponen::icon name="info" />
+                    {{ $accessDirty ? 'Ada perubahan yang belum disimpan.' : 'Perubahan diterapkan setelah menekan Simpan Perubahan.' }}
+                </p>
+            @endif
         </div>
     </div>
 </div>

@@ -161,7 +161,7 @@
 
 #set-page .ubtn:disabled {
     opacity: 0.6;
-    cursor: default;
+    cursor: not-allowed;
 }
 
 #set-page .ufm {

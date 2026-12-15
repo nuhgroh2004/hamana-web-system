@@ -7,6 +7,7 @@ import './alert/script';
 import './pengaturan/pengaturan';
 import './pengaturan/bahasa/script';
 import './pengaturan/absensi-by-foto/script';
+import './pengaturan/hak-akses/script';
 import './hris/dashboard/script';
 import './hris/absensi/helpers';
 import './hris/absensi/script';

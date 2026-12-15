@@ -4,8 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Employee;
 use App\Models\User;
-use App\Services\Access\ToggleUserModuleAccessService;
-use App\Services\Access\ToggleUserModuleGroupAccessService;
+use App\Services\Access\SaveUserAccessPermissionsService;
 use App\Services\Employee\SyncEmployeeFromUserService;
 use App\Support\Modules;
 use Illuminate\Validation\Rule;
@@ -41,6 +40,13 @@ class Pengaturan extends Component
     public string $roleFilter = 'all';
 
     public string $moduleQuery = '';
+
+    /**
+     * Draf hak akses pengguna terpilih. Direset saat pindah pengguna atau setelah disimpan.
+     *
+     * @var list<string>|null
+     */
+    public ?array $accessDraft = null;
 
     public string $newPassword = '';
 
@@ -245,6 +251,7 @@ class Pengaturan extends Component
 
         if ($this->selectedUserId === $userId) {
             $this->selectedUserId = null;
+            $this->accessDraft = null;
         }
 
         $this->userStatus = 'Pengguna dihapus.';
@@ -255,6 +262,11 @@ class Pengaturan extends Component
      */
     public function selectUser(int $userId): void
     {
+        // Pindah pengguna membuang draf yang belum disimpan.
+        if ($this->selectedUserId !== $userId) {
+            $this->accessDraft = null;
+        }
+
         $this->selectedUserId = $userId;
     }
 
@@ -271,44 +283,64 @@ class Pengaturan extends Component
     }
 
     /**
-     * Turn every module in one group on or off for a user.
+     * Turn every module in one group on or off inside the draft.
      */
     public function toggleGroup(int $userId, int $groupKey, bool $on): void
     {
         $this->authorizeAccessManager();
 
         $group = collect($this->buildGroups())->firstWhere('key', $groupKey);
+        $user = User::find($userId);
 
-        if (! $group) {
+        if (! $group || ! $user || $user->isAdmin() || $userId !== $this->selectedUserId) {
             return;
         }
 
-        $user = User::findOrFail($userId);
+        $permissions = $this->accessDraft ?? $user->permissionList();
+        $permissions = $on
+            ? array_merge($permissions, $group['slugs'])
+            : array_diff($permissions, $group['slugs']);
 
-        if ($user->isAdmin()) {
-            return;
-        }
-
-        app(ToggleUserModuleGroupAccessService::class)->handle(
-            $user,
-            $group['slugs'],
-            $on,
-        );
+        $this->accessDraft = array_values(array_unique($permissions));
     }
 
     /**
-     * Turn one page permission on or off for a user.
+     * Turn one page permission on or off inside the draft.
      */
     public function toggleAccess(int $userId, string $slug): void
     {
         $this->authorizeAccessManager();
 
-        $user = User::findOrFail($userId);
+        $user = User::find($userId);
 
-        app(ToggleUserModuleAccessService::class)->handle(
+        if (! $user || $user->isAdmin() || $userId !== $this->selectedUserId || ! Modules::find($slug)) {
+            return;
+        }
+
+        $permissions = $this->accessDraft ?? $user->permissionList();
+
+        $this->accessDraft = in_array($slug, $permissions, true)
+            ? array_values(array_diff($permissions, [$slug]))
+            : [...$permissions, $slug];
+    }
+
+    /**
+     * Save the draft of the selected user to the database.
+     */
+    public function saveAccess(): void
+    {
+        $this->authorizeAccessManager();
+
+        $user = $this->selectedUserId ? User::find($this->selectedUserId) : null;
+
+        abort_unless($user !== null, 404);
+
+        app(SaveUserAccessPermissionsService::class)->handle(
             $user,
-            $slug,
+            $this->accessDraft ?? $user->permissionList(),
         );
+
+        $this->accessDraft = null;
     }
 
     /**
@@ -495,6 +527,14 @@ class Pengaturan extends Component
             ? User::query()->find($this->selectedUserId)
             : null;
 
+        $savedAccess = $selectedUser ? $selectedUser->permissionList() : [];
+        $pendingAccess = $selectedUser && ! $selectedUser->isAdmin()
+            ? ($this->accessDraft ?? $savedAccess)
+            : [];
+
+        sort($savedAccess);
+        sort($pendingAccess);
+
         return view('pengaturan.index', [
             'panels' => $this->panels(),
             'panel' => $this->panel,
@@ -502,6 +542,8 @@ class Pengaturan extends Component
             'selectedUser' => $selectedUser,
             'moduleGroups' => $this->buildGroups(),
             'totalModules' => count(Modules::all()),
+            'pendingAccess' => $pendingAccess,
+            'accessDirty' => $pendingAccess !== $savedAccess,
         ])->layout('components.layouts.app', [
             'title' => 'Pengaturan',
             'active' => 'pengaturan',

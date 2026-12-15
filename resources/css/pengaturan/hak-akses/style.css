@@ -395,6 +395,12 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* Tombol simpan berdiri di kanan nama pengguna. */
+#set-page .ha-profile .ha-save {
+    flex: none;
+    margin-left: auto;
+}
+
 /* ===== Daftar akses halaman ===== */
 #set-page .ha-access {
     padding: 16px;
@@ -736,7 +742,14 @@
     }
 
     #set-page .ha-profile {
+        flex-wrap: wrap;
         padding: 12px;
+    }
+
+    #set-page .ha-profile .ha-save {
+        width: 100%;
+        justify-content: center;
+        margin-left: 0;
     }
 
     #set-page .ha-access {
