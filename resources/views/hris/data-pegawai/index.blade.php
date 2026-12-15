@@ -51,7 +51,7 @@
             <div class="tw">
                 <table>
                     <thead>
-                        <tr><th class="c1">Aksi</th><th>NIK</th><th>Nama</th><th>Jabatan</th><th>Posisi</th><th>Status</th></tr>
+                        <tr><th class="c1">Aksi</th><th>NIK</th><th>Nama</th><th>Jabatan</th><th>Divisi</th><th>Status</th></tr>
                     </thead>
                     <tbody id="tb"></tbody>
                 </table>

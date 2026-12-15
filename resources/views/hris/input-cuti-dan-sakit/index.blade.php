@@ -31,7 +31,7 @@
                             <th>Nama</th>
                             <th>Departemen</th>
                             <th>Jabatan</th>
-                            <th>Posisi</th>
+                            <th>Divisi</th>
                             <th>Cuti terpakai</th>
                             <th>Periode</th>
                             <th>Berlaku sampai</th>

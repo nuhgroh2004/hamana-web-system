@@ -42,6 +42,26 @@ class DataPegawaiSpreadsheetTest extends TestCase
         $this->assertNull($employee->profile?->tanggal_lahir);
     }
 
+    public function test_import_accepts_legacy_posisi_header_for_divisi(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'nik' => 'TEST.XLSX.LEGACY']);
+
+        $this->actingAs($admin)
+            ->post('/api/data-pegawai/import', [
+                'file' => UploadedFile::fake()->createWithContent(
+                    'pegawai.csv',
+                    "NIK,Nama,Posisi\nTEST.XLSX.LEGACY.01,Pegawai Lama,Divisi Lama\n",
+                ),
+            ], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('hasil.ditambah', 1);
+
+        $this->assertSame(
+            'Divisi Lama',
+            Employee::query()->where('nik', 'TEST.XLSX.LEGACY.01')->firstOrFail()->divisi,
+        );
+    }
+
     public function test_admin_can_import_full_xlsx_and_export_it_again(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'nik' => 'TEST.XLSX.ADMIN']);
@@ -78,7 +98,7 @@ class DataPegawaiSpreadsheetTest extends TestCase
             'Golongan' => 'Staff',
             'Jabatan' => 'Officer',
             'Departemen' => 'HRD',
-            'Posisi' => 'Officer HRD',
+            'Divisi' => 'Officer HRD',
             'Tanggal Bergabung' => '2021-02-01',
             'Status Pegawai' => null,
             'Nama Darurat 1' => 'Bapak Darurat',
@@ -145,7 +165,7 @@ class DataPegawaiSpreadsheetTest extends TestCase
         $this->assertSame('III/A', $employee->tingkat);
         $this->assertSame('Staff', $employee->golongan);
         $this->assertSame('Officer', $employee->jabatan);
-        $this->assertSame('Officer HRD', $employee->posisi);
+        $this->assertSame('Officer HRD', $employee->divisi);
         $this->assertSame('Aktif', $employee->status_pegawai);
         $this->assertTrue($user->is_active);
 

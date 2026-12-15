@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Services\DataAdmin\GetAdminService;
 use App\Services\DataAdmin\GetDepartementService;
+use App\Services\DataAdmin\GetDivisiService;
 use App\Services\DataAdmin\GetFaskesOptionsService;
 use App\Services\DataAdmin\GetFaskesService;
 use App\Services\DataAdmin\GetJabatanService;
@@ -108,9 +109,7 @@ class ModulePage extends Component
                 $request->query('page', 1),
                 $request->query('per_page', 10),
             ),
-            'profil-data-pribadi' => app(GetDataPribadiService::class)->handle(
-                app(ResolveEmployeeService::class)->handle(auth()->user(), $request->query('nik')),
-            ),
+            'profil-data-pribadi' => $this->profilDataPribadi($request),
             'profil-riwayat-pendidikan' => [
                 'items' => app(GetRiwayatPendidikanService::class)->handle(
                     app(ResolveEmployeeService::class)->handle(auth()->user(), $request->query('nik')),
@@ -151,6 +150,32 @@ class ModulePage extends Component
             'title' => $this->title,
             'active' => $this->active,
         ]);
+    }
+
+    /**
+     * Profil Data Pribadi memakai daftar departement dari master data.
+     */
+    private function profilDataPribadi(Request $request): array
+    {
+        $data = app(GetDataPribadiService::class)->handle(
+            app(ResolveEmployeeService::class)->handle($request->user(), $request->query('nik')),
+        );
+
+        $departementList = app(GetDepartementService::class)->handle([])['data'];
+        $departemen = array_column($departementList, 'nama');
+        $divisiMap = [];
+
+        foreach ($departementList as $departement) {
+            $divisiMap[$departement['nama']] = array_column(
+                app(GetDivisiService::class)->handle(['departement_id' => $departement['id']])['data'],
+                'nama',
+            );
+        }
+
+        return $data + [
+            'departemen_list' => $departemen,
+            'divisi_map' => $divisiMap,
+        ];
     }
 
     private function initialListData(object $service, mixed $search, mixed $page, mixed $perPage): array

@@ -24,14 +24,14 @@ class GetCutiSakitService
                 'leaveGrants',
             ])
             ->orderBy('nama')
-            ->get(['id', 'nik', 'nama', 'jabatan', 'posisi'])
+            ->get(['id', 'nik', 'nama', 'jabatan', 'divisi'])
             ->map(fn (Employee $employee) => [
                 'id' => $employee->id,
                 'nik' => $employee->nik,
                 'nama' => $employee->nama,
                 'departemen' => $employee->profile?->departemen ?? '',
                 'jabatan' => $employee->jabatan ?? '',
-                'posisi' => $employee->posisi ?? '',
+                'divisi' => $employee->divisi ?? '',
                 'gabung' => $employee->profile?->tanggal_gabung?->toDateString(),
                 'jatah' => $this->quota->ringkas($employee, $setting),
                 'rec' => $employee->leaveRecords

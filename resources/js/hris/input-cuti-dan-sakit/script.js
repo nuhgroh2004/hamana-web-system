@@ -173,7 +173,7 @@ function initInputCutiDanSakit() {
             esc(e.jabatan || '') +
             '</td>' +
             '<td class="ps">' +
-            esc(e.posisi || '') +
+            esc(e.divisi || '') +
             '</td>' +
             '<td class="bal">' +
             c[0] +

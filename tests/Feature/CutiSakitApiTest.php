@@ -23,7 +23,7 @@ class CutiSakitApiTest extends TestCase
             'nik' => $nik,
             'nama' => $nama,
             'jabatan' => 'Operator',
-            'posisi' => 'Operator Produksi',
+            'divisi' => 'Operator Produksi',
         ]);
         EmployeeProfile::create([
             'employee_id' => $employee->id,

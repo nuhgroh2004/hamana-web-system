@@ -23,7 +23,7 @@ class Dashboard extends Component
         return view('hris.dashboard.index', [
             'user' => $user,
             'photoUrl' => $photoUrl,
-            'position' => $employee->posisi ?: ($employee->jabatan ?: $user->position),
+            'position' => $employee->divisi ?: ($employee->jabatan ?: $user->position),
         ])->layout('components.layouts.app', [
             'title' => 'Dashboard',
             'active' => 'Dashboard',

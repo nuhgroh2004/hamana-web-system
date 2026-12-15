@@ -19,7 +19,7 @@ function initProfilDataPribadi() {
     }
 
     // Kolom kepegawaian hanya bisa diubah dengan izin edit-data-kepegawaian.
-    var KEPEGAWAIAN = ['nik', 'jabatan', 'status_pegawai', 'departemen', 'tgl_gabung', 'tgl_keluar', 'ktp', 'npwp', 'code_pajak', 'code_nikah', 'code_status'],
+    var KEPEGAWAIAN = ['nik', 'jabatan', 'status_pegawai', 'departemen', 'divisi', 'tgl_gabung', 'tgl_keluar', 'ktp', 'npwp', 'code_pajak', 'code_nikah', 'code_status'],
         lockKepegawaian = root.dataset.lockKepegawaian === '1';
 
     var f = document.getElementById('f'),
@@ -29,10 +29,12 @@ function initProfilDataPribadi() {
         phimg = document.getElementById('phimg'),
         av = document.getElementById('av'),
         toast = document.getElementById('toast'),
+        departemenSel = document.getElementById('departemen'),
+        divisiSel = document.getElementById('divisi'),
         editing = false,
         last = {},
         initialNode = root.querySelector('[data-profile-initial]'),
-        state = { faskes: false, photo: '' };
+        state = { faskes: false, photo: '', divisiMap: {} };
 
     var faskesPicker = initFaskesPicker(root, {
         onOpen: function () {
@@ -78,16 +80,39 @@ function initProfilDataPribadi() {
         }, 2600);
     }
 
+    function failMsg(e) {
+        var errors = e && e.response && e.response.data && e.response.data.errors,
+            first = errors ? Object.keys(errors)[0] : null;
+
+        return first
+            ? errors[first][0]
+            : (e && e.response && e.response.data && e.response.data.message) || 'Data gagal disimpan.';
+    }
+
     function fail(e) {
-        var errors = e && e.response && e.response.data && e.response.data.errors;
-        var first = errors ? Object.keys(errors)[0] : null;
+        say(failMsg(e));
+    }
 
-        if (first) {
-            say(errors[first][0]);
-            return;
-        }
+    // Divisi hanya menampilkan pilihan milik departemen yang sedang dipilih.
+    function fillDivisi(departemen, value) {
+        var items = state.divisiMap[departemen] || [],
+            pilihan = value || '',
+            kosong = document.createElement('option');
 
-        say((e && e.response && e.response.data && e.response.data.message) || 'Data gagal disimpan.');
+        divisiSel.innerHTML = '';
+        kosong.value = '';
+        kosong.textContent = departemen && !items.length ? 'Belum ada divisi' : '--Pilih--';
+        divisiSel.appendChild(kosong);
+
+        items.forEach(function (nama) {
+            var opt = document.createElement('option');
+
+            opt.value = nama;
+            opt.textContent = nama;
+            divisiSel.appendChild(opt);
+        });
+
+        divisiSel.value = items.indexOf(pilihan) === -1 ? '' : pilihan;
     }
 
     function apply(d) {
@@ -97,6 +122,12 @@ function initProfilDataPribadi() {
             el.value = d[el.id] == null ? '' : d[el.id];
             el.classList.remove('bad');
         });
+
+        if (departemenSel.selectedIndex === -1) {
+            departemenSel.value = '';
+        }
+
+        fillDivisi(departemenSel.value, d.divisi || '');
 
         f.querySelectorAll('input[name="gender"]').forEach(function (r) {
             r.checked = d.gender === r.value;
@@ -181,6 +212,7 @@ function initProfilDataPribadi() {
             var data = JSON.parse(initialNode.textContent);
             initialNode.remove();
             initialNode = null;
+            state.divisiMap = data.divisi_map || {};
             apply(data);
             mode(false);
             return;
@@ -212,6 +244,11 @@ function initProfilDataPribadi() {
 
     document.getElementById('nama').addEventListener('input', function () {
         this.value = this.value.toUpperCase();
+    });
+
+    departemenSel.addEventListener('change', function () {
+        fillDivisi(this.value, '');
+        head();
     });
 
     document.getElementById('phfile').onchange = function () {
@@ -266,15 +303,29 @@ function initProfilDataPribadi() {
             return;
         }
 
-        window.axios
-            .put('/api/profil/data-pribadi', collect(), { params: params })
-            .then(function (res) {
-                apply(res.data);
-                mode(false);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                say('Profil berhasil disimpan.');
-            })
-            .catch(fail);
+        window.Alert.confirm({
+            title: 'Simpan perubahan profil?',
+            message: 'Perubahan data profil akan disimpan.',
+            yes: 'Simpan',
+            no: 'Batal',
+        }).then(function (ok) {
+            if (!ok) {
+                return;
+            }
+
+            window.axios
+                .put('/api/profil/data-pribadi', collect(), { params: params })
+                .then(function (res) {
+                    apply(res.data);
+                    mode(false);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    // Dialog konfirmasi berubah menjadi alert hasil, bukan menumpuk baru.
+                    window.Alert.success('Profil berhasil disimpan.', 'Tersimpan');
+                })
+                .catch(function (e) {
+                    window.Alert.error(failMsg(e), 'Gagal menyimpan');
+                });
+        });
     });
 
     load();

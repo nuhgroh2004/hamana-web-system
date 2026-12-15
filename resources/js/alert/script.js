@@ -158,6 +158,8 @@ function alertShow(type, options) {
         message.id = id + '-m';
         dialog.setAttribute('aria-labelledby', title.id);
         dialog.setAttribute('aria-describedby', message.id);
+        // Penanda agar jaring pengaman lama tidak menutup dialog yang sudah dipakai alert baru.
+        dialog.dataset.alertId = id;
 
         if (ms) {
             dialog.style.setProperty('--ms', ms + 'ms');
@@ -188,7 +190,11 @@ function alertShow(type, options) {
 
             setTimeout(function () {
                 overlay.remove();
-                document.body.style.overflow = '';
+
+                // Jangan buka kunci halaman bila masih ada dialog lain terbuka.
+                if (!document.querySelector('.alert-ov')) {
+                    document.body.style.overflow = '';
+                }
 
                 if (previous && previous.focus) {
                     previous.focus();
@@ -225,11 +231,16 @@ function alertShow(type, options) {
             // Jaring pengaman: pemanggil yang tidak menampilkan alert hasil
             // tidak boleh mengunci halaman selamanya.
             setTimeout(function () {
+                if (dialog.dataset.alertId !== id || done) {
+                    return;
+                }
+
                 if (alertPending && alertPending.dialog === dialog) {
                     alertPending = null;
-                    waiting = false;
-                    end(false);
                 }
+
+                waiting = false;
+                end(false);
             }, 20000);
         }
 

@@ -33,7 +33,7 @@ class ProfilDataPribadiAccessTest extends TestCase
             'tempat_lahir' => 'Tegal',
             'tgl_lahir' => '1995-01-10',
             'status_nikah' => 'Menikah',
-            'posisi' => 'Staff Test',
+            'divisi' => 'Staff Test',
             'email' => 'akses@example.test',
             'hp1' => '08123456789',
             'alamat_ktp' => 'Jl. Contoh',
@@ -62,6 +62,7 @@ class ProfilDataPribadiAccessTest extends TestCase
             ->assertOk()
             ->assertJsonPath('nik', 'TEST.00.00.21')
             ->assertJsonPath('jabatan', null)
+            ->assertJsonPath('divisi', null)
             ->assertJsonPath('departemen', null)
             ->assertJsonPath('tgl_keluar', null)
             ->assertJsonPath('ktp', null)

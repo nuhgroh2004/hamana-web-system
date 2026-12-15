@@ -28,7 +28,7 @@ class SyncEmployeeFromUserService
         $data = [
             'nama' => $user->name,
             'jabatan' => $user->position,
-            'posisi' => $user->position,
+            'divisi' => $user->position,
         ];
 
         if (! $employee) {

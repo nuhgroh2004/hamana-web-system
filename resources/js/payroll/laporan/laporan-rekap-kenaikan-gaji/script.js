@@ -51,7 +51,7 @@ function initLaporanKenaikanGaji() {
         kolom('no', 'No', 44, { align: 'center', bg: 'biru' }),
         kolom('nik', 'NIK', 112, { bg: 'biru' }),
         kolom('nama', 'Nama', 240, { bg: 'biru' }),
-        kolom('posisi', 'Posisi', 170, { bg: 'biru' }),
+        kolom('divisi', 'Divisi', 170, { bg: 'biru' }),
         uang('gaji_lalu', 'Gaji  Bulan Lalu', 133, 'biru'),
         uang('gaji_akhir', 'Gaji Terakhir', 110, 'biru'),
         uang('selisih', 'Selisih', 110, 'biru'),
@@ -116,7 +116,7 @@ function initLaporanKenaikanGaji() {
         no: index + 1,
         nik: orang.nik,
         nama: orang.nama,
-        posisi: orang.posisi ?? '',
+        divisi: orang.divisi ?? '',
     }));
 
     const jumlah = (rows, field) =>

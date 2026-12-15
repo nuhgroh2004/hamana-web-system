@@ -3,6 +3,7 @@
 namespace App\Services\Pegawai;
 
 use App\Models\Employee;
+use App\Models\EmployeeProfile;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -93,7 +94,7 @@ class CreateUserFromEmployeeProfileService
                         ? mb_strtolower($firstName).$profile->tanggal_lahir->format('dm')
                         : Str::random(48)),
                 'role' => User::ROLE_KARYAWAN,
-                'position' => $employee->posisi ?: $employee->jabatan,
+                'position' => $employee->divisi ?: $employee->jabatan,
                 'permissions' => null,
                 'is_active' => $employee->status_pegawai !== Employee::STATUS_TIDAK_AKTIF,
             ]);
@@ -119,7 +120,7 @@ class CreateUserFromEmployeeProfileService
         $user->nik = $employee->nik;
         $user->name = $name;
         $user->email = $email;
-        $user->position = $employee->posisi ?: $employee->jabatan;
+        $user->position = $employee->divisi ?: $employee->jabatan;
         $user->is_active = $employee->status_pegawai !== Employee::STATUS_TIDAK_AKTIF;
 
         if ($password !== null) {
@@ -132,7 +133,7 @@ class CreateUserFromEmployeeProfileService
     /**
      * Normalize valid profile email addresses without discarding invalid source data.
      */
-    private function normalizeProfileEmail(?\App\Models\EmployeeProfile $profile, ?string $email): void
+    private function normalizeProfileEmail(?EmployeeProfile $profile, ?string $email): void
     {
         if ($profile !== null && $email !== null && $profile->email !== $email) {
             $profile->email = $email;

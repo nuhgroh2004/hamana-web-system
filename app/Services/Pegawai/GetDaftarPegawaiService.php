@@ -37,7 +37,7 @@ class GetDaftarPegawaiService
                     'nik' => $employee->nik,
                     'nama' => $employee->nama,
                     'jabatan' => $employee->jabatan,
-                    'posisi' => $employee->posisi,
+                    'divisi' => $employee->divisi,
                     'email' => $employee->profile?->email,
                     'tanggal_lahir' => $employee->profile?->tanggal_lahir?->format('Y-m-d'),
                     'aktif' => $employee->isAktif(),

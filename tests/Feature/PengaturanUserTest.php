@@ -190,7 +190,7 @@ class PengaturanUserTest extends TestCase
             'nik' => '8000.00.00.01',
             'nama' => 'PENGGUNA BARU',
             'jabatan' => 'Staff Test',
-            'posisi' => 'Staff Test',
+            'divisi' => 'Staff Test',
             'status_pegawai' => Employee::STATUS_AKTIF,
         ]);
     }
@@ -205,7 +205,7 @@ class PengaturanUserTest extends TestCase
             'nik' => $user->nik,
             'nama' => $user->name,
             'jabatan' => $user->position,
-            'posisi' => $user->position,
+            'divisi' => $user->position,
             'status_pegawai' => Employee::STATUS_AKTIF,
         ]);
 
@@ -221,7 +221,7 @@ class PengaturanUserTest extends TestCase
 
         $this->assertSame('NAMA TERSINKRON', $employee->nama);
         $this->assertSame('Supervisor Test', $employee->jabatan);
-        $this->assertSame('Supervisor Test', $employee->posisi);
+        $this->assertSame('Supervisor Test', $employee->divisi);
     }
 
     public function test_creating_user_links_existing_employee_by_nik(): void
@@ -232,7 +232,7 @@ class PengaturanUserTest extends TestCase
             'nik' => '8000.00.00.09',
             'nama' => 'Pegawai Lama',
             'jabatan' => 'Operator',
-            'posisi' => 'Operator Produksi',
+            'divisi' => 'Operator Produksi',
             'status_pegawai' => Employee::STATUS_AKTIF,
         ]);
 

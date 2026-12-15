@@ -3,7 +3,6 @@
 namespace App\Services\Pegawai;
 
 use App\Models\Employee;
-use App\Services\Pegawai\CreateUserFromEmployeeProfileService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -23,7 +22,7 @@ class UpdatePegawaiService
                 'nik' => trim($data['nik']),
                 'nama' => trim($data['nama']),
                 'jabatan' => $this->value($data['jabatan'] ?? null),
-                'posisi' => $this->value($data['posisi'] ?? null),
+                'divisi' => $this->value($data['divisi'] ?? null),
                 'status_pegawai' => $this->status($data['status'] ?? $employee->status_pegawai),
             ]);
 

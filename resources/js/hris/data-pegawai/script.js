@@ -353,7 +353,7 @@ function initDataPegawai() {
                     '</td><td>' +
                     esc(p.jabatan) +
                     '</td><td>' +
-                    esc(p.posisi) +
+                    esc(p.divisi) +
                     '</td>' +
                     '<td><span class="bdg' +
                     (p.aktif ? ' ok' : '') +

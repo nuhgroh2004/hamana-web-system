@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\HamanaDocument;
 use App\Models\Employee;
 use App\Models\EmployeeProfile;
+use App\Models\HamanaDocument;
 use App\Models\PermohonanRequest;
 use App\Models\Saran;
 use App\Models\User;
@@ -141,7 +141,7 @@ class HrisInitialPageDataTest extends TestCase
             'nik' => 'INIT.00.00.01',
             'nama' => 'Initial Leave Employee',
             'jabatan' => 'Operator',
-            'posisi' => 'Produksi',
+            'divisi' => 'Produksi',
         ]);
         EmployeeProfile::create([
             'employee_id' => $employee->id,

@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Employee;
+use App\Models\EmployeeDepartement;
+use App\Models\EmployeeDivisi;
 use App\Models\EmployeeDocument;
 use App\Models\FaskesBpjs;
 use App\Models\User;
@@ -54,7 +56,7 @@ class ProfilPegawaiApiTest extends TestCase
                 'jabatan' => 'Officer',
                 'status_pegawai' => 'Aktif',
                 'departemen' => 'HRD',
-                'posisi' => 'Officer HRD',
+                'divisi' => 'Officer HRD',
                 'tgl_gabung' => '2020-01-01',
                 'email' => 'profil@example.test',
                 'hp1' => '08123456789',
@@ -71,6 +73,7 @@ class ProfilPegawaiApiTest extends TestCase
             'user_id' => $user->id,
             'nik' => 'TEST.00.00.01',
             'nama' => 'KARYAWAN PROFIL BARU',
+            'divisi' => 'Officer HRD',
         ]);
         $this->assertDatabaseHas('employee_profiles', [
             'departemen' => 'HRD',
@@ -227,7 +230,7 @@ class ProfilPegawaiApiTest extends TestCase
                 'email' => 'pegawai.baru@example.test',
                 'tanggal_lahir' => '1990-05-17',
                 'jabatan' => 'Officer',
-                'posisi' => 'Officer Produksi',
+                'divisi' => 'Officer Produksi',
                 'status' => 'Aktif',
             ])
             ->assertCreated()
@@ -247,7 +250,7 @@ class ProfilPegawaiApiTest extends TestCase
                 'tanggal_lahir' => '1991-04-20',
                 'password' => 'password-baru',
                 'jabatan' => 'Supervisor',
-                'posisi' => 'Supervisor Produksi',
+                'divisi' => 'Supervisor Produksi',
                 'status' => 'Tidak Aktif',
             ])
             ->assertOk()
@@ -280,7 +283,7 @@ class ProfilPegawaiApiTest extends TestCase
             ->post('/api/data-pegawai/import', [
                 'file' => UploadedFile::fake()->createWithContent(
                     'pegawai.csv',
-                    "NIK,Nama,Email,Tanggal Lahir,Jabatan,Posisi,Status\nTEST.00.00.05,Pegawai Import,pegawai.import@example.test,1992-08-03,Officer,Staff,Aktif\n",
+                    "NIK,Nama,Email,Tanggal Lahir,Jabatan,Divisi,Status\nTEST.00.00.05,Pegawai Import,pegawai.import@example.test,1992-08-03,Officer,Staff,Aktif\n",
                 ),
             ], ['Accept' => 'application/json'])
             ->assertOk()
@@ -471,6 +474,35 @@ class ProfilPegawaiApiTest extends TestCase
         $data = $this->profileInitialData($response->getContent());
         $this->assertSame($own->nik, $data['nik']);
         $this->assertSame('PROFIL SENDIRI', $data['nama']);
+    }
+
+    public function test_profile_departemen_options_come_from_master_data(): void
+    {
+        $admin = $this->makeUser(['role' => 'admin', 'nik' => 'TEST.00.00.84']);
+        $employee = Employee::query()->create([
+            'user_id' => $admin->id,
+            'nik' => 'TEST.00.00.84',
+            'nama' => 'Profil Master',
+            'divisi' => 'Divisi Lama',
+            'status_pegawai' => Employee::STATUS_AKTIF,
+        ]);
+        $employee->profile()->create(['departemen' => 'Departemen Lama']);
+        $departement = EmployeeDepartement::query()->create(['nama' => 'Departemen Master']);
+        EmployeeDivisi::query()->create([
+            'departement_id' => $departement->id,
+            'nama' => 'Divisi Master',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get('/modul/profil-data-pribadi')
+            ->assertOk();
+
+        $response->assertSee('<option value="Departemen Master">Departemen Master</option>', false)
+            ->assertDontSee('<option value="Departemen Lama">Departemen Lama</option>', false)
+            ->assertDontSee('<option value="Divisi Lama">Divisi Lama</option>', false);
+        $data = $this->profileInitialData($response->getContent());
+        $this->assertSame('Divisi Lama', $data['divisi']);
+        $this->assertSame(['Divisi Master'], $data['divisi_map']['Departemen Master']);
     }
 
     private function profileInitialData(string $html): array

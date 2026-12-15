@@ -3,6 +3,7 @@
 namespace App\Services\Pegawai;
 
 use App\Models\Employee;
+use App\Models\User;
 use App\Support\PegawaiSheet;
 use Carbon\Carbon;
 use DateTimeInterface;
@@ -35,6 +36,11 @@ class ImportPegawaiService
             if ($key !== '') {
                 $map[$key] = $index;
             }
+        }
+
+        // Berkas lama memakai judul "Posisi" untuk kolom yang kini bernama Divisi.
+        if (! isset($map['divisi']) && isset($map['posisi'])) {
+            $map['divisi'] = $map['posisi'];
         }
 
         if (! isset($map['nik']) || ! $this->hasAny($map, ['namalengkap', 'nama'])) {
@@ -94,7 +100,7 @@ class ImportPegawaiService
         $employee = Employee::query()->where('nik', $nik)->first();
         $created = $employee === null;
 
-        if ($employee && $employee->user_id !== null && $employee->user?->role !== \App\Models\User::ROLE_KARYAWAN) {
+        if ($employee && $employee->user_id !== null && $employee->user?->role !== User::ROLE_KARYAWAN) {
             return null;
         }
 
@@ -108,7 +114,7 @@ class ImportPegawaiService
         $employee->nik = $nik;
         $employee->nama = $nama;
 
-        foreach (['jabatan', 'posisi', 'tingkat', 'golongan'] as $field) {
+        foreach (['jabatan', 'divisi', 'tingkat', 'golongan'] as $field) {
             if ($this->has($map, $field)) {
                 $employee->{$field} = $this->text($row, $map, $field);
             }
