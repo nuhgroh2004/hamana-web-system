@@ -16,12 +16,21 @@ function initGeneratePayrollPriview() {
         hijau: '#84e291',
         oranye: '#FFC000',
     };
+    const formatMoney = (value) => {
+        const amount = Number(value);
+        const options = Number.isInteger(amount)
+            ? { maximumFractionDigits: 0 }
+            : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+
+        return amount.toLocaleString('id-ID', options);
+    };
 
     const esc = (v) =>
         String(v ?? '')
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
 
     const kolom = (field, title, width, opsi = {}) => ({
         field,
@@ -84,18 +93,12 @@ function initGeneratePayrollPriview() {
         pin: index === 0 ? 'lm-pin-a' : '',
     }));
 
-    const karyawanDb = (() => {
-        const el = document.getElementById('gpv-karyawan');
-
-        return el ? JSON.parse(el.textContent) : [];
-    })();
-
-    const rows = karyawanDb.map((orang, index) => ({
-        row_type: 'employee',
-        no: index + 1,
-        nik: orang.nik,
-        nama: orang.nama,
-    }));
+    const preview = JSON.parse(document.getElementById('gpv-data').textContent);
+    const payrollRun = preview.run;
+    const mode = preview.mode || 'draft';
+    const editable = mode === 'edit';
+    const rows = preview.data || [];
+    const edits = new Map();
 
     const jumlah = (list, field) =>
         list.reduce((total, row) => total + (Number(row[field]) || 0), 0);
@@ -111,8 +114,6 @@ function initGeneratePayrollPriview() {
 
         return row;
     };
-
-    const semuaBaris = rows.length ? rows.concat([totalBaris(rows)]) : [];
 
     const table = $('gpv-table');
     const gutter = 30;
@@ -154,18 +155,47 @@ function initGeneratePayrollPriview() {
         }
 
         const nilai = row[leaf.field];
+        if (editable && row.row_type === 'employee' && leaf.money) {
+            const min = leaf.field === 'adjustment_deduction' ? '-9999999999999' : '0';
+            const value = Number(nilai ?? 0);
+
+            return (
+                '<td class="lm-c lm-a-' +
+                leaf.align.charAt(0) +
+                '"' +
+                attrs +
+                bg +
+                '><input class="gpv-edit" type="number" readonly min="' +
+                min +
+                '" max="9999999999999" step="0.01" required value="' +
+                (Number.isFinite(value) ? value : 0) +
+                '" data-edit-id="' +
+                esc(row.id) +
+                '" data-edit-field="' +
+                esc(leaf.field) +
+                '" aria-label="' +
+                esc(leaf.title + ' ' + row.nama) +
+                '"></td>'
+            );
+        }
+
         const isi =
             leaf.money && nilai !== null && nilai !== undefined && nilai !== ''
-                ? Number(nilai).toLocaleString('id-ID')
+                ? formatMoney(nilai)
                 : nilai === null || nilai === undefined
                   ? ''
                   : esc(nilai);
+
+        const totalAttribute = row.row_type === 'total' && leaf.money
+            ? ' data-total-field="' + esc(leaf.field) + '"'
+            : '';
 
         return (
             '<td class="lm-c lm-a-' +
             leaf.align.charAt(0) +
             '"' +
             attrs +
+            totalAttribute +
             bg +
             '>' +
             isi +
@@ -307,6 +337,7 @@ function initGeneratePayrollPriview() {
     };
 
     const renderPeriode = () => {
+        const semuaBaris = rows.length ? rows.concat([totalBaris(rows)]) : [];
         const kunci = $('gpv-cari').value.trim().toLowerCase();
         const tampil = semuaBaris.filter(
             (row) =>
@@ -328,10 +359,26 @@ function initGeneratePayrollPriview() {
         );
     };
 
+    const updateTotals = () => {
+        const total = totalBaris(rows);
+        leaves.forEach((leaf) => {
+            if (!leaf.money) {
+                return;
+            }
+            const cell = table.querySelector('[data-total-field="' + leaf.field + '"]');
+            if (cell) {
+                cell.textContent = formatMoney(total[leaf.field]);
+            }
+        });
+    };
+
     renderPeriode();
 
     table.addEventListener('mousedown', (e) => {
         if (e.button !== 0) {
+            return;
+        }
+        if (e.target.closest('.gpv-edit')) {
             return;
         }
 
@@ -427,6 +474,9 @@ function initGeneratePayrollPriview() {
     });
 
     document.addEventListener('copy', (e) => {
+        if (document.activeElement && document.activeElement.matches('.gpv-edit')) {
+            return;
+        }
         if (!pilihan) {
             return;
         }
@@ -455,7 +505,8 @@ function initGeneratePayrollPriview() {
                 baris = tr;
             }
 
-            isi.push(el.textContent.trim());
+            const input = el.querySelector('.gpv-edit');
+            isi.push(input ? input.value : el.textContent.trim());
         });
 
         if (isi.length) {
@@ -466,34 +517,137 @@ function initGeneratePayrollPriview() {
         e.preventDefault();
     });
 
-    $('gpv-cari').addEventListener('input', renderPeriode);
-
-    $('gpv-simpan').addEventListener('click', () => {
-        if (!window.Alert || typeof window.Alert.save !== 'function') {
-            window.location.href = '/modul/generate-payroll';
+    table.addEventListener('dblclick', (e) => {
+        if (!editable) {
             return;
         }
 
-        window.Alert.save({
-            title: 'Simpan Payroll?',
-            message: 'Data preview payroll akan disimpan.',
-            yes: 'Ya, Simpan',
-            no: 'Batal',
-        }).then((ok) => {
-            if (!ok) {
-                return;
-            }
+        const input = e.target.closest('.gpv-edit') || e.target.closest('td')?.querySelector('.gpv-edit');
+        if (!input) {
+            return;
+        }
 
-            if (!rows.length) {
-                window.Alert.error('Tidak ada data karyawan untuk disimpan.', 'Gagal menyimpan');
-                return;
-            }
-
-            window.Alert.success('Data payroll berhasil disimpan.', 'Berhasil').then(() => {
-                window.location.href = '/modul/generate-payroll';
-            });
-        });
+        input.readOnly = false;
+        input.focus();
+        input.select();
     });
+
+    table.addEventListener('focusout', (e) => {
+        const input = e.target.closest('.gpv-edit');
+        if (input) {
+            input.readOnly = true;
+        }
+    });
+
+    table.addEventListener('input', (e) => {
+        const input = e.target.closest('.gpv-edit');
+        if (!editable || !input) {
+            return;
+        }
+
+        const value = input.value === '' ? NaN : Number(input.value);
+        if (!Number.isFinite(value) || !input.checkValidity()) {
+            return;
+        }
+
+        const id = Number(input.dataset.editId);
+        const row = rows.find((item) => Number(item.id) === id);
+        if (!row) {
+            return;
+        }
+
+        const field = input.dataset.editField;
+        row[field] = value;
+        edits.set(id, { ...edits.get(id), id, [field]: value });
+        updateTotals();
+    });
+
+    $('gpv-cari').addEventListener('input', renderPeriode);
+
+    const saveButton = $('gpv-simpan');
+    if (saveButton) {
+        saveButton.addEventListener('click', async () => {
+        if (!rows.length) {
+            window.Alert?.error('Tidak ada data karyawan untuk disimpan.', 'Gagal menyimpan');
+            return;
+        }
+
+        if (editable && table.querySelector('.gpv-edit:invalid')) {
+            table.querySelector('.gpv-edit:invalid').focus();
+            window.Alert.error('Periksa nilai yang dimasukkan sebelum menyimpan.', 'Nilai belum valid');
+            return;
+        }
+
+        if (editable && !edits.size) {
+            window.Alert.error('Belum ada perubahan untuk disimpan.', 'Tidak ada perubahan');
+            return;
+        }
+
+        const confirmed = await window.Alert.confirm({
+            title: editable ? 'Simpan perubahan payroll?' : 'Simpan Payroll?',
+            message: editable
+                ? 'Perubahan akan memperbarui nilai payroll dan slip gaji periode ini.'
+                : 'Data preview payroll akan disimpan.',
+            yes: editable ? 'Ya, simpan perubahan' : 'Ya, simpan',
+            no: 'Batal',
+        });
+        if (!confirmed) {
+            return;
+        }
+
+        const button = saveButton;
+        const label = $('gpv-simpan-label');
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+        let redirecting = false;
+        button.disabled = true;
+        if (label) {
+            label.textContent = 'Menyimpan...';
+        }
+        try {
+            const response = await fetch(
+                editable
+                    ? '/api/generate-payroll/' + payrollRun.id + '/items'
+                    : '/api/generate-payroll/' + payrollRun.id + '/save',
+                {
+                method: editable ? 'PUT' : 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    ...(editable ? { 'Content-Type': 'application/json' } : {}),
+                    'X-CSRF-TOKEN': csrf,
+                },
+                ...(editable ? { body: JSON.stringify({ items: Array.from(edits.values()) }) } : {}),
+            });
+            const result = await response.json();
+
+            if (!response.ok) {
+                const validationMessage = Object.values(result.errors || {}).flat()[0];
+                throw new Error(validationMessage || result.message || 'Payroll gagal disimpan.');
+            }
+            if (!result.redirect_url) {
+                throw new Error('Server tidak mengembalikan alamat setelah payroll disimpan.');
+            }
+
+            if (window.Alert?.success) {
+                await window.Alert.success(
+                    editable ? 'Perubahan payroll berhasil disimpan.' : 'Data payroll berhasil disimpan.',
+                    'Berhasil',
+                );
+            }
+            redirecting = true;
+            window.location.href = result.redirect_url;
+        } catch (error) {
+            window.Alert.error(error.message || 'Payroll gagal disimpan.', 'Gagal menyimpan');
+        } finally {
+            if (!redirecting) {
+                button.disabled = false;
+                if (label) {
+                    label.textContent = editable ? 'Simpan Perubahan' : 'Simpan';
+                }
+            }
+        }
+        });
+    }
 }
 
 function hurufKolom(nomor) {

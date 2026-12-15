@@ -12,6 +12,7 @@ use App\Http\Controllers\DataAdmin\ListAdminController;
 use App\Http\Controllers\DataAdmin\SatpamController;
 use App\Http\Controllers\DataAdmin\TingkatController;
 use App\Http\Controllers\Payroll\AdjustmentController;
+use App\Http\Controllers\Payroll\GeneratePayrollController;
 use App\Http\Controllers\Payroll\GolonganBpjsController;
 use App\Http\Controllers\Payroll\HariLiburController;
 use App\Http\Controllers\Payroll\KehadiranController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Payroll\LainLainController;
 use App\Http\Controllers\Payroll\LemburController;
 use App\Http\Controllers\Payroll\MakanLemburController;
 use App\Http\Controllers\Payroll\MasterDataPegawaiController;
+use App\Http\Controllers\Payroll\PayrollSlipGajiController;
 use App\Http\Controllers\Payroll\PengaturanBpjsKesehatanController;
 use App\Http\Controllers\Payroll\PengaturanBpjsTkController;
 use App\Http\Controllers\Payroll\RapelController;
@@ -63,16 +65,17 @@ Route::middleware('auth')->group(function () {
         ->middleware('module.access:data-pegawai')
         ->name('data-pegawai.tambah');
 
-    Route::get('/modul/generate-payroll/priview', fn () => view('hris.plain-page', [
-        'title' => 'Preview Payroll',
-        'active' => 'generate-payroll',
-        'content' => 'payroll.generate-payroll.priview',
-        'initialData' => [
-            'karyawan' => app(\App\Services\Payroll\GetLaporanKaryawanService::class)->handle(),
-        ],
-    ]))
+    Route::get('/modul/generate-payroll/priview', [GeneratePayrollController::class, 'preview'])
         ->middleware('module.access:generate-payroll')
         ->name('generate-payroll.priview');
+
+    Route::get('/modul/generate-payroll', [GeneratePayrollController::class, 'index'])
+        ->middleware('module.access:generate-payroll')
+        ->name('generate-payroll.index');
+
+    Route::get('/modul/payroll-slip-gaji', [PayrollSlipGajiController::class, 'index'])
+        ->middleware('module.access:payroll-slip-gaji')
+        ->name('payroll-slip-gaji.index');
 
     Route::get('/modul/{module}', PermohonanPageController::class)
         ->middleware('module.access')
@@ -82,6 +85,18 @@ Route::middleware('auth')->group(function () {
         ->name('permohonan.pdf');
 
     Route::prefix('api')->name('api.')->group(function () {
+        Route::middleware('module.access:generate-payroll')->prefix('generate-payroll')->name('generate-payroll.')->group(function () {
+            Route::post('preview', [GeneratePayrollController::class, 'createPreview'])->name('preview');
+            Route::post('{payrollRun}/save', [GeneratePayrollController::class, 'save'])->whereNumber('payrollRun')->name('save');
+            Route::put('{payrollRun}/items', [GeneratePayrollController::class, 'update'])->whereNumber('payrollRun')->name('update');
+            Route::delete('{payrollRun}', [GeneratePayrollController::class, 'destroy'])->whereNumber('payrollRun')->name('destroy');
+        });
+
+        Route::middleware('module.access:payroll-slip-gaji')->get(
+            'payroll-slip-gaji/{payrollRunItem}/pdf',
+            [PayrollSlipGajiController::class, 'pdf']
+        )->whereNumber('payrollRunItem')->name('payroll-slip-gaji.pdf');
+
         Route::middleware('module.access:absensi')->prefix('absensi')->name('absensi.')->group(function () {
             Route::get('rekap', [RekapAbsensiController::class, 'bulan'])->name('rekap');
             Route::get('tahun', [RekapAbsensiController::class, 'tahun'])->name('tahun');

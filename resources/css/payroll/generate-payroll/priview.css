@@ -24,6 +24,51 @@
   outline-offset: 1px;
 }
 
+#payroll-generate-payroll-priview .gpv-mode {
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#payroll-generate-payroll-priview .gpv-edit {
+  width: 100%;
+  min-width: 90px;
+  height: 32px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+}
+
+#payroll-generate-payroll-priview .gpv-edit[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+#payroll-generate-payroll-priview .gpv-edit[type="number"]::-webkit-inner-spin-button,
+#payroll-generate-payroll-priview .gpv-edit[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+#payroll-generate-payroll-priview .gpv-edit[readonly] {
+  cursor: pointer;
+}
+
+#payroll-generate-payroll-priview .gpv-edit:focus-visible {
+  border-color: var(--blue);
+  outline: 1px solid var(--blue);
+  background: var(--bg);
+}
+
+#payroll-generate-payroll-priview .gpv-edit:invalid {
+  border-color: var(--err);
+}
+
 #payroll-generate-payroll-priview #gpv-cari {
   width: min(360px, 100%);
   min-width: 280px;
@@ -38,6 +83,10 @@
     width: auto;
     min-width: 0;
     flex: 1 1 200px;
+  }
+
+  #payroll-generate-payroll-priview .gpv-mode {
+    order: 2;
   }
 }
 

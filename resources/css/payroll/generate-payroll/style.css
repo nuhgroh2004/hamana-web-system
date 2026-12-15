@@ -18,6 +18,11 @@
 #payroll-generate-payroll .hint{padding:0 16px 16px;color:var(--mute);font-size:12.5px}
 #payroll-generate-payroll .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 16px;border:1px solid var(--bd);border-radius:6px;background:var(--bg2);font-weight:600;cursor:pointer;transition:background .15s,filter .15s}
 #payroll-generate-payroll .btn:hover{background:var(--hov)}
+#payroll-generate-payroll .btn:disabled{opacity:.7;cursor:wait}
+#payroll-generate-payroll .gp-spinner{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gp-spin .7s linear infinite}
+#payroll-generate-payroll .gp-spinner[hidden]{display:none}
+@keyframes gp-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#payroll-generate-payroll .gp-spinner{animation:none;border-right-color:currentColor}}
 #payroll-generate-payroll .btn.sm{height:30px;padding:0 10px;font-size:12.5px}
 #payroll-generate-payroll .btn.go{background:var(--green);border-color:var(--green);color:#fff}#payroll-generate-payroll .btn.go:hover{filter:brightness(1.1);background:var(--green)}
 #payroll-generate-payroll table{width:100%;border-collapse:collapse}
