@@ -118,6 +118,7 @@ class BukuHamanaTest extends TestCase
         $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
         $this->assertStringStartsWith('%PDF', $response->getContent());
         $this->assertNotSame(Storage::disk('local')->get($document->path), $response->getContent());
+        $this->assertStringContainsString('/ca 0.18', $response->getContent());
     }
 
     public function test_hanya_pengguna_berhak_yang_bisa_mengunggah(): void

@@ -11,11 +11,12 @@ use RuntimeException;
  */
 class WatermarkService
 {
-    private const MERAH = 0;
+    private const BIRU = [22, 86, 176];
 
-    private const HIJAU = 64;
+    private const OPACITY = 0.18;
 
-    private const BIRU = 152;
+    // PNG hasil raster dari assets/logo-hamana-works.svg; FPDF/GD tidak bisa membaca SVG.
+    private const LOGO = 'assets/logo-hamana-works.png';
 
     /**
      * @return string isi file yang sudah diberi watermark
@@ -45,53 +46,68 @@ class WatermarkService
 
         $pdf = new WatermarkPdf;
         $total = $pdf->setSourceFile($path);
-        $logo = $this->logoTerangPdf();
+        $logo = public_path(self::LOGO);
+        $logo = is_file($logo) ? $logo : null;
 
-        try {
-            for ($halaman = 1; $halaman <= $total; $halaman++) {
-                $tpl = $pdf->importPage($halaman);
-                $ukuran = $pdf->getTemplateSize($tpl);
+        for ($halaman = 1; $halaman <= $total; $halaman++) {
+            $tpl = $pdf->importPage($halaman);
+            $ukuran = $pdf->getTemplateSize($tpl);
 
-                $pdf->AddPage($ukuran['orientation'], [$ukuran['width'], $ukuran['height']]);
-                $pdf->useTemplate($tpl, 0, 0, $ukuran['width'], $ukuran['height']);
-                $this->capPdf($pdf, $logo, $baris, (float) $ukuran['width'], (float) $ukuran['height']);
-            }
-
-            return $pdf->Output('S');
-        } finally {
-            @unlink($logo);
+            $pdf->AddPage($ukuran['orientation'], [$ukuran['width'], $ukuran['height']]);
+            $pdf->useTemplate($tpl, 0, 0, $ukuran['width'], $ukuran['height']);
+            $this->capPdf($pdf, $logo, $baris, (float) $ukuran['width'], (float) $ukuran['height']);
         }
+
+        return $pdf->Output('S');
     }
 
     /**
      * @param  list<string>  $baris
      */
-    private function capPdf(WatermarkPdf $pdf, string $logo, array $baris, float $lebar, float $tinggi): void
+    private function capPdf(WatermarkPdf $pdf, ?string $logo, array $baris, float $lebar, float $tinggi): void
     {
-        $pdf->SetTextColor(201, 214, 233);
-        $pdf->SetFont('Helvetica', '', 10);
+        $pdf->SetTextColor(...self::BIRU);
 
-        $kolom = 3;
-        $barisGrid = max(3, (int) round($tinggi / 58));
-        $logoLebar = 34.0;
-        $logoTinggi = $logoLebar * 148 / 360;
+        $mmKePt = 72 / 25.4;
+        $fontSize = max(6.0, $lebar / 25.4 * 72 * 0.017);
+        $fontMm = $fontSize / $mmKePt;
+        $gapX = max(46.0, $lebar * 0.44);
+        $gapY = max(32.0, $tinggi * 0.26);
+        $logoLebar = min($gapX * 0.42, $fontSize * 7 / $mmKePt);
+        $logoTinggi = $logoLebar * 54 / 135;
 
-        for ($c = 0; $c < $kolom; $c++) {
-            for ($r = 0; $r < $barisGrid; $r++) {
-                $cx = $lebar / $kolom * ($c + 0.5);
-                $cy = $tinggi / $barisGrid * ($r + 0.5);
+        $baris1 = $baris[0] ?? '';
+        $baris2 = isset($baris[1]) && $baris[1] !== '' ? 'NIK: '.$baris[1] : '';
+        $baris3 = 'BUKU HAMANA';
+        $nomorBaris = 0;
 
-                $pdf->block(45, $cx, $cy, function (WatermarkPdf $p) use ($logo, $baris, $cx, $cy, $logoLebar, $logoTinggi) {
-                    $p->Image($logo, $cx - $logoLebar / 2, $cy - 16, $logoLebar, $logoTinggi, 'PNG');
-                    $p->SetXY($cx - 100, $cy - 3);
-                    $p->Cell(200, 5, $baris[0] ?? '', 0, 0, 'C');
+        for ($y = -$gapY; $y < $tinggi + $gapY * 2; $y += $gapY) {
+            $nomorBaris++;
+            $geser = ($nomorBaris % 2) * $gapX / 2;
 
-                    if (isset($baris[1])) {
-                        $p->SetFont('Helvetica', '', 9);
-                        $p->SetXY($cx - 100, $cy + 3);
-                        $p->Cell(200, 5, 'NIK: '.$baris[1], 0, 0, 'C');
-                        $p->SetFont('Helvetica', '', 10);
+            for ($x = -$gapX; $x < $lebar + $gapX; $x += $gapX) {
+                $cx = $x + $geser;
+                $cy = $y;
+
+                $pdf->block(35, $cx, $cy, function (WatermarkPdf $p) use ($logo, $baris1, $baris2, $baris3, $cx, $cy, $fontSize, $fontMm, $mmKePt, $logoLebar, $logoTinggi) {
+                    if ($logo !== null) {
+                        $p->Image($logo, $cx - $logoLebar / 2, $cy - $fontMm * 0.9 - $logoTinggi, $logoLebar, $logoTinggi, 'PNG');
                     }
+
+                    if ($baris1 !== '') {
+                        $p->SetFont('Helvetica', 'B', $fontSize);
+                        $p->Text($cx - $p->GetStringWidth($baris1) / 2, $cy + $fontMm * 0.35, $baris1);
+                    }
+
+                    if ($baris2 !== '') {
+                        $ukuran = $fontSize * 0.82;
+                        $p->SetFont('Helvetica', '', $ukuran);
+                        $p->Text($cx - $p->GetStringWidth($baris2) / 2, $cy + $fontMm * 1.5 + $ukuran / $mmKePt * 0.35, $baris2);
+                    }
+
+                    $ukuran = $fontSize * 0.7;
+                    $p->SetFont('Helvetica', 'B', $ukuran);
+                    $p->Text($cx - $p->GetStringWidth($baris3) / 2, $cy + $fontMm * 2.7 + $ukuran / $mmKePt * 0.35, $baris3);
                 });
             }
         }
@@ -115,37 +131,38 @@ class WatermarkService
 
         imagealphablending($img, true);
 
-        $tile = $this->tile($baris, imagesx($img));
-        $sudut = 45;
-        $putar = imagerotate($tile, $sudut, imagecolorallocatealpha($tile, 0, 0, 0, 127));
+        $lebar = imagesx($img);
+        $tinggi = imagesy($img);
+        $fontSize = max(11.0, $lebar * 0.017);
+        $gapX = max(260, (int) round($lebar * 0.44));
+        $gapY = max(170, (int) round($tinggi * 0.26));
 
-        if ($putar !== false) {
-            imagesavealpha($putar, true);
-            imagealphablending($putar, true);
-        } else {
-            $putar = $tile;
+        $tile = $this->tile($baris, $fontSize, $gapX);
+        $putar = imagerotate($tile, 35, imagecolorallocatealpha($tile, 0, 0, 0, 127));
+
+        if ($putar === false) {
+            throw new RuntimeException('Watermark gagal diputar.');
         }
+
+        imagesavealpha($putar, true);
+        imagealphablending($putar, true);
 
         $lebarTile = imagesx($putar);
         $tinggiTile = imagesy($putar);
-        $lebar = imagesx($img);
-        $tinggi = imagesy($img);
-        $langkahX = max(150, (int) round($lebar / 2.7));
-        $langkahY = max(120, (int) round($langkahX * 0.72));
-        $kolom = (int) ceil($lebar / $langkahX) + 1;
-        $barisGrid = (int) ceil($tinggi / $langkahY) + 1;
+        $nomorBaris = 0;
 
-        for ($r = 0; $r < $barisGrid; $r++) {
-            $geser = ($r % 2) * $langkahX / 2;
+        for ($y = -$gapY; $y < $tinggi + $gapY * 2; $y += $gapY) {
+            $nomorBaris++;
+            $geser = ($nomorBaris % 2) * $gapX / 2;
 
-            for ($c = 0; $c < $kolom; $c++) {
-                $cx = (int) ($c * $langkahX + $geser);
-                $cy = (int) ($r * $langkahY);
+            for ($x = -$gapX; $x < $lebar + $gapX; $x += $gapX) {
+                $cx = (int) round($x + $geser);
+                $cy = (int) round($y);
                 imagecopy(
                     $img,
                     $putar,
-                    $cx - (int) ($lebarTile / 2),
-                    $cy - (int) ($tinggiTile / 2),
+                    $cx - intdiv($lebarTile, 2),
+                    $cy - intdiv($tinggiTile, 2),
                     0,
                     0,
                     $lebarTile,
@@ -168,91 +185,134 @@ class WatermarkService
     /**
      * @param  list<string>  $baris
      */
-    private function tile(array $baris, int $lebarGambar): GdImage
+    private function tile(array $baris, float $fontSize, int $gapX): GdImage
     {
-        $lebar = max(180, (int) round($lebarGambar * 0.32));
-        $tinggi = (int) round($lebar * 0.52);
-        $tile = imagecreatetruecolor($lebar, $tinggi);
+        $lebarLogo = (int) round(min($gapX * 0.42, $fontSize * 7));
+        $tinggiLogo = (int) round($lebarLogo * 54 / 135);
+        $logo = $this->logoWatermark($lebarLogo, $tinggiLogo);
 
+        $fontreguler = $this->font();
+        $fonttebal = $this->font(true);
+        $ukuran1 = max(7, (int) round($fontSize * 0.73));
+        $ukuran2 = max(6, (int) round($fontSize * 0.82 * 0.73));
+        $ukuran3 = max(6, (int) round($fontSize * 0.7 * 0.73));
+
+        $baris1 = $baris[0] ?? '';
+        $baris2 = isset($baris[1]) && $baris[1] !== '' ? 'NIK: '.$baris[1] : '';
+        $baris3 = 'BUKU HAMANA';
+
+        $lebarTeks = 0;
+
+        foreach ([[$baris1, $fonttebal, $ukuran1], [$baris2, $fontreguler, $ukuran2], [$baris3, $fonttebal, $ukuran3]] as [$teks, $font, $ukuran]) {
+            if ($teks === '') {
+                continue;
+            }
+
+            $kotak = imagettfbbox($ukuran, 0, $font, $teks);
+            $lebarTeks = max($lebarTeks, $kotak[2] - $kotak[0]);
+        }
+
+        $padding = 6;
+        $lebar = max($lebarLogo, $lebarTeks) + $padding * 2;
+        $originX = (int) round($lebar / 2);
+        $originY = $padding + $tinggiLogo + (int) round($fontSize * 0.9);
+        $tinggi = $originY + (int) round($fontSize * 2.7) + (int) round($fontSize * 0.6) + $padding;
+
+        $tile = imagecreatetruecolor($lebar, $tinggi);
         imagealphablending($tile, false);
         imagesavealpha($tile, true);
         imagefilledrectangle($tile, 0, 0, $lebar, $tinggi, imagecolorallocatealpha($tile, 0, 0, 0, 127));
         imagealphablending($tile, true);
 
-        $logo = $this->logoTerang(self::MERAH, self::HIJAU, self::BIRU, 100);
-        $logoLebar = (int) round($lebar * 0.55);
-        $logoTinggi = (int) round($logoLebar * 148 / 360);
-        imagecopyresampled(
+        imagecopy(
             $tile,
             $logo,
-            (int) (($lebar - $logoLebar) / 2),
-            2,
+            $originX - intdiv($lebarLogo, 2),
+            $padding,
             0,
             0,
-            $logoLebar,
-            $logoTinggi,
-            imagesx($logo),
-            imagesy($logo),
+            $lebarLogo,
+            $tinggiLogo,
         );
 
-        $warna = imagecolorallocatealpha($tile, self::MERAH, self::HIJAU, self::BIRU, 100);
-        $font = $this->font();
-        $ukuran = max(9, (int) round($lebar * 0.05));
-        $y = 2 + $logoTinggi + $ukuran + 4;
+        $warna = imagecolorallocatealpha(
+            $tile,
+            self::BIRU[0],
+            self::BIRU[1],
+            self::BIRU[2],
+            127 - (int) round(self::OPACITY * 127),
+        );
 
-        foreach ($baris as $i => $teks) {
-            $teks = $i === 1 ? 'NIK: '.$teks : $teks;
+        $tulis = function (string $teks, string $font, int $ukuran, float $tengahY) use ($tile, $warna, $originX): void {
+            if ($teks === '') {
+                return;
+            }
+
             $kotak = imagettfbbox($ukuran, 0, $font, $teks);
-            $x = (int) (($lebar - ($kotak[2] - $kotak[0])) / 2 - $kotak[0]);
+            $x = (int) round($originX - ($kotak[0] + $kotak[2]) / 2);
+            $y = (int) round($tengahY - ($kotak[7] + $kotak[1]) / 2);
 
             imagettftext($tile, $ukuran, 0, $x, $y, $warna, $font, $teks);
-            $y += (int) ($ukuran * 1.45);
-        }
+        };
+
+        $tulis($baris1, $fonttebal, $ukuran1, $originY);
+        $tulis($baris2, $fontreguler, $ukuran2, $originY + $fontSize * 1.5);
+        $tulis($baris3, $fonttebal, $ukuran3, $originY + $fontSize * 2.7);
 
         return $tile;
     }
 
-    private function logoTerang(int $r, int $g, int $b, int $alpha): GdImage
+    private function logoWatermark(int $lebar, int $tinggi): GdImage
     {
-        $sumber = imagecreatefrompng(public_path('assets/logo-hamana-forms.png'));
-        $lebar = imagesx($sumber);
-        $tinggi = imagesy($sumber);
-        $out = imagecreatetruecolor($lebar, $tinggi);
+        $file = public_path(self::LOGO);
+        $sumber = is_file($file) ? @imagecreatefrompng($file) : false;
 
+        if (! $sumber instanceof GdImage) {
+            throw new RuntimeException('Logo watermark gagal dibaca.');
+        }
+
+        if (! imageistruecolor($sumber)) {
+            imagepalettetotruecolor($sumber);
+        }
+
+        $out = imagecreatetruecolor($lebar, $tinggi);
         imagealphablending($out, false);
         imagesavealpha($out, true);
-        imagefilledrectangle($out, 0, 0, $lebar, $tinggi, imagecolorallocatealpha($out, 0, 0, 0, 127));
+        imagefilledrectangle($out, 0, 0, $lebar - 1, $tinggi - 1, imagecolorallocatealpha($out, 0, 0, 0, 127));
 
-        $warna = imagecolorallocatealpha($out, $r, $g, $b, $alpha);
+        imagecopyresampled($out, $sumber, 0, 0, 0, 0, $lebar, $tinggi, imagesx($sumber), imagesy($sumber));
 
         for ($y = 0; $y < $tinggi; $y++) {
             for ($x = 0; $x < $lebar; $x++) {
-                $rgba = imagecolorat($sumber, $x, $y);
+                $rgba = imagecolorat($out, $x, $y);
+                $alphaSumber = ($rgba >> 24) & 0x7F;
 
-                if ((($rgba >> 24) & 0x7F) < 120) {
-                    imagesetpixel($out, $x, $y, $warna);
+                if ($alphaSumber >= 127) {
+                    continue;
                 }
+
+                $opacity = (127 - $alphaSumber) / 127 * self::OPACITY;
+                imagesetpixel(
+                    $out,
+                    $x,
+                    $y,
+                    imagecolorallocatealpha(
+                        $out,
+                        ($rgba >> 16) & 0xFF,
+                        ($rgba >> 8) & 0xFF,
+                        $rgba & 0xFF,
+                        127 - (int) round($opacity * 127),
+                    ),
+                );
             }
         }
 
         return $out;
     }
 
-    private function logoTerangPdf(): string
+    private function font(bool $tebal = false): string
     {
-        $logo = $this->logoTerang(201, 214, 233, 0);
-        $file = tempnam(sys_get_temp_dir(), 'hamana-wm-');
-
-        if ($file === false || ! imagepng($logo, $file)) {
-            throw new RuntimeException('Logo watermark gagal dibuat.');
-        }
-
-        return $file;
-    }
-
-    private function font(): string
-    {
-        $font = base_path('vendor/dompdf/dompdf/lib/fonts/DejaVuSans.ttf');
+        $font = base_path('vendor/dompdf/dompdf/lib/fonts/'.($tebal ? 'DejaVuSans-Bold.ttf' : 'DejaVuSans.ttf'));
 
         if (! is_file($font)) {
             throw new RuntimeException('Font watermark tidak ditemukan.');
