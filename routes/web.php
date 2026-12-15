@@ -100,7 +100,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('{payrollRun}', [GeneratePayrollController::class, 'destroy'])->whereNumber('payrollRun')->name('destroy');
         });
 
-        Route::middleware('module.access:payroll-slip-gaji')->get(
+        Route::get(
             'payroll-slip-gaji/{payrollRunItem}/pdf',
             [PayrollSlipGajiController::class, 'pdf']
         )->whereNumber('payrollRunItem')->name('payroll-slip-gaji.pdf');

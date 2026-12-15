@@ -23,18 +23,19 @@ function initSlipGaji() {
         'November',
         'Desember',
     ];
-    // Data contoh (ganti dengan data dari server; isi "url" dengan alamat file PDF slip)
-    var DUMMY = 'slip-gaji-dummy.pdf',
-        all = []; // PDF kosong sebagai contoh; ganti per slip dengan file asli
+    var all = (function () {
+        try {
+            var raw = JSON.parse(root.querySelector('[data-hris-initial-data]')?.textContent || '[]');
 
-    [
-        [2026, 10],
-        [2025, 12],
-    ].forEach(function (p) {
-        for (var m = p[1]; m >= 1; m--) {
-            all.push({ id: p[0] + '-' + m, b: m, t: p[0], url: DUMMY });
+            return Array.isArray(raw)
+                ? raw.map(function (r) {
+                      return { id: String(r.id), b: Number(r.bulan), t: Number(r.tahun), url: String(r.url || '') };
+                  })
+                : [];
+        } catch (e) {
+            return [];
         }
-    });
+    })();
 
     var SIZE = 10,
         page = 1,
@@ -44,96 +45,16 @@ function initSlipGaji() {
             return document.getElementById(id);
         },
         tb = $('tb'),
-        mn = $('mn');
+        mn = $('mn'),
+        EYE = $('slip-eye-icon').innerHTML,
+        CK = $('slip-check-icon').innerHTML;
 
-    function emit(n, d) {
-        document.dispatchEvent(new CustomEvent(n, { detail: d }));
+    function esc(v) {
+        return String(v == null ? '' : v)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;');
     }
-
-    // ---- PIN ----
-    var verify =
-            window.slipVerifyPin ||
-            function (p) {
-                return Promise.resolve(p === '0911');
-            },
-        busy = false,
-        pin = $('pin'),
-        pe = $('pe');
-
-    function perr(m) {
-        pe.textContent = m;
-        pin.classList.toggle('bad', !!m);
-    }
-
-    function submit() {
-        if (busy) {
-            return;
-        }
-
-        var v = pin.value;
-
-        if (v.length < 4) {
-            perr('PIN harus 4 digit.');
-            pin.focus();
-            return;
-        }
-
-        busy = true;
-        $('sub').disabled = true;
-
-        Promise.resolve(verify(v))
-            .then(
-                function (ok) {
-                    if (ok) {
-                        $('gate').hidden = true;
-                        $('pg').hidden = false;
-                        emit('slip-buka');
-                        render();
-                        return;
-                    }
-
-                    perr('PIN salah. Silakan coba lagi atau klik Kembali.');
-                    pin.focus();
-                    pin.select();
-                },
-                function () {
-                    perr('Gagal memverifikasi PIN. Coba lagi.');
-                },
-            )
-            .then(function () {
-                busy = false;
-                $('sub').disabled = false;
-            });
-    }
-
-    pin.addEventListener('input', function () {
-        var v = pin.value.replace(/\D/g, '').slice(0, 4);
-
-        pin.value = v;
-
-        if (v.length < 4) {
-            perr('');
-        } else {
-            submit();
-        }
-    });
-
-    pin.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-            submit();
-        }
-    });
-
-    $('sub').onclick = submit;
-    $('back').onclick = function () {
-        emit('slip-kembali');
-
-        if (history.length > 1) {
-            history.back();
-        }
-    };
-
-    pin.focus();
 
     // ---- data & render ----
     function list() {
@@ -141,9 +62,6 @@ function initSlipGaji() {
             return (bln === 'all' || r.b === +bln) && (thn === 'all' || r.t === +thn);
         });
     }
-
-    var ICON =
-        '<svg class="i" viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3M5.5 8h5M5.5 10.5h5"/></svg>';
 
     function render() {
         var L = list(),
@@ -161,17 +79,17 @@ function initSlipGaji() {
                 var n = BULAN[r.b - 1] + ' ' + r.t;
 
                 return (
-                    '<tr><td class="c2">' +
+                    '<tr><td class="c2" data-l="No">' +
                     (from + i + 1) +
-                    '</td><td class="c1"><button type="button" class="ib" data-v="' +
-                    r.id +
-                    '" title="Lihat slip gaji" aria-label="Lihat slip gaji ' +
+                    '</td><td class="c1" data-l="Lihat"><a class="ib" href="' +
+                    esc(r.url) +
+                    '" target="_blank" rel="noopener" title="Lihat slip gaji" aria-label="Lihat slip gaji ' +
                     n +
                     '">' +
-                    ICON +
-                    '</button></td><td>' +
+                    EYE +
+                    '</a></td><td data-l="Bulan">' +
                     BULAN[r.b - 1] +
-                    '</td><td>' +
+                    '</td><td data-l="Tahun">' +
                     r.t +
                     '</td></tr>'
                 );
@@ -179,8 +97,11 @@ function initSlipGaji() {
             .join('');
 
         $('empty').hidden = L.length > 0;
+        $('empty').textContent = all.length
+            ? 'Tidak ada slip gaji yang cocok dengan filter.'
+            : 'Belum ada slip gaji untuk akun Anda.';
         $('cnt').textContent = L.length
-            ? 'Menampilkan ' + (from + 1) + '–' + (from + rows.length) + ' dari ' + L.length + ' slip gaji'
+            ? 'Menampilkan ' + (from + 1) + ' sampai ' + (from + rows.length) + ' dari ' + L.length + ' slip gaji'
             : '0 slip gaji';
 
         var h =
@@ -197,7 +118,7 @@ function initSlipGaji() {
             }
 
             if (last && n - last > 1) {
-                h += '<span>…</span>';
+                h += '<span>...</span>';
             }
 
             h +=
@@ -230,38 +151,9 @@ function initSlipGaji() {
         }
     });
 
-    // ---- buka PDF di tab baru ----
-    tb.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-v]');
-
-        if (!b) {
-            return;
-        }
-
-        var r = all.filter(function (x) {
-            return x.id === b.dataset.v;
-        })[0];
-
-        if (!r) {
-            return;
-        }
-
-        var a = document.createElement('a');
-
-        a.href = r.url;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        emit('slip-lihat', r);
-    });
-
     // ---- filter dropdown ----
-    var CK = '<svg class="i ck" viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>',
-        curBtn = null,
-        curDD = null,
-        DD = {};
+    var curBtn = null,
+        curDD = null;
 
     function opts(id) {
         if (id === 'bln') {
@@ -299,6 +191,10 @@ function initSlipGaji() {
     }
 
     function closeMenu() {
+        if (curBtn) {
+            curBtn.setAttribute('aria-expanded', 'false');
+        }
+
         mn.hidden = true;
         curBtn = null;
         curDD = null;
@@ -340,6 +236,7 @@ function initSlipGaji() {
         mn.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
         curBtn = btn;
         curDD = id;
+        btn.setAttribute('aria-expanded', 'true');
     }
 
     document.addEventListener('click', function (e) {
@@ -408,6 +305,7 @@ function initSlipGaji() {
 
     paint('bln');
     paint('thn');
+    render();
 }
 
 if (document.readyState === 'loading') {

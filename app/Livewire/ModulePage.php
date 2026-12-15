@@ -14,6 +14,7 @@ use App\Services\Employee\ResolveEmployeeService;
 use App\Services\Hris\InitialHrisPageDataService;
 use App\Services\Payroll\GetLaporanKaryawanService;
 use App\Services\Payroll\GetLaporanPayrollService;
+use App\Services\Payroll\GetPayrollSlipSayaService;
 use App\Services\Payroll\GetRekapLemburService;
 use App\Services\Pegawai\GetDaftarPegawaiService;
 use App\Services\Profile\GetAnggotaKeluargaService;
@@ -133,6 +134,7 @@ class ModulePage extends Component
                 'karyawan' => app(GetLaporanKaryawanService::class)->handle(),
             ],
             'laporan-rekap-lembur' => $this->initialRekapLembur($request),
+            'slip-gaji' => app(GetPayrollSlipSayaService::class)->handle($request->user()),
             'page-satpam',
             'input-cuti-dan-sakit',
             'buku-hamana',

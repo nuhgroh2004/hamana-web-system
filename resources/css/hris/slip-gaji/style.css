@@ -471,6 +471,7 @@
     border-radius: 6px;
     background: var(--bg2);
     color: var(--blue);
+    text-decoration: none;
     cursor: pointer;
     transition: background 0.15s;
 }
@@ -500,6 +501,62 @@
     font-size: 22px;
     letter-spacing: 0.5em;
     padding-left: calc(12px + 0.5em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #slip-gaji .mn {
+        animation: none;
+    }
+}
+
+@media (max-width: 760px) {
+    #slip-gaji table {
+        min-width: 0;
+    }
+
+    #slip-gaji thead {
+        display: none;
+    }
+
+    #slip-gaji tbody,
+    #slip-gaji tr,
+    #slip-gaji td {
+        display: block;
+        width: auto;
+    }
+
+    #slip-gaji tr {
+        padding: 8px 0;
+        border-top: 1px solid var(--bd);
+    }
+
+    #slip-gaji tbody tr:first-child {
+        border-top: 0;
+    }
+
+    #slip-gaji tbody tr:hover td {
+        background: transparent;
+    }
+
+    #slip-gaji td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 14px;
+        border: 0;
+    }
+
+    #slip-gaji td::before {
+        content: attr(data-l);
+        color: var(--mute);
+        font-size: 12px;
+    }
+
+    #slip-gaji .ib {
+        width: 44px;
+        height: 44px;
+    }
 }
 
 @media (max-width: 700px) {

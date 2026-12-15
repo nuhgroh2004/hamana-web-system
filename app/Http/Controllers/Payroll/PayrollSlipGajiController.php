@@ -32,7 +32,7 @@ class PayrollSlipGajiController extends Controller
 
     public function pdf(Request $request, PayrollRunItem $payrollRunItem, GetPayrollSlipService $getSlip)
     {
-        $data = $getSlip->handle($payrollRunItem);
+        $data = $getSlip->handle($request->user(), $payrollRunItem);
         $filename = 'slip-gaji-'.$data['item']->nik.'-'.$data['run']->bulan.'-'.$data['run']->tahun.'.pdf';
         $pdf = Pdf::loadView('payroll.slip-gaji-payroll.pdf', $data)
             ->setPaper([0, 0, 595.28, 935.43], 'portrait');
