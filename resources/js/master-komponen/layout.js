@@ -381,8 +381,36 @@ function handleGlobalClick(event) {
     if (menuButton) {
         if (mobileQuery.matches) {
             document.body.classList.toggle('nav-open');
-        } else {
+        } else if (!document.querySelector('.lm-scroll')) {
             document.body.classList.toggle('nav-closed');
+        } else if (!document.body.classList.contains('nav-anim')) {
+            // Halaman laporan: sidebar dan konten digeser lewat transform,
+            // ruang sidebar dipindah sekaligus agar tabel tidak direlayout
+            // tiap frame. Saat membuka, ruang ditahan dulu (nav-hold) sampai
+            // animasi selesai (fill-forwards) supaya tidak ada lompatan.
+            const bodyClass = document.body.classList;
+            const nav = document.getElementById('nav');
+
+            bodyClass.add('nav-anim');
+            if (bodyClass.contains('nav-closed')) {
+                bodyClass.add('nav-hold');
+            }
+            bodyClass.toggle('nav-closed');
+
+            const selesai = () => {
+                bodyClass.remove('nav-anim', 'nav-hold');
+                nav.removeEventListener('animationend', saatSelesai);
+                clearTimeout(cadangan);
+            };
+            const saatSelesai = (event) => {
+                // Animasi anak nav juga memicu animationend di nav.
+                if (event.target === nav && event.animationName.indexOf('lm-nav-') === 0) {
+                    selesai();
+                }
+            };
+            const cadangan = setTimeout(selesai, 800);
+
+            nav.addEventListener('animationend', saatSelesai);
         }
 
         syncSidebarButton();
@@ -499,6 +527,11 @@ function initLayout() {
     initAvatar();
     bindGlobalListeners();
     syncSidebarButton();
+
+    // Penanda halaman laporan untuk animasi sidebar. Selector CSS-nya cukup
+    // satu kelas di body; `body:has(.lm-scroll)` membuat Chrome merestyling
+    // seluruh tabel setiap kelas body berubah (animasi tersendat ±100 ms).
+    document.body.classList.toggle('lm', !!document.querySelector('.lm-scroll'));
 
     const nav = document.getElementById('nav');
 
