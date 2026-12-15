@@ -1,5 +1,5 @@
 <div id="payroll-laporan-bod">
-  <script type="application/json" id="lb-karyawan">@json($initialData['karyawan'] ?? [])</script>
+  <script type="application/json" id="lb-data">@json($initialData ?? [])</script>
   <div class="lm-bar">
     <label class="lm-f" for="lb-cari">Cari</label>
     <input type="search" class="fld" id="lb-cari" placeholder="NIK atau Nama" autocomplete="off">

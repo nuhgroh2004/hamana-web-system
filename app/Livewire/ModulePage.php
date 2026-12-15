@@ -11,6 +11,7 @@ use App\Services\DataAdmin\GetTingkatService;
 use App\Services\Employee\ResolveEmployeeService;
 use App\Services\Hris\InitialHrisPageDataService;
 use App\Services\Payroll\GetLaporanKaryawanService;
+use App\Services\Payroll\GetLaporanPayrollService;
 use App\Services\Payroll\GetRekapLemburService;
 use App\Services\Pegawai\GetDaftarPegawaiService;
 use App\Services\Profile\GetAnggotaKeluargaService;
@@ -121,9 +122,9 @@ class ModulePage extends Component
             'profil-kelola-file' => app(GetDokumenService::class)->handle(
                 app(ResolveEmployeeService::class)->handle(auth()->user(), $request->query('nik')),
             ),
-            'laporan-master',
-            'laporan-bod',
-            'laporan-finance-staff',
+            'laporan-master' => app(GetLaporanPayrollService::class)->handle('master', ...$this->periodeLaporan($request)),
+            'laporan-bod' => app(GetLaporanPayrollService::class)->handle('bod', ...$this->periodeLaporan($request)),
+            'laporan-finance-staff' => app(GetLaporanPayrollService::class)->handle('finance-staff', ...$this->periodeLaporan($request)),
             'laporan-rekap-kenaikan-gaji' => [
                 'karyawan' => app(GetLaporanKaryawanService::class)->handle(),
             ],
@@ -208,6 +209,20 @@ class ModulePage extends Component
         $tanggal = \DateTimeImmutable::createFromFormat('!Y-m-d', $nilai);
 
         return $tanggal && $tanggal->format('Y-m-d') === $nilai ? $nilai : $fallback->toDateString();
+    }
+
+    /**
+     * @return array{0: int, 1: int}
+     */
+    private function periodeLaporan(Request $request): array
+    {
+        $bulan = (int) $request->query('bulan', now()->month);
+        $tahun = (int) $request->query('tahun', now()->year);
+
+        return [
+            $bulan >= 1 && $bulan <= 12 ? $bulan : (int) now()->month,
+            $tahun >= 2000 && $tahun <= 2100 ? $tahun : (int) now()->year,
+        ];
     }
 
     private function initialPageData(object $service, array $filters): array

@@ -281,7 +281,9 @@ main:has(:is(#payroll-laporan-master, #payroll-laporan-bod, #payroll-laporan-fin
   height: 120px;
   background: #ffffff;
   color: #666666;
-  text-align: center;
+  /* Rata kiri: sel ini membentang selebar tabel, teks rata tengah jadi tidak terlihat. */
+  text-align: left;
+  padding-left: 16px;
   cursor: default;
 }
 

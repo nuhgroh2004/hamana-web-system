@@ -101,20 +101,14 @@ function initLaporanFinanceStaff() {
 
     susunHeader(columns, 0);
 
-    const karyawanDb = (() => {
-        const el = document.getElementById('lfs-karyawan');
+    const dataAwal = (() => {
+        const el = document.getElementById('lfs-data');
 
-        return el ? JSON.parse(el.textContent) : [];
+        return el ? JSON.parse(el.textContent) : {};
     })();
 
-    const rows = karyawanDb.map((orang, index) => ({
-        row_type: 'employee',
-        no: index + 1,
-        nik: orang.nik,
-        nama: orang.nama,
-        bank: 'Mandiri',
-        norek: orang.rekening_mandiri || '-- null --',
-    }));
+    let laporan = dataAwal;
+    let rows = [];
 
     const jumlah = (rows, field) =>
         rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
@@ -131,7 +125,11 @@ function initLaporanFinanceStaff() {
         return row;
     };
 
-    const semuaBaris = rows.length ? rows.concat([totalBaris(rows)]) : [];
+    let semuaBaris = [];
+
+    const susunBaris = () => {
+        semuaBaris = rows.length ? rows.concat([totalBaris(rows)]) : [];
+    };
 
     const table = $('lfs-table');
     const gutter = 30;
@@ -139,12 +137,11 @@ function initLaporanFinanceStaff() {
     const isiPilihan = () => {
         const bulan = $('lfs-bulan');
         const tahun = $('lfs-tahun');
-        const sekarang = new Date();
-        const tahunTersedia = new Set();
+        const tahunTersedia = new Set(
+            (laporan.periode || []).map((periode) => periode.tahun),
+        );
 
-        for (let y = sekarang.getFullYear() - 1; y <= sekarang.getFullYear() + 1; y++) {
-            tahunTersedia.add(y);
-        }
+        tahunTersedia.add(Number(laporan.tahun) || new Date().getFullYear());
 
         bulan.innerHTML = BULAN.map(
             (nama, index) => '<option value="' + (index + 1) + '">' + nama + '</option>',
@@ -154,8 +151,8 @@ function initLaporanFinanceStaff() {
             .map((y) => '<option value="' + y + '">' + y + '</option>')
             .join('');
 
-        bulan.value = String(sekarang.getMonth() + 1);
-        tahun.value = String(sekarang.getFullYear());
+        bulan.value = String(laporan.bulan || new Date().getMonth() + 1);
+        tahun.value = String(laporan.tahun || new Date().getFullYear());
     };
 
     const barisTerpilih = () => semuaBaris;
@@ -416,6 +413,13 @@ function initLaporanFinanceStaff() {
         root.style.setProperty('--lm-pin-c', gutter + leaves[0].width + leaves[1].width + 'px');
     };
 
+    const pesanKosong = () =>
+        'Laporan bulan ' +
+        BULAN[Number($('lfs-bulan').value) - 1] +
+        ' tahun ' +
+        $('lfs-tahun').value +
+        ' belum di generate.';
+
     // Pencarian hanya menyaring kolom B (NIK) dan C (Nama).
     const renderPeriode = () => {
         const kunci = $('lfs-cari').value.trim().toLowerCase();
@@ -429,17 +433,71 @@ function initLaporanFinanceStaff() {
                     .toLowerCase()
                     .includes(kunci),
         );
+        const kosong = !laporan.generated
+            ? pesanKosong()
+            : kunci
+              ? 'Tidak ada karyawan yang cocok dengan pencarian.'
+              : undefined;
 
         render(
             tampil.map((row, index) =>
                 row.row_type === 'employee' ? { ...row, no: index + 1 } : row,
             ),
-            kunci ? 'Tidak ada karyawan yang cocok dengan pencarian.' : undefined,
+            kosong,
         );
     };
 
+    const terapkan = (payload) => {
+        laporan = payload;
+        rows = (payload.rows || []).map((orang, index) => ({
+            row_type: 'employee',
+            no: index + 1,
+            bank: 'Mandiri',
+            ...orang,
+        }));
+        susunBaris();
+        renderPeriode();
+    };
+
+    let memuat = false;
+
+    const muatPeriode = async () => {
+        if (memuat) {
+            return;
+        }
+
+        memuat = true;
+        $('lfs-bulan').disabled = true;
+        $('lfs-tahun').disabled = true;
+        render([], 'Memuat laporan...');
+
+        try {
+            const url =
+                '/api/laporan-payroll/finance-staff?bulan=' +
+                encodeURIComponent($('lfs-bulan').value) +
+                '&tahun=' +
+                encodeURIComponent($('lfs-tahun').value);
+            const response = await fetch(url, {
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' },
+            });
+
+            if (!response.ok) {
+                throw new Error('Laporan gagal dimuat. Coba lagi.');
+            }
+
+            terapkan(await response.json());
+        } catch (error) {
+            render([], error.message || 'Laporan gagal dimuat. Coba lagi.');
+        } finally {
+            memuat = false;
+            $('lfs-bulan').disabled = false;
+            $('lfs-tahun').disabled = false;
+        }
+    };
+
     isiPilihan();
-    renderPeriode();
+    terapkan(laporan);
 
     table.addEventListener('mousedown', (e) => {
         if (e.button !== 0) {
@@ -577,8 +635,8 @@ function initLaporanFinanceStaff() {
         e.preventDefault();
     });
 
-    $('lfs-bulan').addEventListener('change', renderPeriode);
-    $('lfs-tahun').addEventListener('change', renderPeriode);
+    $('lfs-bulan').addEventListener('change', muatPeriode);
+    $('lfs-tahun').addEventListener('change', muatPeriode);
     $('lfs-cari').addEventListener('input', renderPeriode);
 
     $('lfs-download').addEventListener('click', () => {

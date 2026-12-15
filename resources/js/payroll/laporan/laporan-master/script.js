@@ -216,18 +216,14 @@ function initLaporanMaster() {
 
     susunHeader(columns, 0);
 
-    const karyawanDb = (() => {
-        const el = document.getElementById('lm-karyawan');
+    const dataAwal = (() => {
+        const el = document.getElementById('lm-data');
 
-        return el ? JSON.parse(el.textContent) : [];
+        return el ? JSON.parse(el.textContent) : {};
     })();
 
-    const rows = karyawanDb.map((orang, index) => ({
-        row_type: 'employee',
-        no: index + 1,
-        nik: orang.nik,
-        nama: orang.nama,
-    }));
+    let laporan = dataAwal;
+    let rows = [];
 
     const jumlah = (rows, field) =>
         rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
@@ -257,19 +253,23 @@ function initLaporanMaster() {
 
     const perGroup = (group) => rows.filter((row) => row.group === group);
 
+    let semuaBaris = [];
+
     // Urutan baris mengikuti Sheet1: karyawan, Total, baris kosong,
     // ringkasan per grup, Total, lalu Selisih.
-    const semuaBaris = rows.length
-        ? rows.concat([
-              ringkasan('Total', rows, 'total-group'),
-              { row_type: 'blank', no: '' },
-              ringkasan('SGA', perGroup('SGA')),
-              ringkasan('IN', perGroup('IN')),
-              ringkasan('D', perGroup('D')),
-              ringkasan('Total', rows, 'total'),
-              { row_type: 'selisih', no: 'Selisih' },
-          ])
-        : [];
+    const susunBaris = () => {
+        semuaBaris = rows.length
+            ? rows.concat([
+                  ringkasan('Total', rows, 'total-group'),
+                  { row_type: 'blank', no: '' },
+                  ringkasan('SGA', perGroup('SGA')),
+                  ringkasan('IN', perGroup('IN')),
+                  ringkasan('D', perGroup('D')),
+                  ringkasan('Total', rows, 'total'),
+                  { row_type: 'selisih', no: 'Selisih' },
+              ])
+            : [];
+    };
 
     const table = $('lm-table');
     const gutter = 30;
@@ -277,12 +277,11 @@ function initLaporanMaster() {
     const isiPilihan = () => {
         const bulan = $('lm-bulan');
         const tahun = $('lm-tahun');
-        const sekarang = new Date();
-        const tahunTersedia = new Set();
+        const tahunTersedia = new Set(
+            (laporan.periode || []).map((periode) => periode.tahun),
+        );
 
-        for (let y = sekarang.getFullYear() - 1; y <= sekarang.getFullYear() + 1; y++) {
-            tahunTersedia.add(y);
-        }
+        tahunTersedia.add(Number(laporan.tahun) || new Date().getFullYear());
 
         bulan.innerHTML = BULAN.map(
             (nama, index) => '<option value="' + (index + 1) + '">' + nama + '</option>',
@@ -292,8 +291,8 @@ function initLaporanMaster() {
             .map((y) => '<option value="' + y + '">' + y + '</option>')
             .join('');
 
-        bulan.value = String(sekarang.getMonth() + 1);
-        tahun.value = String(sekarang.getFullYear());
+        bulan.value = String(laporan.bulan || new Date().getMonth() + 1);
+        tahun.value = String(laporan.tahun || new Date().getFullYear());
     };
 
     const barisTerpilih = () => semuaBaris;
@@ -595,6 +594,13 @@ function initLaporanMaster() {
         root.style.setProperty('--lm-pin-c', gutter + leaves[0].width + leaves[1].width + 'px');
     };
 
+    const pesanKosong = () =>
+        'Laporan bulan ' +
+        BULAN[Number($('lm-bulan').value) - 1] +
+        ' tahun ' +
+        $('lm-tahun').value +
+        ' belum di generate.';
+
     // Pencarian hanya menyaring kolom B (NIK) dan C (Nama).
     const renderPeriode = () => {
         const kunci = $('lm-cari').value.trim().toLowerCase();
@@ -608,17 +614,70 @@ function initLaporanMaster() {
                     .toLowerCase()
                     .includes(kunci),
         );
+        const kosong = !laporan.generated
+            ? pesanKosong()
+            : kunci
+              ? 'Tidak ada karyawan yang cocok dengan pencarian.'
+              : undefined;
 
         render(
             tampil.map((row, index) =>
                 row.row_type === 'employee' ? { ...row, no: index + 1 } : row,
             ),
-            kunci ? 'Tidak ada karyawan yang cocok dengan pencarian.' : undefined,
+            kosong,
         );
     };
 
+    const terapkan = (payload) => {
+        laporan = payload;
+        rows = (payload.rows || []).map((orang, index) => ({
+            row_type: 'employee',
+            no: index + 1,
+            ...orang,
+        }));
+        susunBaris();
+        renderPeriode();
+    };
+
+    let memuat = false;
+
+    const muatPeriode = async () => {
+        if (memuat) {
+            return;
+        }
+
+        memuat = true;
+        $('lm-bulan').disabled = true;
+        $('lm-tahun').disabled = true;
+        render([], 'Memuat laporan...');
+
+        try {
+            const url =
+                '/api/laporan-payroll/master?bulan=' +
+                encodeURIComponent($('lm-bulan').value) +
+                '&tahun=' +
+                encodeURIComponent($('lm-tahun').value);
+            const response = await fetch(url, {
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' },
+            });
+
+            if (!response.ok) {
+                throw new Error('Laporan gagal dimuat. Coba lagi.');
+            }
+
+            terapkan(await response.json());
+        } catch (error) {
+            render([], error.message || 'Laporan gagal dimuat. Coba lagi.');
+        } finally {
+            memuat = false;
+            $('lm-bulan').disabled = false;
+            $('lm-tahun').disabled = false;
+        }
+    };
+
     isiPilihan();
-    renderPeriode();
+    terapkan(laporan);
 
     table.addEventListener('mousedown', (e) => {
         if (e.button !== 0) {
@@ -756,8 +815,8 @@ function initLaporanMaster() {
         e.preventDefault();
     });
 
-    $('lm-bulan').addEventListener('change', renderPeriode);
-    $('lm-tahun').addEventListener('change', renderPeriode);
+    $('lm-bulan').addEventListener('change', muatPeriode);
+    $('lm-tahun').addEventListener('change', muatPeriode);
     $('lm-cari').addEventListener('input', renderPeriode);
 
     $('lm-download').addEventListener('click', () => {

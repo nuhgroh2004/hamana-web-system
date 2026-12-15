@@ -17,6 +17,7 @@ use App\Http\Controllers\Payroll\GolonganBpjsController;
 use App\Http\Controllers\Payroll\HariLiburController;
 use App\Http\Controllers\Payroll\KehadiranController;
 use App\Http\Controllers\Payroll\LainLainController;
+use App\Http\Controllers\Payroll\LaporanPayrollController;
 use App\Http\Controllers\Payroll\LemburController;
 use App\Http\Controllers\Payroll\MakanLemburController;
 use App\Http\Controllers\Payroll\MasterDataPegawaiController;
@@ -96,6 +97,10 @@ Route::middleware('auth')->group(function () {
             'payroll-slip-gaji/{payrollRunItem}/pdf',
             [PayrollSlipGajiController::class, 'pdf']
         )->whereNumber('payrollRunItem')->name('payroll-slip-gaji.pdf');
+
+        Route::get('laporan-payroll/{jenis}', [LaporanPayrollController::class, 'show'])
+            ->whereIn('jenis', ['master', 'bod', 'finance-staff'])
+            ->name('laporan-payroll.show');
 
         Route::middleware('module.access:absensi')->prefix('absensi')->name('absensi.')->group(function () {
             Route::get('rekap', [RekapAbsensiController::class, 'bulan'])->name('rekap');
