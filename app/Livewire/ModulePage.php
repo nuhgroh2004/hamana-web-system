@@ -3,6 +3,8 @@
 namespace App\Livewire;
 
 use App\Services\DataAdmin\GetAdminService;
+use App\Services\DataAdmin\GetDepartementService;
+use App\Services\DataAdmin\GetDivisiService;
 use App\Services\DataAdmin\GetFaskesOptionsService;
 use App\Services\DataAdmin\GetFaskesService;
 use App\Services\DataAdmin\GetJabatanService;
@@ -20,6 +22,7 @@ use App\Services\Profile\GetDataPribadiService;
 use App\Services\Profile\GetDokumenService;
 use App\Services\Profile\GetRiwayatPendidikanService;
 use App\Support\Modules;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Livewire\Component;
 
@@ -77,6 +80,18 @@ class ModulePage extends Component
             ),
             'data-admin-jabatan' => $this->initialListData(
                 app(GetJabatanService::class),
+                $request->query('search', ''),
+                $request->query('page', 1),
+                $request->query('per_page', 10),
+            ),
+            'data-admin-departement' => $this->initialListData(
+                app(GetDepartementService::class),
+                $request->query('search', ''),
+                $request->query('page', 1),
+                $request->query('per_page', 10),
+            ),
+            'data-admin-divisi' => $this->initialListData(
+                app(GetDivisiService::class),
                 $request->query('search', ''),
                 $request->query('page', 1),
                 $request->query('per_page', 10),
@@ -203,7 +218,7 @@ class ModulePage extends Component
         return app(GetRekapLemburService::class)->handle($dari, $sampai);
     }
 
-    private function tanggalFilter(mixed $nilai, \Carbon\CarbonInterface $fallback): string
+    private function tanggalFilter(mixed $nilai, CarbonInterface $fallback): string
     {
         $nilai = is_string($nilai) ? $nilai : '';
         $tanggal = \DateTimeImmutable::createFromFormat('!Y-m-d', $nilai);

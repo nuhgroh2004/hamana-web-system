@@ -6,6 +6,8 @@ use App\Http\Controllers\Absensi\RekapAbsensiController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\BukuHamana\HamanaDocumentController;
+use App\Http\Controllers\DataAdmin\DepartementController;
+use App\Http\Controllers\DataAdmin\DivisiController;
 use App\Http\Controllers\DataAdmin\FaskesBpjsController;
 use App\Http\Controllers\DataAdmin\JabatanController;
 use App\Http\Controllers\DataAdmin\ListAdminController;
@@ -284,6 +286,20 @@ Route::middleware('auth')->group(function () {
                 Route::post('jabatan', [JabatanController::class, 'store'])->name('jabatan.store');
                 Route::put('jabatan/{jabatan}', [JabatanController::class, 'update'])->name('jabatan.update');
                 Route::delete('jabatan/{jabatan}', [JabatanController::class, 'destroy'])->name('jabatan.destroy');
+            });
+
+            Route::middleware('module.access:data-admin-departement')->group(function () {
+                Route::get('departement', [DepartementController::class, 'index'])->name('departement.index');
+                Route::post('departement', [DepartementController::class, 'store'])->name('departement.store');
+                Route::put('departement/{departement}', [DepartementController::class, 'update'])->name('departement.update');
+                Route::delete('departement/{departement}', [DepartementController::class, 'destroy'])->name('departement.destroy');
+            });
+
+            Route::middleware('module.access:data-admin-divisi')->group(function () {
+                Route::get('divisi', [DivisiController::class, 'index'])->name('divisi.index');
+                Route::post('divisi', [DivisiController::class, 'store'])->name('divisi.store');
+                Route::put('divisi/{divisi}', [DivisiController::class, 'update'])->name('divisi.update');
+                Route::delete('divisi/{divisi}', [DivisiController::class, 'destroy'])->name('divisi.destroy');
             });
 
             Route::middleware('module.access:data-admin-faskes-bpjs')->group(function () {

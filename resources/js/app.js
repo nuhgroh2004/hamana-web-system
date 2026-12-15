@@ -26,6 +26,7 @@ import './hris/profil-kelola-file/script';
 import './hris/data-admin-data-faskes-bpjs/script';
 import './hris/data-admin-data-jabatan/script';
 import './hris/data-admin-data-tingkat/script';
+import './hris/data-admin-master/script';
 import './hris/data-admin-list-admin/script';
 import './hris/data-pegawai/script';
 import './hris/data-pegawai/wizard';

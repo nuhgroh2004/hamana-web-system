@@ -2,13 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Pengaturan;
 use App\Models\Employee;
+use App\Models\EmployeeDepartement;
+use App\Models\EmployeeDivisi;
 use App\Models\EmployeeJabatan;
 use App\Models\EmployeeLevel;
 use App\Models\FaskesBpjs;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
+use Livewire\Livewire;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Options;
 use OpenSpout\Writer\XLSX\Writer;
@@ -125,6 +129,37 @@ class DataAdminApiTest extends TestCase
             ->assertNoContent();
 
         $this->assertDatabaseMissing('employee_jabatans', ['id' => $created['id']]);
+    }
+
+    public function test_admin_can_manage_departement_and_divisi(): void
+    {
+        $admin = $this->makeAdmin();
+
+        foreach ([
+            ['departement', 'Departement Test', 'Departement Ubah', 'employee_departements'],
+            ['divisi', 'Divisi Test', 'Divisi Ubah', 'employee_divisis'],
+        ] as [$jenis, $nama, $ubah, $tabel]) {
+            $created = $this->actingAs($admin)
+                ->postJson('/api/data-admin/'.$jenis, ['nama' => $nama])
+                ->assertCreated()
+                ->assertJsonPath('data.nama', $nama)
+                ->json('data');
+
+            $this->actingAs($admin)
+                ->postJson('/api/data-admin/'.$jenis, ['nama' => $nama])
+                ->assertStatus(422);
+
+            $this->actingAs($admin)
+                ->putJson('/api/data-admin/'.$jenis.'/'.$created['id'], ['nama' => $ubah])
+                ->assertOk()
+                ->assertJsonPath('data.nama', $ubah);
+
+            $this->actingAs($admin)
+                ->deleteJson('/api/data-admin/'.$jenis.'/'.$created['id'])
+                ->assertNoContent();
+
+            $this->assertDatabaseMissing($tabel, ['id' => $created['id']]);
+        }
     }
 
     public function test_admin_can_manage_faskes(): void
@@ -285,6 +320,8 @@ class DataAdminApiTest extends TestCase
         foreach ([
             '/api/data-admin/tingkat',
             '/api/data-admin/jabatan',
+            '/api/data-admin/departement',
+            '/api/data-admin/divisi',
             '/api/data-admin/faskes',
             '/api/data-admin/admin',
             '/api/list-satpam',
@@ -293,6 +330,28 @@ class DataAdminApiTest extends TestCase
                 ->getJson($url)
                 ->assertForbidden();
         }
+    }
+
+    public function test_new_data_admin_modules_appear_in_sidebar_and_access_settings(): void
+    {
+        $karyawan = User::factory()->create([
+            'role' => User::ROLE_KARYAWAN,
+            'permissions' => ['dashboard', 'data-admin-departement', 'data-admin-divisi'],
+        ]);
+
+        $this->actingAs($karyawan)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee(url('/modul/data-admin-departement'), false)
+            ->assertSee(url('/modul/data-admin-divisi'), false);
+
+        $this->actingAs($this->makeAdmin());
+
+        $groups = Livewire::test(Pengaturan::class, ['panel' => 'hak-akses'])
+            ->viewData('moduleGroups');
+        $slugs = collect($groups)->flatMap(fn (array $group) => $group['slugs'])->all();
+        $this->assertContains('data-admin-departement', $slugs);
+        $this->assertContains('data-admin-divisi', $slugs);
     }
 
     public function test_dashboard_shows_logged_in_employee(): void
@@ -322,6 +381,8 @@ class DataAdminApiTest extends TestCase
             'data-admin-list-admin',
             'data-admin-tingkat',
             'data-admin-jabatan',
+            'data-admin-departement',
+            'data-admin-divisi',
             'data-admin-faskes-bpjs',
             'list-satpam',
         ] as $module) {
@@ -343,6 +404,8 @@ class DataAdminApiTest extends TestCase
         ]);
         EmployeeLevel::query()->create(['nama' => 'Initial Level']);
         EmployeeJabatan::query()->create(['nama' => 'Initial Jabatan']);
+        EmployeeDepartement::query()->create(['nama' => 'Initial Departement']);
+        EmployeeDivisi::query()->create(['nama' => 'Initial Divisi']);
         FaskesBpjs::query()->create([
             'nama_provinsi' => 'Initial Province',
             'kabupaten_kota' => 'Initial City',
@@ -381,6 +444,18 @@ class DataAdminApiTest extends TestCase
             'data-admin-data-jabatan-initial-data',
         );
         $this->assertSame('Initial Jabatan', $jabatan['data'][0]['nama']);
+
+        $departement = $this->initialPayload(
+            '/modul/data-admin-departement?search=Initial%20Departement',
+            'data-admin-data-departement-initial-data',
+        );
+        $this->assertSame('Initial Departement', $departement['data'][0]['nama']);
+
+        $divisi = $this->initialPayload(
+            '/modul/data-admin-divisi?search=Initial%20Divisi',
+            'data-admin-data-divisi-initial-data',
+        );
+        $this->assertSame('Initial Divisi', $divisi['data'][0]['nama']);
 
         $listAdmin = $this->initialPayload(
             '/modul/data-admin-list-admin?search=initial.admin%40example.test',
