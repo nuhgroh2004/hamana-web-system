@@ -30,6 +30,7 @@ class PayrollModulePageTest extends TestCase
             'laporan-bod' => 'payroll-laporan-bod',
             'laporan-finance-staff' => 'payroll-laporan-finance-staff',
             'laporan-rekap-kenaikan-gaji' => 'payroll-laporan-rekap-kenaikan-gaji',
+            'laporan-rekap-lembur' => 'payroll-laporan-rekap-lembur',
             'transaksi-makan-lembur' => 'payroll-makan-lembur',
             'transaksi-lembur' => 'payroll-data-lembur',
             'transaksi-rapel' => 'payroll-data-rapel',

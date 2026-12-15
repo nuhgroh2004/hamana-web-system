@@ -8,6 +8,7 @@ use App\Models\Holiday;
 use App\Models\Lembur;
 use App\Models\User;
 use App\Services\Payroll\ExportLemburService;
+use App\Services\Payroll\GetRekapLemburService;
 use App\Support\LemburCalculator;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
@@ -284,6 +285,36 @@ class LemburApiTest extends TestCase
         $this->assertSame(678948.0, (float) $rows[5][7]);
         $this->assertSame('TOTAL OVERTIME SELURUH KARYAWAN', $rows[6][0]);
         $this->assertSame(678948.0, (float) $rows[6][7]);
+
+        // Angka di halaman rekap harus sama dengan berkas export di atas.
+        $rekap = app(GetRekapLemburService::class)->handle('2031-03-01', '2031-03-31');
+
+        $this->assertSame('2031-03-01', $rekap['dari']);
+        $this->assertCount(1, $rekap['grup']);
+        $this->assertSame('TEST.33.00.06 - PEGAWAI LEMBUR REKAP', $rekap['grup'][0]['detail']);
+        $this->assertEqualsWithDelta(678948.0, $rekap['grup'][0]['rows'][0]['overtime'], 1);
+        $this->assertSame(678948.0, $rekap['grup'][0]['subtotal']);
+        $this->assertSame(678948.0, $rekap['total']);
+    }
+
+    public function test_halaman_rekap_lembur_memakai_periode_16_sampai_15_dan_menerima_query(): void
+    {
+        $this->travelTo('2031-03-20');
+
+        $this->actingAs($this->admin())
+            ->get('/modul/laporan-rekap-lembur')
+            ->assertOk()
+            ->assertSee('id="payroll-laporan-rekap-lembur"', false)
+            ->assertSee('value="2031-02-16"', false)
+            ->assertSee('value="2031-03-15"', false);
+
+        $this->actingAs($this->admin())
+            ->get('/modul/laporan-rekap-lembur?dari=2031-03-01&sampai=2031-03-31')
+            ->assertOk()
+            ->assertSee('value="2031-03-01"', false)
+            ->assertSee('value="2031-03-31"', false);
+
+        $this->travelBack();
     }
 
     /**

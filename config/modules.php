@@ -77,7 +77,7 @@ return [
                     ['label' => 'Laporan Master', 'slug' => 'laporan-master', 'view_path' => 'payroll.laporan.laporan-master.index'],
                     ['label' => 'Laporan BOD', 'slug' => 'laporan-bod', 'view_path' => 'payroll.laporan.laporan-bod.index'],
                     ['label' => 'Laporan Finance Staff', 'slug' => 'laporan-finance-staff', 'view_path' => 'payroll.laporan.laporan-finance-staff.index'],
-                    ['label' => 'Rekap Lembur', 'slug' => 'laporan-rekap-lembur'],
+                    ['label' => 'Rekap Lembur', 'slug' => 'laporan-rekap-lembur', 'view_path' => 'payroll.laporan.laporan-rekap-lembur.index'],
                     ['label' => 'Rekap Gaji', 'slug' => 'laporan-rekap-gaji'],
                     ['label' => 'Rekap Kenaikan Gaji', 'slug' => 'laporan-rekap-kenaikan-gaji', 'view_path' => 'payroll.laporan.laporan-rekap-kenaikan-gaji.index'],
                 ]],

@@ -11,6 +11,7 @@ use App\Services\DataAdmin\GetTingkatService;
 use App\Services\Employee\ResolveEmployeeService;
 use App\Services\Hris\InitialHrisPageDataService;
 use App\Services\Payroll\GetLaporanKaryawanService;
+use App\Services\Payroll\GetRekapLemburService;
 use App\Services\Pegawai\GetDaftarPegawaiService;
 use App\Services\Profile\GetAnggotaKeluargaService;
 use App\Services\Profile\GetCiriFisikService;
@@ -18,6 +19,7 @@ use App\Services\Profile\GetDataPribadiService;
 use App\Services\Profile\GetDokumenService;
 use App\Services\Profile\GetRiwayatPendidikanService;
 use App\Support\Modules;
+use Illuminate\Http\Request;
 use Livewire\Component;
 
 class ModulePage extends Component
@@ -125,6 +127,7 @@ class ModulePage extends Component
             'laporan-rekap-kenaikan-gaji' => [
                 'karyawan' => app(GetLaporanKaryawanService::class)->handle(),
             ],
+            'laporan-rekap-lembur' => $this->initialRekapLembur($request),
             'page-satpam',
             'input-cuti-dan-sakit',
             'buku-hamana',
@@ -181,6 +184,30 @@ class ModulePage extends Component
                 'tanpa_kode' => $tanpaKode,
             ],
         ];
+    }
+
+    /**
+     * Rekap lembur memakai rentang tanggal, bukan bulan/tahun.
+     * Default-nya periode gaji berjalan: tanggal 16 bulan lalu sampai 15 bulan ini.
+     */
+    private function initialRekapLembur(Request $request): array
+    {
+        $dari = $this->tanggalFilter($request->query('dari'), now()->subMonthNoOverflow()->day(16));
+        $sampai = $this->tanggalFilter($request->query('sampai'), now()->day(15));
+
+        if ($dari > $sampai) {
+            [$dari, $sampai] = [$sampai, $dari];
+        }
+
+        return app(GetRekapLemburService::class)->handle($dari, $sampai);
+    }
+
+    private function tanggalFilter(mixed $nilai, \Carbon\CarbonInterface $fallback): string
+    {
+        $nilai = is_string($nilai) ? $nilai : '';
+        $tanggal = \DateTimeImmutable::createFromFormat('!Y-m-d', $nilai);
+
+        return $tanggal && $tanggal->format('Y-m-d') === $nilai ? $nilai : $fallback->toDateString();
     }
 
     private function initialPageData(object $service, array $filters): array
