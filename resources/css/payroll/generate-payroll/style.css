@@ -61,4 +61,5 @@
   #payroll-generate-payroll tr.dt{background:var(--bg2)}
   #payroll-generate-payroll tr.dt td{display:block;text-align:left}
   #payroll-generate-payroll tr.empty-r{display:block}
+  #payroll-generate-payroll tr.empty-r td{display:block}
 }

@@ -62,7 +62,7 @@ function initPayrollGeneratePayroll() {
                 '<td data-l="Waktu Generate" class="mute">' + formatTime(row.at) + '</td>' +
                 '<td class="ac" data-l="Aksi"><button type="button" class="btn sm" data-history-menu="' + esc(row.id) + '" aria-haspopup="menu" aria-expanded="false">Aksi ' + chevron + '</button></td>' +
                 '</tr>').join('')
-            : '<tr class="empty-r"><td colspan="6" class="empty" style="display:block;text-align:center">Belum ada payroll yang disimpan.</td></tr>';
+            : '<tr class="empty-r"><td colspan="6" class="empty">Belum ada payroll yang disimpan.</td></tr>';
     };
 
     let activeMenuButton = null;
