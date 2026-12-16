@@ -66,7 +66,6 @@ class PegawaiSheet
     {
         $headers = [
             'No',
-            'Ref ID',
             'NIK',
             'No. KTP',
             'Nama Lengkap',

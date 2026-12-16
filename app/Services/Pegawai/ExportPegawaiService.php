@@ -127,7 +127,6 @@ class ExportPegawaiService
 
         $row = [
             $number,
-            $employee->ref_id ?: $employee->id,
             $employee->nik,
             $profile?->no_ktp,
             $employee->nama,

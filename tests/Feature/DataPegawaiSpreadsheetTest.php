@@ -62,6 +62,26 @@ class DataPegawaiSpreadsheetTest extends TestCase
         );
     }
 
+    public function test_import_still_fills_ref_id_when_the_file_has_the_column(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'nik' => 'TEST.REF.ADMIN']);
+
+        $this->actingAs($admin)
+            ->post('/api/data-pegawai/import', [
+                'file' => UploadedFile::fake()->createWithContent(
+                    'pegawai.csv',
+                    "NIK,Nama Lengkap,Ref ID\nTEST.REF.01,Pegawai Ref,REF-LEGACY-01\n",
+                ),
+            ], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('hasil.ditambah', 1);
+
+        $this->assertSame(
+            'REF-LEGACY-01',
+            Employee::query()->where('nik', 'TEST.REF.01')->firstOrFail()->ref_id,
+        );
+    }
+
     public function test_legacy_import_preview_marks_problems_and_saves_valid_rows_only(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'nik' => 'TEST.LEGACY.ADMIN']);
@@ -176,7 +196,6 @@ class DataPegawaiSpreadsheetTest extends TestCase
 
         $values = [
             'No' => 1,
-            'Ref ID' => 'REF-XLSX-01',
             'NIK' => 'TEST.XLSX.01',
             'No. KTP' => '1234567890123456',
             'Nama Lengkap' => 'Pegawai Excel',
@@ -267,7 +286,7 @@ class DataPegawaiSpreadsheetTest extends TestCase
         $this->assertNull($user->permissions);
         $this->assertTrue(Hash::check('pegawai1705', $user->password));
 
-        $this->assertSame('REF-XLSX-01', $employee->ref_id);
+        $this->assertNull($employee->ref_id);
         $this->assertSame('III/A', $employee->tingkat);
         $this->assertSame('Staff', $employee->golongan);
         $this->assertSame('Officer', $employee->jabatan);
@@ -335,7 +354,7 @@ class DataPegawaiSpreadsheetTest extends TestCase
             $exported = array_combine($exportedHeaders, $exportedRow);
 
             $this->assertSame('TEST.XLSX.01', $exported['NIK']);
-            $this->assertSame('REF-XLSX-01', $exported['Ref ID']);
+            $this->assertArrayNotHasKey('Ref ID', $exported);
             $this->assertSame('PEGAWAI EXCEL', $exported['Nama Lengkap']);
             $this->assertSame('III/A', $exported['Tingkat']);
             $this->assertSame('Staff', $exported['Golongan']);
