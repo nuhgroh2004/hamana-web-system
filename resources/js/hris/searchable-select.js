@@ -84,7 +84,7 @@ export function initSearchableSelect(select) {
         val.textContent = selected
             ? selected.textContent
             : (select.options[0] ? select.options[0].textContent : '');
-        val.classList.toggle('ph', !selected);
+        val.classList.toggle('cb-ph', !selected);
         btn.disabled = select.disabled;
         btn.classList.toggle('bad', select.classList.contains('bad'));
     }
