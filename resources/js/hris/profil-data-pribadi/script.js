@@ -192,7 +192,7 @@ function initProfilDataPribadi() {
 
         var sub = [document.getElementById('jabatan').value, document.getElementById('departemen').value.trim()]
                 .filter(Boolean)
-                .join(' Â· '),
+                .join(' · '),
             s = document.getElementById('sub');
 
         s.textContent = sub;
