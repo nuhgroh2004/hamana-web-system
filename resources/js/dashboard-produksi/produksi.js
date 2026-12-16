@@ -106,7 +106,7 @@ function init(root) {
 
             return `<article class="pc" data-project-id="${p.id}" title="Klik untuk ubah progres">
                 <div class="pch"><b>${esc(p.production_number)}</b><span class="pl ${c}">${l}</span><span class="pl ${dc}">${esc(defect)}</span></div>
-                <div class="pcg"><div><small>Model</small>${esc(p.model)}</div><div><small>Type</small>${esc(p.type)}</div><div><small>Start</small>${dt(p.started_at)}</div><div><small>Selesai</small>${dt(p.finished_at)}</div></div>
+                <div class="pcg"><div><small>Model</small>${esc(p.model)}</div><div><small>Type</small>${esc(p.type)}</div><div><small>Customer</small>${esc(p.customer)}</div><div><small>Start</small>${dt(p.started_at)}</div><div><small>Selesai</small>${dt(p.finished_at)}</div></div>
                 <div class="pcb"><div class="bar"><i class="${v === 100 ? 'f' : ''}" style="width:${v}%"></i></div><b>${v}%</b></div>
                 ${p.notes ? `<div class="pcn"><small>Catatan</small>${esc(p.notes)}</div>` : ''}
             </article>`;
