@@ -227,11 +227,11 @@ function initTandaTangan() {
             }
 
             if (f.type !== 'image/png' || !/\.png$/i.test(f.name)) {
-                return bad('Hanya file PNG yang diterima.');
+                return bad(t('Hanya file PNG yang diterima.'));
             }
 
             if (f.size > 2 * 1048576) {
-                return bad('Ukuran file maksimal 2 MB.');
+                return bad(t('Ukuran file maksimal 2 MB.'));
             }
 
             f.slice(0, 8)
@@ -245,19 +245,19 @@ function initTandaTangan() {
                             return h[i] === v;
                         })
                     ) {
-                        return bad('File bukan PNG yang valid.');
+                        return bad(t('File bukan PNG yang valid.'));
                     }
 
                     var img = new Image();
 
                     img.onload = function () {
-                        note(hasAlpha(img) ? '' : 'File yang diupload tidak transparan, hasil tanda tangan akan tampak memiliki background.');
+                        note(hasAlpha(img) ? '' : t('File yang diupload tidak transparan, hasil tanda tangan akan tampak memiliki background.'));
                         push([{ img: img }]);
                         paint(cur());
                         update();
                     };
                     img.onerror = function () {
-                        bad('File gambar tidak dapat dibaca.');
+                        bad(t('File gambar tidak dapat dibaca.'));
                     };
                     img.src = URL.createObjectURL(f);
                 });
@@ -381,7 +381,7 @@ function initTandaTangan() {
                         showSaved();
                     },
                     function () {
-                        note('Tanda tangan gagal disimpan. Silakan coba lagi.');
+                        note(t('Tanda tangan gagal disimpan. Silakan coba lagi.'));
                     },
                 )
                 .then(function () {
@@ -395,14 +395,14 @@ function initTandaTangan() {
             $('nb').hidden = !!saved;
 
             if (!saved) {
-                $('sa').innerHTML = '<div class="emp">Belum ada tanda tangan.</div>';
+                $('sa').innerHTML = '<div class="emp">' + t('Belum ada tanda tangan.') + '</div>';
                 return;
             }
 
             var tgl = '';
 
             try {
-                tgl = new Date(saved.tgl).toLocaleString('id-ID', {
+                tgl = new Date(saved.tgl).toLocaleString(document.documentElement.lang, {
                     day: '2-digit',
                     month: 'short',
                     year: 'numeric',
@@ -412,7 +412,12 @@ function initTandaTangan() {
             } catch (e) {}
 
             $('sa').innerHTML =
-                '<div class="sv"><img src="' + saved.png + '" alt="Tanda tangan tersimpan"></div>' + (tgl ? '<p class="mt">Disimpan pada ' + tgl + '</p>' : '');
+                '<div class="sv"><img src="' +
+                saved.png +
+                '" alt="' +
+                t('Tanda tangan tersimpan') +
+                '"></div>' +
+                (tgl ? '<p class="mt">' + t('Disimpan pada ') + tgl + '</p>' : '');
         }
 
         showSaved();

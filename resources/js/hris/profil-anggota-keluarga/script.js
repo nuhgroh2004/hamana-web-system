@@ -32,10 +32,10 @@ function initProfilAnggotaKeluarga() {
         ['meninggal', 'Meninggal'],
     ];
     var LABELS = {
-        nama: 'Nama Lengkap',
-        usia: 'Usia',
-        hidup: 'Hidup',
-        pekerjaan: 'Pekerjaan',
+        nama: t('Nama Lengkap'),
+        usia: t('Usia'),
+        hidup: t('Hidup'),
+        pekerjaan: t('Pekerjaan'),
     };
 
     function blank() {
@@ -112,11 +112,11 @@ function initProfilAnggotaKeluarga() {
         var errors = e && e.response && e.response.data && e.response.data.errors;
         var first = errors ? Object.keys(errors)[0] : null;
 
-        say(first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || 'Data gagal disimpan.');
+        say(first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || t('Data gagal disimpan.'));
     }
 
     function label(g, i) {
-        return g.num ? g.k + ' ' + (i + 1) : g.k;
+        return g.num ? t(g.k) + ' ' + (i + 1) : t(g.k);
     }
 
     function hidupLabel(v) {
@@ -124,7 +124,7 @@ function initProfilAnggotaKeluarga() {
             return x[0] === v;
         })[0];
 
-        return o ? o[1] : '-';
+        return o ? t(o[1]) : '-';
     }
 
     // Menu pilihan Hidup (pengganti select, gaya menu Aksi).
@@ -288,9 +288,9 @@ function initProfilAnggotaKeluarga() {
                               gi +
                               ':' +
                               ii +
-                              '" title="Hapus ' +
+                              '" title="' + t('Hapus') + ' ' +
                               label(g, ii) +
-                              '" aria-label="Hapus ' +
+                              '" aria-label="' + t('Hapus') + ' ' +
                               label(g, ii) +
                               '">' +
                               TRASH +
@@ -299,11 +299,11 @@ function initProfilAnggotaKeluarga() {
                         (g.add && last
                             ? '<button type="button" class="btn sm" data-add="' +
                               gi +
-                              '" title="Tambah ' +
-                              g.k.toLowerCase() +
+                              '" title="' + t('Tambah ') +
+                              t(g.k).toLowerCase() +
                               '">' +
                               PLUS +
-                              'Tambah</button>'
+                              t('Tambah') + '</button>'
                             : '') +
                         '</td></tr>'
                     );
@@ -401,7 +401,7 @@ function initProfilAnggotaKeluarga() {
                 G = groupsFrom(res.data.items);
                 editing = false;
                 render();
-                say('Anggota keluarga berhasil disimpan.');
+                say(t('Anggota keluarga berhasil disimpan.'));
             })
             .catch(fail);
     };

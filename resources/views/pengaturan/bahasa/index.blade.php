@@ -7,11 +7,11 @@
 @endphp
 
 <div class="set-panel" data-panel="bahasa">
-    <h2>Bahasa</h2>
-    <p class="ds">Pilih bahasa tampilan aplikasi. Pilihan ini tersimpan pada akun Anda dan tetap berlaku setelah logout atau saat login dari perangkat lain. Saat ini berlaku untuk halaman Laporan BOD.</p>
+    <h2>{{ __('Bahasa') }}</h2>
+    <p class="ds">{{ __('Pilih bahasa tampilan aplikasi. Pilihan ini tersimpan pada akun Anda dan tetap berlaku setelah logout atau saat login dari perangkat lain.') }}</p>
 
     <div class="cd">
-        <div class="hd">Bahasa tampilan</div>
+        <div class="hd">{{ __('Bahasa tampilan') }}</div>
         @foreach ($languages as $option)
             @php($selected = $language === $option[0])
             <button type="button"
@@ -22,7 +22,7 @@
                 <b class="cc">{{ $option[0] }}</b>
                 <span>
                     <b>{{ $option[1] }}</b>
-                    <small>{{ $option[2] }}</small>
+                    <small>{{ __($option[2]) }}</small>
                 </span>
                 <x-master-komponen::icon name="check" class="check" />
             </button>
@@ -31,6 +31,6 @@
 
     <p class="nt">
         <x-master-komponen::icon name="info" />
-        Perubahan langsung tersimpan.
+        {{ __('Perubahan langsung tersimpan.') }}
     </p>
 </div>

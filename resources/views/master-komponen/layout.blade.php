@@ -1,7 +1,13 @@
 @props(['title' => 'Hamana', 'main' => '', 'active' => null])
 
+@php
+    $locale = app()->getLocale();
+    // Kamus untuk teks yang dirender JavaScript; kunci = teks Indonesia.
+    $jsText = app('translator')->getLoader()->load($locale, '*', '*');
+@endphp
+
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ $locale }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,6 +16,20 @@
     <title>{{ $title }}</title>
 
     <link rel="stylesheet" href="{{ mix('css/app.css') }}">
+    <script>
+        window.teks = @json($jsText);
+        window.t = function (text, vars) {
+            var value = window.teks[text] || text;
+
+            if (vars) {
+                Object.keys(vars).forEach(function (key) {
+                    value = value.split(':' + key).join(vars[key]);
+                });
+            }
+
+            return value;
+        };
+    </script>
     <script src="{{ mix('js/app.js') }}" defer></script>
     @livewireStyles
 </head>

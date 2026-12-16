@@ -122,7 +122,7 @@ function updatePinButtons(nav) {
     nav.querySelectorAll('button.pin[data-pin]').forEach((button) => {
         const pinned = pins.includes(button.dataset.pin);
         const label = button.closest('li')?.querySelector('a')?.textContent.trim() || 'menu';
-        const text = `${pinned ? 'Lepas sematan' : 'Sematkan'} ${label}`;
+        const text = `${pinned ? t('Lepas sematan') : t('Sematkan')} ${label}`;
 
         button.setAttribute('aria-pressed', pinned ? 'true' : 'false');
         button.setAttribute('aria-label', text);

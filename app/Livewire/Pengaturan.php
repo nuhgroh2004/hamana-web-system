@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Http\Middleware\SetUserLocale;
 use App\Models\Employee;
 use App\Models\User;
 use App\Services\Access\SaveUserAccessPermissionsService;
@@ -107,6 +108,10 @@ class Pengaturan extends Component
 
         app(SaveUserLanguageService::class)->handle(auth()->user(), $language);
         $this->language = $language;
+
+        // Muat ulang halaman agar sidebar dan teks lain memakai bahasa baru.
+        app()->setLocale(SetUserLocale::for($language));
+        $this->redirectRoute('pengaturan.panel', ['panel' => 'bahasa'], navigate: true);
     }
 
     /**
@@ -562,7 +567,7 @@ class Pengaturan extends Component
             'pendingAccess' => $pendingAccess,
             'accessDirty' => $pendingAccess !== $savedAccess,
         ])->layout('components.layouts.app', [
-            'title' => 'Pengaturan',
+            'title' => __('Pengaturan'),
             'active' => 'pengaturan',
             'main' => 'set-page',
         ]);

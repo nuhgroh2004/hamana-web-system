@@ -130,12 +130,12 @@ function initSaran() {
 
             [].forEach.call(list, function (f) {
                 if (!kind(f)) {
-                    bad.push(f.name + ' (format tidak didukung)');
+                    bad.push(f.name + t(' (format tidak didukung)'));
                     return;
                 }
 
                 if (f.size > LIM) {
-                    bad.push(f.name + ' (lebih dari 5 MB)');
+                    bad.push(f.name + t(' (lebih dari 5 MB)'));
                     return;
                 }
 
@@ -148,7 +148,7 @@ function initSaran() {
                 }
 
                 if (files.length >= MAX) {
-                    bad.push(f.name + ' (maksimal ' + MAX + ' file)');
+                    bad.push(f.name + t(' (maksimal :n file)', { n: MAX }));
                     return;
                 }
 
@@ -158,7 +158,7 @@ function initSaran() {
             draw();
 
             if (bad.length) {
-                Alert.error('Tidak ditambahkan: ' + bad.join('; ') + '.', 'Lampiran gagal');
+                Alert.error(t('Tidak ditambahkan: ') + bad.join('; ') + '.', t('Lampiran gagal'));
             }
         }
 
@@ -174,7 +174,9 @@ function initSaran() {
                         sz(x.file.size) +
                         '</span></div><button type="button" class="rm" data-rm="' +
                         i +
-                        '" aria-label="Hapus ' +
+                        '" aria-label="' +
+                        t('Hapus') +
+                        ' ' +
                         esc(x.file.name) +
                         '">' +
                         X +
@@ -182,7 +184,7 @@ function initSaran() {
                     );
                 })
                 .join('');
-            $('fc').textContent = files.length + '/' + MAX + ' file';
+            $('fc').textContent = files.length + '/' + MAX + t(' file');
             $('pick').disabled = $('cam').disabled = files.length >= MAX;
         }
 
@@ -252,9 +254,19 @@ function initSaran() {
 
             ov.className = 'md-ov';
             ov.innerHTML =
-                '<div class="md" role="dialog" aria-modal="true" aria-label="Ambil foto"><div class="mh"><span>Ambil Foto</span><button type="button" class="mx" data-c aria-label="Tutup">' +
+                '<div class="md" role="dialog" aria-modal="true" aria-label="' +
+                t('Ambil foto') +
+                '"><div class="mh"><span>' +
+                t('Ambil Foto') +
+                '</span><button type="button" class="mx" data-c aria-label="' +
+                t('Tutup') +
+                '">' +
                 X +
-                '</button></div><div class="mb"><video class="cv" playsinline muted></video></div><div class="mf"><button type="button" class="btn" data-c>Batal</button><button type="button" class="btn go" id="shot" disabled>Ambil Foto</button></div></div>';
+                '</button></div><div class="mb"><video class="cv" playsinline muted></video></div><div class="mf"><button type="button" class="btn" data-c>' +
+                t('Batal') +
+                '</button><button type="button" class="btn go" id="shot" disabled>' +
+                t('Ambil Foto') +
+                '</button></div></div>';
             root.appendChild(ov);
 
             var v = ov.querySelector('video'),
@@ -302,8 +314,8 @@ function initSaran() {
                 .catch(function () {
                     close();
                     Alert.error(
-                        'Kamera tidak dapat diakses. Periksa izin kamera pada browser Anda atau gunakan Pilih File.',
-                        'Kamera gagal',
+                        t('Kamera tidak dapat diakses. Periksa izin kamera pada browser Anda atau gunakan Pilih File.'),
+                        t('Kamera gagal'),
                     );
                 });
             shot.onclick = function () {
@@ -355,20 +367,20 @@ function initSaran() {
         };
 
         $('send').onclick = function () {
-            var t = $('sr').value.trim();
+            var teks = $('sr').value.trim();
 
-            if (!t) {
-                $('se').textContent = 'Saran wajib diisi.';
+            if (!teks) {
+                $('se').textContent = t('Saran wajib diisi.');
                 $('sr').classList.add('bad');
                 $('sr').focus();
                 return;
             }
 
             Alert.save({
-                title: 'Kirim saran?',
-                message: 'Saran beserta lampiran Anda akan dikirim.',
-                yes: 'Ya, kirim',
-                no: 'Batal',
+                title: t('Kirim saran?'),
+                message: t('Saran beserta lampiran Anda akan dikirim.'),
+                yes: t('Ya, kirim'),
+                no: t('Batal'),
             }).then(function (ok) {
                 if (!ok) {
                     return;
@@ -377,10 +389,10 @@ function initSaran() {
                 var b = $('send');
 
                 b.disabled = true;
-                b.textContent = 'Mengirim…';
+                b.textContent = t('Mengirim…');
 
                 var data = {
-                    saran: t,
+                    saran: teks,
                     files: files.map(function (x) {
                         return x.file;
                     }),
@@ -402,15 +414,15 @@ function initSaran() {
                             $('cn').textContent = '0/2000';
                             loadRiwayat().catch(function () {});
                             tab('riwayat');
-                            Alert.success('Saran Anda berhasil dikirim. Terima kasih!');
+                            Alert.success(t('Saran Anda berhasil dikirim. Terima kasih!'));
                         },
                         function () {
-                            Alert.error('Saran gagal dikirim. Silakan coba lagi.');
+                            Alert.error(t('Saran gagal dikirim. Silakan coba lagi.'));
                         },
                     )
                     .then(function () {
                         b.disabled = false;
-                        b.textContent = 'Kirim Saran';
+                        b.textContent = t('Kirim Saran');
                     });
             });
         };

@@ -1,12 +1,18 @@
 <div class="set-panel" data-panel="ubah-password">
-    <h2>Ubah Password</h2>
+    <h2>{{ __('Ubah Password') }}</h2>
     <p class="ds">
         @if ($passwordTargetMissing)
-            Pegawai {{ $passwordTargetName !== '' ? $passwordTargetName.' ' : '' }}({{ $passwordTargetNik }}) belum memiliki akun pengguna.
+            {{ __('Pegawai :nama(:nik) belum memiliki akun pengguna.', [
+                'nama' => $passwordTargetName !== '' ? $passwordTargetName.' ' : '',
+                'nik' => $passwordTargetNik,
+            ]) }}
         @elseif ($passwordTargetUserId !== null && $passwordTargetUserId !== auth()->id())
-            Perbarui kata sandi untuk <strong>{{ $passwordTargetName }}</strong> ({{ $passwordTargetNik }}).
+            {!! __('Perbarui kata sandi untuk :nama (:nik).', [
+                'nama' => '<strong>'.e($passwordTargetName).'</strong>',
+                'nik' => e($passwordTargetNik),
+            ]) !!}
         @else
-            Perbarui kata sandi akun Anda.
+            {{ __('Perbarui kata sandi akun Anda.') }}
         @endif
     </p>
 
@@ -17,16 +23,16 @@
 
         <p class="pwarn">
             <x-master-komponen::icon name="warning" />
-            <span>Keamanan akun anda, ada di tangan anda sendiri, jangan membuat password yang mudah di tebak orang lain.</span>
+            <span>{{ __('Keamanan akun anda, ada di tangan anda sendiri, jangan membuat password yang mudah di tebak orang lain.') }}</span>
         </p>
 
         <form class="ufm" wire:submit="updatePassword">
             <div class="ufm-g">
                 <label for="new-password">
-                    Password Baru
+                    {{ __('Password Baru') }}
                     <div class="pw-wrap">
-                        <input id="new-password" type="password" wire:model="newPassword" autocomplete="new-password" placeholder="Masukkan password baru">
-                        <button class="pw-eye" type="button" data-pw-toggle="#new-password" aria-label="Tampilkan password" aria-pressed="false">
+                        <input id="new-password" type="password" wire:model="newPassword" autocomplete="new-password" placeholder="{{ __('Masukkan password baru') }}">
+                        <button class="pw-eye" type="button" data-pw-toggle="#new-password" aria-label="{{ __('Tampilkan password') }}" aria-pressed="false">
                             <x-master-komponen::icon name="eye-slash" class="eye-show" />
                             <x-master-komponen::icon name="eye" class="eye-hide" />
                         </button>
@@ -37,7 +43,7 @@
 
             <div class="ufm-f">
                 <button type="submit" class="ubtn primary" wire:loading.attr="disabled" wire:target="updatePassword">
-                    Simpan Password
+                    {{ __('Simpan Password') }}
                 </button>
             </div>
         </form>
@@ -45,6 +51,6 @@
 
     <p class="nt">
         <x-master-komponen::icon name="info" />
-        Perubahan langsung tersimpan.
+        {{ __('Perubahan langsung tersimpan.') }}
     </p>
 </div>

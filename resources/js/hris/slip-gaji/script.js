@@ -10,18 +10,18 @@ function initSlipGaji() {
     initializedRoots.add(root);
 
     var BULAN = [
-        'Januari',
-        'Februari',
-        'Maret',
-        'April',
-        'Mei',
-        'Juni',
-        'Juli',
-        'Agustus',
-        'September',
-        'Oktober',
-        'November',
-        'Desember',
+        t('Januari'),
+        t('Februari'),
+        t('Maret'),
+        t('April'),
+        t('Mei'),
+        t('Juni'),
+        t('Juli'),
+        t('Agustus'),
+        t('September'),
+        t('Oktober'),
+        t('November'),
+        t('Desember'),
     ];
     var all = (function () {
         try {
@@ -79,17 +79,29 @@ function initSlipGaji() {
                 var n = BULAN[r.b - 1] + ' ' + r.t;
 
                 return (
-                    '<tr><td class="c2" data-l="No">' +
+                    '<tr><td class="c2" data-l="' +
+                    t('No') +
+                    '">' +
                     (from + i + 1) +
-                    '</td><td class="c1" data-l="Lihat"><a class="ib" href="' +
+                    '</td><td class="c1" data-l="' +
+                    t('Lihat') +
+                    '"><a class="ib" href="' +
                     esc(r.url) +
-                    '" target="_blank" rel="noopener" title="Lihat slip gaji" aria-label="Lihat slip gaji ' +
+                    '" target="_blank" rel="noopener" title="' +
+                    t('Lihat slip gaji') +
+                    '" aria-label="' +
+                    t('Lihat slip gaji') +
+                    ' ' +
                     n +
                     '">' +
                     EYE +
-                    '</a></td><td data-l="Bulan">' +
+                    '</a></td><td data-l="' +
+                    t('Bulan') +
+                    '">' +
                     BULAN[r.b - 1] +
-                    '</td><td data-l="Tahun">' +
+                    '</td><td data-l="' +
+                    t('Tahun') +
+                    '">' +
                     r.t +
                     '</td></tr>'
                 );
@@ -98,18 +110,24 @@ function initSlipGaji() {
 
         $('empty').hidden = L.length > 0;
         $('empty').textContent = all.length
-            ? 'Tidak ada slip gaji yang cocok dengan filter.'
-            : 'Belum ada slip gaji untuk akun Anda.';
+            ? t('Tidak ada slip gaji yang cocok dengan filter.')
+            : t('Belum ada slip gaji untuk akun Anda.');
         $('cnt').textContent = L.length
-            ? 'Menampilkan ' + (from + 1) + ' sampai ' + (from + rows.length) + ' dari ' + L.length + ' slip gaji'
-            : '0 slip gaji';
+            ? t('Menampilkan :dari sampai :sampai dari :total slip gaji', {
+                  dari: from + 1,
+                  sampai: from + rows.length,
+                  total: L.length,
+              })
+            : t('0 slip gaji');
 
         var h =
                 '<button type="button" data-p="' +
                 (page - 1) +
                 '"' +
                 (page <= 1 ? ' disabled' : '') +
-                '>Previous</button>',
+                '>' +
+                t('Previous') +
+                '</button>',
             last = 0;
 
         for (var n = 1; n <= pages; n++) {
@@ -137,7 +155,9 @@ function initSlipGaji() {
             (page + 1) +
             '"' +
             (page >= pages ? ' disabled' : '') +
-            '>Next</button>';
+            '>' +
+            t('Next') +
+            '</button>';
 
         $('pn').innerHTML = h;
     }
@@ -157,7 +177,7 @@ function initSlipGaji() {
 
     function opts(id) {
         if (id === 'bln') {
-            return [['all', 'Semua']].concat(
+            return [['all', t('Semua')]].concat(
                 BULAN.map(function (n, i) {
                     return [String(i + 1), n];
                 }),
@@ -170,7 +190,7 @@ function initSlipGaji() {
             y[r.t] = 1;
         });
 
-        return [['all', 'Semua']].concat(
+        return [['all', t('Semua')]].concat(
             Object.keys(y)
                 .sort(function (a, b) {
                     return b - a;

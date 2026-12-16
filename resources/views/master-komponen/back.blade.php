@@ -9,6 +9,6 @@
 @if ($module && $from !== $current && auth()->user()?->canAccess($from))
     <a class="back" href="{{ route('module', $from) }}" wire:navigate>
         <x-master-komponen::icon name="back" />
-        Kembali ke {{ $module['label'] }}
+        {{ __('Kembali ke') }} {{ __($module['label']) }}
     </a>
 @endif

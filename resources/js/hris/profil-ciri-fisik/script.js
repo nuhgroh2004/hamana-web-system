@@ -46,7 +46,7 @@ function initProfilCiriFisik() {
         var errors = e && e.response && e.response.data && e.response.data.errors;
         var first = errors ? Object.keys(errors)[0] : null;
 
-        say(first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || 'Data gagal disimpan.');
+        say(first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || t('Data gagal disimpan.'));
     }
 
     function mode(on) {
@@ -123,7 +123,7 @@ function initProfilCiriFisik() {
             .then(function (res) {
                 apply(res.data);
                 mode(false);
-                say('Ciri fisik berhasil disimpan.');
+                say(t('Ciri fisik berhasil disimpan.'));
             })
             .catch(fail);
     };

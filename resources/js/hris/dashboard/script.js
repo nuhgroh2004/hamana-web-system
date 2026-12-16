@@ -11,13 +11,13 @@ const ICONS = {
 };
 
 const QUICK_ACCESS = [
-    ['inbox', 'Permohonan Masuk', 'Permohonan Masuk'],
-    ['req', 'Permohonan Saya', 'Permohonan Saya'],
-    ['cal', 'Izin Cuti atau Sakit', 'Izin Cuti atau Sakit'],
-    ['exit', 'Izin Keluar Kantor', 'Izin Keluar Kantor'],
-    ['brief', 'Izin Dinas Dalam Kota', 'Izin Dinas Dalam Kota'],
-    ['pin', 'Izin Dinas Luar Kota (SPT)', 'Izin Dinas Luar Kota'],
-    ['clock', 'Form Pengajuan Absensi', 'Form Absensi'],
+    ['inbox', t('Permohonan Masuk'), 'Permohonan Masuk'],
+    ['req', t('Permohonan Saya'), 'Permohonan Saya'],
+    ['cal', t('Izin Cuti atau Sakit'), 'Izin Cuti atau Sakit'],
+    ['exit', t('Izin Keluar Kantor'), 'Izin Keluar Kantor'],
+    ['brief', t('Izin Dinas Dalam Kota'), 'Izin Dinas Dalam Kota'],
+    ['pin', t('Izin Dinas Luar Kota (SPT)'), 'Izin Dinas Luar Kota'],
+    ['clock', t('Form Pengajuan Absensi'), 'Form Absensi'],
 ];
 
 const REQUESTS = {
@@ -78,14 +78,14 @@ function renderRequests(tabName) {
     }
 
     tabs.innerHTML = Object.keys(REQUESTS).map((name) => (
-        `<button class="tb${name === tabName ? ' on' : ''}" data-t="${name}">${name}<em>${REQUESTS[name].length}</em></button>`
+        `<button class="tb${name === tabName ? ' on' : ''}" data-t="${name}">${t(name)}<em>${REQUESTS[name].length}</em></button>`
     )).join('');
 
     list.innerHTML = REQUESTS[tabName].length
         ? REQUESTS[tabName].map((row) => (
-            `<div class="ri"><div><b>${row[0]} · ${row[1]}</b><small>${row[2]}</small></div><span class="bdg ${row[4]}">${row[3]}</span></div>`
+            `<div class="ri"><div><b>${t(row[0])} · ${row[1]}</b><small>${t(row[2])}</small></div><span class="bdg ${row[4]}">${t(row[3])}</span></div>`
         )).join('')
-        : '<div class="em2">Tidak ada permohonan.</div>';
+        : `<div class="em2">${t('Tidak ada permohonan.')}</div>`;
 }
 
 let plainPages = [];

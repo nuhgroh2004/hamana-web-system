@@ -22,24 +22,27 @@
             @else
                 <svg class="avatar" id="av3" width="72" height="72" viewBox="0 0 5 5"></svg>
             @endif
-            <div><small>Selamat datang di HWI</small><h2>{{ $user->name }}</h2><p class="pfp">{{ $position ?: 'Karyawan' }}</p></div>
+            <div><small>{{ __('Selamat datang di HWI') }}</small><h2>{{ $user->name }}</h2><p class="pfp">{{ $position ?: __('Karyawan') }}</p></div>
         </section>
         <div class="g2">
             <section class="cd pad">
-                <div class="rw"><b>Kelengkapan data</b><b class="pc">72%</b></div>
+                <div class="rw"><b>{{ __('Kelengkapan data') }}</b><b class="pc">72%</b></div>
                 <div class="pbar"><i id="pfill"></i></div>
-                <p class="mt">Lengkapi <a class="lk" data-go="Anggota Keluarga">Anggota Keluarga</a> dan <a class="lk" data-go="Tanda Tangan">Tanda Tangan</a> agar data Anda valid.</p>
+                <p class="mt">{!! __('Lengkapi :keluarga dan :ttd agar data Anda valid.', [
+                    'keluarga' => '<a class="lk" data-go="Anggota Keluarga">'.__('Anggota Keluarga').'</a>',
+                    'ttd' => '<a class="lk" data-go="Tanda Tangan">'.__('Tanda Tangan').'</a>',
+                ]) !!}</p>
             </section>
             <section class="cd pad rw">
-                <div><small>Sisa cuti</small><div class="big">8 <span>hari</span></div></div>
+                <div><small>{{ __('Sisa cuti') }}</small><div class="big">8 <span>{{ __('hari') }}</span></div></div>
                 <svg class="cal" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 7h12M5 1.5v3M11 1.5v3"/></svg>
             </section>
         </div>
-        <h3 class="dh">Akses Cepat</h3>
+        <h3 class="dh">{{ __('Akses Cepat') }}</h3>
         <section class="cd"><div class="qa" id="qa"></div></section>
-        <h3 class="dh">Permohonan Terakhir</h3>
+        <h3 class="dh">{{ __('Permohonan Terakhir') }}</h3>
         <section class="cd">
-            <div class="hd rw"><span>Permohonan</span><a class="lk" data-go="Permohonan Saya">Lihat semua</a></div>
+            <div class="hd rw"><span>{{ __('Permohonan') }}</span><a class="lk" data-go="Permohonan Saya">{{ __('Lihat semua') }}</a></div>
             <div class="tabs" id="tabs"></div>
             <div id="rl"></div>
         </section>

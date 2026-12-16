@@ -19,9 +19,9 @@ function initProfilRiwayatPendidikan() {
     var LEVELS = ['SD', 'SMP', 'SMA/SMK', 'DIPLOMA', 'SARJANA', 'MAGISTER', 'DOKTORAL'];
     var REQ = ['SD', 'SMP', 'SMA/SMK'];
     var LABELS = {
-        nama_sekolah: 'Nama Instansi Pendidikan',
-        jurusan: 'Jurusan',
-        tahun: 'Tahun Lulus',
+        nama_sekolah: t('Nama Instansi Pendidikan'),
+        jurusan: t('Jurusan'),
+        tahun: t('Tahun Lulus'),
     };
 
     function blank() {
@@ -81,7 +81,7 @@ function initProfilRiwayatPendidikan() {
         var errors = e && e.response && e.response.data && e.response.data.errors;
         var first = errors ? Object.keys(errors)[0] : null;
 
-        say(first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || 'Data gagal disimpan.');
+        say(first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || t('Data gagal disimpan.'));
     }
 
     // Textarea tumbuh ke bawah mengikuti isinya supaya nilai tidak terpotong.
@@ -134,7 +134,7 @@ function initProfilRiwayatPendidikan() {
                         (ii === 0 ? 'gs' : '') +
                         '">' +
                         '<td class="c2">' +
-                        esc(g.j) +
+                        esc(t(g.j)) +
                         (REQ.indexOf(g.j) > -1 ? ' <span class="req">*)</span>' : '') +
                         '</td>' +
                         inp('nama_sekolah') +
@@ -146,10 +146,10 @@ function initProfilRiwayatPendidikan() {
                               gi +
                               ':' +
                               ii +
-                              '" title="Hapus ' +
-                              g.j +
-                              '" aria-label="Hapus ' +
-                              g.j +
+                              '" title="' + t('Hapus') + ' ' +
+                              t(g.j) +
+                              '" aria-label="' + t('Hapus') + ' ' +
+                              t(g.j) +
                               '">' +
                               TRASH +
                               '</button>'
@@ -157,11 +157,11 @@ function initProfilRiwayatPendidikan() {
                         (editing && last
                             ? '<button type="button" class="btn sm" data-add="' +
                               gi +
-                              '" title="Tambah sekolah di jenjang ' +
-                              g.j +
+                              '" title="' + t('Tambah sekolah di jenjang ') +
+                              t(g.j) +
                               '">' +
                               PLUS +
-                              'Tambah</button>'
+                              t('Tambah') + '</button>'
                             : '') +
                         '</td></tr>'
                     );
@@ -250,7 +250,7 @@ function initProfilRiwayatPendidikan() {
                 G = groupsFrom(res.data.items);
                 editing = false;
                 render();
-                say('Riwayat pendidikan berhasil disimpan.');
+                say(t('Riwayat pendidikan berhasil disimpan.'));
             })
             .catch(fail);
     };

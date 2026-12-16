@@ -23,21 +23,21 @@ function initProfilKelolaFile() {
     var CATS = [
         {
             id: 'KK',
-            title: 'Kartu Keluarga',
-            label: 'Nomor KK',
-            hint: 'Sesuai dokumen asli',
+            title: t('Kartu Keluarga'),
+            label: t('Nomor KK'),
+            hint: t('Sesuai dokumen asli'),
         },
         {
             id: 'KTP',
             title: 'KTP',
-            label: 'Nomor NIK',
-            hint: 'Sesuai dokumen asli',
+            label: t('Nomor NIK'),
+            hint: t('Sesuai dokumen asli'),
         },
         {
             id: 'NPWP',
             title: 'NPWP',
-            label: 'Nomor NPWP',
-            hint: 'Sesuai dokumen asli',
+            label: t('Nomor NPWP'),
+            hint: t('Sesuai dokumen asli'),
         },
     ];
 
@@ -66,7 +66,7 @@ function initProfilKelolaFile() {
     }
 
     function dt(t) {
-        return new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        return new Date(t).toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
     function say(m) {
@@ -82,7 +82,7 @@ function initProfilKelolaFile() {
         var errors = e && e.response && e.response.data && e.response.data.errors;
         var first = errors ? Object.keys(errors)[0] : null;
 
-        say(first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || 'Dokumen gagal diproses.');
+        say(first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || t('Dokumen gagal diproses.'));
     }
 
     function isPdf(d) {
@@ -110,7 +110,7 @@ function initProfilKelolaFile() {
     function numErr(c) {
         var v = (nomor[c.id] || '').trim();
 
-        return !v ? c.label + ' wajib diisi sebelum mengunggah.' : '';
+        return !v ? c.label + t(' wajib diisi sebelum mengunggah.') : '';
     }
 
     // ---- tampilan ----
@@ -124,7 +124,13 @@ function initProfilKelolaFile() {
             UP +
             '<p><button type="button" class="btn sm" data-act="pick" data-cat="' +
             cid +
-            '">Pilih file</button> atau seret ke sini</p><small>PDF, JPG, PNG · maks 10 MB</small>' +
+            '">' +
+            t('Pilih file') +
+            '</button>' +
+            t(' atau seret ke sini') +
+            '</p><small>' +
+            t('PDF, JPG, PNG, maks 10 MB') +
+            '</small>' +
             '<input type="file" hidden data-cat="' +
             cid +
             '"' +
@@ -155,9 +161,13 @@ function initProfilKelolaFile() {
             '</small></div>' +
             '<div class="ac"><button type="button" class="btn sm" data-act="view" data-id="' +
             d.id +
-            '">Lihat</button><button type="button" class="btn sm dg" data-act="del" data-id="' +
+            '">' +
+            t('Lihat') +
+            '</button><button type="button" class="btn sm dg" data-act="del" data-id="' +
             d.id +
-            '">Hapus</button></div></div>'
+            '">' +
+            t('Hapus') +
+            '</button></div></div>'
         );
     }
 
@@ -171,7 +181,7 @@ function initProfilKelolaFile() {
                 '</h3><span class="bdg' +
                 (d ? ' ok' : '') +
                 '">' +
-                (d ? 'Terunggah' : 'Belum diunggah') +
+                (d ? t('Terunggah') : t('Belum diunggah')) +
                 '</span></div>' +
                 '<div class="bd2"><div><label class="lb" for="n-' +
                 c.id +
@@ -199,14 +209,19 @@ function initProfilKelolaFile() {
         }).join('');
 
         $('lain').innerHTML =
-            '<section class="box"><div class="hd"><h3>Dokumen Lainnya</h3><span class="bdg' +
+            '<section class="box"><div class="hd"><h3>' +
+            t('Dokumen Lainnya') +
+            '</h3><span class="bdg' +
             (ofCat('LAIN').length ? ' ok' : '') +
             '">' +
             ofCat('LAIN').length +
-            ' file</span></div>' +
+            t(' file') +
+            '</span></div>' +
             '<div class="bd2 one"><div>' +
             dz('LAIN', true) +
-            '<p class="hint">Setiap file bisa diberi judul saat diunggah. Judul bersifat opsional.</p>' +
+            '<p class="hint">' +
+            t('Setiap file bisa diberi judul saat diunggah. Judul bersifat opsional.') +
+            '</p>' +
             '<p class="er" id="ef-LAIN" role="alert"></p><div class="lst">' +
             ofCat('LAIN').map(row).join('') +
             '</div></div></div></section>';
@@ -278,9 +293,9 @@ function initProfilKelolaFile() {
 
         Array.prototype.forEach.call(files, function (f) {
             if (!EXT.test(f.name)) {
-                errs.push(f.name + ': format tidak didukung. Gunakan PDF, JPG, atau PNG.');
+                errs.push(f.name + t(': format tidak didukung. Gunakan PDF, JPG, atau PNG.'));
             } else if (f.size > MAX) {
-                errs.push(f.name + ': ukuran ' + size(f.size) + ' melebihi batas 10 MB.');
+                errs.push(f.name + t(': ukuran ') + size(f.size) + t(' melebihi batas 10 MB.'));
             } else {
                 ok.push(f);
             }
@@ -339,7 +354,9 @@ function initProfilKelolaFile() {
         pending = { files: files, errs: errs };
 
         var body =
-            '<p class="tlh">Beri judul untuk setiap dokumen. Judul bersifat opsional, boleh dikosongkan.</p>' +
+            '<p class="tlh">' +
+            t('Beri judul untuk setiap dokumen. Judul bersifat opsional, boleh dikosongkan.') +
+            '</p>' +
             '<div class="tlst2">' +
             files
                 .map(function (f, i) {
@@ -354,7 +371,10 @@ function initProfilKelolaFile() {
                         size(f.size) +
                         '</small></div><input class="fld tt" data-i="' +
                         i +
-                        '" maxlength="120" autocomplete="off" placeholder="Judul dokumen (opsional)" aria-label="Judul untuk ' +
+                        '" maxlength="120" autocomplete="off" placeholder="' +
+                        t('Judul dokumen (opsional)') +
+                        '" aria-label="' +
+                        t('Judul untuk ') +
                         esc(f.name) +
                         '"></div>'
                     );
@@ -365,9 +385,13 @@ function initProfilKelolaFile() {
 
         open(
             'tit',
-            'Judul Dokumen',
+            t('Judul Dokumen'),
             body,
-            '<button type="button" class="btn" data-act="close">Batal</button><button type="button" class="btn go" data-act="save-title">Unggah</button>',
+            '<button type="button" class="btn" data-act="close">' +
+                t('Batal') +
+                '</button><button type="button" class="btn go" data-act="save-title">' +
+                t('Unggah') +
+                '</button>',
         );
 
         var first = ov.querySelector('.tt');
@@ -402,7 +426,7 @@ function initProfilKelolaFile() {
                 return load();
             })
             .then(function () {
-                say(c ? 'Dokumen ' + c.title + ' berhasil diunggah.' : files.length + ' dokumen berhasil diunggah.');
+                say(c ? t('Dokumen ') + c.title + t(' berhasil diunggah.') : files.length + t(' dokumen berhasil diunggah.'));
             })
             .catch(fail);
     }
@@ -417,7 +441,9 @@ function initProfilKelolaFile() {
             '"><div class="dh"><b>' +
             esc(title) +
             '</b>' +
-            '<button type="button" class="x" data-act="close" aria-label="Tutup"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>' +
+            '<button type="button" class="x" data-act="close" aria-label="' +
+            t('Tutup') +
+            '"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>' +
             '<div class="db">' +
             body +
             '</div>' +
@@ -441,7 +467,11 @@ function initProfilKelolaFile() {
             isPdf(d)
                 ? '<iframe src="' + d.url + '" title="' + esc(d.name) + '"></iframe>'
                 : '<img src="' + d.url + '" alt="' + esc(d.name) + '">',
-            '<a href="' + d.url + '" target="_blank" rel="noopener">Buka di tab baru</a><button type="button" class="btn" data-act="close">Tutup</button>',
+            '<a href="' + d.url + '" target="_blank" rel="noopener">' +
+                t('Buka di tab baru') +
+                '</a><button type="button" class="btn" data-act="close">' +
+                t('Tutup') +
+                '</button>',
         );
     }
 
@@ -450,15 +480,22 @@ function initProfilKelolaFile() {
 
         open(
             '',
-            'Hapus dokumen?',
-            '<p style="margin:0">Dokumen <b>' +
+            t('Hapus dokumen?'),
+            '<p style="margin:0">' +
+                t('Dokumen ') +
+                '<b>' +
                 esc(d.name) +
                 '</b>' +
                 (c ? ' (' + c.title + ')' : '') +
-                ' akan dihapus. Tindakan ini tidak dapat dibatalkan.</p>',
-            '<button type="button" class="btn" data-act="close">Batal</button><button type="button" class="btn dg" data-act="ok" data-id="' +
+                t(' akan dihapus. Tindakan ini tidak dapat dibatalkan.') +
+                '</p>',
+            '<button type="button" class="btn" data-act="close">' +
+                t('Batal') +
+                '</button><button type="button" class="btn dg" data-act="ok" data-id="' +
                 d.id +
-                '">Hapus</button>',
+                '">' +
+                t('Hapus') +
+                '</button>',
         );
     }
 
@@ -518,7 +555,7 @@ function initProfilKelolaFile() {
                     return load();
                 })
                 .then(function () {
-                    say('Dokumen berhasil dihapus.');
+                    say(t('Dokumen berhasil dihapus.'));
                 })
                 .catch(fail);
         } else if (a === 'close') {

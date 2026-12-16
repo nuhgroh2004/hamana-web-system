@@ -18,7 +18,7 @@
     $plainPages = \App\Support\Modules::plainPages();
 @endphp
 
-<nav id="nav" aria-label="Menu utama" data-user="{{ auth()->id() }}">
+<nav id="nav" aria-label="{{ __('Menu utama') }}" data-user="{{ auth()->id() }}">
     <ul>
         @foreach ($groups as $group)
             @if (! empty($group['separator']))
@@ -26,7 +26,7 @@
             @endif
 
             @if (! empty($group['label']))
-                <li class="grp">{{ $group['label'] }}</li>
+                <li class="grp">{{ __($group['label']) }}</li>
             @endif
 
             @foreach ($group['items'] ?? [] as $item)
@@ -53,10 +53,10 @@
                     <div class="row">
                         <a href="{{ $href }}" @if ($href === '#') data-placeholder="true" @elseif (! in_array($item['slug'] ?? null, $plainPages, true)) wire:navigate @endif @if ($isActive) aria-current="page" @endif>
                             <x-master-komponen::icon :name="$item['icon']" />
-                            {{ $item['label'] }}
+                            {{ __($item['label']) }}
                             @isset($item['label_after'])
                                 <x-master-komponen::icon name="arrow" />
-                                {{ $item['label_after'] }}
+                                {{ __($item['label_after']) }}
                             @endisset
                             @if ($hasChildren)
                                 <x-master-komponen::icon name="down" class="ch" />
@@ -64,7 +64,7 @@
                         </a>
 
                         @if ($key !== '')
-                            <button type="button" class="pin" data-pin="{{ $key }}" aria-pressed="false" aria-label="Sematkan {{ $item['label'] }}" title="Sematkan {{ $item['label'] }}">
+                            <button type="button" class="pin" data-pin="{{ $key }}" aria-pressed="false" aria-label="{{ __('Sematkan') }} {{ __($item['label']) }}" title="{{ __('Sematkan') }} {{ __($item['label']) }}">
                                 <x-master-komponen::icon name="pin" class="pin-off" />
                                 <x-master-komponen::icon name="pin-fill" class="pin-on" />
                             </button>
@@ -80,7 +80,7 @@
                                     @endphp
                                     <li class="{{ $childIsActive ? 'act' : '' }}">
                                         <a href="{{ route('module', $child['slug']) }}" @unless (in_array($child['slug'] ?? null, $plainPages, true)) wire:navigate @endunless @if ($childIsActive) aria-current="page" @endif>
-                                            {{ $child['label'] }}
+                                            {{ __($child['label']) }}
                                         </a>
                                     </li>
                                 @endforeach
@@ -99,7 +99,7 @@
                 @csrf
                 <button type="submit" class="lo">
                     <x-master-komponen::icon name="logout" />
-                    Logout
+                    {{ __('Logout') }}
                 </button>
             </form>
         </li>

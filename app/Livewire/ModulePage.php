@@ -47,7 +47,7 @@ class ModulePage extends Component
         abort_unless(auth()->user()?->canAccess($slug), 403);
 
         $this->slug = $slug;
-        $this->title = $data['label'];
+        $this->title = __($data['label']);
         $this->active = $slug;
 
         // Halaman ini bisa dibuka dari modul lain (mis. daftar Data Pegawai).

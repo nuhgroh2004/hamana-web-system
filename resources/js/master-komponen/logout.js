@@ -25,13 +25,13 @@ document.addEventListener('submit', function (event) {
                     throw new Error('Logout gagal');
                 }
 
-                return window.Alert.success('Anda telah keluar dari akun.', 'Berhasil keluar');
+                return window.Alert.success(t('Anda telah keluar dari akun.'), t('Berhasil keluar'));
             })
             .then(function () {
                 window.location.replace(form.dataset.redirect);
             })
             .catch(function () {
-                window.Alert.error('Logout gagal. Periksa koneksi Anda lalu coba lagi.', 'Gagal keluar');
+                window.Alert.error(t('Logout gagal. Periksa koneksi Anda lalu coba lagi.'), t('Gagal keluar'));
             });
     });
 });

@@ -34,7 +34,7 @@ function initBukuHamana() {
     function fmt(s) {
         var p = s.slice(0, 10).split('-');
 
-        return +p[2] + ' ' + MON[p[1] - 1] + ' ' + p[0];
+        return +p[2] + ' ' + t(MON[p[1] - 1]) + ' ' + p[0];
     }
 
     function S(d) {
@@ -84,7 +84,7 @@ function initBukuHamana() {
             '</h3><p class="kt' +
             (r.ket ? '' : ' mu') +
             '">' +
-            (r.ket ? esc(r.ket) : 'Tidak ada keterangan.') +
+            (r.ket ? esc(r.ket) : t('Tidak ada keterangan.')) +
             '</p>' +
             '<p class="mt2">' +
             (admin ? esc(r.file.name) + ' · ' : '') +
@@ -93,14 +93,15 @@ function initBukuHamana() {
             fmt(r.dibuat) +
             '</p></div>' +
             '<div class="ac"><div class="ab">' +
-            (admin ? btn('edit', '', I.pen, 'Edit') + btn('hapus', 'dg', I.trash, 'Hapus') : '') +
+            (admin ? btn('edit', '', I.pen, t('Edit')) + btn('hapus', 'dg', I.trash, t('Hapus')) : '') +
             '<a class="btn sm' +
             (admin ? '' : ' go') +
             '" href="' +
             fileUrl(r) +
             '" target="_blank" rel="noopener">' +
             I.eye +
-            'Preview</a>' +
+            t('Preview') +
+            '</a>' +
             '</div></div></article>'
         );
     }
@@ -114,7 +115,9 @@ function initBukuHamana() {
             esc(title) +
             '"><div class="mh"><span>' +
             esc(title) +
-            '</span><button type="button" class="mx" data-c aria-label="Tutup">' +
+            '</span><button type="button" class="mx" data-c aria-label="' +
+            t('Tutup') +
+            '">' +
             I.x +
             '</button></div><div class="mb">' +
             body +
@@ -172,7 +175,7 @@ function initBukuHamana() {
     }
 
     function render() {
-        $('cnt').textContent = list.length + ' dokumen';
+        $('cnt').textContent = list.length + t(' dokumen');
         $('em').hidden = list.length > 0;
         $('gr').innerHTML = list
             .map(function (r) {
@@ -191,7 +194,7 @@ function initBukuHamana() {
             .catch(function () {
                 list = [];
                 render();
-                $('em').textContent = 'Dokumen gagal dimuat. Coba muat ulang halaman.';
+                $('em').textContent = t('Dokumen gagal dimuat. Coba muat ulang halaman.');
             });
     }
 

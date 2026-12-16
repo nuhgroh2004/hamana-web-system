@@ -45,7 +45,7 @@ function initProfilDataPribadi() {
         },
         onPicked: function () {
             state.faskes = true;
-            say('Faskes berhasil dipilih.');
+            say(t('Faskes berhasil dipilih.'));
         },
         onCleared: function () {
             state.faskes = false;
@@ -90,7 +90,7 @@ function initProfilDataPribadi() {
 
         return first
             ? errors[first][0]
-            : (e && e.response && e.response.data && e.response.data.message) || 'Data gagal disimpan.';
+            : (e && e.response && e.response.data && e.response.data.message) || t('Data gagal disimpan.');
     }
 
     function fail(e) {
@@ -105,7 +105,7 @@ function initProfilDataPribadi() {
 
         divisiSel.innerHTML = '';
         kosong.value = '';
-        kosong.textContent = departemen && !items.length ? 'Belum ada divisi' : '--Pilih--';
+        kosong.textContent = departemen && !items.length ? t('Belum ada divisi') : t('--Pilih--');
         divisiSel.appendChild(kosong);
 
         items.forEach(function (nama) {
@@ -188,7 +188,7 @@ function initProfilDataPribadi() {
     }
 
     function head() {
-        document.getElementById('nm').textContent = document.getElementById('nama').value.trim() || 'Karyawan HWI';
+        document.getElementById('nm').textContent = document.getElementById('nama').value.trim() || t('Karyawan HWI');
 
         var sub = [document.getElementById('jabatan').value, document.getElementById('departemen').value.trim()]
                 .filter(Boolean)
@@ -215,7 +215,7 @@ function initProfilDataPribadi() {
 
                 el.disabled = true;
                 el.classList.add('lock');
-                el.title = 'Butuh hak akses Edit Data Kepegawaian.';
+                el.title = t('Butuh hak akses Edit Data Kepegawaian.');
             });
         }
         tingkatPicker.sync();
@@ -285,7 +285,7 @@ function initProfilDataPribadi() {
             .then(function (res) {
                 state.photo = res.data.photo_url || '';
                 showPhoto();
-                say('Foto profil berhasil diperbarui.');
+                say(t('Foto profil berhasil diperbarui.'));
             })
             .catch(fail);
     };
@@ -318,7 +318,7 @@ function initProfilDataPribadi() {
         tingkatPicker.sync();
 
         if (first) {
-            say('Lengkapi kolom bertanda * dengan benar.');
+            say(t('Lengkapi kolom bertanda * dengan benar.'));
             first.scrollIntoView({ behavior: 'smooth', block: 'center' });
             if (first === tingkatSel) {
                 tingkatPicker.focus();
@@ -329,10 +329,10 @@ function initProfilDataPribadi() {
         }
 
         window.Alert.confirm({
-            title: 'Simpan perubahan profil?',
-            message: 'Perubahan data profil akan disimpan.',
-            yes: 'Simpan',
-            no: 'Batal',
+            title: t('Simpan perubahan profil?'),
+            message: t('Perubahan data profil akan disimpan.'),
+            yes: t('Simpan'),
+            no: t('Batal'),
         }).then(function (ok) {
             if (!ok) {
                 return;
@@ -345,10 +345,10 @@ function initProfilDataPribadi() {
                     mode(false);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                     // Dialog konfirmasi berubah menjadi alert hasil, bukan menumpuk baru.
-                    window.Alert.success('Profil berhasil disimpan.', 'Tersimpan');
+                    window.Alert.success(t('Profil berhasil disimpan.'), t('Tersimpan'));
                 })
                 .catch(function (e) {
-                    window.Alert.error(failMsg(e), 'Gagal menyimpan');
+                    window.Alert.error(failMsg(e), t('Gagal menyimpan'));
                 });
         });
     });
