@@ -26,6 +26,7 @@ class GetDataPribadiService
             'status_nikah' => $profile->status_nikah,
             'jml_anak' => $profile->jumlah_anak,
             'jabatan' => $employee->jabatan,
+            'tingkat' => $employee->tingkat,
             'status_pegawai' => $employee->status_pegawai,
             'departemen' => $profile->departemen,
             'divisi' => $employee->divisi,

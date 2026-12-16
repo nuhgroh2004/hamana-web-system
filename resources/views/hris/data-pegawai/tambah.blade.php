@@ -98,6 +98,14 @@
                                 @endforeach
                             </select>
                         </div>
+                        <x-searchable-select
+                            id="w-tingkat"
+                            label="Tingkat"
+                            :options="$tingkatList"
+                            required
+                            search-placeholder="Cari tingkat..."
+                            empty-text="Tingkat tidak ditemukan."
+                        />
                         <div class="f">
                             <label class="lb" for="w-status_pegawai">Status Pegawai <span class="rq">*)</span></label>
                             <select class="fld" id="w-status_pegawai">

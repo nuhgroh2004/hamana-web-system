@@ -7,6 +7,7 @@ use App\Models\EmployeeDepartement;
 use App\Models\EmployeeDivisi;
 use App\Models\EmployeeDocument;
 use App\Models\EmployeeJabatan;
+use App\Models\EmployeeLevel;
 use App\Models\FaskesBpjs;
 use App\Models\User;
 use App\Services\Pegawai\DeletePegawaiService;
@@ -55,6 +56,7 @@ class ProfilPegawaiApiTest extends TestCase
                 'status_nikah' => 'Menikah',
                 'jml_anak' => 1,
                 'jabatan' => 'Officer',
+                'tingkat' => 'Tingkat Test',
                 'status_pegawai' => 'Aktif',
                 'departemen' => 'HRD',
                 'divisi' => 'Officer HRD',
@@ -68,6 +70,7 @@ class ProfilPegawaiApiTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('nama', 'KARYAWAN PROFIL BARU')
+            ->assertJsonPath('tingkat', 'Tingkat Test')
             ->assertJsonPath('code_pajak', 'A1');
 
         $this->assertDatabaseHas('employees', [
@@ -75,6 +78,7 @@ class ProfilPegawaiApiTest extends TestCase
             'nik' => 'TEST.00.00.01',
             'nama' => 'KARYAWAN PROFIL BARU',
             'divisi' => 'Officer HRD',
+            'tingkat' => 'Tingkat Test',
         ]);
         $this->assertDatabaseHas('employee_profiles', [
             'departemen' => 'HRD',
@@ -518,6 +522,20 @@ class ProfilPegawaiApiTest extends TestCase
         $response->assertSee('<option value="Jabatan Master">Jabatan Master</option>', false);
         $data = $this->profileInitialData($response->getContent());
         $this->assertContains('Jabatan Master', $data['jabatan_list']);
+    }
+
+    public function test_profile_tingkat_options_come_from_master_data(): void
+    {
+        $admin = $this->makeUser(['role' => 'admin', 'nik' => 'TEST.00.00.86']);
+        EmployeeLevel::query()->create(['nama' => 'Tingkat Master']);
+
+        $response = $this->actingAs($admin)
+            ->get('/modul/profil-data-pribadi')
+            ->assertOk();
+
+        $response->assertSee('<option value="Tingkat Master">Tingkat Master</option>', false);
+        $data = $this->profileInitialData($response->getContent());
+        $this->assertContains('Tingkat Master', $data['tingkat_list']);
     }
 
     private function profileInitialData(string $html): array

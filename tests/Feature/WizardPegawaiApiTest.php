@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Employee;
 use App\Models\EmployeeDepartement;
 use App\Models\EmployeeDivisi;
+use App\Models\EmployeeLevel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
@@ -36,6 +37,7 @@ class WizardPegawaiApiTest extends TestCase
             'status_nikah' => 'Menikah',
             'jml_anak' => 2,
             'jabatan' => 'Officer',
+            'tingkat' => 'Tingkat Wizard',
             'status_pegawai' => 'Aktif',
             'departemen' => 'HRD',
             'divisi' => 'Officer HRD',
@@ -113,6 +115,7 @@ class WizardPegawaiApiTest extends TestCase
             ->getJson('/api/data-pegawai/wizard/'.$employeeId)
             ->assertOk()
             ->assertJsonPath('data_pribadi.nik', 'WIZ.00.00.01')
+            ->assertJsonPath('data_pribadi.tingkat', 'Tingkat Wizard')
             ->assertJsonPath('data_pribadi.email', 'wizard@example.test')
             ->assertJsonPath('progress.data_pribadi', true)
             ->assertJsonStructure([
@@ -344,6 +347,7 @@ class WizardPegawaiApiTest extends TestCase
             'departement_id' => $departement->id,
             'nama' => 'Divisi Wizard',
         ]);
+        EmployeeLevel::query()->create(['nama' => 'Tingkat Wizard']);
 
         $content = $this->actingAs($admin)
             ->get('/modul/data-pegawai/tambah')
@@ -351,6 +355,7 @@ class WizardPegawaiApiTest extends TestCase
             ->getContent();
 
         $this->assertStringContainsString('<option>Departemen Wizard</option>', $content);
+        $this->assertStringContainsString('<option value="Tingkat Wizard">Tingkat Wizard</option>', $content);
 
         $matched = preg_match(
             '~<script type="application/json" id="data-pegawai-wizard-divisi-map">(.*?)</script>~s',

@@ -20,6 +20,7 @@ class SaveDataPribadiService
                 'nik' => $nik !== '' ? $nik : $employee->nik,
                 'nama' => $nama !== '' ? $nama : $employee->nama,
                 'jabatan' => $data['jabatan'] ?? null,
+                'tingkat' => $data['tingkat'] ?? null,
                 'divisi' => $data['divisi'] ?? null,
                 'status_pegawai' => $data['status_pegawai'] ?? Employee::STATUS_AKTIF,
             ]);

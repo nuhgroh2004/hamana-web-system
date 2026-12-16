@@ -10,6 +10,7 @@ use App\Services\DataAdmin\GetFaskesService;
 use App\Services\DataAdmin\GetJabatanOptionsService;
 use App\Services\DataAdmin\GetJabatanService;
 use App\Services\DataAdmin\GetSatpamService;
+use App\Services\DataAdmin\GetTingkatOptionsService;
 use App\Services\DataAdmin\GetTingkatService;
 use App\Services\Employee\ResolveEmployeeService;
 use App\Services\Hris\InitialHrisPageDataService;
@@ -177,6 +178,7 @@ class ModulePage extends Component
 
         return $data + [
             'jabatan_list' => app(GetJabatanOptionsService::class)->handle(),
+            'tingkat_list' => app(GetTingkatOptionsService::class)->handle(),
             'departemen_list' => $departemen,
             'divisi_map' => $divisiMap,
         ];

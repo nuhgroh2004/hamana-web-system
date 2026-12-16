@@ -1,4 +1,5 @@
 import { initFaskesPicker } from '../faskes-picker';
+import { initSearchableSelect } from '../searchable-select';
 
 const initializedRoots = new WeakSet();
 
@@ -19,7 +20,7 @@ function initProfilDataPribadi() {
     }
 
     // Kolom kepegawaian hanya bisa diubah dengan izin edit-data-kepegawaian.
-    var KEPEGAWAIAN = ['nik', 'jabatan', 'status_pegawai', 'departemen', 'divisi', 'tgl_gabung', 'tgl_keluar', 'ktp', 'npwp', 'code_pajak', 'code_nikah', 'code_status'],
+    var KEPEGAWAIAN = ['nik', 'jabatan', 'tingkat', 'status_pegawai', 'departemen', 'divisi', 'tgl_gabung', 'tgl_keluar', 'ktp', 'npwp', 'code_pajak', 'code_nikah', 'code_status'],
         lockKepegawaian = root.dataset.lockKepegawaian === '1';
 
     var f = document.getElementById('f'),
@@ -51,6 +52,9 @@ function initProfilDataPribadi() {
         },
     });
 
+    var tingkatSel = document.getElementById('tingkat'),
+        tingkatPicker = initSearchableSelect(tingkatSel);
+
     // avatar piksel bawaan
     (function () {
         var p = ['01010', '11111', '01110', '11011', '01010'],
@@ -68,7 +72,7 @@ function initProfilDataPribadi() {
     })();
 
     function fields() {
-        return Array.prototype.slice.call(f.querySelectorAll('.fld'));
+        return Array.prototype.slice.call(f.querySelectorAll('input.fld, select.fld, textarea.fld'));
     }
 
     function say(m) {
@@ -119,7 +123,20 @@ function initProfilDataPribadi() {
         last = d || {};
 
         fields().forEach(function (el) {
-            el.value = d[el.id] == null ? '' : d[el.id];
+            var v = d[el.id] == null ? '' : d[el.id];
+
+            // Nilai lama di luar master tetap dipertahankan agar tidak hilang saat disimpan.
+            if (
+                el.tagName === 'SELECT' &&
+                v !== '' &&
+                !Array.from(el.options).some(function (option) {
+                    return option.value === String(v);
+                })
+            ) {
+                el.add(new Option(v, v));
+            }
+
+            el.value = v;
             el.classList.remove('bad');
         });
 
@@ -128,6 +145,7 @@ function initProfilDataPribadi() {
         }
 
         fillDivisi(departemenSel.value, d.divisi || '');
+        tingkatPicker.sync();
 
         f.querySelectorAll('input[name="gender"]').forEach(function (r) {
             r.checked = d.gender === r.value;
@@ -200,6 +218,7 @@ function initProfilDataPribadi() {
                 el.title = 'Butuh hak akses Edit Data Kepegawaian.';
             });
         }
+        tingkatPicker.sync();
         faskesPicker.setEditable(on);
         bar.hidden = !on;
         editBtn.hidden = on;
@@ -296,10 +315,16 @@ function initProfilDataPribadi() {
             }
         });
 
+        tingkatPicker.sync();
+
         if (first) {
             say('Lengkapi kolom bertanda * dengan benar.');
             first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            first.focus();
+            if (first === tingkatSel) {
+                tingkatPicker.focus();
+            } else {
+                first.focus();
+            }
             return;
         }
 

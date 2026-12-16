@@ -66,6 +66,7 @@ class DataPribadiController extends Controller
             $request->merge(collect([
                 'nik',
                 'jabatan',
+                'tingkat',
                 'status_pegawai',
                 'departemen',
                 'divisi',
@@ -91,6 +92,7 @@ class DataPribadiController extends Controller
             'status_nikah' => ['required', 'string', 'max:30'],
             'jml_anak' => ['nullable', 'integer', 'min:0', 'max:50'],
             'jabatan' => [$required, 'string', 'max:255'],
+            'tingkat' => [$required, 'string', 'max:255'],
             'status_pegawai' => [$required, 'string', 'in:Aktif,Tidak Aktif'],
             'departemen' => [$required, 'string', 'max:255'],
             'divisi' => [$required, 'string', 'max:255'],

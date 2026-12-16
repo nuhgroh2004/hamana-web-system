@@ -49,6 +49,7 @@ class ProfilDataPribadiAccessTest extends TestCase
             ->putJson('/api/profil/data-pribadi', $this->payload([
                 'nik' => 'HACK.00.00.21',
                 'jabatan' => 'Direktur',
+                'tingkat' => 'Tingkat Hack',
                 'status_pegawai' => 'Tidak Aktif',
                 'departemen' => 'HRD',
                 'tgl_gabung' => '2020-01-01',
@@ -62,6 +63,7 @@ class ProfilDataPribadiAccessTest extends TestCase
             ->assertOk()
             ->assertJsonPath('nik', 'TEST.00.00.21')
             ->assertJsonPath('jabatan', null)
+            ->assertJsonPath('tingkat', null)
             ->assertJsonPath('divisi', null)
             ->assertJsonPath('departemen', null)
             ->assertJsonPath('tgl_keluar', null)
@@ -86,6 +88,7 @@ class ProfilDataPribadiAccessTest extends TestCase
             ->putJson('/api/profil/data-pribadi', $this->payload([
                 'nik' => 'TEST.00.00.23',
                 'jabatan' => 'Officer',
+                'tingkat' => 'Tingkat Akses',
                 'status_pegawai' => 'Tidak Aktif',
                 'departemen' => 'HRD',
                 'tgl_gabung' => '2020-01-01',
@@ -99,6 +102,7 @@ class ProfilDataPribadiAccessTest extends TestCase
             ->assertOk()
             ->assertJsonPath('nik', 'TEST.00.00.23')
             ->assertJsonPath('jabatan', 'Officer')
+            ->assertJsonPath('tingkat', 'Tingkat Akses')
             ->assertJsonPath('departemen', 'HRD')
             ->assertJsonPath('tgl_keluar', '2024-12-31')
             ->assertJsonPath('code_pajak', 'A1');
@@ -107,6 +111,7 @@ class ProfilDataPribadiAccessTest extends TestCase
             'user_id' => $user->id,
             'nik' => 'TEST.00.00.23',
             'jabatan' => 'Officer',
+            'tingkat' => 'Tingkat Akses',
             'status_pegawai' => 'Tidak Aktif',
         ]);
     }

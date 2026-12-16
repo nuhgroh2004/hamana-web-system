@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Services\DataAdmin\GetDepartementService;
 use App\Services\DataAdmin\GetDivisiService;
 use App\Services\DataAdmin\GetJabatanOptionsService;
+use App\Services\DataAdmin\GetTingkatOptionsService;
 use App\Services\Pegawai\GetWizardStateService;
 use Livewire\Component;
 
@@ -45,6 +46,7 @@ class TambahPegawai extends Component
         return view('hris.data-pegawai.tambah', [
             'employeeId' => $this->employeeId,
             'jabatans' => app(GetJabatanOptionsService::class)->handle(),
+            'tingkatList' => app(GetTingkatOptionsService::class)->handle(),
             'initialState' => $initialState,
             'departemenList' => array_column($departementList, 'nama'),
             'divisiMap' => $divisiMap,

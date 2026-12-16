@@ -273,6 +273,7 @@ class WizardPegawaiController extends Controller
             'status_nikah' => ['nullable', 'string', 'max:30'],
             'jml_anak' => ['nullable', 'integer', 'min:0', 'max:50'],
             'jabatan' => ['nullable', 'string', 'max:255'],
+            'tingkat' => ['nullable', 'string', 'max:255'],
             'status_pegawai' => ['nullable', 'string', 'in:Aktif,Tidak Aktif'],
             'departemen' => ['nullable', 'string', 'max:255'],
             'divisi' => ['nullable', 'string', 'max:255'],

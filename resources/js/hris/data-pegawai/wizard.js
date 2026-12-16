@@ -1,4 +1,5 @@
 import { initFaskesPicker } from '../faskes-picker';
+import { initSearchableSelect } from '../searchable-select';
 
 const wizardRoots = new WeakSet();
 
@@ -40,6 +41,9 @@ function initDataPegawaiWizard() {
             say('Faskes berhasil dipilih.');
         },
     });
+
+    const tingkatSel = document.getElementById('w-tingkat');
+    const tingkatPicker = initSearchableSelect(tingkatSel);
 
     let employeeId = Number(root.dataset.employee) || null;
     let step = 1;
@@ -85,6 +89,7 @@ function initDataPegawaiWizard() {
         root.querySelectorAll('.bad').forEach(function (el) {
             el.classList.remove('bad');
         });
+        tingkatPicker.sync();
 
         if (!key) {
             return;
@@ -95,7 +100,13 @@ function initDataPegawaiWizard() {
 
         if (el) {
             el.classList.add('bad');
-            el.focus();
+
+            if (el === tingkatSel) {
+                tingkatPicker.sync();
+                tingkatPicker.focus();
+            } else {
+                el.focus();
+            }
         }
     }
 
@@ -212,6 +223,7 @@ function initDataPegawaiWizard() {
         });
 
         fillDivisi(data.divisi || '');
+        tingkatPicker.sync();
 
         sections[0].querySelectorAll('input[name="w-gender"]').forEach(function (radio) {
             radio.checked = radio.value === data.gender;

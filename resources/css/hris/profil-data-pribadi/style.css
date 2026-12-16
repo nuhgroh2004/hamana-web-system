@@ -251,6 +251,113 @@
     cursor: default;
 }
 
+/* dropdown ber-pencarian */
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb {
+    position: relative;
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-val {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-val.ph {
+    color: var(--mute);
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-btn svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    color: var(--mute);
+    transition: transform 0.15s;
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-btn[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-menu {
+    margin-top: 6px;
+    padding: 6px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-sw {
+    margin-bottom: 4px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--bd);
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-s {
+    width: 100%;
+    min-height: 30px;
+    padding: 4px 10px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    outline: 0;
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-s:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 1px var(--blue);
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-list {
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-opt {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-opt:hover,
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-opt:focus-visible {
+    background: var(--hov);
+    outline: 0;
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-opt.sel {
+    background: var(--hov);
+    font-weight: 600;
+}
+
+:is(#profil-data-pribadi, #data-pegawai-wizard) .cb-e {
+    margin: 0;
+    padding: 12px 8px;
+    text-align: center;
+    color: var(--mute);
+    font-size: 13px;
+}
+
 /* faskes */
 :is(#profil-data-pribadi, #data-pegawai-wizard) .fk {
     border: 1px solid var(--bd);
