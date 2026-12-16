@@ -74,6 +74,7 @@ class LemburApiTest extends TestCase
             ->get('/modul/transaksi-lembur')
             ->assertOk()
             ->assertSee('id="lembur-awal"', false)
+            ->assertSee('id="import-preview"', false)
             ->assertSee('PEGAWAI LEMBUR AWAL')
             ->assertSee('"overtime_total":5.5', false);
     }
@@ -198,21 +199,62 @@ class LemburApiTest extends TestCase
         ]);
     }
 
-    public function test_import_menolak_baris_yang_nama_atau_niknya_tidak_cocok(): void
+    public function test_pratinjau_import_menandai_baris_yang_nama_atau_niknya_tidak_cocok(): void
     {
         $admin = $this->admin();
         $employee = Employee::create(['nik' => 'TEST.33.00.05', 'nama' => 'Pegawai Lembur Cocok']);
 
         $this->actingAs($admin)->post('/api/lembur/import', [
+            'preview' => 1,
             'file' => $this->xlsx(
                 ['NIK', 'Nama Karyawan', 'Tanggal', 'Jam Masuk', 'Jam Pulang'],
                 [['TEST.33.00.05', 'Nama Salah', '2026-12-12', '09:00', '15:00']],
             ),
         ], ['Accept' => 'application/json'])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('file');
+            ->assertOk()
+            ->assertJsonPath('hasil.baris.0.valid', false);
 
         $this->assertDatabaseMissing('lemburs', ['employee_id' => $employee->id]);
+    }
+
+    public function test_import_lembur_menyimpan_baris_valid_dan_melewati_baris_bermasalah(): void
+    {
+        $admin = $this->admin();
+        $employee = Employee::create(['nik' => 'TEST.33.00.05', 'nama' => 'Pegawai Lembur Cocok']);
+
+        $baris = [
+            ['TEST.33.00.05', 'Pegawai Lembur Cocok', '2026-12-12', '09:00', '15:00'],
+            ['TEST.33.00.05', 'Nama Salah', '2026-12-13', '09:00', '15:00'],
+        ];
+
+        $this->actingAs($admin)->post('/api/lembur/import', [
+            'preview' => 1,
+            'file' => $this->xlsx(
+                ['NIK', 'Nama Karyawan', 'Tanggal', 'Jam Masuk', 'Jam Pulang'],
+                $baris,
+            ),
+        ], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('hasil.kolom.0', 'NIK')
+            ->assertJsonPath('hasil.baris.0.nomor', 2)
+            ->assertJsonPath('hasil.baris.0.nilai.0', 'TEST.33.00.05')
+            ->assertJsonPath('hasil.baris.0.valid', true)
+            ->assertJsonPath('hasil.baris.1.valid', false);
+
+        // Pratinjau tidak menulis apa pun.
+        $this->assertDatabaseMissing('lemburs', ['employee_id' => $employee->id]);
+
+        $this->actingAs($admin)->post('/api/lembur/import', [
+            'file' => $this->xlsx(
+                ['NIK', 'Nama Karyawan', 'Tanggal', 'Jam Masuk', 'Jam Pulang'],
+                $baris,
+            ),
+        ], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('hasil.ditambahkan', 1);
+
+        // Hanya baris valid yang tersimpan.
+        $this->assertSame(1, Lembur::query()->where('employee_id', $employee->id)->count());
     }
 
     public function test_karyawan_tanpa_akses_tidak_bisa_mengelola_lembur(): void

@@ -489,53 +489,23 @@ function initPayrollDataKehadiran() {
             return;
         }
 
-        window.Alert.confirm({
-            title: 'Import data kehadiran?',
-            message:
-                'Data pada ' +
-                file.name +
-                ' akan diimpor ke periode ' +
-                periode() +
-                '. Baris dengan NIK dan nama yang cocok akan diisi.',
-            yes: 'Ya, import',
-            no: 'Batal',
-        }).then(function (ok) {
-            if (!ok) {
-                return;
-            }
+        $('file-imp').value = '';
 
-            const form = new FormData();
-            form.append('file', file);
-            form.append('bulan', bulan);
-            form.append('tahun', tahun);
-
-            const tombol = $('btn-imp');
-            tombol.disabled = true;
-
-            window.axios
-                .post('/api/kehadiran/import', form)
-                .then(function (res) {
-                    const h = res.data.hasil || {};
-                    $('file-imp').value = '';
-
-                    return load().then(function (selesai) {
-                        if (selesai) {
-                            window.Alert.success(
-                                (h.ditambahkan || 0) +
-                                    ' ditambahkan, ' +
-                                    (h.diperbarui || 0) +
-                                    ' diperbarui.',
-                                'Import selesai',
-                            );
-                        }
-                    });
-                })
-                .catch(function (e) {
-                    window.Alert.error(errMsg(e), 'Gagal mengimpor');
-                })
-                .then(function () {
-                    tombol.disabled = false;
+        window.ImportPreview.buka({
+            file: file,
+            url: '/api/kehadiran/import',
+            data: { bulan: bulan, tahun: tahun },
+            judul: 'Verifikasi import data kehadiran ' + periode(),
+            onSelesai: function (h) {
+                return load().then(function (selesai) {
+                    if (selesai) {
+                        window.Alert.success(
+                            (h.ditambahkan || 0) + ' ditambahkan, ' + (h.diperbarui || 0) + ' diperbarui.',
+                            'Import selesai',
+                        );
+                    }
                 });
+            },
         });
     });
 

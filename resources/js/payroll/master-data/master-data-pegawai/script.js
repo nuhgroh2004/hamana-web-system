@@ -175,13 +175,15 @@ function initPayrollMasterDataPegawai() {
       $("im").onclick=function(){$("fi").click()};
       $("fi").onchange=function(){
         var input=this,file=input.files&&input.files[0];if(!file)return;
-        window.Alert.confirm({title:"Import Data",message:'Impor data payroll dari "'+file.name+'"? Baris yang NIK dan namanya tidak cocok akan ditolak.',yes:"Import",no:"Batal"}).then(function(ok){
-          if(!ok){input.value="";return;}
-          var fd=new FormData();fd.append("file",file);
-          window.axios.post(API+"/import",fd).then(function(res){
-            input.value="";load();
-            window.Alert.success(((res.data&&res.data.diperbarui)||0)+" data payroll diperbarui.","Import selesai");
-          }).catch(function(err){input.value="";window.Alert.error(pesanError(err),"Import gagal")});
+        input.value="";
+        window.ImportPreview.buka({
+          file:file,
+          url:API+"/import",
+          judul:"Verifikasi import data payroll",
+          onSelesai:function(res){
+            load();
+            window.Alert.success(((res&&res.diperbarui)||0)+" data payroll diperbarui.","Import selesai");
+          }
         });
       };
 

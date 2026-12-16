@@ -505,55 +505,33 @@ function initPayrollDataRapel() {
             return;
         }
 
-        const form = new FormData();
-        form.append('file', file);
-        const tombol = this;
+        $('file').value = '';
 
-        window.Alert.confirm({
-            title: 'Import data rapel?',
-            message:
-                'Data pada ' + file.name + ' akan diimpor. Baris dengan NIK dan nama yang cocok akan disimpan atau diperbarui.',
-            yes: 'Ya, import',
-            no: 'Batal',
-        }).then(function (ok) {
-            if (!ok) {
-                return;
-            }
+        window.ImportPreview.buka({
+            file: file,
+            url: '/api/rapel/import',
+            judul: 'Verifikasi import data rapel',
+            onSelesai: function (h) {
+                return load().then(function (ok) {
+                    if (!ok) {
+                        return;
+                    }
 
-            tombol.disabled = true;
+                    // Tampilkan periode terbaru supaya hasil import langsung terlihat.
+                    if (data[0]) {
+                        $('bl').value = data[0].bulan;
+                        $('th').value = data[0].tahun;
+                        syncDd('bl');
+                        syncDd('th');
+                        render();
+                    }
 
-            window.axios
-                .post('/api/rapel/import', form)
-                .then(function (res) {
-                    const h = res.data.hasil || {};
-                    $('file').value = '';
-
-                    return load().then(function (ok) {
-                        if (!ok) {
-                            return;
-                        }
-
-                        // Tampilkan periode terbaru supaya hasil import langsung terlihat.
-                        if (data[0]) {
-                            $('bl').value = data[0].bulan;
-                            $('th').value = data[0].tahun;
-                            syncDd('bl');
-                            syncDd('th');
-                            render();
-                        }
-
-                        window.Alert.success(
-                            (h.ditambahkan || 0) + ' ditambahkan, ' + (h.diperbarui || 0) + ' diperbarui.',
-                            'Import selesai',
-                        );
-                    });
-                })
-                .catch(function (e) {
-                    window.Alert.error(errMsg(e), 'Gagal mengimpor');
-                })
-                .then(function () {
-                    tombol.disabled = false;
+                    window.Alert.success(
+                        (h.ditambahkan || 0) + ' ditambahkan, ' + (h.diperbarui || 0) + ' diperbarui.',
+                        'Import selesai',
+                    );
                 });
+            },
         });
     });
 

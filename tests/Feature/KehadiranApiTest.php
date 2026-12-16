@@ -194,12 +194,13 @@ class KehadiranApiTest extends TestCase
             ->count());
     }
 
-    public function test_import_menolak_baris_yang_nama_atau_niknya_tidak_cocok(): void
+    public function test_pratinjau_import_menandai_baris_yang_nama_atau_niknya_tidak_cocok(): void
     {
         $admin = $this->admin();
         $employee = Employee::create(['nik' => 'TEST.31.00.06', 'nama' => 'Pegawai Kehadiran Cocok']);
 
         $this->actingAs($admin)->post('/api/kehadiran/import', [
+            'preview' => 1,
             'bulan' => 11,
             'tahun' => 2026,
             'file' => $this->xlsx(
@@ -207,8 +208,8 @@ class KehadiranApiTest extends TestCase
                 [['TEST.31.00.06', 'Nama Salah', 10]],
             ),
         ], ['Accept' => 'application/json'])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('file');
+            ->assertOk()
+            ->assertJsonPath('hasil.baris.0.valid', false);
 
         $this->assertDatabaseMissing('attendance_entries', ['employee_id' => $employee->id]);
     }

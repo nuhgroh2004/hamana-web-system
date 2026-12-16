@@ -70,7 +70,7 @@ class LainLainController extends Controller
         ]);
 
         return response()->json([
-            'hasil' => $importLainLain->handle($request->file('file')),
+            'hasil' => $importLainLain->handle($request->file('file'), ! $request->boolean('preview')),
         ]);
     }
 

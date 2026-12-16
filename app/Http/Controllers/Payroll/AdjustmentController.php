@@ -70,7 +70,7 @@ class AdjustmentController extends Controller
         ]);
 
         return response()->json([
-            'hasil' => $importAdjustment->handle($request->file('file')),
+            'hasil' => $importAdjustment->handle($request->file('file'), ! $request->boolean('preview')),
         ]);
     }
 

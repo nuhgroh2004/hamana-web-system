@@ -76,7 +76,7 @@ class MakanLemburController extends Controller
         ]);
 
         return response()->json([
-            'hasil' => $importMakanLembur->handle($request->file('file')),
+            'hasil' => $importMakanLembur->handle($request->file('file'), ! $request->boolean('preview')),
         ]);
     }
 

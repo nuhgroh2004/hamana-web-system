@@ -128,19 +128,20 @@ class RapelApiTest extends TestCase
         ]);
     }
 
-    public function test_import_menolak_baris_yang_nama_atau_niknya_tidak_cocok(): void
+    public function test_pratinjau_import_menandai_baris_yang_nama_atau_niknya_tidak_cocok(): void
     {
         $admin = $this->admin();
         $employee = Employee::create(['nik' => 'TEST.32.00.04', 'nama' => 'Pegawai Rapel Cocok']);
 
         $this->actingAs($admin)->post('/api/rapel/import', [
+            'preview' => 1,
             'file' => $this->xlsx(
                 ['NIK', 'Nama Karyawan', 'Bulan', 'Tahun', 'Total (Rp)'],
                 [['TEST.32.00.04', 'Nama Salah', 11, 2026, 311306]],
             ),
         ], ['Accept' => 'application/json'])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('file');
+            ->assertOk()
+            ->assertJsonPath('hasil.baris.0.valid', false);
 
         $this->assertDatabaseMissing('rapels', ['employee_id' => $employee->id]);
     }

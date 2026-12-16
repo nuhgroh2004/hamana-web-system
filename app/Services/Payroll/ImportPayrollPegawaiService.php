@@ -3,6 +3,7 @@
 namespace App\Services\Payroll;
 
 use App\Models\Employee;
+use App\Support\ImportRows;
 use App\Support\PegawaiSheet;
 use DateTimeInterface;
 use Illuminate\Http\UploadedFile;
@@ -15,10 +16,11 @@ class ImportPayrollPegawaiService
 {
     /**
      * Impor data payroll dari XLSX. Setiap baris harus cocok dengan NIK dan nama pegawai.
+     * Baris bermasalah dilewati dan dikembalikan sebagai pratinjau.
      *
-     * @return array{diperbarui: int}
+     * @return array{diperbarui: int, kolom: list<string>, baris: list<array<string, mixed>>}
      */
-    public function handle(UploadedFile $file): array
+    public function handle(UploadedFile $file, bool $simpan = true): array
     {
         [$header, $rows] = $this->read($file);
 
@@ -56,41 +58,61 @@ class ImportPayrollPegawaiService
         ];
 
         $diperbarui = 0;
+        $pratinjau = [];
 
-        DB::transaction(function () use ($rows, $map, $kolom, $employees, &$diperbarui) {
+        DB::transaction(function () use ($rows, $map, $kolom, $employees, $simpan, &$diperbarui, &$pratinjau) {
             foreach ($rows as $nomor => $row) {
-                $nik = $this->text($row, $map, 'nik');
-                $nama = $this->text($row, $map, 'nama', 'namalengkap');
+                try {
+                    $nik = $this->text($row, $map, 'nik');
+                    $nama = $this->text($row, $map, 'nama', 'namalengkap');
 
-                if ($nik === null || $nama === null) {
-                    $this->tolak($nomor, 'NIK dan Nama wajib diisi.');
-                }
-
-                $employee = $employees->get($nik.'|'.mb_strtoupper($nama));
-
-                if (! $employee) {
-                    $this->tolak($nomor, "NIK {$nik} dan nama {$nama} tidak cocok dengan data pegawai.");
-                }
-
-                $data = [];
-
-                foreach ($kolom as $key => [$column, $numeric]) {
-                    if (! array_key_exists($key, $map)) {
-                        continue;
+                    if ($nik === null || $nama === null) {
+                        $this->tolak($nomor, 'NIK dan Nama wajib diisi.');
                     }
 
-                    $value = $row[$map[$key]] ?? null;
-                    $data[$column] = $numeric ? $this->decimal($value) : $this->upper($value);
-                }
+                    $employee = $employees->get($nik.'|'.mb_strtoupper($nama));
 
-                if ($data !== []) {
-                    $employee->payroll()->updateOrCreate([], $data);
+                    if (! $employee) {
+                        $this->tolak($nomor, "NIK {$nik} dan nama {$nama} tidak cocok dengan data pegawai.");
+                    }
+
+                    $data = [];
+
+                    foreach ($kolom as $key => [$column, $numeric]) {
+                        if (! array_key_exists($key, $map)) {
+                            continue;
+                        }
+
+                        $value = $row[$map[$key]] ?? null;
+                        $data[$column] = $numeric ? $this->decimal($value) : $this->upper($value);
+                    }
+
+                    if ($data === []) {
+                        $this->tolak($nomor, 'Tidak ada kolom payroll yang diisi.');
+                    }
+
+                    if ($simpan) {
+                        $employee->payroll()->updateOrCreate([], $data);
+                    }
+
                     $diperbarui++;
+                    $pratinjau[] = ImportRows::baris($nomor, $row, true, 'Siap diperbarui');
+                } catch (ValidationException $e) {
+                    $pratinjau[] = ImportRows::baris(
+                        $nomor,
+                        $row,
+                        false,
+                        $e->errors()['file'][0] ?? 'Baris tidak valid.',
+                    );
                 }
             }
         });
 
-        return ['diperbarui' => $diperbarui];
+        return [
+            'diperbarui' => $diperbarui,
+            'kolom' => ImportRows::kolom($header),
+            'baris' => $pratinjau,
+        ];
     }
 
     /**

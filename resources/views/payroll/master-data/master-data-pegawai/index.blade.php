@@ -104,4 +104,5 @@
 </div>
 
 <script type="application/json" id="payroll-pegawai-awal">@json($awal)</script>
+<x-import-preview />
 </div>

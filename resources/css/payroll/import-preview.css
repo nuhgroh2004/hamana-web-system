@@ -1,0 +1,279 @@
+/* Pratinjau import: dialog penuh, tabel bergaya lembar kerja, baris
+   bermasalah diberi latar merah pastel dan keterangan teks. */
+.ip {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: rgba(1, 4, 9, 0.55);
+}
+
+.ip[hidden] {
+    display: none;
+}
+
+.ip *,
+.ip *::before,
+.ip *::after {
+    box-sizing: border-box;
+}
+
+.ip-d {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--bd);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+    font: 14px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.ip-d:focus {
+    outline: none;
+}
+
+.ip-h {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: none;
+    padding: 14px 18px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--bd);
+}
+
+.ip-h h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.ip-h p {
+    margin: 2px 0 0;
+    color: var(--mute);
+    font-size: 13px;
+}
+
+.ip-x {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    flex: none;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--mute);
+    cursor: pointer;
+}
+
+.ip-x:hover {
+    background: var(--hov);
+    color: var(--fg);
+}
+
+.ip-x svg {
+    width: 16px;
+    height: 16px;
+}
+
+.ip-b {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 10px;
+    padding: 12px 18px;
+}
+
+.ip-msg {
+    margin: 0;
+    color: var(--mute);
+    font-size: 13px;
+}
+
+.ip-msg.err {
+    color: var(--err);
+}
+
+.ip-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: #ffffff;
+    color-scheme: light;
+    overscroll-behavior: contain;
+}
+
+/* Grid rapat seperti lembar kerja supaya nilai sel mudah dibandingkan. */
+.ip-t {
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #ffffff;
+    color: #000000;
+    font: 11px/1.3 "Aptos Narrow", Calibri, "Segoe UI", sans-serif;
+}
+
+.ip-t th,
+.ip-t td {
+    height: 19px;
+    padding: 0 4px;
+    border-right: 1px solid #000000;
+    border-bottom: 1px solid #000000;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.ip-t thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f0f0f0;
+    border-color: #b7b7b7;
+    color: #333333;
+    font-weight: 600;
+    text-align: center;
+}
+
+.ip-t .ip-rn {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 30px;
+    min-width: 30px;
+    background: #f0f0f0;
+    border-color: #b7b7b7;
+    color: #333333;
+    font-size: 10px;
+    font-weight: 400;
+    text-align: center;
+}
+
+.ip-t thead .ip-rn {
+    z-index: 3;
+}
+
+.ip-t tbody tr.bad td {
+    background: #fde8e8;
+}
+
+.ip-t tbody tr.bad .ip-rn {
+    background: #f8d7d7;
+}
+
+.ip-t .ip-note {
+    min-width: 220px;
+    max-width: 380px;
+    white-space: normal;
+    overflow: visible;
+}
+
+.ip-ft {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    padding: 12px 18px;
+    background: var(--bg2);
+    border-top: 1px solid var(--bd);
+}
+
+.ip-info {
+    margin-right: auto;
+    color: var(--mute);
+    font-size: 13px;
+}
+
+.ip-ft .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ip-ft .btn:hover {
+    background: var(--hov);
+}
+
+.ip-ft .btn.go {
+    border-color: var(--green);
+    background: var(--green);
+    color: #ffffff;
+}
+
+.ip-ft .btn.go:hover {
+    filter: brightness(1.08);
+}
+
+.ip-ft .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.ip-x:focus-visible,
+.ip-ft .btn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 1px;
+}
+
+@media (max-width: 760px) {
+    .ip {
+        padding: 0;
+    }
+
+    .ip-d {
+        border: 0;
+        border-radius: 0;
+    }
+
+    .ip-h,
+    .ip-b,
+    .ip-ft {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    /* Target sentuh 44px untuk tombol tutup di layar kecil. */
+    .ip-x {
+        width: 44px;
+        height: 44px;
+        margin-top: -6px;
+        margin-right: -6px;
+    }
+
+    .ip-ft {
+        flex-wrap: wrap;
+    }
+
+    .ip-info {
+        width: 100%;
+        margin: 0 0 4px;
+    }
+
+    .ip-ft .btn {
+        flex: 1;
+        height: 44px;
+    }
+}

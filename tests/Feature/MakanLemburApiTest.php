@@ -128,19 +128,20 @@ class MakanLemburApiTest extends TestCase
         ]);
     }
 
-    public function test_import_menolak_baris_yang_nama_atau_niknya_tidak_cocok(): void
+    public function test_pratinjau_import_menandai_baris_yang_nama_atau_niknya_tidak_cocok(): void
     {
         $admin = $this->admin();
         $employee = Employee::create(['nik' => 'TEST.30.00.04', 'nama' => 'Pegawai Cocok']);
 
         $this->actingAs($admin)->post('/api/makan-lembur/import', [
+            'preview' => 1,
             'file' => $this->xlsx(
                 ['NIK', 'Nama Karyawan', 'Bulan', 'Tahun', 'Jumlah'],
                 [['TEST.30.00.04', 'Nama Salah', 11, 2026, 20000]],
             ),
         ], ['Accept' => 'application/json'])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('file');
+            ->assertOk()
+            ->assertJsonPath('hasil.baris.0.valid', false);
 
         $this->assertDatabaseMissing('meal_allowances', ['employee_id' => $employee->id]);
     }

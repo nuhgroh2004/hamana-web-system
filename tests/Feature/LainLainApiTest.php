@@ -251,19 +251,20 @@ class LainLainApiTest extends TestCase
         ]);
     }
 
-    public function test_import_menolak_baris_yang_nama_atau_niknya_tidak_cocok(): void
+    public function test_pratinjau_import_menandai_baris_yang_nama_atau_niknya_tidak_cocok(): void
     {
         $admin = $this->admin();
         $employee = Employee::create(['nik' => 'TEST.34.00.08', 'nama' => 'Pegawai Lain-lain Cocok']);
 
         $this->actingAs($admin)->post('/api/tunjangan-lain-lain/import', [
+            'preview' => 1,
             'file' => $this->xlsx(
                 ['NIK', 'Nama Karyawan', 'Bulan', 'Tahun', 'Project'],
                 [['TEST.34.00.08', 'Nama Salah', 11, 2028, 500000]],
             ),
         ], ['Accept' => 'application/json'])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('file');
+            ->assertOk()
+            ->assertJsonPath('hasil.baris.0.valid', false);
 
         $this->assertDatabaseMissing('lain_lains', ['employee_id' => $employee->id]);
     }

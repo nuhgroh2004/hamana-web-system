@@ -68,7 +68,7 @@ class KehadiranController extends Controller
         [$bulan, $tahun] = $this->periode($request);
 
         return response()->json([
-            'hasil' => $importKehadiran->handle($request->file('file'), $bulan, $tahun),
+            'hasil' => $importKehadiran->handle($request->file('file'), $bulan, $tahun, ! $request->boolean('preview')),
         ]);
     }
 

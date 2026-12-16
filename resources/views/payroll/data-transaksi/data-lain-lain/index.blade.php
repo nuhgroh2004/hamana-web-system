@@ -205,4 +205,5 @@
 <template id="ico-hapus"><x-master-komponen::icon name="trash-can" /></template>
 
 <script type="application/json" id="lain-lain-awal">@json($awal)</script>
+<x-import-preview />
 </div>

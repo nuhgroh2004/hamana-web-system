@@ -4,6 +4,7 @@ namespace App\Services\Payroll;
 
 use App\Models\Adjustment;
 use App\Models\Employee;
+use App\Support\ImportRows;
 use App\Support\PegawaiSheet;
 use DateTimeInterface;
 use Illuminate\Http\UploadedFile;
@@ -31,11 +32,12 @@ class ImportAdjustmentService
 
     /**
      * Impor data adjustment dari XLSX. Baris dengan karyawan dan periode yang
-     * sudah ada akan diperbarui.
+     * sudah ada akan diperbarui. Baris bermasalah dilewati dan dikembalikan
+     * sebagai pratinjau.
      *
-     * @return array{ditambahkan: int, diperbarui: int}
+     * @return array{ditambahkan: int, diperbarui: int, kolom: list<string>, baris: list<array<string, mixed>>}
      */
-    public function handle(UploadedFile $file): array
+    public function handle(UploadedFile $file, bool $simpan = true): array
     {
         [$header, $rows] = $this->read($file);
 
@@ -69,62 +71,85 @@ class ImportAdjustmentService
             ->keyBy(fn (Employee $employee) => $employee->nik.'|'.mb_strtoupper($employee->nama));
 
         $hasil = ['ditambahkan' => 0, 'diperbarui' => 0];
+        $pratinjau = [];
 
-        DB::transaction(function () use ($rows, $map, $employees, &$hasil) {
+        DB::transaction(function () use ($rows, $map, $employees, $simpan, &$hasil, &$pratinjau) {
             foreach ($rows as $nomor => $baris) {
-                $nik = $this->text($baris, $map, 'nik');
-                $nama = $this->text($baris, $map, 'nama', 'namakaryawan', 'namalengkap');
+                try {
+                    $nik = $this->text($baris, $map, 'nik');
+                    $nama = $this->text($baris, $map, 'nama', 'namakaryawan', 'namalengkap');
 
-                if ($nik === null || $nama === null) {
-                    $this->tolak($nomor, 'NIK dan Nama Karyawan wajib diisi.');
+                    if ($nik === null || $nama === null) {
+                        $this->tolak($nomor, 'NIK dan Nama Karyawan wajib diisi.');
+                    }
+
+                    $employee = $employees->get($nik.'|'.mb_strtoupper($nama));
+
+                    if (! $employee) {
+                        $this->tolak($nomor, "NIK {$nik} dan nama {$nama} tidak cocok dengan data pegawai.");
+                    }
+
+                    $bulan = $this->bulan($baris[$map['bulan']] ?? null);
+
+                    if ($bulan === null) {
+                        $this->tolak($nomor, 'Bulan harus 1-12 atau nama bulan.');
+                    }
+
+                    $tahun = (int) trim((string) ($baris[$map['tahun']] ?? ''));
+
+                    if ($tahun < 2000 || $tahun > 2100) {
+                        $this->tolak($nomor, 'Tahun tidak valid.');
+                    }
+
+                    $proporsional = $this->nominal($baris, $map, 'proporsional', 'adjustmentproporsional', 'adjproporsional');
+                    $deduction = $this->nominal($baris, $map, 'deduction', 'adjustmentdeduction', 'adjdeduction');
+
+                    if ($proporsional === null || $deduction === null) {
+                        $this->tolak($nomor, 'Kolom adjustment harus berupa angka.');
+                    }
+
+                    if ($proporsional == 0 && $deduction == 0) {
+                        $this->tolak($nomor, 'Isi minimal satu nominal adjustment.');
+                    }
+
+                    $data = Adjustment::query()->firstOrNew([
+                        'employee_id' => $employee->id,
+                        'bulan' => $bulan,
+                        'tahun' => $tahun,
+                    ]);
+
+                    $status = $data->exists ? 'diperbarui' : 'ditambahkan';
+                    $hasil[$status]++;
+
+                    if ($simpan) {
+                        $data->proporsional = round($proporsional, 2);
+                        $data->deduction = round($deduction, 2);
+                        $data->ket_proporsional = $proporsional != 0 ? $this->text($baris, $map, 'ketproporsional', 'keteranganproporsional') : null;
+                        $data->ket_deduction = $deduction != 0 ? $this->text($baris, $map, 'ketdeduction', 'keterangandeduction') : null;
+                        $data->save();
+                    }
+
+                    $pratinjau[] = ImportRows::baris(
+                        $nomor,
+                        $baris,
+                        true,
+                        $status === 'ditambahkan' ? 'Siap ditambahkan' : 'Siap diperbarui',
+                    );
+                } catch (ValidationException $e) {
+                    $pratinjau[] = ImportRows::baris(
+                        $nomor,
+                        $baris,
+                        false,
+                        $e->errors()['file'][0] ?? 'Baris tidak valid.',
+                    );
                 }
-
-                $employee = $employees->get($nik.'|'.mb_strtoupper($nama));
-
-                if (! $employee) {
-                    $this->tolak($nomor, "NIK {$nik} dan nama {$nama} tidak cocok dengan data pegawai.");
-                }
-
-                $bulan = $this->bulan($baris[$map['bulan']] ?? null);
-
-                if ($bulan === null) {
-                    $this->tolak($nomor, 'Bulan harus 1-12 atau nama bulan.');
-                }
-
-                $tahun = (int) trim((string) ($baris[$map['tahun']] ?? ''));
-
-                if ($tahun < 2000 || $tahun > 2100) {
-                    $this->tolak($nomor, 'Tahun tidak valid.');
-                }
-
-                $proporsional = $this->nominal($baris, $map, 'proporsional', 'adjustmentproporsional', 'adjproporsional');
-                $deduction = $this->nominal($baris, $map, 'deduction', 'adjustmentdeduction', 'adjdeduction');
-
-                if ($proporsional === null || $deduction === null) {
-                    $this->tolak($nomor, 'Kolom adjustment harus berupa angka.');
-                }
-
-                if ($proporsional == 0 && $deduction == 0) {
-                    $this->tolak($nomor, 'Isi minimal satu nominal adjustment.');
-                }
-
-                $data = Adjustment::query()->firstOrNew([
-                    'employee_id' => $employee->id,
-                    'bulan' => $bulan,
-                    'tahun' => $tahun,
-                ]);
-
-                $hasil[$data->exists ? 'diperbarui' : 'ditambahkan']++;
-
-                $data->proporsional = round($proporsional, 2);
-                $data->deduction = round($deduction, 2);
-                $data->ket_proporsional = $proporsional != 0 ? $this->text($baris, $map, 'ketproporsional', 'keteranganproporsional') : null;
-                $data->ket_deduction = $deduction != 0 ? $this->text($baris, $map, 'ketdeduction', 'keterangandeduction') : null;
-                $data->save();
             }
         });
 
-        return $hasil;
+        return $hasil + [
+            'kolom' => ImportRows::kolom($header),
+            'baris' => $pratinjau,
+        ];
     }
 
     /**

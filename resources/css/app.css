@@ -52,6 +52,7 @@
 @import './payroll/data-transaksi/data-adjustment/style.css';
 @import './payroll/data-transaksi/data-lain-lain/style.css';
 @import './payroll/data-transaksi/data-kehadiran/style.css';
+@import './payroll/import-preview.css';
 @import './payroll/laporan/excel-grid.css';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

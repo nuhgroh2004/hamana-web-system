@@ -209,19 +209,20 @@ class AdjustmentApiTest extends TestCase
         ]);
     }
 
-    public function test_import_menolak_baris_yang_nama_atau_niknya_tidak_cocok(): void
+    public function test_pratinjau_import_menandai_baris_yang_nama_atau_niknya_tidak_cocok(): void
     {
         $admin = $this->admin();
         $employee = Employee::create(['nik' => 'TEST.33.00.07', 'nama' => 'Pegawai Adjustment Cocok']);
 
         $this->actingAs($admin)->post('/api/adjustment/import', [
+            'preview' => 1,
             'file' => $this->xlsx(
                 ['NIK', 'Nama Karyawan', 'Bulan', 'Tahun', 'Adjustment Proporsional'],
                 [['TEST.33.00.07', 'Nama Salah', 11, 2027, 345000]],
             ),
         ], ['Accept' => 'application/json'])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('file');
+            ->assertOk()
+            ->assertJsonPath('hasil.baris.0.valid', false);
 
         $this->assertDatabaseMissing('adjustments', ['employee_id' => $employee->id]);
     }

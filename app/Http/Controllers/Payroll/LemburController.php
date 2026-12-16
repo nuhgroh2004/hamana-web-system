@@ -89,7 +89,7 @@ class LemburController extends Controller
         ]);
 
         return response()->json([
-            'hasil' => $importLembur->handle($request->file('file')),
+            'hasil' => $importLembur->handle($request->file('file'), ! $request->boolean('preview')),
         ]);
     }
 

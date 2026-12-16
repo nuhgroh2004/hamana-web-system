@@ -178,4 +178,5 @@
 <template id="ico-hapus"><x-master-komponen::icon name="trash-can" /></template>
 
 <script type="application/json" id="adjustment-awal">@json($awal)</script>
+<x-import-preview />
 </div>

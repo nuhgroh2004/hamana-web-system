@@ -4,6 +4,7 @@ namespace App\Services\Payroll;
 
 use App\Models\Employee;
 use App\Models\Lembur;
+use App\Support\ImportRows;
 use App\Support\LemburCalculator;
 use App\Support\PegawaiSheet;
 use DateTimeInterface;
@@ -17,10 +18,11 @@ class ImportLemburService
 {
     /**
      * Impor data lembur dari XLSX. Setiap baris harus cocok dengan NIK dan nama pegawai.
+     * Baris bermasalah dilewati dan dikembalikan sebagai pratinjau.
      *
-     * @return array{ditambahkan: int, diperbarui: int}
+     * @return array{ditambahkan: int, diperbarui: int, kolom: list<string>, baris: list<array<string, mixed>>}
      */
-    public function handle(UploadedFile $file): array
+    public function handle(UploadedFile $file, bool $simpan = true): array
     {
         [$header, $rows] = $this->read($file);
 
@@ -52,53 +54,77 @@ class ImportLemburService
             ->keyBy(fn (Employee $employee) => $employee->nik.'|'.mb_strtoupper($employee->nama));
 
         $hasil = ['ditambahkan' => 0, 'diperbarui' => 0];
+        $pratinjau = [];
 
-        DB::transaction(function () use ($rows, $map, $employees, &$hasil) {
+        DB::transaction(function () use ($rows, $map, $employees, $simpan, &$hasil, &$pratinjau) {
             foreach ($rows as $nomor => $baris) {
-                $nik = $this->text($baris, $map, 'nik');
-                $nama = $this->text($baris, $map, 'nama', 'namakaryawan', 'namalengkap');
+                try {
+                    $nik = $this->text($baris, $map, 'nik');
+                    $nama = $this->text($baris, $map, 'nama', 'namakaryawan', 'namalengkap');
 
-                if ($nik === null || $nama === null) {
-                    $this->tolak($nomor, 'NIK dan Nama Karyawan wajib diisi.');
+                    if ($nik === null || $nama === null) {
+                        $this->tolak($nomor, 'NIK dan Nama Karyawan wajib diisi.');
+                    }
+
+                    $employee = $employees->get($nik.'|'.mb_strtoupper($nama));
+
+                    if (! $employee) {
+                        $this->tolak($nomor, "NIK {$nik} dan nama {$nama} tidak cocok dengan data pegawai.");
+                    }
+
+                    $tanggal = LemburCalculator::parseTanggal($baris[$map['tanggal']] ?? null);
+
+                    if ($tanggal === null) {
+                        $this->tolak($nomor, 'Tanggal tidak valid. Gunakan format YYYY-MM-DD.');
+                    }
+
+                    $masuk = LemburCalculator::parseJam($baris[$map['jammasuk']] ?? null);
+                    $keluar = $this->jamKeluar($baris, $map);
+
+                    if ($masuk === null || $keluar === null) {
+                        $this->tolak($nomor, 'Jam masuk/pulang tidak valid. Gunakan format HH:MM.');
+                    }
+
+                    $data = LemburCalculator::payload([
+                        'employee_id' => $employee->id,
+                        'tanggal' => $tanggal,
+                        'jam_masuk' => $masuk,
+                        'jam_keluar' => $keluar,
+                    ]);
+
+                    $lembur = Lembur::query()->firstOrNew([
+                        'employee_id' => $employee->id,
+                        'tanggal' => $tanggal,
+                    ]);
+
+                    $status = $lembur->exists ? 'diperbarui' : 'ditambahkan';
+                    $hasil[$status]++;
+
+                    if ($simpan) {
+                        $lembur->fill($data)->save();
+                    }
+
+                    $pratinjau[] = ImportRows::baris(
+                        $nomor,
+                        $baris,
+                        true,
+                        $status === 'ditambahkan' ? 'Siap ditambahkan' : 'Siap diperbarui',
+                    );
+                } catch (ValidationException $e) {
+                    $pratinjau[] = ImportRows::baris(
+                        $nomor,
+                        $baris,
+                        false,
+                        $e->errors()['file'][0] ?? 'Baris tidak valid.',
+                    );
                 }
-
-                $employee = $employees->get($nik.'|'.mb_strtoupper($nama));
-
-                if (! $employee) {
-                    $this->tolak($nomor, "NIK {$nik} dan nama {$nama} tidak cocok dengan data pegawai.");
-                }
-
-                $tanggal = LemburCalculator::parseTanggal($baris[$map['tanggal']] ?? null);
-
-                if ($tanggal === null) {
-                    $this->tolak($nomor, 'Tanggal tidak valid. Gunakan format YYYY-MM-DD.');
-                }
-
-                $masuk = LemburCalculator::parseJam($baris[$map['jammasuk']] ?? null);
-                $keluar = $this->jamKeluar($baris, $map);
-
-                if ($masuk === null || $keluar === null) {
-                    $this->tolak($nomor, 'Jam masuk/pulang tidak valid. Gunakan format HH:MM.');
-                }
-
-                $data = LemburCalculator::payload([
-                    'employee_id' => $employee->id,
-                    'tanggal' => $tanggal,
-                    'jam_masuk' => $masuk,
-                    'jam_keluar' => $keluar,
-                ]);
-
-                $lembur = Lembur::query()->firstOrNew([
-                    'employee_id' => $employee->id,
-                    'tanggal' => $tanggal,
-                ]);
-
-                $hasil[$lembur->exists ? 'diperbarui' : 'ditambahkan']++;
-                $lembur->fill($data)->save();
             }
         });
 
-        return $hasil;
+        return $hasil + [
+            'kolom' => ImportRows::kolom($header),
+            'baris' => $pratinjau,
+        ];
     }
 
     /**

@@ -62,6 +62,6 @@ class MasterDataPegawaiController extends Controller
             'file' => ['required', 'file', 'extensions:xlsx', 'max:10240'],
         ]);
 
-        return response()->json($importPayroll->handle($request->file('file')));
+        return response()->json($importPayroll->handle($request->file('file'), ! $request->boolean('preview')));
     }
 }

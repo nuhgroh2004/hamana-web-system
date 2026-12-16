@@ -482,17 +482,13 @@ function initPayrollMakanLembur() {
             return;
         }
 
-        const form = new FormData();
-        form.append('file', file);
-        const tombol = this;
-        tombol.disabled = true;
+        $('file').value = '';
 
-        window.axios
-            .post('/api/makan-lembur/import', form)
-            .then(function (res) {
-                const h = res.data.hasil || {};
-                $('file').value = '';
-
+        window.ImportPreview.buka({
+            file: file,
+            url: '/api/makan-lembur/import',
+            judul: 'Verifikasi import data makan lembur',
+            onSelesai: function (h) {
                 return load().then(function (ok) {
                     if (!ok) {
                         return;
@@ -512,13 +508,8 @@ function initPayrollMakanLembur() {
                         'Import selesai',
                     );
                 });
-            })
-            .catch(function (e) {
-                window.Alert.error(errMsg(e), 'Gagal mengimpor');
-            })
-            .then(function () {
-                tombol.disabled = false;
-            });
+            },
+        });
     });
 
     document.addEventListener('livewire:navigating', function () {

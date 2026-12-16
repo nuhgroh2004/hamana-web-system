@@ -163,19 +163,20 @@ class PayrollMasterDataPegawaiTest extends TestCase
         ]);
     }
 
-    public function test_import_payroll_menolak_baris_yang_nama_atau_niknya_tidak_cocok(): void
+    public function test_pratinjau_import_payroll_menandai_baris_yang_nama_atau_niknya_tidak_cocok(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $employee = Employee::create(['nik' => 'TEST.10.00.07', 'nama' => 'Pegawai Cocok']);
 
         $this->actingAs($admin)->post('/api/master-data-pegawai/import', [
+            'preview' => 1,
             'file' => $this->xlsx(
                 ['NIK', 'Nama', 'Gaji Pokok'],
                 [['TEST.10.00.07', 'Nama Salah', 5000000]],
             ),
         ], ['Accept' => 'application/json'])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('file');
+            ->assertOk()
+            ->assertJsonPath('baris.0.valid', false);
 
         $this->assertDatabaseMissing('employee_payrolls', [
             'employee_id' => $employee->id,

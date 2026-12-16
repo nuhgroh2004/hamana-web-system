@@ -4,6 +4,7 @@ namespace App\Services\Payroll;
 
 use App\Models\AttendanceEntry;
 use App\Models\Employee;
+use App\Support\ImportRows;
 use App\Support\PegawaiSheet;
 use DateTimeInterface;
 use Illuminate\Http\UploadedFile;
@@ -16,11 +17,12 @@ class ImportKehadiranService
 {
     /**
      * Impor jumlah kehadiran dari XLSX untuk periode terpilih. Setiap baris
-     * harus cocok dengan NIK dan nama pegawai.
+     * harus cocok dengan NIK dan nama pegawai. Baris bermasalah dilewati dan
+     * dikembalikan sebagai pratinjau.
      *
-     * @return array{ditambahkan: int, diperbarui: int}
+     * @return array{ditambahkan: int, diperbarui: int, kolom: list<string>, baris: list<array<string, mixed>>}
      */
-    public function handle(UploadedFile $file, int $bulan, int $tahun): array
+    public function handle(UploadedFile $file, int $bulan, int $tahun, bool $simpan = true): array
     {
         [$header, $rows] = $this->read($file);
 
@@ -50,41 +52,65 @@ class ImportKehadiranService
             ->keyBy(fn (Employee $employee) => $employee->nik.'|'.mb_strtoupper($employee->nama));
 
         $hasil = ['ditambahkan' => 0, 'diperbarui' => 0];
+        $pratinjau = [];
 
-        DB::transaction(function () use ($rows, $map, $employees, $bulan, $tahun, &$hasil) {
+        DB::transaction(function () use ($rows, $map, $employees, $bulan, $tahun, $simpan, &$hasil, &$pratinjau) {
             foreach ($rows as $nomor => $baris) {
-                $nik = $this->text($baris, $map, 'nik');
-                $nama = $this->text($baris, $map, 'nama', 'namakaryawan', 'namalengkap');
+                try {
+                    $nik = $this->text($baris, $map, 'nik');
+                    $nama = $this->text($baris, $map, 'nama', 'namakaryawan', 'namalengkap');
 
-                if ($nik === null || $nama === null) {
-                    $this->tolak($nomor, 'NIK dan Nama Karyawan wajib diisi.');
+                    if ($nik === null || $nama === null) {
+                        $this->tolak($nomor, 'NIK dan Nama Karyawan wajib diisi.');
+                    }
+
+                    $employee = $employees->get($nik.'|'.mb_strtoupper($nama));
+
+                    if (! $employee) {
+                        $this->tolak($nomor, "NIK {$nik} dan nama {$nama} tidak cocok dengan data pegawai.");
+                    }
+
+                    $jumlah = $this->jumlah($baris, $map);
+
+                    if ($jumlah === null) {
+                        $this->tolak($nomor, 'Jumlah Kehadiran harus angka 0-31.');
+                    }
+
+                    $data = AttendanceEntry::query()->firstOrNew([
+                        'employee_id' => $employee->id,
+                        'bulan' => $bulan,
+                        'tahun' => $tahun,
+                    ]);
+
+                    $status = $data->exists ? 'diperbarui' : 'ditambahkan';
+                    $hasil[$status]++;
+
+                    if ($simpan) {
+                        $data->jumlah = $jumlah;
+                        $data->save();
+                    }
+
+                    $pratinjau[] = ImportRows::baris(
+                        $nomor,
+                        $baris,
+                        true,
+                        $status === 'ditambahkan' ? 'Siap ditambahkan' : 'Siap diperbarui',
+                    );
+                } catch (ValidationException $e) {
+                    $pratinjau[] = ImportRows::baris(
+                        $nomor,
+                        $baris,
+                        false,
+                        $e->errors()['file'][0] ?? 'Baris tidak valid.',
+                    );
                 }
-
-                $employee = $employees->get($nik.'|'.mb_strtoupper($nama));
-
-                if (! $employee) {
-                    $this->tolak($nomor, "NIK {$nik} dan nama {$nama} tidak cocok dengan data pegawai.");
-                }
-
-                $jumlah = $this->jumlah($baris, $map);
-
-                if ($jumlah === null) {
-                    $this->tolak($nomor, 'Jumlah Kehadiran harus angka 0-31.');
-                }
-
-                $data = AttendanceEntry::query()->firstOrNew([
-                    'employee_id' => $employee->id,
-                    'bulan' => $bulan,
-                    'tahun' => $tahun,
-                ]);
-
-                $hasil[$data->exists ? 'diperbarui' : 'ditambahkan']++;
-                $data->jumlah = $jumlah;
-                $data->save();
             }
         });
 
-        return $hasil;
+        return $hasil + [
+            'kolom' => ImportRows::kolom($header),
+            'baris' => $pratinjau,
+        ];
     }
 
     /**

@@ -76,7 +76,7 @@ class RapelController extends Controller
         ]);
 
         return response()->json([
-            'hasil' => $importRapel->handle($request->file('file')),
+            'hasil' => $importRapel->handle($request->file('file'), ! $request->boolean('preview')),
         ]);
     }
 
