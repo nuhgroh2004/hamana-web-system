@@ -44,7 +44,7 @@ function initFormAbsensi() {
         window.PermohonanAPI.initEditForm(root, 'form-absensi').then(function (ed) {
             if (!ed) return;
 
-            if ($('draft')) $('draft').textContent = 'Simpan Perubahan';
+            if ($('draft')) $('draft').textContent = t('Simpan Perubahan');
 
             var saved = (ed.form_data && ed.form_data.ttd) || ed.signature_applicant;
 
@@ -90,7 +90,7 @@ function initFormAbsensi() {
     $('mo').addEventListener('click', function () {
         if (!userSig) {
             menu(false);
-            return say('Anda belum memiliki tanda tangan. Buat di menu Tanda Tangan.');
+            return say(t('Anda belum memiliki tanda tangan. Buat di menu Tanda Tangan.'));
         }
         sig = userSig;
         $('sb').innerHTML = '<img src="' + userSig + '" style="max-height:85px;max-width:180px;object-fit:contain" alt="TTD">';
@@ -163,14 +163,14 @@ function initFormAbsensi() {
     }
 
     function paintFiles() {
-        $('cnt').textContent = files.length + ' / ' + MAX + ' berkas';
+        $('cnt').textContent = files.length + ' / ' + MAX + ' ' + t('berkas');
         $('fem').hidden = files.length > 0;
         $('fls').innerHTML = files
             .map(function (file, index) {
                 return (
                     '<div class="fi">' + fileIcon +
                     '<span>' + escapeHtml(file.name) + '</span><small>' + size(file.size) + '</small>' +
-                    '<button type="button" data-x="' + index + '" aria-label="Hapus ' + escapeHtml(file.name) + '">' + xIcon + '</button></div>'
+                    '<button type="button" data-x="' + index + '" aria-label="' + t('Hapus') + ' ' + escapeHtml(file.name) + '">' + xIcon + '</button></div>'
                 );
             })
             .join('');
@@ -186,20 +186,20 @@ function initFormAbsensi() {
 
         for (var file of Array.from(list)) {
             if (files.length >= MAX) {
-                errors.push('Maksimal ' + MAX + ' berkas.');
+                errors.push(t('Maksimal :n berkas.', { n: MAX }));
                 break;
             }
 
             // Kamera sebagian perangkat mengirim type kosong, jadi hanya tolak type yang jelas asing.
             if (file.type && !/^(image\/|application\/pdf$)/.test(file.type)) {
-                errors.push(file.name + ': format tidak didukung.');
+                errors.push(t(':name: format tidak didukung.', { name: file.name }));
                 continue;
             }
 
             file = await compress(file);
 
             if (file.size > 5242880) {
-                errors.push(file.name + ': lebih dari 5 MB.');
+                errors.push(t(':name: lebih dari 5 MB.', { name: file.name }));
                 continue;
             }
 
@@ -275,18 +275,18 @@ function initFormAbsensi() {
 
     $('draft').onclick = function () {
         var data = collect();
-        if (!window.PermohonanAPI) return say('API tidak tersedia.');
+        if (!window.PermohonanAPI) return say(t('API tidak tersedia.'));
         $('draft').disabled = true;
         window.PermohonanAPI.saveDraft('form-absensi', data, files, $('ms') && $('ms').checked, sig)
             .then(function () {
-                window.Alert.success('Draft berhasil disimpan.', 'Tersimpan').then(function () {
+                window.Alert.success(t('Draft berhasil disimpan.'), t('Tersimpan')).then(function () {
                     if (window.PermohonanAPI.isEditing()) {
                         window.location.href = '/modul/permohonan-saya';
                     }
                 });
             })
             .catch(function (e) {
-                var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal menyimpan draft.';
+                var msg = (e.response && e.response.data && e.response.data.message) || t('Gagal menyimpan draft.');
                 say(msg);
             })
             .finally(function () {
@@ -298,12 +298,12 @@ function initFormAbsensi() {
         event.preventDefault();
 
         if (!fm.reportValidity()) {
-            return say('Lengkapi ' + window.PermohonanAPI.fieldLabel(fm.querySelector(':invalid')) + ' terlebih dahulu.');
+            return say(t('Lengkapi :field terlebih dahulu.', { field: window.PermohonanAPI.fieldLabel(fm.querySelector(':invalid')) }));
         }
 
         if (!sig) {
             $('sb').focus();
-            return say('Tanda tangan belum dipilih — klik "Pilih tanda tangan".');
+            return say(t('Tanda tangan belum dipilih — klik "Pilih tanda tangan".'));
         }
 
         var submitBtn = fm.querySelector('[type=submit]');
@@ -312,14 +312,14 @@ function initFormAbsensi() {
         var data = collect();
         window.PermohonanAPI.submitPermohonan(root, 'form-absensi', data, files, $('ms') && $('ms').checked, sig)
             .then(function () {
-                window.Alert.success('Permohonan berhasil dikirim.', 'Terkirim');
+                window.Alert.success(t('Permohonan berhasil dikirim.'), t('Terkirim'));
                 setTimeout(function () {
                     window.location.href = '/modul/permohonan-saya';
                 }, 1600);
             })
             .catch(function (e) {
                 if (e && e.cancel) return;
-                var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal mengirim pengajuan.';
+                var msg = (e.response && e.response.data && e.response.data.message) || t('Gagal mengirim pengajuan.');
                 window.Alert.error(msg);
             })
             .finally(function () {

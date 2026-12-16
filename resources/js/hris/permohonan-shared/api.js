@@ -93,10 +93,10 @@
             var ov = document.createElement('div');
             ov.className = 'cam-ov';
             ov.innerHTML =
-                '<div class="cam-dlg" role="dialog" aria-modal="true" aria-label="Ambil Foto">' +
+                '<div class="cam-dlg" role="dialog" aria-modal="true" aria-label="' + t('Ambil Foto') + '">' +
                 '<video class="cam-video" playsinline muted></video>' +
-                '<div class="cam-act"><button type="button" class="cam-btn" data-cam-close>Batal</button>' +
-                '<button type="button" class="cam-btn go" data-cam-shot disabled>Ambil Foto</button></div></div>';
+                '<div class="cam-act"><button type="button" class="cam-btn" data-cam-close>' + t('Batal') + '</button>' +
+                '<button type="button" class="cam-btn go" data-cam-shot disabled>' + t('Ambil Foto') + '</button></div></div>';
             document.body.appendChild(ov);
             document.body.style.overflow = 'hidden';
 
@@ -164,7 +164,7 @@
                 .catch(function () {
                     close(null);
                     if (window.Alert) {
-                        window.Alert.error('Kamera tidak dapat diakses. Periksa izin kamera atau gunakan Pilih Berkas.', 'Kamera gagal');
+                        window.Alert.error(t('Kamera tidak dapat diakses. Periksa izin kamera atau gunakan Pilih Berkas.'), t('Kamera gagal'));
                     }
                 });
         });
@@ -219,7 +219,7 @@
                             jabatan: item.dataset.jabatan,
                         };
                         if (pickEl) {
-                            pickEl.innerHTML = 'Penerima: <b>' + esc(selected.nama) + '</b> — ' + esc(selected.jabatan);
+                            pickEl.innerHTML = t('Penerima:') + ' <b>' + esc(selected.nama) + '</b> · ' + esc(selected.jabatan);
                         }
                         if (sendBtn) {
                             sendBtn.disabled = false;
@@ -231,12 +231,12 @@
                         var target = selected;
                         var confirmPromise = window.Alert && typeof window.Alert.confirm === 'function'
                             ? window.Alert.confirm({
-                                title: 'Kirim Permohonan?',
-                                message: 'Permohonan akan dikirim ke ' + target.nama + ' (' + target.jabatan + ').',
-                                yes: 'Kirim',
-                                no: 'Batal',
+                                title: t('Kirim Permohonan?'),
+                                message: t('Permohonan akan dikirim ke :nama (:jabatan).', { nama: target.nama, jabatan: target.jabatan }),
+                                yes: t('Kirim'),
+                                no: t('Batal'),
                             })
-                            : Promise.resolve(window.confirm('Kirim permohonan ke ' + target.nama + '?'));
+                            : Promise.resolve(window.confirm(t('Kirim permohonan ke :nama?', { nama: target.nama })));
 
                         confirmPromise.then(function (ok) {
                             if (ok) {
@@ -275,21 +275,21 @@
 
         return '<div class="ap-dlg" role="dialog" aria-modal="true" aria-labelledby="ap-ttl">' +
             '<div class="ap-hd">' +
-            '<div><span class="ap-eyebrow">Tujuan Pengiriman</span><h2 id="ap-ttl">Pilih Penerima Permohonan</h2></div>' +
-            '<button type="button" class="ap-x" data-pop-close aria-label="Tutup">&times;</button>' +
+            '<div><span class="ap-eyebrow">' + t('Tujuan Pengiriman') + '</span><h2 id="ap-ttl">' + t('Pilih Penerima Permohonan') + '</h2></div>' +
+            '<button type="button" class="ap-x" data-pop-close aria-label="' + t('Tutup') + '">&times;</button>' +
             '</div>' +
             '<div class="ap-searchw">' +
-            '<input type="search" class="ap-search" placeholder="Cari nama atau jabatan…" autocomplete="off">' +
+            '<input type="search" class="ap-search" placeholder="' + t('Cari nama atau jabatan…') + '" autocomplete="off">' +
             '</div>' +
             '<div class="ap-list">' +
             items +
-            '<p class="ap-none"' + (list.length ? ' hidden' : '') + '>Tidak ada karyawan aktif yang cocok.</p>' +
+            '<p class="ap-none"' + (list.length ? ' hidden' : '') + '>' + t('Tidak ada karyawan aktif yang cocok.') + '</p>' +
             '</div>' +
             '<div class="ap-ft">' +
-            '<p class="ap-pick">Pilih salah satu penerima di atas untuk mengaktifkan tombol Kirim.</p>' +
+            '<p class="ap-pick">' + t('Pilih salah satu penerima di atas untuk mengaktifkan tombol Kirim.') + '</p>' +
             '<div class="ap-fb">' +
-            '<button type="button" class="ap-btn" data-pop-close>Batal</button>' +
-            '<button type="button" class="ap-btn go" data-pop-send disabled>Kirim</button>' +
+            '<button type="button" class="ap-btn" data-pop-close>' + t('Batal') + '</button>' +
+            '<button type="button" class="ap-btn go" data-pop-send disabled>' + t('Kirim') + '</button>' +
             '</div></div></div>';
     }
 
@@ -425,9 +425,9 @@
     }
 
     // Nama kolom pertama yang tidak valid, untuk pesan yang terlihat.
-    function fieldLabel(field) {        if (!field) return 'formulir';
+    function fieldLabel(field) {        if (!field) return t('formulir');
         var label = field.id ? document.querySelector('label[for="' + field.id + '"]') : null;
-        return (label && label.textContent.trim()) || field.getAttribute('aria-label') || field.name || 'formulir';
+        return (label && label.textContent.trim()) || field.getAttribute('aria-label') || field.name || t('formulir');
     }
 
     // ---- A4 stage scaler (dipakai semua form) ----

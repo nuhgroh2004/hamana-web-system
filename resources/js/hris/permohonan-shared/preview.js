@@ -18,7 +18,7 @@
         if (p.length !== 3) return String(v);
 
         var d = new Date(+p[0], +p[1] - 1, +p[2]);
-        return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString('id-ID', {
+        return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString(document.documentElement.lang, {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
@@ -99,43 +99,43 @@
         var on = function (v) { return jenis.indexOf(v) >= 0; };
 
         return '<div class="pv ct">' +
-            header('FORMULIR PERMINTAAN CUTI / SAKIT') +
+            header(t('FORMULIR PERMINTAAN CUTI / SAKIT')) +
             '<div class="cb">' +
-            '<label class="cbx"><input type="checkbox"' + (on('Cuti Fullday') ? ' checked' : '') + ' tabindex="-1">Cuti Fullday</label>' +
-            '<label class="cbx"><input type="checkbox"' + (on('Cuti Halfday') ? ' checked' : '') + ' tabindex="-1">Cuti Halfday</label>' +
+            '<label class="cbx"><input type="checkbox"' + (on('Cuti Fullday') ? ' checked' : '') + ' tabindex="-1">' + t('Cuti Fullday') + '</label>' +
+            '<label class="cbx"><input type="checkbox"' + (on('Cuti Halfday') ? ' checked' : '') + ' tabindex="-1">' + t('Cuti Halfday') + '</label>' +
             '</div>' +
-            fPair('Tanggal Cuti / Sakit', tgl(d.tgl_mulai), 'Sampai', tgl(d.tgl_sampai)) +
-            fPair('Waktu', d.waktu_mulai, 'Sampai', d.waktu_sampai) +
-            fRow('Tanggal Kembali Kerja', tgl(d.tgl_kembali)) +
-            fRow('Waktu', d.waktu_kembali) +
-            fRow('Untuk Keperluan', d.keperluan) +
-            (d.keperluan === 'Lainnya' || d.keterangan_lain ? fRow('Keterangan', d.keterangan_lain) : '') +
+            fPair(t('Tanggal Cuti / Sakit'), tgl(d.tgl_mulai), t('Sampai'), tgl(d.tgl_sampai)) +
+            fPair(t('Waktu'), d.waktu_mulai, t('Sampai'), d.waktu_sampai) +
+            fRow(t('Tanggal Kembali Kerja'), tgl(d.tgl_kembali)) +
+            fRow(t('Waktu'), d.waktu_kembali) +
+            fRow(t('Untuk Keperluan'), t(d.keperluan)) +
+            (d.keperluan === 'Lainnya' || d.keterangan_lain ? fRow(t('Keterangan'), d.keterangan_lain) : '') +
             (d.keperluan === 'Sakit' || d.surat
                 ? '<div class="rd">' +
-                  '<label class="rdo"><input type="radio"' + (d.surat === 'Sertakan surat dokter' ? ' checked' : '') + ' tabindex="-1">Sertakan surat dokter</label>' +
-                  '<label class="rdo"><input type="radio"' + (d.surat === 'Surat dokter menyusul' ? ' checked' : '') + ' tabindex="-1">Surat dokter menyusul</label>' +
+                  '<label class="rdo"><input type="radio"' + (d.surat === 'Sertakan surat dokter' ? ' checked' : '') + ' tabindex="-1">' + t('Sertakan surat dokter') + '</label>' +
+                  '<label class="rdo"><input type="radio"' + (d.surat === 'Surat dokter menyusul' ? ' checked' : '') + ' tabindex="-1">' + t('Surat dokter menyusul') + '</label>' +
                   '</div>'
                 : '') +
-            '<p class="kt">Keterangan</p>' +
+            '<p class="kt">' + t('Keterangan') + '</p>' +
             '<ol>' +
-            '<li><span>1.</span><div><label>Selama menjalankan cuti / sakit saya beralamat di :</label>' +
+            '<li><span>1.</span><div><label>' + t('Selama menjalankan cuti / sakit saya beralamat di :') + '</label>' +
             '<textarea class="u" rows="2" readonly tabindex="-1">' + esc(d.alamat) + '</textarea></div></li>' +
-            '<li><span>2.</span><p>Apabila dalam 5 (lima) hari sejak tanggal tersebut saya tidak kembali tanpa pemberitahuan dan alasan yang kuat, maka saya dianggap telah mengundurkan diri dari perusahaan.</p></li>' +
+            '<li><span>2.</span><p>' + t('Apabila dalam 5 (lima) hari sejak tanggal tersebut saya tidak kembali tanpa pemberitahuan dan alasan yang kuat, maka saya dianggap telah mengundurkan diri dari perusahaan.') + '</p></li>' +
             '</ol>' +
             '<div class="sg">' +
             '<div class="col">' +
-            '<p class="ttl">Diketahui / disetujui :<br>Kepala Unit / Bagian</p>' +
+            '<p class="ttl">' + t('Diketahui / disetujui :') + '<br>' + t('Kepala Unit / Bagian') + '</p>' +
             '<div class="sigx" aria-hidden="true">' + fSig(r.signature_approver) + '</div>' +
             fName(d.atasan_nama || (r.ap && r.ap.n)) +
-            fRow('Tanggal', tgl(d.atasan_tanggal)) +
+            fRow(t('Tanggal'), tgl(d.atasan_tanggal)) +
             '</div>' +
             '<div class="col">' +
-            fRow('Nama', k.nama || r.nama) +
-            fRow('Bagian', k.bagian || d.bagian) +
+            fRow(t('Nama'), k.nama || r.nama) +
+            fRow(t('Bagian'), k.bagian || d.bagian) +
             fRow('NIK', k.nik || r.nik) +
             '<div class="sigw"><div class="sigb ok">' + fSig(r.signature_applicant) + '</div></div>' +
             fName(d.nama_jelas || r.nama) +
-            fRow('Tanggal', tgl(d.tanggal_ttd || r.tgl)) +
+            fRow(t('Tanggal'), tgl(d.tanggal_ttd || r.tgl)) +
             '</div>' +
             '</div></div>';
     }
@@ -146,17 +146,17 @@
 
         return '<div class="pv kk">' +
             logo() +
-            title('SURAT IZIN KELUAR KANTOR') +
-            '<p class="jus">Yang bertanda tangan di bawah ini, dengan ini memberikan izin kepada tersebut karyawan yang namanya tertera di bawah ini untuk izin keluar kantor pada jam kerja:</p>' +
-            row('Nama Karyawan', r.nama) +
-            row('Jabatan', r.jabatan) +
-            row('Hari/Tanggal', tgl(d.tanggal)) +
-            pairRow('Jam Keluar /Masuk', d.jam_keluar, '/', d.jam_masuk) +
-            row('Tujuan', d.tujuan) +
-            row('Kendaraan yang Digunakan', d.kendaraan) +
+            title(t('SURAT IZIN KELUAR KANTOR')) +
+            '<p class="jus">' + t('Yang bertanda tangan di bawah ini, dengan ini memberikan izin kepada tersebut karyawan yang namanya tertera di bawah ini untuk izin keluar kantor pada jam kerja:') + '</p>' +
+            row(t('Nama Karyawan'), r.nama) +
+            row(t('Jabatan'), r.jabatan) +
+            row(t('Hari/Tanggal'), tgl(d.tanggal)) +
+            pairRow(t('Jam Keluar /Masuk'), d.jam_keluar, '/', d.jam_masuk) +
+            row(t('Tujuan'), d.tujuan) +
+            row(t('Kendaraan yang Digunakan'), t(d.kendaraan)) +
             '<div class="sg">' +
-            '<div class="col"><p class="cap">Karyawan,</p>' + sigBox(r.signature_applicant) + parName(d.nama_jelas || r.nama) + '<p class="cap">Pemohon Izin</p></div>' +
-            '<div class="col"><p class="cap">Atasan Langsung,</p>' + sigBox(r.signature_approver) + parName(d.atasan_nama || (r.ap && r.ap.n)) + '<p class="cap">Pemberi Izin</p></div>' +
+            '<div class="col"><p class="cap">' + t('Karyawan,') + '</p>' + sigBox(r.signature_applicant) + parName(d.nama_jelas || r.nama) + '<p class="cap">' + t('Pemohon Izin') + '</p></div>' +
+            '<div class="col"><p class="cap">' + t('Atasan Langsung,') + '</p>' + sigBox(r.signature_approver) + parName(d.atasan_nama || (r.ap && r.ap.n)) + '<p class="cap">' + t('Pemberi Izin') + '</p></div>' +
             '</div></div>';
     }
 
@@ -179,28 +179,28 @@
 
         return '<div class="pv dk dd"><div class="frm">' +
             logo() +
-            title('FORM IZIN DINAS DALAM KOTA') +
+            title(t('FORM IZIN DINAS DALAM KOTA')) +
             '<div class="ib">' +
-            row('Nama', k.nama || r.nama) +
+            row(t('Nama'), k.nama || r.nama) +
             row('NPK', k.npk || r.nik) +
-            row('Jabatan', k.jabatan || r.jabatan) +
-            row('Dept/ Bag', k.dept || '') +
+            row(t('Jabatan'), k.jabatan || r.jabatan) +
+            row(t('Dept/ Bag'), k.dept || '') +
             '</div>' +
             table(
                 ['112px', '68px', '68px', 'auto', '96px', '96px'],
-                ['Hari/<br>Tanggal', 'Dari<br>Jam', 'Selesai<br>Jam', 'Tujuan', 'Langsung dr<br>Rumah (Ya/ Tdk)', 'Kembali ke<br>Kantor ( Ya/ Tdk )'],
+                [t('Hari/<br>Tanggal'), t('Dari<br>Jam'), t('Selesai<br>Jam'), t('Tujuan'), t('Langsung dr<br>Rumah (Ya/ Tdk)'), t('Kembali ke<br>Kantor ( Ya/ Tdk )')],
                 rows,
                 ''
             ) +
-            '<p class="kv"><b>Kendaraan yang digunakan :</b> <span class="kbox">' + esc(d.kendaraan || '') + '</span> <i>(pilih salah satu)</i></p>' +
-            '<div class="kt2"><b>Keterangan :</b><ul>' +
-            '<li>Untuk tugas rutin atau tugas luar kota &gt; 3 kali dalam seminggu, maka formulir harus diserahkan ke Departemen HRD pada hari terakhir ybs bertugas di minggu tersebut.</li>' +
-            '<li>Untuk tugas-tugas luar insidental, formulir harus diserahkan pada hari itu juga/keesokan harinya.</li>' +
-            '<li>Formulir tugas luar dianggap tidak sah apabila tidak ada persetujuan dari atasan langsung/ pemberi tugas</li>' +
+            '<p class="kv"><b>' + t('Kendaraan yang digunakan :') + '</b> <span class="kbox">' + esc(t(d.kendaraan || '')) + '</span> <i>' + t('(pilih salah satu)') + '</i></p>' +
+            '<div class="kt2"><b>' + t('Keterangan :') + '</b><ul>' +
+            '<li>' + t('Untuk tugas rutin atau tugas luar kota > 3 kali dalam seminggu, maka formulir harus diserahkan ke Departemen HRD pada hari terakhir ybs bertugas di minggu tersebut.') + '</li>' +
+            '<li>' + t('Untuk tugas-tugas luar insidental, formulir harus diserahkan pada hari itu juga/keesokan harinya.') + '</li>' +
+            '<li>' + t('Formulir tugas luar dianggap tidak sah apabila tidak ada persetujuan dari atasan langsung/ pemberi tugas') + '</li>' +
             '</ul></div>' +
             '<div class="sg2">' +
-            '<div class="col"><p class="by">Dibuat oleh,</p>' + sigBox(r.signature_applicant) + '<div class="ul">' + esc(d.nama_jelas || r.nama || '') + '</div></div>' +
-            '<div class="col dd-approved"><p class="by">Disetujui oleh,</p>' + sigBox(r.signature_approver) + '<div class="ul">' + esc(d.atasan_nama || (r.ap && r.ap.n) || '') + '</div></div>' +
+            '<div class="col"><p class="by">' + t('Dibuat oleh,') + '</p>' + sigBox(r.signature_applicant) + '<div class="ul">' + esc(d.nama_jelas || r.nama || '') + '</div></div>' +
+            '<div class="col dd-approved"><p class="by">' + t('Disetujui oleh,') + '</p>' + sigBox(r.signature_approver) + '<div class="ul">' + esc(d.atasan_nama || (r.ap && r.ap.n) || '') + '</div></div>' +
             '</div></div></div>';
     }
 
@@ -236,23 +236,23 @@
 
         return '<div class="pv dk dl"><div class="frm">' +
             logo() +
-            title('SURAT PERINTAH TUGAS') +
-            '<p class="no"><b>NO :</b> <span class="ln2">' + esc(d.nomor || '') + '</span></p>' +
-            '<p class="jus">Kami yang bertanda tangan di bawah ini, Direksi/General Manager/Kepala Departemen/Product Manager/Kepala Bagian/Area Manager PT. Hamana Works Indonesia, menerangkan bahwa :</p>' +
-            '<div class="nj">' + row('Nama', r.nama) + row('Jabatan', r.jabatan) + '</div>' +
-            '<p class="jus">Untuk melaksanakan Tugas Perjalanan Dinas Dalam Negeri/Luar Negeri</p>' +
-            '<p class="sh">Detail Acara (Itinerary):</p>' +
-            table(['36px', 'auto', '184px', 'auto'], ['No.', 'Tempat yang dikunjungi', 'Hari, Tanggal dan Waktu keberangkatan', 'Keperluan'], itRows) +
-            '<p class="jus">Demikian Surat Perintah Tugas ini dibuat untuk dipergunakan sebagaimana mestinya.</p>' +
-            '<p class="jus">Atas perhatian dan kerjasamanya, kami mengucapkan terima kasih.</p>' +
-            '<p class="tg">Tegal, <span class="ln2">' + esc(tgl(d.tanggal || r.tgl)) + '</span></p>' +
+            title(t('SURAT PERINTAH TUGAS')) +
+            '<p class="no"><b>' + t('NO :') + '</b> <span class="ln2">' + esc(d.nomor || '') + '</span></p>' +
+            '<p class="jus">' + t('Kami yang bertanda tangan di bawah ini, Direksi/General Manager/Kepala Departemen/Product Manager/Kepala Bagian/Area Manager PT. Hamana Works Indonesia, menerangkan bahwa :') + '</p>' +
+            '<div class="nj">' + row(t('Nama'), r.nama) + row(t('Jabatan'), r.jabatan) + '</div>' +
+            '<p class="jus">' + t('Untuk melaksanakan Tugas Perjalanan Dinas Dalam Negeri/Luar Negeri') + '</p>' +
+            '<p class="sh">' + t('Detail Acara (Itinerary):') + '</p>' +
+            table(['36px', 'auto', '184px', 'auto'], [t('No.'), t('Tempat yang dikunjungi'), t('Hari, Tanggal dan Waktu keberangkatan'), t('Keperluan')], itRows) +
+            '<p class="jus">' + t('Demikian Surat Perintah Tugas ini dibuat untuk dipergunakan sebagaimana mestinya.') + '</p>' +
+            '<p class="jus">' + t('Atas perhatian dan kerjasamanya, kami mengucapkan terima kasih.') + '</p>' +
+            '<p class="tg">' + t('Tegal,') + ' <span class="ln2">' + esc(tgl(d.tanggal || r.tgl)) + '</span></p>' +
             '<div class="sg">' +
-            '<div class="col"><p class="cap">Pemberi Tugas,</p>' + sigBox(r.signature_approver) + parName(d.pemberi_nama || (r.ap && r.ap.n)) + '</div>' +
-            '<div class="col"><p class="cap">Penerima Tugas,</p>' + sigBox(r.signature_applicant) + parName(d.penerima_nama || r.nama) + '</div>' +
+            '<div class="col"><p class="cap">' + t('Pemberi Tugas,') + '</p>' + sigBox(r.signature_approver) + parName(d.pemberi_nama || (r.ap && r.ap.n)) + '</div>' +
+            '<div class="col"><p class="cap">' + t('Penerima Tugas,') + '</p>' + sigBox(r.signature_applicant) + parName(d.penerima_nama || r.nama) + '</div>' +
             '</div>' +
-            '<p class="sh">Detail Transportasi:</p>' +
-            table(['36px', 'auto', 'auto', 'auto'], ['No.', 'Transportasi', 'Pergi', 'Pulang'], tpRows) +
-            table(['36px', 'auto', 'auto', 'auto'], ['No.', 'Lokasi', 'Estimasi Jarak', 'Total Jarak Tempuh'], lkRows) +
+            '<p class="sh">' + t('Detail Transportasi:') + '</p>' +
+            table(['36px', 'auto', 'auto', 'auto'], [t('No.'), t('Transportasi'), t('Pergi'), t('Pulang')], tpRows) +
+            table(['36px', 'auto', 'auto', 'auto'], [t('No.'), t('Lokasi'), t('Estimasi Jarak'), t('Total Jarak Tempuh')], lkRows) +
             '</div></div>';
     }
 
@@ -262,21 +262,21 @@
         var jenis = d.jenis;
 
         return '<div class="pv dk fa"><div class="frm">' +
-            header('FORM ABSENSI') +
-            '<div class="ib"><p>PILIH SALAH SATU BILA :</p>' +
-            radio('1. CUTI HAID (KHUSUS KARYAWATI)', jenis === 'cuti_haid') +
-            radio('2. MESIN ABSENSI ERROR', jenis === 'mesin_error') +
-            radio('3. TIDAK ABSEN / LUPA ABSEN', jenis === 'lupa_absen') +
+            header(t('FORM ABSENSI')) +
+            '<div class="ib"><p>' + t('PILIH SALAH SATU BILA :') + '</p>' +
+            radio(t('1. CUTI HAID (KHUSUS KARYAWATI)'), jenis === 'cuti_haid') +
+            radio(t('2. MESIN ABSENSI ERROR'), jenis === 'mesin_error') +
+            radio(t('3. TIDAK ABSEN / LUPA ABSEN'), jenis === 'lupa_absen') +
             '</div>' +
-            row('NAMA', r.nama) +
-            row('DIVISI', d.divisi) +
-            row('POSISI', d.posisi) +
-            row('TANGGAL', tgl(d.tanggal)) +
-            row('JAM', d.jam) +
-            row('ALASAN', d.alasan, 'top') +
+            row(t('NAMA'), r.nama) +
+            row(t('DIVISI'), d.divisi) +
+            row(t('POSISI'), d.posisi) +
+            row(t('TANGGAL'), tgl(d.tanggal)) +
+            row(t('JAM'), d.jam) +
+            row(t('ALASAN'), d.alasan, 'top') +
             '<div class="sg2">' +
-            '<div class="col"><p class="cap">Diajukan oleh,</p>' + sigBox(r.signature_applicant) + '<div class="ul">' + esc(d.pengaju_nama || r.nama || '') + '</div></div>' +
-            '<div class="col r"><p class="cap">Disetujui oleh,<br>Kepala Bagian</p>' + sigBox(r.signature_approver) + '<div class="ul">' + esc((r.ap && r.ap.n) || '') + '</div></div>' +
+            '<div class="col"><p class="cap">' + t('Diajukan oleh,') + '</p>' + sigBox(r.signature_applicant) + '<div class="ul">' + esc(d.pengaju_nama || r.nama || '') + '</div></div>' +
+            '<div class="col r"><p class="cap">' + t('Disetujui oleh,') + '<br>' + t('Kepala Bagian') + '</p>' + sigBox(r.signature_approver) + '<div class="ul">' + esc((r.ap && r.ap.n) || '') + '</div></div>' +
             '</div></div></div>';
     }
 
@@ -293,7 +293,7 @@
             case 'form-absensi':
                 return renderAbsensi(r);
             default:
-                return '<div class="pv"><p>Jenis form tidak diketahui.</p></div>';
+                return '<div class="pv"><p>' + t('Jenis form tidak diketahui.') + '</p></div>';
         }
     }
 

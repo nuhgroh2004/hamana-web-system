@@ -13,18 +13,18 @@ function initPermohonanMasuk() {
         return root.querySelector('#' + id);
     };
 
-    var BL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    var BF = [
-        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-    ];
+    var LANG = document.documentElement.lang;
     var ST = {
-        menunggu: ['Menunggu', 'w'],
-        disetujui: ['Disetujui', 'ok'],
-        ditolak: ['Ditolak', 'x'],
-        batal: ['Dibatalkan Pemohon', 'g'],
+        menunggu: [t('Menunggu'), 'w'],
+        disetujui: [t('Disetujui'), 'ok'],
+        ditolak: [t('Ditolak'), 'x'],
+        batal: [t('Dibatalkan Pemohon'), 'g'],
     };
     var A4W = 794;
+
+    function monthName(i) {
+        return new Date(2020, i, 1).toLocaleDateString(LANG, { month: 'long' });
+    }
 
     var TODAY = new Date(),
         THIS_YR = String(TODAY.getFullYear());
@@ -121,13 +121,11 @@ function initPermohonanMasuk() {
     }
 
     function dshort(r) {
-        var d = D(r);
-        return d.getDate() + ' ' + BL[d.getMonth()] + ' ' + d.getFullYear();
+        return D(r).toLocaleDateString(LANG, { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
     function dlong(r) {
-        var d = D(r);
-        return d.getDate() + ' ' + BF[d.getMonth()] + ' ' + d.getFullYear();
+        return D(r).toLocaleDateString(LANG, { day: 'numeric', month: 'long', year: 'numeric' });
     }
 
     function cur() {
@@ -268,7 +266,7 @@ function initPermohonanMasuk() {
         if (window.PermohonanPreview) {
             return '<div class="paper">' + window.PermohonanPreview.render(r) + '</div>';
         }
-        return '<div class="paper"><p>Tidak ada pratinjau.</p></div>';
+        return '<div class="paper"><p>' + t('Tidak ada pratinjau.') + '</p></div>';
     }
 
     function fit(host, zoom, cap) {
@@ -315,10 +313,10 @@ function initPermohonanMasuk() {
         var c = META.counts || { all: REQ.length, menunggu: 0, disetujui: 0, ditolak: 0 };
 
         $('chips').innerHTML = [
-            ['all', 'Semua'],
-            ['menunggu', 'Menunggu'],
-            ['disetujui', 'Disetujui'],
-            ['ditolak', 'Ditolak'],
+            ['all', t('Semua')],
+            ['menunggu', t('Menunggu')],
+            ['disetujui', t('Disetujui')],
+            ['ditolak', t('Ditolak')],
         ]
             .map(function (x) {
                 return (
@@ -349,7 +347,7 @@ function initPermohonanMasuk() {
 
         lst.innerHTML = REQ.length
             ? REQ.map(function (r) {
-                  var s = ST[r.status] || ['Menunggu', 'w'];
+                  var s = ST[r.status] || [t('Menunggu'), 'w'];
                   var nf = (r.files ? r.files.length : 0) + (r.surat ? r.surat.length : 0);
 
                   return (
@@ -365,7 +363,7 @@ function initPermohonanMasuk() {
                       '<div class="j">' +
                       esc(r.jenis) +
                       '</div><div class="b">' +
-                      (nf ? '<span class="bdg ok">' + CHK + 'Lampiran: ' + nf + ' berkas</span>' : '') +
+                      (nf ? '<span class="bdg ok">' + CHK + t('Lampiran: :n berkas', { n: nf }) + '</span>' : '') +
                       '<span class="bdg ' +
                       s[1] +
                       '">' +
@@ -373,7 +371,7 @@ function initPermohonanMasuk() {
                       '</span></div></button>'
                   );
               }).join('')
-            : '<div class="none">Belum ada permohonan masuk.</div>';
+            : '<div class="none">' + t('Belum ada permohonan masuk.') + '</div>';
     }
 
     function renderPager() {
@@ -392,8 +390,8 @@ function initPermohonanMasuk() {
         btns += '<button type="button" class="pgb" data-page="' + (curPage + 1) + '"' + (loading || curPage >= total ? ' disabled' : '') + '>&rsaquo;</button>';
 
         pgr.innerHTML =
-            '<div class="pgr-info"><span>Hal <b>' + curPage + '</b> dari ' + total + '</span>' +
-            '<span>' + (loading ? 'Memuat…' : (META.total || 0) + ' permohonan') + '</span></div>' +
+            '<div class="pgr-info"><span>' + t('Hal') + ' <b>' + curPage + '</b> ' + t('dari') + ' ' + total + '</span>' +
+            '<span>' + (loading ? t('Memuat…') : t(':n permohonan', { n: META.total || 0 })) + '</span></div>' +
             '<div class="pgr-btns">' + btns + '</div>';
     }
 
@@ -405,69 +403,70 @@ function initPermohonanMasuk() {
 
         if (!r) {
             dp.innerHTML =
-                '<button type="button" class="btn back" id="back">← Kembali</button><div class="none">Pilih permohonan untuk melihat detail.</div>';
+                '<button type="button" class="btn back" id="back">' + t('← Kembali') + '</button><div class="none">' + t('Pilih permohonan untuk melihat detail.') + '</div>';
             if (ro) ro.disconnect();
             return;
         }
 
         var sg;
         if (r.status === 'disetujui') {
-            sg = ['Sudah tanda tangan', 'ok', 'ok'];
+            sg = [t('Sudah tanda tangan'), 'ok', 'ok'];
         } else if (r.status === 'ditolak') {
-            sg = ['Menolak', 'x', ''];
+            sg = [t('Menolak'), 'x', ''];
         } else if (r.status === 'batal') {
-            sg = ['Dibatalkan pemohon', '', ''];
+            sg = [t('Dibatalkan pemohon'), '', ''];
         } else {
-            sg = ['Menunggu tanda tangan', '', ''];
+            sg = [t('Menunggu tanda tangan'), '', ''];
         }
 
         var approverName = (r.ap && r.ap.n) || '-';
-        var approverRole = (r.ap && r.ap.r) || 'Atasan Langsung (Pemberi Izin)';
+        var approverRole = (r.ap && r.ap.r) || t('Atasan Langsung (Pemberi Izin)');
         var allFiles = (r.files || []).concat(r.surat || []);
         var filesHtml = allFiles.length
             ? '<div class="fl2">' +
               allFiles
                   .map(function (f) {
-                      var name = typeof f === 'string' ? f : (f && f.name) || 'Berkas';
+                      var name = typeof f === 'string' ? f : (f && f.name) || t('Berkas');
                       return f && f.url
                           ? '<a class="fch" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + PIC + esc(name) + '</a>'
                           : '<span class="fch">' + PIC + esc(name) + '</span>';
                   })
                   .join('') +
               '</div>'
-            : '<p class="em">Tidak ada lampiran.</p>';
+            : '<p class="em">' + t('Tidak ada lampiran.') + '</p>';
 
         dp.innerHTML =
-            '<button type="button" class="btn back" id="back">← Kembali</button>' +
+            '<button type="button" class="btn back" id="back">' + t('← Kembali') + '</button>' +
             '<div class="dh"><div><h2>' +
             esc(r.nama) +
             '</h2><p>' +
             esc(r.jabatan) +
-            ' — ' +
+            ' · ' +
             esc(r.jenis) +
-            ' — Diajukan ' +
+            ' · ' +
+            t('Diajukan') + ' ' +
             dlong(r) +
             '</p></div>' +
             '<div class="ac">' +
             (canAct(r)
-                ? '<button type="button" class="btn dg" id="tolak"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>Tolak</button><button type="button" class="btn go" id="setuju"><svg class="i" viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>Setujui</button>'
+                ? '<button type="button" class="btn dg" id="tolak"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>' + t('Tolak') + '</button><button type="button" class="btn go" id="setuju"><svg class="i" viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>' + t('Setujui') + '</button>'
                 : '') +
             (canUndo(r)
                 ? '<button type="button" class="btn dgb" id="undo">' +
                   UNDO +
-                  (r.status === 'disetujui' ? 'Batalkan Persetujuan' : 'Batalkan Penolakan') +
+                  (r.status === 'disetujui' ? t('Batalkan Persetujuan') : t('Batalkan Penolakan')) +
                   '</button>'
                 : '') +
-            '<button type="button" class="btn" id="full"><svg class="i" viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>Full</button>' +
-            '<button type="button" class="btn" id="pdf"><svg class="i" viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M5.5 8h5M5.5 11h5"/></svg>Download PDF</button></div></div>' +
+            '<button type="button" class="btn" id="full"><svg class="i" viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>' + t('Full') + '</button>' +
+            '<button type="button" class="btn" id="pdf"><svg class="i" viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M5.5 8h5M5.5 11h5"/></svg>' + t('Download PDF') + '</button></div></div>' +
             '<div class="info"><div class="box"><h3>' +
             PIC +
-            'Lampiran <span class="bdg">' +
-            (allFiles.length ? allFiles.length + ' berkas' : 'Belum ada') +
+            t('Lampiran') + ' <span class="bdg">' +
+            (allFiles.length ? t(':n berkas', { n: allFiles.length }) : t('Belum ada')) +
             '</span></h3>' +
             filesHtml +
             '</div>' +
-            '<div class="box"><h3 class="u">Penandatanganan</h3>' +
+            '<div class="box"><h3 class="u">' + t('Penandatanganan') + '</h3>' +
             '<div class="sgr"><span class="ic ' +
             sg[2] +
             '">' +
@@ -481,8 +480,8 @@ function initPermohonanMasuk() {
             '">' +
             sg[0] +
             '</span></div></div>' +
-            '<div class="sgr"><span class="ic"><svg class="i" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h4"/></svg></span><div class="tx"><span class="nm">Salinan Departemen HRD</span><span class="stt">Selalu menerima</span></div></div>' +
-            (r.status === 'ditolak' && r.alasan ? '<p class="alsn"><b>Alasan penolakan:</b> ' + esc(r.alasan) + '</p>' : '') +
+            '<div class="sgr"><span class="ic"><svg class="i" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h4"/></svg></span><div class="tx"><span class="nm">' + t('Salinan Departemen HRD') + '</span><span class="stt">' + t('Selalu menerima') + '</span></div></div>' +
+            (r.status === 'ditolak' && r.alasan ? '<p class="alsn"><b>' + t('Alasan penolakan:') + '</b> ' + esc(r.alasan) + '</p>' : '') +
             '</div></div>' +
             '<div class="cv" id="cv"><div class="fit">' +
             paper(r) +
@@ -535,15 +534,15 @@ function initPermohonanMasuk() {
         if (window.Alert && typeof window.Alert.confirm === 'function') {
             return window.Alert.confirm(opts);
         }
-        return Promise.resolve(window.confirm(opts.message || opts.title || 'Lanjutkan?'));
+        return Promise.resolve(window.confirm(opts.message || opts.title || t('Lanjutkan?')));
     }
 
     function approve(r) {
         confirmAction({
-            title: 'Setujui Permohonan?',
-            message: 'Anda yakin menyetujui permohonan ' + r.nama + ' (' + r.jenis + ')?',
-            yes: 'Setujui',
-            no: 'Batal',
+            title: t('Setujui Permohonan?'),
+            message: t('Anda yakin menyetujui permohonan :nama (:jenis)?', { nama: r.nama, jenis: r.jenis }),
+            yes: t('Setujui'),
+            no: t('Batal'),
         }).then(function (yes) {
             if (!yes) return;
 
@@ -551,10 +550,10 @@ function initPermohonanMasuk() {
                 .post('/api/permohonan-masuk/' + r.id + '/approve')
                 .then(function () {
                     reloadData();
-                    ok('Permohonan disetujui.', 'Disetujui');
+                    ok(t('Permohonan disetujui.'), t('Disetujui'));
                 })
                 .catch(function (e) {
-                    var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal menyetujui permohonan.';
+                    var msg = (e.response && e.response.data && e.response.data.message) || t('Gagal menyetujui permohonan.');
                     fail(msg);
                 });
         });
@@ -563,15 +562,15 @@ function initPermohonanMasuk() {
     function openReject(r) {
         rejT = r;
         ov.innerHTML =
-            '<div class="dlg sm" role="dialog" aria-modal="true" aria-label="Tolak permohonan"><div class="dlh"><span>Tolak Permohonan</span><button type="button" class="x" data-close aria-label="Tutup"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>' +
-            '<div class="dsb"><p>Anda akan menolak permohonan <b style="color:var(--fg)">' +
+            '<div class="dlg sm" role="dialog" aria-modal="true" aria-label="' + t('Tolak permohonan') + '"><div class="dlh"><span>' + t('Tolak Permohonan') + '</span><button type="button" class="x" data-close aria-label="' + t('Tutup') + '"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>' +
+            '<div class="dsb"><p>' + t('Anda akan menolak permohonan') + ' <b style="color:var(--fg)">' +
             esc(r.nama) +
             '</b> (' +
             esc(r.jenis) +
             ').</p>' +
-            '<label for="rj-t">Alasan penolakan</label>' +
-            '<textarea class="fld" id="rj-t" rows="4" maxlength="500" placeholder="Tulis alasan penolakan"></textarea></div>' +
-            '<div class="dlf"><button type="button" class="btn" data-close>Batal</button><button type="button" class="btn dgb" id="rj-ok">Tolak</button></div></div>';
+            '<label for="rj-t">' + t('Alasan penolakan') + '</label>' +
+            '<textarea class="fld" id="rj-t" rows="4" maxlength="500" placeholder="' + t('Tulis alasan penolakan') + '"></textarea></div>' +
+            '<div class="dlf"><button type="button" class="btn" data-close>' + t('Batal') + '</button><button type="button" class="btn dgb" id="rj-ok">' + t('Tolak') + '</button></div></div>';
         ov.hidden = false;
         document.body.style.overflow = 'hidden';
         $('rj-t').focus();
@@ -584,14 +583,14 @@ function initPermohonanMasuk() {
         if (!r) return;
         if (!t) {
             $('rj-t').focus();
-            return say('Tulis alasan penolakan terlebih dahulu.');
+            return say(window.t('Tulis alasan penolakan terlebih dahulu.'));
         }
 
         confirmAction({
-            title: 'Tolak Permohonan?',
-            message: 'Permohonan ' + r.nama + ' (' + r.jenis + ') akan ditolak.',
-            yes: 'Tolak',
-            no: 'Batal',
+            title: window.t('Tolak Permohonan?'),
+            message: window.t('Permohonan :nama (:jenis) akan ditolak.', { nama: r.nama, jenis: r.jenis }),
+            yes: window.t('Tolak'),
+            no: window.t('Batal'),
             danger: true,
         }).then(function (yes) {
             if (!yes) return;
@@ -602,23 +601,23 @@ function initPermohonanMasuk() {
                     rejT = null;
                     close();
                     reloadData();
-                    ok('Permohonan ditolak.', 'Ditolak');
+                    ok(window.t('Permohonan ditolak.'), window.t('Ditolak'));
                 })
                 .catch(function (e) {
-                    var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal menolak permohonan.';
+                    var msg = (e.response && e.response.data && e.response.data.message) || window.t('Gagal menolak permohonan.');
                     fail(msg);
                 });
         });
     }
 
     function undo(r) {
-        var label = r.status === 'disetujui' ? 'persetujuan' : 'penolakan';
+        var label = r.status === 'disetujui' ? t('persetujuan') : t('penolakan');
 
         confirmAction({
-            title: 'Batalkan ' + label + '?',
-            message: 'Permohonan ' + r.nama + ' (' + r.jenis + ') akan kembali menunggu keputusan.',
-            yes: 'Ya, batalkan',
-            no: 'Tidak',
+            title: t('Batalkan :label?', { label: label }),
+            message: t('Permohonan :nama (:jenis) akan kembali menunggu keputusan.', { nama: r.nama, jenis: r.jenis }),
+            yes: t('Ya, batalkan'),
+            no: t('Tidak'),
             danger: true,
         }).then(function (yes) {
             if (!yes) return;
@@ -627,10 +626,10 @@ function initPermohonanMasuk() {
                 .post('/api/permohonan-masuk/' + r.id + '/undo')
                 .then(function () {
                     reloadData();
-                    ok('Keputusan dibatalkan, permohonan kembali menunggu.', 'Dibatalkan');
+                    ok(t('Keputusan dibatalkan, permohonan kembali menunggu.'), t('Dibatalkan'));
                 })
                 .catch(function (e) {
-                    var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal membatalkan keputusan.';
+                    var msg = (e.response && e.response.data && e.response.data.message) || t('Gagal membatalkan keputusan.');
                     fail(msg);
                 });
         });
@@ -787,9 +786,9 @@ function initPermohonanMasuk() {
 
     // ---- filter bulan & tahun ----
     DD.mon = {
-        opts: [['all', 'Semua Bulan']].concat(
-            BF.map(function (m, i) {
-                return [String(i), m];
+        opts: [['all', t('Semua Bulan')]].concat(
+            Array.from({ length: 12 }, function (_, i) {
+                return [String(i), monthName(i)];
             }),
         ),
         val: mon,
@@ -804,7 +803,7 @@ function initPermohonanMasuk() {
         },
     };
     DD.yr = {
-        opts: [['all', 'Semua Tahun']].concat(
+        opts: [['all', t('Semua Tahun')]].concat(
             [0, 1, 2, 3, 4].map(function (i) {
                 var y = String(+THIS_YR - i);
                 return [y, y];

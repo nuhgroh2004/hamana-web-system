@@ -15,7 +15,7 @@ function initPermohonanSaya() {
     } catch (e) {}
 
     (function () {
-        var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        var LANG = document.documentElement.lang;
         var MAXF = 5,
             LIM = 5 * 1048576;
 
@@ -79,7 +79,11 @@ function initPermohonanSaya() {
         function fmt(s) {
             var p = s.slice(0, 10).split('-');
 
-            return +p[2] + ' ' + MON[p[1] - 1] + ' ' + p[0];
+            return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(LANG, {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+            });
         }
 
         function fmtT(s) {
@@ -137,7 +141,7 @@ function initPermohonanSaya() {
         }
 
         function ubtns(r, a, c, full, cls) {
-            var d = full ? ' disabled title="Maksimal 5 berkas"' : '';
+            var d = full ? ' disabled title="' + t('Maksimal 5 berkas') + '"' : '';
 
             return (
                 '<div class="' +
@@ -150,7 +154,7 @@ function initPermohonanSaya() {
                 d +
                 '>' +
                 I.up +
-                'Unggah</button><button type="button" class="btn sm" data-a="' +
+                t('Unggah') + '</button><button type="button" class="btn sm" data-a="' +
                 c +
                 '" data-id="' +
                 r.id +
@@ -158,7 +162,7 @@ function initPermohonanSaya() {
                 d +
                 '>' +
                 I.cam +
-                'Foto</button></div>'
+                t('Foto') + '</button></div>'
             );
         }
 
@@ -169,8 +173,8 @@ function initPermohonanSaya() {
             return (
                 '<div class="lm"><div class="lh">' +
                 I.clip +
-                '<b>Lampiran</b><span class="pl">' +
-                (n ? n + ' berkas' : 'Belum ada') +
+                '<b>' + t('Lampiran') + '</b><span class="pl">' +
+                (n ? t(':n berkas', { n: n }) : t('Belum ada')) +
                 '</span>' +
                 ubtns(r, 'up', 'cam', r.files.length >= MAXF, 'ubt') +
                 '</div>' +
@@ -182,20 +186,20 @@ function initPermohonanSaya() {
                           })
                           .join('') +
                       '</div>'
-                    : '<p class="em">Tidak ada lampiran.</p>') +
+                    : '<p class="em">' + t('Tidak ada lampiran.') + '</p>') +
                 '</div>'
             );
         }
 
         function meta(r) {
             return (
-                '<div class="mg"><div class="mi"><small>Tanggal</small>' +
+                '<div class="mg"><div class="mi"><small>' + t('Tanggal') + '</small>' +
                 fmt(r.tgl) +
-                '</div><div class="mi"><small>Dibuat</small>' +
+                '</div><div class="mi"><small>' + t('Dibuat') + '</small>' +
                 fmt(r.dibuat) +
                 ', ' +
                 fmtT(r.dibuat) +
-                '</div><div class="mi w"><small>Keperluan</small>' +
+                '</div><div class="mi w"><small>' + t('Keperluan') + '</small>' +
                 esc(r.kep) +
                 '</div></div>'
             );
@@ -203,15 +207,15 @@ function initPermohonanSaya() {
 
         function badge(r) {
             if (r.st === 'ditolak' && r.auto) {
-                return '<span class="bdg er">Ditolak Sistem</span>';
+                return '<span class="bdg er">' + t('Ditolak Sistem') + '</span>';
             }
 
             var m = {
-                draft: ['', 'Draft'],
-                menunggu: ['wr', 'Menunggu Tanda Tangan'],
-                disetujui: ['ok', 'Disetujui'],
-                ditolak: ['er', 'Ditolak'],
-                batal: ['', 'Dibatalkan Pemohon'],
+                draft: ['', t('Draft')],
+                menunggu: ['wr', t('Menunggu Tanda Tangan')],
+                disetujui: ['ok', t('Disetujui')],
+                ditolak: ['er', t('Ditolak')],
+                batal: ['', t('Dibatalkan Pemohon')],
             }[r.st];
 
             return '<span class="bdg ' + m[0] + '">' + m[1] + '</span>';
@@ -223,15 +227,15 @@ function initPermohonanSaya() {
 
         function detail(r) {
             if (r.st === 'disetujui') {
-                return '<div class="sd">Disetujui oleh <b>' + esc(r.ap.n) + '</b><br><span class="mu">' + esc(r.ap.r) + '</span></div>';
+                return '<div class="sd">' + t('Disetujui oleh') + ' <b>' + esc(r.ap.n) + '</b><br><span class="mu">' + esc(r.ap.r) + '</span></div>';
             }
 
             if (r.st === 'ditolak') {
-                return '<div class="rj">Alasan penolakan: ' + esc(r.alasan || '-') + '</div>';
+                return '<div class="rj">' + t('Alasan penolakan:') + ' ' + esc(r.alasan || '-') + '</div>';
             }
 
             if (r.st === 'batal') {
-                return '<div class="sd mu">Dibatalkan oleh pemohon</div>';
+                return '<div class="sd mu">' + t('Dibatalkan oleh pemohon') + '</div>';
             }
 
             return '';
@@ -253,20 +257,20 @@ function initPermohonanSaya() {
                 lampiran(r) +
                 '<div class="ci">' +
                 I.info +
-                '<span>Draft ini belum dikirim. Periksa data dan lampiran, lalu klik <b>Kirim</b> agar diproses oleh atasan.</span></div></div>' +
+                '<span>' + t('Draft ini belum dikirim. Periksa data dan lampiran, lalu klik') + ' <b>' + t('Kirim') + '</b> ' + t('agar diproses oleh atasan.') + '</span></div></div>' +
                 '<div class="ca"><button type="button" class="btn" data-a="edit" data-id="' +
                 r.id +
                 '">' +
                 I.pen +
-                'Edit</button><button type="button" class="btn go" data-a="kirim" data-id="' +
+                t('Edit') + '</button><button type="button" class="btn go" data-a="kirim" data-id="' +
                 r.id +
                 '">' +
                 I.send +
-                'Kirim</button><button type="button" class="btn dg" data-a="hapus" data-id="' +
+                t('Kirim') + '</button><button type="button" class="btn dg" data-a="hapus" data-id="' +
                 r.id +
                 '">' +
                 I.trash +
-                'Hapus</button></div></article>'
+                t('Hapus') + '</button></div></article>'
             );
         }
 
@@ -281,31 +285,31 @@ function initPermohonanSaya() {
                 lampiran(r) +
                 '<div class="ap"><span class="av">' +
                 esc(ini(r.ap.n)) +
-                '</span><span>Menunggu approval dari <b>' +
+                '</span><span>' + t('Menunggu approval dari') + ' <b>' +
                 esc(r.ap.n) +
                 '</b></span><span class="pl">' +
                 esc(r.ap.r) +
                 '</span></div>' +
-                '<div class="alr"><p class="alt">Alur persetujuan</p><div class="stp">' +
-                step('done', I.check, 'Ajuan') +
+                '<div class="alr"><p class="alt">' + t('Alur persetujuan') + '</p><div class="stp">' +
+                step('done', I.check, t('Ajuan')) +
                 '<span class="ln done"></span>' +
-                step('cur', I.clock, 'Menunggu Approval') +
+                step('cur', I.clock, t('Menunggu Approval')) +
                 '<span class="ln"></span>' +
-                step('', I.check, 'Selesai') +
+                step('', I.check, t('Selesai')) +
                 '</div></div></div>' +
                 '<div class="ca"><button type="button" class="btn" data-a="prev" data-id="' +
                 r.id +
                 '">' +
                 I.eye +
-                'Preview</button><button type="button" class="btn" data-a="edit" data-id="' +
+                t('Preview') + '</button><button type="button" class="btn" data-a="edit" data-id="' +
                 r.id +
                 '">' +
                 I.pen +
-                'Edit</button><button type="button" class="btn dg" data-a="batal" data-id="' +
+                t('Edit') + '</button><button type="button" class="btn dg" data-a="batal" data-id="' +
                 r.id +
                 '">' +
                 I.ban +
-                'Batal</button></div></article>'
+                t('Batal') + '</button></div></article>'
             );
         }
 
@@ -313,24 +317,24 @@ function initPermohonanSaya() {
             var n = r.files.length;
 
             return (
-                '<tr><td data-l="Tanggal Dibuat"><div class="b">' +
+                '<tr><td data-l="' + t('Tanggal Dibuat') + '"><div class="b">' +
                 fmt(r.dibuat) +
                 '</div><div class="mu sm2">' +
                 fmtT(r.dibuat) +
                 '</div></td>' +
-                '<td data-l="Tanggal Dilakukan"><div class="b">' +
+                '<td data-l="' + t('Tanggal Dilakukan') + '"><div class="b">' +
                 fmt(r.tgl) +
                 '</div><div class="mu sm2">' +
                 esc(r.jenis) +
                 '</div></td>' +
-                '<td class="s2" data-l="Surat Dokter">' +
+                '<td class="s2" data-l="' + t('Surat Dokter') + '">' +
                 (r.surat && r.surat.length
                     ? '<div class="fl z">' + r.surat.map(link).join('') + '</div>'
                     : '<span class="mu">-</span>') +
                 '' +
                 ubtns(r, 'upsd', 'camsd', false, 'ubs') +
                 '</td>' +
-                '<td class="w" data-l="Lampiran">' +
+                '<td class="w" data-l="' + t('Lampiran') + '">' +
                 (n
                     ? '<div class="fl z">' +
                       r.files
@@ -343,29 +347,29 @@ function initPermohonanSaya() {
                 '' +
                 ubtns(r, 'up', 'cam', n >= MAXF, 'ubs') +
                 '</td>' +
-                '<td class="w" data-l="Status">' +
+                '<td class="w" data-l="' + t('Status') + '">' +
                 badge(r) +
                 detail(r) +
                 '</td>' +
-                '<td class="w" data-l="Aksi"><div class="ab"><button type="button" class="btn sm" data-a="prev" data-id="' +
+                '<td class="w" data-l="' + t('Aksi') + '"><div class="ab"><button type="button" class="btn sm" data-a="prev" data-id="' +
                 r.id +
                 '">' +
                 I.eye +
-                'Preview</button>' +
+                t('Preview') + '</button>' +
                 '<button type="button" class="btn sm dg" data-a="batal" data-id="' +
                 r.id +
                 '"' +
                 (canCancel(r)
                     ? ''
-                    : ' disabled title="Pembatalan hanya bisa maksimal 2 hari setelah permohonan disetujui"') +
+                    : ' disabled title="' + t('Pembatalan hanya bisa maksimal 2 hari setelah permohonan disetujui') + '"') +
                 '>' +
                 I.ban +
-                'Batal</button>' +
+                t('Batal') + '</button>' +
                 '<button type="button" class="btn sm" data-a="dl" data-id="' +
                 r.id +
                 '">' +
                 I.dl +
-                'Download</button></div></td></tr>'
+                t('Download') + '</button></div></td></tr>'
             );
         }
 
@@ -380,15 +384,15 @@ function initPermohonanSaya() {
             $('c-menunggu').textContent = m.length;
             $('p-draft').innerHTML = d.length
                 ? d.map(draftCard).join('')
-                : '<div class="emp2">Tidak ada draft permohonan.</div>';
+                : '<div class="emp2">' + t('Tidak ada draft permohonan.') + '</div>';
             $('p-menunggu').innerHTML = m.length
                 ? m.map(waitCard).join('')
-                : '<div class="emp2">Tidak ada permohonan yang menunggu.</div>';
+                : '<div class="emp2">' + t('Tidak ada permohonan yang menunggu.') + '</div>';
             $('p-riwayat').innerHTML = h.length
-                ? '<div class="box"><table class="rt"><thead><tr><th class="c2">Tanggal Dibuat</th><th class="c3">Tanggal Dilakukan</th><th class="c4">Surat Dokter</th><th class="c5">Lampiran</th><th class="c6">Status</th><th class="c7">Aksi</th></tr></thead><tbody>' +
+                ? '<div class="box"><table class="rt"><thead><tr><th class="c2">' + t('Tanggal Dibuat') + '</th><th class="c3">' + t('Tanggal Dilakukan') + '</th><th class="c4">' + t('Surat Dokter') + '</th><th class="c5">' + t('Lampiran') + '</th><th class="c6">' + t('Status') + '</th><th class="c7">' + t('Aksi') + '</th></tr></thead><tbody>' +
                   h.map(row).join('') +
                   '</tbody></table></div>'
-                : '<div class="emp2">Belum ada riwayat permohonan.</div>';
+                : '<div class="emp2">' + t('Belum ada riwayat permohonan.') + '</div>';
         }
 
         function setTab(t, focus) {
@@ -439,7 +443,7 @@ function initPermohonanSaya() {
                 esc(title) +
                 '"><div class="mh"><span>' +
                 esc(title) +
-                '</span><button type="button" class="mx" data-c aria-label="Tutup">' +
+                '</span><button type="button" class="mx" data-c aria-label="' + t('Tutup') + '">' +
                 I.x +
                 '</button></div><div class="mb">' +
                 body +
@@ -499,10 +503,10 @@ function initPermohonanSaya() {
                     })
                     .then(function () {
                         setTab('menunggu');
-                        Alert.success('Permohonan berhasil dikirim.');
+                        Alert.success(t('Permohonan berhasil dikirim.'));
                     })
                     .catch(function (e) {
-                        var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal mengirim draft.';
+                        var msg = (e.response && e.response.data && e.response.data.message) || t('Gagal mengirim draft.');
                         Alert.error(msg);
                     });
             });
@@ -510,10 +514,10 @@ function initPermohonanSaya() {
 
         function hapus(r) {
             Alert.confirm({
-                title: 'Hapus draft?',
-                message: 'Draft yang dihapus tidak dapat dikembalikan.',
-                yes: 'Ya, hapus',
-                no: 'Tidak',
+                title: t('Hapus draft?'),
+                message: t('Draft yang dihapus tidak dapat dikembalikan.'),
+                yes: t('Ya, hapus'),
+                no: t('Tidak'),
                 danger: true,
             }).then(function (ok) {
                 if (!ok) return;
@@ -521,10 +525,10 @@ function initPermohonanSaya() {
                 window.PermohonanAPI.deleteDraft(r.id)
                     .then(function () {
                         reloadData();
-                        Alert.success('Draft berhasil dihapus.');
+                        Alert.success(t('Draft berhasil dihapus.'));
                     })
                     .catch(function (e) {
-                        var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal menghapus draft.';
+                        var msg = (e.response && e.response.data && e.response.data.message) || t('Gagal menghapus draft.');
                         Alert.error(msg);
                     });
             });
@@ -532,10 +536,10 @@ function initPermohonanSaya() {
 
         function batal(r) {
             Alert.confirm({
-                title: 'Batalkan permohonan?',
-                message: 'Permohonan yang dibatalkan tidak dapat dikembalikan.',
-                yes: 'Ya, batalkan',
-                no: 'Tidak',
+                title: t('Batalkan permohonan?'),
+                message: t('Permohonan yang dibatalkan tidak dapat dikembalikan.'),
+                yes: t('Ya, batalkan'),
+                no: t('Tidak'),
                 danger: true,
             }).then(function (ok) {
                 if (!ok) return;
@@ -544,10 +548,10 @@ function initPermohonanSaya() {
                     .then(function () {
                         reloadData();
                         setTab('riwayat');
-                        Alert.success('Permohonan berhasil dibatalkan.');
+                        Alert.success(t('Permohonan berhasil dibatalkan.'));
                     })
                     .catch(function (e) {
-                        var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal membatalkan permohonan.';
+                        var msg = (e.response && e.response.data && e.response.data.message) || t('Gagal membatalkan permohonan.');
                         Alert.error(msg);
                     });
             });
@@ -607,17 +611,17 @@ function initPermohonanSaya() {
                     k = f.type === 'application/pdf' || e === 'pdf' ? 'pdf' : /^image\/(jpeg|png)$/.test(f.type) || /^(jpe?g|png)$/.test(e) ? 'img' : '';
 
                 if (!k) {
-                    bad.push(f.name + ' (format tidak didukung)');
+                    bad.push(f.name + ' ' + t('(format tidak didukung)'));
                     return;
                 }
 
                 if (f.size > LIM) {
-                    bad.push(f.name + ' (lebih dari 5 MB)');
+                    bad.push(f.name + ' ' + t('(lebih dari 5 MB)'));
                     return;
                 }
 
                 if (!sd && r.files.length + good.length >= MAXF) {
-                    bad.push(f.name + ' (maksimal ' + MAXF + ' berkas)');
+                    bad.push(f.name + ' ' + t('(maksimal :n berkas)', { n: MAXF }));
                     return;
                 }
 
@@ -625,7 +629,7 @@ function initPermohonanSaya() {
             });
 
             if (bad.length) {
-                Alert.error('Tidak ditambahkan: ' + bad.join('; ') + '.', sd ? 'Surat dokter gagal' : 'Lampiran gagal');
+                Alert.error(t('Tidak ditambahkan: :list.', { list: bad.join('; ') }), sd ? t('Surat dokter gagal') : t('Lampiran gagal'));
             }
 
             if (!good.length || !window.PermohonanAPI) {
@@ -642,11 +646,11 @@ function initPermohonanSaya() {
                 .then(reloadData)
                 .then(function () {
                     emit('permohonan-unggah', { permohonan: r, tipe: sd ? 'surat-dokter' : 'lampiran' });
-                    Alert.success(sd ? 'Surat dokter berhasil diunggah.' : 'Lampiran berhasil ditambahkan.');
+                    Alert.success(sd ? t('Surat dokter berhasil diunggah.') : t('Lampiran berhasil ditambahkan.'));
                 })
                 .catch(function (e) {
-                    var msg = (e.response && e.response.data && e.response.data.message) || 'Gagal mengunggah berkas.';
-                    Alert.error(msg, sd ? 'Surat dokter gagal' : 'Lampiran gagal');
+                    var msg = (e.response && e.response.data && e.response.data.message) || t('Gagal mengunggah berkas.');
+                    Alert.error(msg, sd ? t('Surat dokter gagal') : t('Lampiran gagal'));
                 });
         }
 
@@ -667,7 +671,7 @@ function initPermohonanSaya() {
         // ---- foto dari kamera ----
         function camera(r, sd, from) {
             if (!sd && r.files.length >= MAXF) {
-                Alert.error('Maksimal ' + MAXF + ' berkas lampiran.');
+                Alert.error(t('Maksimal :n berkas lampiran.', { n: MAXF }));
                 return;
             }
 
@@ -680,11 +684,11 @@ function initPermohonanSaya() {
 
             var stream = null;
             var m = mdl(
-                'Ambil Foto',
+                t('Ambil Foto'),
                 '<video class="cv" playsinline muted></video>',
-                '<button type="button" class="btn" data-c>Batal</button><button type="button" class="btn go" id="shot" disabled>' +
+                '<button type="button" class="btn" data-c>' + t('Batal') + '</button><button type="button" class="btn go" id="shot" disabled>' +
                     I.cam +
-                    'Ambil Foto</button>',
+                    t('Ambil Foto') + '</button>',
                 from,
                 function () {
                     if (stream) {
@@ -719,8 +723,8 @@ function initPermohonanSaya() {
                 .catch(function () {
                     m.close();
                     Alert.error(
-                        'Kamera tidak dapat diakses. Periksa izin kamera pada browser Anda atau gunakan Unggah.',
-                        'Kamera gagal',
+                        t('Kamera tidak dapat diakses. Periksa izin kamera pada browser Anda atau gunakan Unggah.'),
+                        t('Kamera gagal'),
                     );
                 });
             shot.onclick = function () {

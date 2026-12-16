@@ -1,16 +1,16 @@
 <div id="permohonan-masuk">
     <script type="application/json" data-hris-initial-data>@json($initialData ?? [])</script>
     <div class="pg">
-        <h1>Permohonan Masuk</h1>
-        <p class="ds">Daftar permohonan yang masuk untuk ditinjau</p>
+        <h1>{{ __('Permohonan Masuk') }}</h1>
+        <p class="ds">{{ __('Daftar permohonan yang masuk untuk ditinjau') }}</p>
 
         <div class="wrap" id="wrap">
-            <section class="pane" id="lpane" aria-label="Daftar permohonan">
+            <section class="pane" id="lpane" aria-label="{{ __('Daftar permohonan') }}">
                 <div class="lf">
                     <div class="frow">
                         <label class="srch">
                             <svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
-                            <input class="fld" id="q" type="search" placeholder="Cari nama..." autocomplete="off" aria-label="Cari nama">
+                            <input class="fld" id="q" type="search" placeholder="{{ __('Cari nama...') }}" autocomplete="off" aria-label="{{ __('Cari nama') }}">
                         </label>
                         <div class="r2">
                             <button type="button" class="btn dd" data-dd="mon" aria-haspopup="listbox">
@@ -22,8 +22,8 @@
                                 <svg class="i" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
                             </button>
                             <div class="dtw">
-                                <input class="fld" id="dt" type="date" aria-label="Tanggal" title="Tanggal">
-                                <button type="button" class="btn sm dtx" id="dtx" aria-label="Tampilkan semua tanggal" title="Tampilkan semua tanggal">
+                                <input class="fld" id="dt" type="date" aria-label="{{ __('Tanggal') }}" title="{{ __('Tanggal') }}">
+                                <button type="button" class="btn sm dtx" id="dtx" aria-label="{{ __('Tampilkan semua tanggal') }}" title="{{ __('Tampilkan semua tanggal') }}">
                                     <svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
                                 </button>
                             </div>
@@ -32,10 +32,10 @@
                     <div class="chips" id="chips"></div>
                 </div>
                 <div class="lst" id="lst"></div>
-                <div class="pgr" id="pgr" aria-label="Navigasi halaman"></div>
+                <div class="pgr" id="pgr" aria-label="{{ __('Navigasi halaman') }}"></div>
             </section>
 
-            <section class="pane" id="dpane" aria-label="Detail permohonan"></section>
+            <section class="pane" id="dpane" aria-label="{{ __('Detail permohonan') }}"></section>
         </div>
     </div>
 

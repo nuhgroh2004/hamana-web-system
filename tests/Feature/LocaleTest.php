@@ -21,6 +21,21 @@ class LocaleTest extends TestCase
             ->assertSee('Logout');
     }
 
+    public function test_permohonan_pages_follow_account_language(): void
+    {
+        $user = User::factory()->create(['language' => 'GB', 'role' => 'karyawan', 'permissions' => null]);
+
+        $this->actingAs($user)->get('/modul/permohonan-saya')
+            ->assertOk()
+            ->assertSee('My Requests')
+            ->assertSee('Request status and history');
+
+        $this->actingAs($user)->get('/modul/izin-cuti-atau-sakit')
+            ->assertOk()
+            ->assertSee('LEAVE / SICK LEAVE REQUEST FORM')
+            ->assertSee('Save Draft');
+    }
+
     public function test_japanese_account_gets_translated_module_page(): void
     {
         $user = User::factory()->create(['language' => 'JP', 'role' => 'karyawan', 'permissions' => null]);
