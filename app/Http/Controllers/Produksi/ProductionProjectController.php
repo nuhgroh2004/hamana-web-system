@@ -72,7 +72,8 @@ class ProductionProjectController extends Controller
             'model' => ['required', 'string', 'max:100'],
             'type' => ['required', 'string', 'max:100'],
             'customer' => ['required', 'string', 'max:150'],
-            'pickup_date' => ['required', 'date'],
+            'pickup_date' => ['nullable', 'date'],
+            'step' => ['nullable', 'integer', 'between:0,7'],
         ];
     }
 }

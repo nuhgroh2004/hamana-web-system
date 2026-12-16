@@ -3,7 +3,7 @@
 
     <div id="dashboard-produksi" data-tab="produksi">
         <div class="app">
-            @include('dashboard-produksi._sidebar')
+            @include('dashboard-produksi._sidebar-proses')
 
             <div class="center">
                 <div class="hd">

@@ -16,7 +16,8 @@ class UpdateProjectService
             'model' => trim((string) $data['model']),
             'type' => trim((string) $data['type']),
             'customer' => trim((string) $data['customer']),
-            'pickup_date' => $data['pickup_date'],
+            'pickup_date' => $data['pickup_date'] ?? null,
+            'step' => (int) ($data['step'] ?? $project->step),
         ]);
 
         return $project;

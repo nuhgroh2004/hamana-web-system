@@ -13,16 +13,16 @@ export const sec = (t, r, body, cls = '') => `<div class="sec ${cls}"><div class
 
 export const stt = v => v === 100 ? ['ok', 'ok', 'Selesai'] : v === 0 ? ['', 'mut', 'Belum mulai'] : ['run', 'info', 'Berjalan'];
 
-export const kpi = a => `<div class="kp">${a.map(x => `<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`;
+export const kpi = (a, cls = '') => `<div class="kp ${cls}">${a.map(x => `<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`;
 
 export function renderHead(cur) {
-    const a = avg(cur.prog), late = a < 100 && cur.due < 0;
+    const a = avg(cur.prog), late = a < 100 && cur.due !== null && cur.due < 0;
     const tag = document.getElementById('tag'), sum = document.getElementById('sum');
 
     tag.className = 'tag' + (late ? ' bad' : '');
     tag.textContent = a === 100 ? 'Selesai' : late ? 'Terlambat' : 'Berjalan';
     sum.innerHTML = `<div class="sumtop"><span>Progres keseluruhan</span><b class="pct">${a}%</b></div><div class="bar"><i class="${a === 100 ? 'f' : ''}" style="width:${a}%"></i></div>
- <div class="chips"><div class="chip">${I('building')}${cur.cust}</div><div class="chip">${I('production')}${cur.type}</div><div class="chip">${I('calendar')}<span>Target</span>${fmt(D(cur.due))}</div><div class="chip">${I('clock')}${cur.due < 0 ? 'Lewat ' + (-cur.due) : cur.due} <span>hari</span></div></div>`;
+ <div class="chips"><div class="chip">${I('building')}${cur.cust}</div><div class="chip">${I('production')}${cur.type}</div>${cur.due === null ? `<div class="chip">${I('calendar')}<span>Target</span>Belum ditentukan</div>` : `<div class="chip">${I('calendar')}<span>Target</span>${fmt(D(cur.due))}</div><div class="chip">${I('clock')}${cur.due < 0 ? 'Lewat ' + (-cur.due) : cur.due} <span>hari</span></div>`}</div>`;
 }
 
 export function updateBadges(cur) {
@@ -59,7 +59,7 @@ export function initSidebar(getCur, onPick) {
     let filter = '';
 
     const delivered = p => DEL.some(d => d.project_id === p.id && d.status === 'done');
-    const row = p => `<button class="pr ${p === getCur() ? 'on' : ''}" data-id="${p.id}"><span class="pi">${I('box-seam')}</span><span class="t">${p.name}<small>${p.cust}</small></span><span class="mu">${avg(p.prog)}%</span></button>`;
+    const row = p => `<button class="pr ${p === getCur() ? 'on' : ''}" data-id="${p.id}" data-project-id="${p.id}"><span class="pi">${I('box-seam')}</span><span class="t">${p.name}<small>${p.cust}</small></span><span class="mu">${avg(p.prog)}%</span></button>`;
     const draw = () => {
         const match = p => (p.name + p.cust).toLowerCase().includes(filter);
         const active = PROJ.filter(p => !delivered(p));

@@ -14,11 +14,12 @@
             <button type="button" class="pbtn x" data-close aria-label="Tutup"><x-master-komponen::icon name="close" /></button>
         </div>
         <div class="pbody">
+            <label>Proses<select name="step"></select></label>
             <label>Nomor unit<input name="unit_number" maxlength="50" autocomplete="off" required></label>
             <label>Model<input name="model" maxlength="100" autocomplete="off" required></label>
             <label>Type<input name="type" maxlength="100" autocomplete="off" required></label>
             <label>Customer<input name="customer" maxlength="150" autocomplete="off" required></label>
-            <label>Estimasi tanggal diambil<input name="pickup_date" type="date" required></label>
+            <label>Estimasi tanggal diambil (opsional)<input name="pickup_date" type="date"></label>
         </div>
         <div class="pf">
             <button type="button" class="pbtn" data-close>Batal</button>

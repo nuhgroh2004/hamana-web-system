@@ -1,27 +1,30 @@
-import { PROJ, toProject } from './data';
+import { PROJ, STEPS, toProject } from './data';
 
 const FIELDS = ['unit_number', 'model', 'type', 'customer', 'pickup_date'];
 
-// CRUD proyek di sidebar. onChange dipanggil setelah data berubah; kalau
-// proyek baru dibuat, proyek itu ikut dikirim agar langsung dipilih.
+// CRUD proyek dipakai sidebar Quality dan daftar proyek per proses Produksi.
+// onChange dipanggil setelah data berubah; kalau proyek baru dibuat, proyek itu
+// ikut dikirim agar langsung dipilih.
 export function initProjects(onChange) {
-    const add = document.getElementById('add-project');
-    const list = document.getElementById('list');
     const dlg = document.getElementById('project-dlg');
     const menu = document.getElementById('pmenu');
 
-    if (!add || !list || !dlg || !menu) return;
+    if (!dlg || !menu) return;
 
     const form = dlg.querySelector('form');
+    const step = form.elements.step;
     let editing = null;
     let menuFor = null;
 
-    function open(project) {
+    step.innerHTML = STEPS.map((s, i) => `<option value="${i}">${s[0]}</option>`).join('');
+
+    function open(project, process = 0) {
         editing = project;
         form.reset();
         FIELDS.forEach(k => {
             form.elements[k].value = project ? project[k] || '' : '';
         });
+        step.value = String(project ? project.step : process);
         dlg.querySelector('[data-title]').textContent = project ? 'Edit proyek' : 'Tambah proyek';
         dlg.showModal();
         form.elements.unit_number.focus();
@@ -40,6 +43,8 @@ export function initProjects(onChange) {
         e.preventDefault();
 
         const data = Object.fromEntries(FIELDS.map(k => [k, form.elements[k].value.trim()]));
+        data.pickup_date = data.pickup_date || null;
+        data.step = Number(step.value);
         const target = editing;
         const ask = target
             ? window.Alert.update({
@@ -108,11 +113,11 @@ export function initProjects(onChange) {
         menuFor = null;
     }
 
-    list.addEventListener('contextmenu', e => {
-        const item = e.target.closest('.pr');
+    document.addEventListener('contextmenu', e => {
+        const item = e.target.closest('[data-project-id]');
         if (!item) return;
 
-        const project = PROJ.find(p => p.id === item.dataset.id);
+        const project = PROJ.find(p => p.id === item.dataset.projectId);
         if (!project) return;
 
         e.preventDefault();
@@ -134,6 +139,13 @@ export function initProjects(onChange) {
     });
 
     document.addEventListener('click', e => {
+        const add = e.target.closest('[data-add-project]');
+        if (add) {
+            e.preventDefault();
+            open(null, Number(add.dataset.step || 0));
+            return;
+        }
+
         if (!menu.hidden && !menu.contains(e.target)) closeMenu();
     });
 
@@ -144,7 +156,6 @@ export function initProjects(onChange) {
     addEventListener('scroll', closeMenu, true);
     addEventListener('resize', closeMenu);
 
-    add.onclick = () => open(null);
     form.addEventListener('submit', save);
 
     dlg.querySelectorAll('[data-close]').forEach(button => {

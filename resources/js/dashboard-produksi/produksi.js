@@ -1,5 +1,5 @@
-import { BLANK, PROJ, STEPS, currentProject, toProject } from './data';
-import { I, initSidebar, renderActivity, renderHead, sec, stt, syncTabs, updateBadges } from './ui';
+import { BLANK, DEL, PROJ, STEPS, daysUntil, rel, toProject } from './data';
+import { I, kpi, stt, syncTabs, updateBadges } from './ui';
 import { initProjects } from './projects';
 
 const root = document.getElementById('dashboard-produksi');
@@ -9,16 +9,23 @@ function init(root) {
     const view = document.getElementById('view');
     const dlg = document.getElementById('prog-dlg');
     const form = dlg.querySelector('form');
+    const steps = document.getElementById('steps');
+    const sq = document.getElementById('sq');
 
-    let cur = currentProject();
-    let drawList;
     let step = 0;
+    let editing = null;
+    let filter = '';
 
-    function openProgress(i) {
-        step = i;
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+    // Tiap proses punya daftar proyek sendiri; proyek yang sudah diambil tidak ditampilkan.
+    const active = () => PROJ.filter(p => p.step === step && !DEL.some(d => d.project_id === p.id && d.status === 'done'));
+
+    function openProgress(project) {
+        editing = project;
         form.reset();
-        form.elements.percent.value = cur.prog[i];
-        dlg.querySelector('[data-title]').textContent = 'Progres ' + STEPS[i][0];
+        form.elements.percent.value = project.prog[step];
+        dlg.querySelector('[data-title]').textContent = 'Progres ' + STEPS[step][0];
         dlg.showModal();
         form.elements.percent.select();
     }
@@ -26,7 +33,9 @@ function init(root) {
     function saveProgress(e) {
         e.preventDefault();
 
-        const project = cur;
+        const project = editing;
+        if (!project) return;
+
         const name = STEPS[step][0];
         const percent = Math.max(0, Math.min(100, Math.round(Number(form.elements.percent.value) || 0)));
 
@@ -34,7 +43,7 @@ function init(root) {
 
         window.Alert.save({
             title: 'Simpan progres?',
-            message: `Progres ${name} akan disimpan menjadi ${percent}%.`,
+            message: `Progres ${name} ${project.name} akan disimpan menjadi ${percent}%.`,
             yes: 'Ya, simpan',
         }).then(ok => {
             if (!ok) return;
@@ -53,48 +62,81 @@ function init(root) {
         });
     }
 
-    function produksi() {
-        const done = cur.prog.filter(v => v === 100).length;
-        return sec('Progres per proses', `${done} dari ${STEPS.length} proses selesai`, `<div class="cells">` + STEPS.map((s, i) => {
-            const v = cur.prog[i], [k, c, l] = stt(v);
-            return `<div data-step="${i}"><div class="cr"><span class="ic ${k}">${I(s[1])}</span><b>${s[0]}</b></div><div class="big">${v}%</div><div><div class="bar" style="margin-bottom:8px"><i class="${v === 100 ? 'f' : ''}" style="width:${v}%"></i></div><div style="display:flex;justify-content:flex-end"><span class="pl ${c}">${l}</span></div></div></div>`;
-        }).join('') + `</div>`, 'g');
+    // Sidebar hanya daftar proses; progres diisi dari daftar proyek di tengah.
+    function renderSteps() {
+        steps.innerHTML = STEPS.map((s, i) => `<button type="button" class="pr ${i === step ? 'on' : ''}" data-step="${i}"><span class="pi">${I(s[1])}</span><span class="t">${s[0]}</span></button>`).join('');
+    }
+
+    function renderActivity() {
+        const tl = document.getElementById('tl');
+        const ev = active()
+            .filter(p => p.prog[step] > 0)
+            .map(p => ({
+                at: p.progAt[step],
+                day: p.progAt[step] ? daysUntil(p.progAt[step]) : 0,
+                text: `${p.name}: ${p.prog[step] === 100 ? 'selesai' : 'berjalan ' + p.prog[step] + '%'}`,
+            }))
+            .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+
+        tl.innerHTML = ev.length
+            ? ev.slice(0, 6).map(e => `<li><small>${rel(e.day)}</small>${esc(e.text)}</li>`).join('')
+            : '<li class="mu">Belum ada aktivitas.</li>';
+    }
+
+    function list() {
+        const items = active().filter(p => (p.name + p.cust).toLowerCase().includes(filter));
+        const done = active().filter(p => p.prog[step] === 100).length;
+        const run = active().filter(p => p.prog[step] > 0 && p.prog[step] < 100).length;
+
+        document.getElementById('tag').hidden = false;
+        document.getElementById('tag').textContent = STEPS[step][0];
+        document.getElementById('sum').hidden = false;
+        document.getElementById('sum').innerHTML = kpi([
+            ['Selesai ' + STEPS[step][0], done],
+            ['Berjalan', run],
+            ['Belum mulai', active().length - done - run],
+        ], 'k3');
+
+        const g = 'grid-template-columns:1.4fr 1fr 1.3fr 96px';
+        const hd = `<div class="row hd2" style="${g}"><span>Nomor unit / Model</span><span>Customer</span><span>Progres ${STEPS[step][0]}</span><span>Status</span></div>`;
+        const rows = items.map(p => {
+            const v = p.prog[step], [, c, l] = stt(v);
+
+            return `<div class="row drow" data-project-id="${p.id}" title="Klik untuk ubah progres" style="${g}"><b>${esc(p.unit_number)}<span class="mu" style="display:block;font-weight:400">${esc(p.model)} ${esc(p.type)}</span></b><span class="mu" style="font-size:13px">${esc(p.customer)}</span><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1"><i class="${v === 100 ? 'f' : ''}" style="width:${v}%"></i></div><b style="min-width:36px;text-align:right">${v}%</b></div><span class="pl ${c}" style="justify-self:start">${l}</span></div>`;
+        }).join('');
+
+        view.innerHTML = `<div class="sec g dt"><div class="sh"><span>Daftar proyek</span><span class="pl info">${items.length} proyek</span><button type="button" class="addp" data-add-project data-step="${step}">${I('plus')}Tambah proyek</button></div><div class="box" style="overflow:auto">${items.length ? hd + rows : `<div class="empty">${filter ? 'Proyek tidak ditemukan.' : 'Belum ada proyek di proses ini.'}</div>`}</div></div>`;
     }
 
     function render() {
-        drawList();
-
-        if (!cur.id) {
-            document.getElementById('tag').hidden = true;
-            document.getElementById('sum').hidden = true;
-            document.getElementById('tl').innerHTML = '';
-            view.innerHTML = '<div class="empty">Belum ada proyek. Tambahkan proyek dari sidebar.</div>';
-            return;
-        }
-
-        document.getElementById('tag').hidden = false;
-        document.getElementById('sum').hidden = false;
-        renderHead(cur);
-        renderActivity(cur);
-        updateBadges(cur);
-        view.innerHTML = produksi();
+        renderSteps();
+        list();
+        renderActivity();
+        updateBadges(BLANK);
     }
 
-    drawList = initSidebar(() => cur, p => {
-        cur = p;
-        history.replaceState(null, '', '#' + p.id);
-        render();
-    });
+    steps.onclick = e => {
+        const button = e.target.closest('[data-step]');
+        if (!button) return;
 
-    initProjects(created => {
-        if (created) cur = created;
-        if (!PROJ.includes(cur)) cur = PROJ[0] || BLANK;
+        step = Number(button.dataset.step);
+        render();
+    };
+
+    sq.oninput = e => {
+        filter = e.target.value.toLowerCase();
+        list();
+    };
+
+    initProjects(() => {
+        filter = '';
+        sq.value = '';
         render();
     });
 
     view.addEventListener('click', e => {
-        const cell = e.target.closest('[data-step]');
-        if (cell) openProgress(Number(cell.dataset.step));
+        const row = e.target.closest('[data-project-id]');
+        if (row) openProgress(PROJ.find(p => p.id === row.dataset.projectId));
     });
 
     form.addEventListener('submit', saveProgress);

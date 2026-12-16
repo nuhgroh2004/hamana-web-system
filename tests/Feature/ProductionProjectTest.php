@@ -13,7 +13,7 @@ class ProductionProjectTest extends TestCase
     {
         $this->get(route('dashboard-produksi.index'))
             ->assertOk()
-            ->assertSee('id="add-project"', false);
+            ->assertSee('id="steps"', false);
 
         $id = $this->postJson(route('dashboard-produksi.proyek.store'), [
             'unit_number' => 'TEST-1',
@@ -47,7 +47,7 @@ class ProductionProjectTest extends TestCase
     {
         $this->postJson(route('dashboard-produksi.proyek.store'), [])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['unit_number', 'model', 'type', 'customer', 'pickup_date']);
+            ->assertJsonValidationErrors(['unit_number', 'model', 'type', 'customer']);
 
         $data = [
             'unit_number' => 'TEST-2',
@@ -61,6 +61,19 @@ class ProductionProjectTest extends TestCase
         $this->postJson(route('dashboard-produksi.proyek.store'), $data)
             ->assertUnprocessable()
             ->assertJsonValidationErrors('unit_number');
+    }
+
+    public function test_project_can_be_created_without_pickup_date_for_a_process(): void
+    {
+        $this->postJson(route('dashboard-produksi.proyek.store'), [
+            'unit_number' => 'TEST-4',
+            'model' => 'Car Carrier',
+            'type' => 'Open Deck',
+            'customer' => 'PT Uji',
+            'step' => 3,
+        ])->assertCreated()
+            ->assertJsonPath('data.pickup_date', null)
+            ->assertJsonPath('data.step', 3);
     }
 
     public function test_guest_can_update_process_progress(): void
