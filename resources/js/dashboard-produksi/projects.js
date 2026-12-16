@@ -1,6 +1,6 @@
-import { PROJ, STEPS, toProject } from './data';
+import { PROJ, toProject } from './data';
 
-const FIELDS = ['unit_number', 'model', 'type', 'customer', 'pickup_date'];
+const FIELDS = ['production_number', 'model', 'type', 'customer', 'started_at', 'finished_at', 'defect_status', 'notes'];
 
 // CRUD proyek dipakai sidebar Quality dan daftar proyek per proses Produksi.
 // onChange dipanggil setelah data berubah; kalau proyek baru dibuat, proyek itu
@@ -12,22 +12,21 @@ export function initProjects(onChange) {
     if (!dlg || !menu) return;
 
     const form = dlg.querySelector('form');
-    const step = form.elements.step;
     let editing = null;
     let menuFor = null;
+    let process = 0;
 
-    step.innerHTML = STEPS.map((s, i) => `<option value="${i}">${s[0]}</option>`).join('');
-
-    function open(project, process = 0) {
+    function open(project, step = 0) {
         editing = project;
+        process = project ? project.step : step;
         form.reset();
         FIELDS.forEach(k => {
             form.elements[k].value = project ? project[k] || '' : '';
         });
-        step.value = String(project ? project.step : process);
+        form.elements.defect_status.value = (project && project.defect_status) || 'Tidak ada';
         dlg.querySelector('[data-title]').textContent = project ? 'Edit proyek' : 'Tambah proyek';
         dlg.showModal();
-        form.elements.unit_number.focus();
+        form.elements.production_number.focus();
     }
 
     function fail(e) {
@@ -43,8 +42,10 @@ export function initProjects(onChange) {
         e.preventDefault();
 
         const data = Object.fromEntries(FIELDS.map(k => [k, form.elements[k].value.trim()]));
-        data.pickup_date = data.pickup_date || null;
-        data.step = Number(step.value);
+        ['started_at', 'finished_at', 'notes'].forEach(k => {
+            data[k] = data[k] || null;
+        });
+        data.step = process;
         const target = editing;
         const ask = target
             ? window.Alert.update({

@@ -20,6 +20,7 @@ export const D = n => {
 };
 
 export const fmt = d => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+export const dt = s => s ? new Date(s).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
 export const day = d => d.toLocaleDateString('id-ID', { weekday: 'long' });
 export const rel = o => o > 0 ? o + ' hari lagi' : o === 0 ? 'hari ini' : (-o) + ' hari lalu';
 export const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
@@ -43,21 +44,23 @@ export const toIncident = i => ({
     n: i.note || '',
     d: daysUntil(i.date),
     project_id: i.project_id == null ? null : String(i.project_id),
-    pj: i.project ? { id: String(i.project.id), name: `${i.project.model || ''} ${i.project.unit_number || ''}`.trim() } : null,
+    pj: i.project ? { id: String(i.project.id), name: `${i.project.model || ''} ${i.project.production_number || ''}`.trim() } : null,
 });
 
 // Satu proyek untuk tampilan. Angka produksi masih nol karena belum ada
 // pencatatan progres, insiden, quality, dan unit.
 export const toProject = p => ({
     id: p.id == null ? null : String(p.id),
-    unit_number: p.unit_number || '',
+    production_number: p.production_number || '',
     model: p.model || '',
     type: p.type || '',
     customer: p.customer || '',
-    pickup_date: p.pickup_date ? String(p.pickup_date).slice(0, 10) : '',
-    name: `${p.model || ''} ${p.unit_number || ''}`.trim(),
+    started_at: p.started_at || '',
+    finished_at: p.finished_at || '',
+    defect_status: p.defect_status || 'Tidak ada',
+    notes: p.notes || '',
+    name: `${p.model || ''} ${p.production_number || ''}`.trim(),
     cust: p.customer || '',
-    due: p.pickup_date ? daysUntil(p.pickup_date) : null,
     step: Number(p.step) || 0,
     prog: STEPS.map((_, i) => Number((p.progress || [])[i]) || 0),
     progAt: STEPS.map((_, i) => (p.progress_at || [])[i] || null),

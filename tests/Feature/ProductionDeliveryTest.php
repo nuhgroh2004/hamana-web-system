@@ -13,11 +13,10 @@ class ProductionDeliveryTest extends TestCase
     public function test_guest_can_create_update_and_delete_pickup_schedules(): void
     {
         $project = ProductionProject::query()->create([
-            'unit_number' => 'DEL-1',
+            'production_number' => 'DEL-1',
             'model' => 'Car Carrier',
             'type' => 'Open Deck',
             'customer' => 'PT Uji',
-            'pickup_date' => '2026-12-20',
         ]);
 
         $id = $this->postJson(route('dashboard-produksi.pengiriman.store'), [

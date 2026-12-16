@@ -100,7 +100,7 @@ function init(root) {
                 ? `${fmt(asDate(d.date))}${d.time ? `<span class="mu" style="display:block">${esc(d.time)}</span>` : ''}`
                 : '-';
 
-            return `<div class="row drow" data-id="${p.id}" style="${g}"><b>${esc(p.unit_number)}</b><span>${esc(p.model)}</span><span>${esc(p.type)}</span><span class="mu" style="font-size:13px">${esc(p.customer)}</span><span data-field="pickup_date">${at}</span><span class="pl ${s[0]}" data-field="status" style="justify-self:start">${s[1]}</span></div>`;
+            return `<div class="row drow" data-id="${p.id}" style="${g}"><b>${esc(p.production_number)}</b><span>${esc(p.model)}</span><span>${esc(p.type)}</span><span class="mu" style="font-size:13px">${esc(p.customer)}</span><span data-field="pickup_date">${at}</span><span class="pl ${s[0]}" data-field="status" style="justify-self:start">${s[1]}</span></div>`;
         }).join('');
 
         return `<div class="sec g"><div class="sh"><span>Jadwal pengambilan unit</span><span class="pl info">${active.length} unit</span></div><div class="box" style="overflow:auto">${active.length ? hd + rows : '<div class="empty">Belum ada proyek berjalan.</div>'}</div></div>`;
@@ -114,12 +114,12 @@ function init(root) {
         const rows = done
             .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.time || '').localeCompare(a.time || ''))
             .map(d => {
-                const p = PROJ.find(x => x.id === d.project_id) || { model: '-', unit_number: '-', type: '-', customer: '-' };
+                const p = PROJ.find(x => x.id === d.project_id) || { model: '-', production_number: '-', type: '-', customer: '-' };
                 const at = d.date
                     ? `${fmt(asDate(d.date))}${d.time ? `<span class="mu" style="display:block">${esc(d.time)}</span>` : ''}`
                     : '-';
 
-                return `<div class="row drow" data-id="${d.project_id}" style="${g}"><b>${esc(p.unit_number)}</b><span>${esc(p.model)}</span><span>${esc(p.type)}</span><span class="mu" style="font-size:13px">${esc(p.customer)}</span><span>${at}</span><span class="pl ok" style="justify-self:start">Sudah diambil</span></div>`;
+                return `<div class="row drow" data-id="${d.project_id}" style="${g}"><b>${esc(p.production_number)}</b><span>${esc(p.model)}</span><span>${esc(p.type)}</span><span class="mu" style="font-size:13px">${esc(p.customer)}</span><span>${at}</span><span class="pl ok" style="justify-self:start">Sudah diambil</span></div>`;
             })
             .join('');
 

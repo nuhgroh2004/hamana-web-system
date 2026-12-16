@@ -12,11 +12,14 @@ class CreateProjectService
     public function handle(array $data): ProductionProject
     {
         return ProductionProject::query()->create([
-            'unit_number' => trim((string) $data['unit_number']),
+            'production_number' => trim((string) $data['production_number']),
             'model' => trim((string) $data['model']),
             'type' => trim((string) $data['type']),
             'customer' => trim((string) $data['customer']),
-            'pickup_date' => $data['pickup_date'] ?? null,
+            'started_at' => $data['started_at'] ?? null,
+            'finished_at' => $data['finished_at'] ?? null,
+            'defect_status' => $data['defect_status'] ?? null,
+            'notes' => isset($data['notes']) ? trim((string) $data['notes']) : null,
             'step' => (int) ($data['step'] ?? 0),
         ]);
     }

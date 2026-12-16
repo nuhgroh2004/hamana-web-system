@@ -16,13 +16,18 @@ class ProductionProjectTest extends TestCase
             ->assertSee('id="steps"', false);
 
         $id = $this->postJson(route('dashboard-produksi.proyek.store'), [
-            'unit_number' => 'TEST-1',
+            'production_number' => 'TEST-1',
             'model' => 'Car Carrier',
             'type' => 'Open Deck',
             'customer' => 'PT Uji',
-            'pickup_date' => '2026-12-20',
+            'started_at' => '2026-12-16T08:00',
+            'defect_status' => 'Ada defect',
+            'notes' => 'Catatan uji',
         ])->assertCreated()
-            ->assertJsonPath('data.pickup_date', '2026-12-20')
+            ->assertJsonPath('data.started_at', '2026-12-16T08:00')
+            ->assertJsonPath('data.finished_at', null)
+            ->assertJsonPath('data.defect_status', 'Ada defect')
+            ->assertJsonPath('data.notes', 'Catatan uji')
             ->json('data.id');
 
         $this->get(route('dashboard-produksi.index'))
@@ -30,12 +35,14 @@ class ProductionProjectTest extends TestCase
             ->assertSee('TEST-1');
 
         $this->putJson(route('dashboard-produksi.proyek.update', ['project' => $id]), [
-            'unit_number' => 'TEST-1',
+            'production_number' => 'TEST-1',
             'model' => 'Car Carrier Baru',
             'type' => 'Open Deck',
             'customer' => 'PT Uji',
-            'pickup_date' => '2026-12-21',
-        ])->assertOk()->assertJsonPath('data.model', 'Car Carrier Baru');
+            'finished_at' => '2026-12-17T16:30',
+        ])->assertOk()
+            ->assertJsonPath('data.model', 'Car Carrier Baru')
+            ->assertJsonPath('data.finished_at', '2026-12-17T16:30');
 
         $this->deleteJson(route('dashboard-produksi.proyek.destroy', ['project' => $id]))
             ->assertNoContent();
@@ -43,47 +50,46 @@ class ProductionProjectTest extends TestCase
         $this->assertDatabaseMissing('production_projects', ['id' => $id]);
     }
 
-    public function test_project_fields_are_required_and_unit_number_is_unique(): void
+    public function test_project_fields_are_required_and_production_number_is_unique(): void
     {
         $this->postJson(route('dashboard-produksi.proyek.store'), [])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['unit_number', 'model', 'type', 'customer']);
+            ->assertJsonValidationErrors(['production_number', 'model', 'type', 'customer']);
 
         $data = [
-            'unit_number' => 'TEST-2',
+            'production_number' => 'TEST-2',
             'model' => 'Car Carrier',
             'type' => 'Open Deck',
             'customer' => 'PT Uji',
-            'pickup_date' => '2026-12-20',
         ];
 
         $this->postJson(route('dashboard-produksi.proyek.store'), $data)->assertCreated();
         $this->postJson(route('dashboard-produksi.proyek.store'), $data)
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('unit_number');
+            ->assertJsonValidationErrors('production_number');
     }
 
-    public function test_project_can_be_created_without_pickup_date_for_a_process(): void
+    public function test_project_can_be_created_without_dates_for_a_process(): void
     {
         $this->postJson(route('dashboard-produksi.proyek.store'), [
-            'unit_number' => 'TEST-4',
+            'production_number' => 'TEST-4',
             'model' => 'Car Carrier',
             'type' => 'Open Deck',
             'customer' => 'PT Uji',
             'step' => 3,
         ])->assertCreated()
-            ->assertJsonPath('data.pickup_date', null)
+            ->assertJsonPath('data.started_at', null)
+            ->assertJsonPath('data.finished_at', null)
             ->assertJsonPath('data.step', 3);
     }
 
     public function test_guest_can_update_process_progress(): void
     {
         $id = $this->postJson(route('dashboard-produksi.proyek.store'), [
-            'unit_number' => 'TEST-3',
+            'production_number' => 'TEST-3',
             'model' => 'Car Carrier',
             'type' => 'Open Deck',
             'customer' => 'PT Uji',
-            'pickup_date' => '2026-12-20',
         ])->assertCreated()->json('data.id');
 
         $this->putJson(route('dashboard-produksi.proyek.progress', ['project' => $id]), [

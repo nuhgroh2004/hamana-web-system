@@ -63,16 +63,19 @@ class ProductionProjectController extends Controller
     private function rules(?ProductionProject $project = null): array
     {
         return [
-            'unit_number' => [
+            'production_number' => [
                 'required',
                 'string',
                 'max:50',
-                Rule::unique('production_projects', 'unit_number')->ignore($project?->id),
+                Rule::unique('production_projects', 'production_number')->ignore($project?->id),
             ],
             'model' => ['required', 'string', 'max:100'],
             'type' => ['required', 'string', 'max:100'],
             'customer' => ['required', 'string', 'max:150'],
-            'pickup_date' => ['nullable', 'date'],
+            'started_at' => ['nullable', 'date'],
+            'finished_at' => ['nullable', 'date'],
+            'defect_status' => ['nullable', Rule::in(['Tidak ada', 'Ada defect', 'Sudah diperbaiki'])],
+            'notes' => ['nullable', 'string', 'max:1000'],
             'step' => ['nullable', 'integer', 'between:0,7'],
         ];
     }

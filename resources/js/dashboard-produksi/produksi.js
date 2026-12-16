@@ -1,4 +1,4 @@
-import { BLANK, DEL, PROJ, STEPS, daysUntil, rel, toProject } from './data';
+import { BLANK, DEL, PROJ, STEPS, daysUntil, dt, rel, toProject } from './data';
 import { I, kpi, stt, syncTabs, updateBadges } from './ui';
 import { initProjects } from './projects';
 
@@ -99,15 +99,20 @@ function init(root) {
             ['Belum mulai', active().length - done - run],
         ], 'k3');
 
-        const g = 'grid-template-columns:1.4fr 1fr 1.3fr 96px';
-        const hd = `<div class="row hd2" style="${g}"><span>Nomor unit / Model</span><span>Customer</span><span>Progres ${STEPS[step][0]}</span><span>Status</span></div>`;
-        const rows = items.map(p => {
+        const card = p => {
             const v = p.prog[step], [, c, l] = stt(v);
+            const defect = p.defect_status || 'Tidak ada';
+            const dc = defect === 'Tidak ada' ? 'mut' : defect === 'Sudah diperbaiki' ? 'ok' : 'warn';
 
-            return `<div class="row drow" data-project-id="${p.id}" title="Klik untuk ubah progres" style="${g}"><b>${esc(p.unit_number)}<span class="mu" style="display:block;font-weight:400">${esc(p.model)} ${esc(p.type)}</span></b><span class="mu" style="font-size:13px">${esc(p.customer)}</span><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1"><i class="${v === 100 ? 'f' : ''}" style="width:${v}%"></i></div><b style="min-width:36px;text-align:right">${v}%</b></div><span class="pl ${c}" style="justify-self:start">${l}</span></div>`;
-        }).join('');
+            return `<article class="pc" data-project-id="${p.id}" title="Klik untuk ubah progres">
+                <div class="pch"><b>${esc(p.production_number)}</b><span class="pl ${c}">${l}</span><span class="pl ${dc}">${esc(defect)}</span></div>
+                <div class="pcg"><div><small>Model</small>${esc(p.model)}</div><div><small>Type</small>${esc(p.type)}</div><div><small>Start</small>${dt(p.started_at)}</div><div><small>Selesai</small>${dt(p.finished_at)}</div></div>
+                <div class="pcb"><div class="bar"><i class="${v === 100 ? 'f' : ''}" style="width:${v}%"></i></div><b>${v}%</b></div>
+                ${p.notes ? `<div class="pcn"><small>Catatan</small>${esc(p.notes)}</div>` : ''}
+            </article>`;
+        };
 
-        view.innerHTML = `<div class="sec g dt"><div class="sh"><span>Daftar unit pada proses ${STEPS[step][0]}</span><button type="button" class="addp" data-add-project data-step="${step}">${I('plus')}Tambah proyek</button></div><div class="box" style="overflow:auto">${items.length ? hd + rows : `<div class="empty">${filter ? 'Proyek tidak ditemukan.' : 'Belum ada proyek di proses ini.'}</div>`}</div></div>`;
+        view.innerHTML = `<div class="sec g"><div class="sh"><span>Daftar unit pada proses ${STEPS[step][0]}</span><button type="button" class="addp" data-add-project data-step="${step}">${I('plus')}Tambah proyek</button></div><div class="box pcs">${items.length ? items.map(card).join('') : `<div class="empty">${filter ? 'Proyek tidak ditemukan.' : 'Belum ada proyek di proses ini.'}</div>`}</div></div>`;
     }
 
     function render() {

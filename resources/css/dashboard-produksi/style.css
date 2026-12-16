@@ -1078,6 +1078,21 @@ body:has(#dashboard-produksi) #menu {
     gap: 4px;
 }
 
+/* Dialog proyek juga dua kolom; catatan memakai lebar penuh. */
+#dashboard-produksi #project-dlg .pbody {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+    padding: 12px 16px;
+}
+
+#dashboard-produksi #project-dlg .pbody .fw {
+    grid-column: 1 / -1;
+}
+
+#dashboard-produksi #project-dlg .pbody label {
+    gap: 4px;
+}
+
 /* Dropdown form: tombol + panel, tanpa ikon di daftar pilihan. */
 #dashboard-produksi .dd {
     position: relative;
@@ -1196,6 +1211,84 @@ body:has(#dashboard-produksi) #menu {
 
 #dashboard-produksi .drow:hover {
     background: var(--sub);
+}
+
+/* Daftar unit per proses: satu kartu panjang memuat detail proyek. */
+#dashboard-produksi .pcs {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    align-content: start;
+    overflow: auto;
+}
+
+#dashboard-produksi .pc {
+    display: grid;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--bd);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+#dashboard-produksi .pc:hover {
+    background: var(--sub);
+}
+
+#dashboard-produksi .pch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#dashboard-produksi .pch b {
+    font-size: 15px;
+    margin-right: 2px;
+}
+
+#dashboard-produksi .pcg {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px 16px;
+    font-size: 13px;
+}
+
+#dashboard-produksi .pcg > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#dashboard-produksi .pc small {
+    display: block;
+    color: var(--mute);
+    font-size: 11px;
+}
+
+#dashboard-produksi .pcb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#dashboard-produksi .pcb .bar {
+    flex: 1;
+}
+
+#dashboard-produksi .pcb b {
+    min-width: 38px;
+    text-align: right;
+}
+
+#dashboard-produksi .pcn {
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 820px) {
+    #dashboard-produksi .pcg {
+        grid-template-columns: 1fr 1fr;
+    }
 }
 
 #dashboard-produksi .pdlg .pf {

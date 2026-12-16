@@ -13,19 +13,17 @@ class ProductionIncidentTest extends TestCase
     public function test_guest_can_create_update_and_delete_incidents(): void
     {
         $project = ProductionProject::query()->create([
-            'unit_number' => 'INC-1',
+            'production_number' => 'INC-1',
             'model' => 'Car Carrier',
             'type' => 'Open Deck',
             'customer' => 'PT Uji',
-            'pickup_date' => '2026-12-20',
         ]);
 
         $other = ProductionProject::query()->create([
-            'unit_number' => 'INC-2',
+            'production_number' => 'INC-2',
             'model' => 'Car Carrier',
             'type' => 'Open Deck',
             'customer' => 'PT Uji',
-            'pickup_date' => '2026-12-20',
         ]);
 
         $id = $this->postJson(route('dashboard-produksi.insiden.store'), [

@@ -11,11 +11,14 @@ class ProductionProject extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'unit_number',
+        'production_number',
         'model',
         'type',
         'customer',
-        'pickup_date',
+        'started_at',
+        'finished_at',
+        'defect_status',
+        'notes',
         'step',
         'progress',
         'progress_at',
@@ -27,7 +30,8 @@ class ProductionProject extends Model
     protected function casts(): array
     {
         return [
-            'pickup_date' => 'date:Y-m-d',
+            'started_at' => 'datetime:Y-m-d\TH:i',
+            'finished_at' => 'datetime:Y-m-d\TH:i',
             'step' => 'integer',
             'progress' => 'array',
             'progress_at' => 'array',

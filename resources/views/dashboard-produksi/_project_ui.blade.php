@@ -14,12 +14,21 @@
             <button type="button" class="pbtn x" data-close aria-label="Tutup"><x-master-komponen::icon name="close" /></button>
         </div>
         <div class="pbody">
-            <label>Proses<select name="step"></select></label>
-            <label>Nomor unit<input name="unit_number" maxlength="50" autocomplete="off" required></label>
+            <input type="hidden" name="step">
+            <label>No produksi<input name="production_number" maxlength="50" autocomplete="off" required></label>
             <label>Model<input name="model" maxlength="100" autocomplete="off" required></label>
             <label>Type<input name="type" maxlength="100" autocomplete="off" required></label>
             <label>Customer<input name="customer" maxlength="150" autocomplete="off" required></label>
-            <label>Estimasi tanggal diambil (opsional)<input name="pickup_date" type="date"></label>
+            <label>Start (tanggal &amp; jam)<input name="started_at" type="datetime-local"></label>
+            <label>Selesai (tanggal &amp; jam)<input name="finished_at" type="datetime-local"></label>
+            <label>Status defect
+                <select name="defect_status">
+                    <option>Tidak ada</option>
+                    <option>Ada defect</option>
+                    <option>Sudah diperbaiki</option>
+                </select>
+            </label>
+            <label class="fw">Catatan<textarea name="notes" rows="2" maxlength="1000"></textarea></label>
         </div>
         <div class="pf">
             <button type="button" class="pbtn" data-close>Batal</button>

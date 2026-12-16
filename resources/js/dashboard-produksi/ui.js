@@ -1,4 +1,4 @@
-import { ALLINC, D, DEL, PROJ, STEPS, avg, daysUntil, fmt, rel } from './data';
+import { ALLINC, DEL, PROJ, STEPS, avg, daysUntil, dt, rel } from './data';
 
 // Ikon dirender oleh Blade (<x-master-komponen::icon>) ke <template data-icon>,
 // lalu dipakai ulang oleh JS agar tidak ada path SVG yang ditulis manual.
@@ -16,13 +16,13 @@ export const stt = v => v === 100 ? ['ok', 'ok', 'Selesai'] : v === 0 ? ['', 'mu
 export const kpi = (a, cls = '') => `<div class="kp ${cls}">${a.map(x => `<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`;
 
 export function renderHead(cur) {
-    const a = avg(cur.prog), late = a < 100 && cur.due !== null && cur.due < 0;
+    const a = avg(cur.prog);
     const tag = document.getElementById('tag'), sum = document.getElementById('sum');
 
-    tag.className = 'tag' + (late ? ' bad' : '');
-    tag.textContent = a === 100 ? 'Selesai' : late ? 'Terlambat' : 'Berjalan';
+    tag.className = 'tag';
+    tag.textContent = a === 100 ? 'Selesai' : 'Berjalan';
     sum.innerHTML = `<div class="sumtop"><span>Progres keseluruhan</span><b class="pct">${a}%</b></div><div class="bar"><i class="${a === 100 ? 'f' : ''}" style="width:${a}%"></i></div>
- <div class="chips"><div class="chip">${I('building')}${cur.cust}</div><div class="chip">${I('production')}${cur.type}</div>${cur.due === null ? `<div class="chip">${I('calendar')}<span>Target</span>Belum ditentukan</div>` : `<div class="chip">${I('calendar')}<span>Target</span>${fmt(D(cur.due))}</div><div class="chip">${I('clock')}${cur.due < 0 ? 'Lewat ' + (-cur.due) : cur.due} <span>hari</span></div>`}</div>`;
+ <div class="chips"><div class="chip">${I('building')}${cur.cust}</div><div class="chip">${I('production')}${cur.type}</div><div class="chip">${I('calendar')}<span>Mulai</span>${dt(cur.started_at)}</div><div class="chip">${I('calendar')}<span>Selesai</span>${dt(cur.finished_at)}</div></div>`;
 }
 
 export function updateBadges(cur) {
