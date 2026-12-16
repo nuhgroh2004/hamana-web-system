@@ -1091,6 +1091,10 @@ body:has(#dashboard-produksi) #menu {
 }
 
 /* Dialog proyek juga dua kolom; catatan memakai lebar penuh. */
+#dashboard-produksi #project-dlg {
+    max-width: 620px;
+}
+
 #dashboard-produksi #project-dlg .pbody {
     grid-template-columns: 1fr 1fr;
     gap: 10px 12px;
