@@ -81,7 +81,6 @@ function initSaran() {
 
             return request.then(function (rows) {
 
-                $('rc').textContent = rows.length;
                 $('re').hidden = rows.length > 0;
                 $('rl').innerHTML = rows
                     .map(function (r) {
@@ -401,7 +400,7 @@ function initSaran() {
                             draw();
                             $('sr').value = '';
                             $('cn').textContent = '0/2000';
-                            loadRiwayat(initial.suggestions || []).catch(function () {});
+                            loadRiwayat().catch(function () {});
                             tab('riwayat');
                             Alert.success('Saran Anda berhasil dikirim. Terima kasih!');
                         },
@@ -417,7 +416,7 @@ function initSaran() {
         };
 
         draw();
-        loadRiwayat().catch(function () {});
+        loadRiwayat(initial.suggestions).catch(function () {});
     })();
 }
 

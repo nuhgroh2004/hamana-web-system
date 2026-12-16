@@ -4,7 +4,7 @@
         <h1>Saran Anda</h1>
         <div class="tabs" role="tablist" aria-label="Saran">
             <button type="button" role="tab" id="t-tulis" data-tab="tulis" aria-selected="true" aria-controls="p-tulis">Tulis Saran</button>
-            <button type="button" role="tab" id="t-riwayat" data-tab="riwayat" aria-selected="false" aria-controls="p-riwayat" tabindex="-1">Riwayat <span class="cnt" id="rc">0</span></button>
+            <button type="button" role="tab" id="t-riwayat" data-tab="riwayat" aria-selected="false" aria-controls="p-riwayat" tabindex="-1">Riwayat</button>
         </div>
 
         <section id="p-tulis" role="tabpanel" aria-labelledby="t-tulis">

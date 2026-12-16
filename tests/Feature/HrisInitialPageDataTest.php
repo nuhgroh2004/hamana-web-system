@@ -102,6 +102,11 @@ class HrisInitialPageDataTest extends TestCase
             'isi' => 'Initial suggestion row',
             'lampiran' => [],
         ]);
+        Saran::create([
+            'user_id' => User::factory()->create(['role' => User::ROLE_ADMIN])->id,
+            'isi' => 'Other user suggestion row',
+            'lampiran' => [],
+        ]);
 
         $this->actingAs($user)
             ->get('/modul/buku-hamana')
@@ -111,7 +116,8 @@ class HrisInitialPageDataTest extends TestCase
         $this->actingAs($user)
             ->get('/modul/saran')
             ->assertOk()
-            ->assertSee('"saran":"Initial suggestion row"', false);
+            ->assertSee('"saran":"Initial suggestion row"', false)
+            ->assertDontSee('Other user suggestion row');
     }
 
     public function test_absensi_page_preloads_the_requested_month(): void
