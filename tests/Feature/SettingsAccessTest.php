@@ -57,12 +57,13 @@ class SettingsAccessTest extends TestCase
             'buku-hamana',
             'saran',
             'tanda-tangan',
+            'bahasa',
             'ubah-password',
         ], $user->permissionList());
 
         $this->actingAs($user)->get('/pengaturan')->assertOk();
         $this->actingAs($user)->get('/pengaturan/ubah-password')->assertOk();
-        $this->actingAs($user)->get('/pengaturan/bahasa')->assertForbidden();
+        $this->actingAs($user)->get('/pengaturan/bahasa')->assertOk();
         $this->actingAs($user)->get('/pengaturan/hak-akses')->assertForbidden();
         $this->actingAs($user)->get('/pengaturan/absensi-by-foto')->assertForbidden();
         $this->actingAs($user)->get('/pengaturan/daftar-hitam-presensi')->assertForbidden();
@@ -177,7 +178,7 @@ class SettingsAccessTest extends TestCase
             ->get('/pengaturan')
             ->assertOk()
             ->assertSee('Ubah Password')
-            ->assertDontSee('Bahasa')
+            ->assertSee('Bahasa')
             ->assertDontSee('Hak Akses')
             ->assertDontSee('Absensi by Foto')
             ->assertDontSee('Daftar Hitam Presensi');

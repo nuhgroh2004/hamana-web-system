@@ -42,6 +42,7 @@ class User extends Authenticatable
         'buku-hamana',
         'saran',
         'tanda-tangan',
+        'bahasa',
         'ubah-password',
     ];
 
