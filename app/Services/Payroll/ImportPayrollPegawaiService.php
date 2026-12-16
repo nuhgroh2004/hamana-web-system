@@ -60,7 +60,7 @@ class ImportPayrollPegawaiService
         $diperbarui = 0;
         $pratinjau = [];
 
-        DB::transaction(function () use ($rows, $map, $kolom, $employees, $simpan, &$diperbarui, &$pratinjau) {
+        DB::transaction(function () use ($rows, $map, $kolom, $header, $employees, $simpan, &$diperbarui, &$pratinjau) {
             foreach ($rows as $nomor => $row) {
                 try {
                     $nik = $this->text($row, $map, 'nik');
@@ -84,7 +84,13 @@ class ImportPayrollPegawaiService
                         }
 
                         $value = $row[$map[$key]] ?? null;
-                        $data[$column] = $numeric ? $this->decimal($value) : $this->upper($value);
+                        $angka = $numeric ? $this->decimal($value) : null;
+
+                        if ($numeric && $angka === null && trim((string) $value) !== '') {
+                            $this->tolak($nomor, 'Kolom '.trim((string) $header[$map[$key]]).' harus angka.');
+                        }
+
+                        $data[$column] = $numeric ? $angka : $this->upper($value);
                     }
 
                     if ($data === []) {

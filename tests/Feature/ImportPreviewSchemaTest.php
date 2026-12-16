@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Testing\TestResponse;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -13,8 +14,8 @@ use Tests\TestCase;
 
 /**
  * Skema import 7 halaman payroll dengan satu baris pegawai per berkas:
- * pratinjau mencocokkan NIK dan nama tanpa menyimpan, baris yang tidak cocok
- * ditandai bermasalah, dan simpan hanya menulis baris valid.
+ * baris yang NIK/nama/formatnya salah harus ditandai bermasalah dan tidak
+ * tersimpan, sedangkan baris valid baru ditulis saat simpan.
  */
 class ImportPreviewSchemaTest extends TestCase
 {
@@ -35,6 +36,7 @@ class ImportPreviewSchemaTest extends TestCase
                 'hitung' => 'diperbarui',
                 'tabel' => 'employee_payrolls',
                 'cocok' => ['gaji_pokok' => 5000000],
+                'format' => [2, 'bukan angka'],
             ]],
             'transaksi-lembur' => [[
                 'halaman' => '/modul/transaksi-lembur',
@@ -45,6 +47,7 @@ class ImportPreviewSchemaTest extends TestCase
                 'hitung' => 'hasil.ditambahkan',
                 'tabel' => 'lemburs',
                 'cocok' => ['tanggal' => '2031-01-06'],
+                'format' => [2, 'bukan tanggal'],
             ]],
             'transaksi-makan-lembur' => [[
                 'halaman' => '/modul/transaksi-makan-lembur',
@@ -55,6 +58,7 @@ class ImportPreviewSchemaTest extends TestCase
                 'hitung' => 'hasil.ditambahkan',
                 'tabel' => 'meal_allowances',
                 'cocok' => ['bulan' => 1, 'tahun' => 2031, 'jumlah' => 20000],
+                'format' => [2, 'Bulan Salah'],
             ]],
             'transaksi-kehadiran' => [[
                 'halaman' => '/modul/transaksi-kehadiran',
@@ -65,6 +69,7 @@ class ImportPreviewSchemaTest extends TestCase
                 'hitung' => 'hasil.ditambahkan',
                 'tabel' => 'attendance_entries',
                 'cocok' => ['bulan' => 1, 'tahun' => 2031, 'jumlah' => 22],
+                'format' => [2, 99],
             ]],
             'transaksi-rapel' => [[
                 'halaman' => '/modul/transaksi-rapel',
@@ -75,6 +80,7 @@ class ImportPreviewSchemaTest extends TestCase
                 'hitung' => 'hasil.ditambahkan',
                 'tabel' => 'rapels',
                 'cocok' => ['bulan' => 1, 'tahun' => 2031, 'jumlah' => 311306],
+                'format' => [4, 'bukan angka'],
             ]],
             'transaksi-adjustment' => [[
                 'halaman' => '/modul/transaksi-adjustment',
@@ -85,6 +91,7 @@ class ImportPreviewSchemaTest extends TestCase
                 'hitung' => 'hasil.ditambahkan',
                 'tabel' => 'adjustments',
                 'cocok' => ['bulan' => 1, 'tahun' => 2031, 'proporsional' => 345000],
+                'format' => [4, 'bukan angka'],
             ]],
             'transaksi-tunjangan-lain-lain' => [[
                 'halaman' => '/modul/transaksi-tunjangan-lain-lain',
@@ -95,6 +102,7 @@ class ImportPreviewSchemaTest extends TestCase
                 'hitung' => 'hasil.ditambahkan',
                 'tabel' => 'lain_lains',
                 'cocok' => ['bulan' => 1, 'tahun' => 2031, 'project' => 500000],
+                'format' => [4, 'bukan angka'],
             ]],
         ];
     }
@@ -108,55 +116,106 @@ class ImportPreviewSchemaTest extends TestCase
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $employee = Employee::create(['nik' => $modul['baris'][0], 'nama' => $modul['baris'][1]]);
         $awalan = $modul['hitung'] === 'diperbarui' ? '' : 'hasil.';
-        $cocok = ['employee_id' => $employee->id] + $modul['cocok'];
 
         $this->actingAs($admin)
             ->get($modul['halaman'])
             ->assertOk()
             ->assertSee('id="import-preview"', false);
 
-        // Satu baris dengan nama salah: pratinjau menandai baris bermasalah
-        // dan tidak menulis apa pun.
-        $salah = $modul['baris'];
-        $salah[1] = 'Nama Tidak Cocok';
+        // Nama salah: NIK cocok tapi nama tidak, baris ditandai bermasalah.
+        $salahNama = $this->kirim($admin, $modul, $this->ubah($modul['baris'], 1, 'Nama Tidak Cocok'));
 
-        $pratinjauSalah = $this->actingAs($admin)->post($modul['url'], $modul['tambahan'] + [
-            'preview' => 1,
-            'file' => $this->xlsx($modul['header'], [$salah]),
-        ], ['Accept' => 'application/json']);
-
-        $pratinjauSalah->assertOk()
+        $salahNama->assertOk()
             ->assertJsonCount(1, $awalan.'baris')
             ->assertJsonPath($awalan.'baris.0.nomor', 2)
             ->assertJsonPath($awalan.'baris.0.valid', false);
 
-        $this->assertStringContainsString('tidak cocok', (string) $pratinjauSalah->json($awalan.'baris.0.pesan'));
+        $this->assertStringContainsString('tidak cocok', (string) $salahNama->json($awalan.'baris.0.pesan'));
+        $this->assertDatabaseMissing($modul['tabel'], ['employee_id' => $employee->id]);
+
+        // NIK tidak terdaftar.
+        $salahNik = $this->kirim($admin, $modul, $this->ubah($modul['baris'], 0, 'TEST.SCHEMA.99'));
+
+        $salahNik->assertOk()->assertJsonPath($awalan.'baris.0.valid', false);
+        $this->assertDatabaseMissing($modul['tabel'], ['employee_id' => $employee->id]);
+
+        // NIK kosong.
+        $nikKosong = $this->kirim($admin, $modul, $this->ubah($modul['baris'], 0, ''));
+
+        $nikKosong->assertOk()->assertJsonPath($awalan.'baris.0.valid', false);
+        $this->assertDatabaseMissing($modul['tabel'], ['employee_id' => $employee->id]);
+
+        // Format sel salah (tanggal, bulan, jumlah, atau nominal).
+        $salahFormat = $this->kirim(
+            $admin,
+            $modul,
+            $this->ubah($modul['baris'], $modul['format'][0], $modul['format'][1]),
+        );
+
+        $salahFormat->assertOk()->assertJsonPath($awalan.'baris.0.valid', false);
+        $this->assertNotSame('', (string) $salahFormat->json($awalan.'baris.0.pesan'));
         $this->assertDatabaseMissing($modul['tabel'], ['employee_id' => $employee->id]);
 
         // Satu baris valid: tabel verifikasi lengkap, database belum berubah.
-        $pratinjauValid = $this->actingAs($admin)->post($modul['url'], $modul['tambahan'] + [
-            'preview' => 1,
-            'file' => $this->xlsx($modul['header'], [$modul['baris']]),
-        ], ['Accept' => 'application/json']);
+        $pratinjau = $this->kirim($admin, $modul, $modul['baris']);
 
-        $pratinjauValid->assertOk()
+        $pratinjau->assertOk()
             ->assertJsonCount(1, $awalan.'baris')
             ->assertJsonPath($awalan.'baris.0.nomor', 2)
             ->assertJsonPath($awalan.'baris.0.valid', true)
             ->assertJsonPath($awalan.'baris.0.nilai.0', $modul['baris'][0])
             ->assertJsonPath($awalan.'baris.0.nilai.1', $modul['baris'][1]);
 
-        $this->assertSame($modul['header'], $pratinjauValid->json($awalan.'kolom'));
+        $this->assertSame($modul['header'], $pratinjau->json($awalan.'kolom'));
         $this->assertDatabaseMissing($modul['tabel'], ['employee_id' => $employee->id]);
 
         // Simpan file yang sama: baris valid ditulis.
-        $this->actingAs($admin)->post($modul['url'], $modul['tambahan'] + [
-            'file' => $this->xlsx($modul['header'], [$modul['baris']]),
-        ], ['Accept' => 'application/json'])
-            ->assertOk()
-            ->assertJsonPath($modul['hitung'], 1);
+        $simpan = $this->kirim($admin, $modul, $modul['baris'], false);
 
-        $this->assertDatabaseHas($modul['tabel'], $cocok);
+        $simpan->assertOk()->assertJsonPath($modul['hitung'], 1);
+        $this->assertDatabaseHas($modul['tabel'], ['employee_id' => $employee->id] + $modul['cocok']);
+    }
+
+    public function test_berkas_tanpa_kolom_wajib_ditolak(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)->post('/api/lembur/import', [
+            'preview' => 1,
+            'file' => $this->xlsx(
+                ['NIK', 'Nama Karyawan'],
+                [['TEST.SCHEMA.08', 'Pegawai Schema Delapan']],
+            ),
+        ], ['Accept' => 'application/json'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('file');
+    }
+
+    /**
+     * @param  array<string, mixed>  $modul
+     * @param  array<int, mixed>  $baris
+     */
+    private function kirim(User $admin, array $modul, array $baris, bool $preview = true): TestResponse
+    {
+        $data = $modul['tambahan'];
+        $data['file'] = $this->xlsx($modul['header'], [$baris]);
+
+        if ($preview) {
+            $data['preview'] = 1;
+        }
+
+        return $this->actingAs($admin)->post($modul['url'], $data, ['Accept' => 'application/json']);
+    }
+
+    /**
+     * @param  array<int, mixed>  $baris
+     * @return array<int, mixed>
+     */
+    private function ubah(array $baris, int $index, mixed $nilai): array
+    {
+        $baris[$index] = $nilai;
+
+        return $baris;
     }
 
     private function xlsx(array $headers, array $rows): UploadedFile
