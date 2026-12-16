@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Models\EmployeeDepartement;
 use App\Models\EmployeeDivisi;
 use App\Models\EmployeeDocument;
+use App\Models\EmployeeJabatan;
 use App\Models\FaskesBpjs;
 use App\Models\User;
 use App\Services\Pegawai\DeletePegawaiService;
@@ -503,6 +504,20 @@ class ProfilPegawaiApiTest extends TestCase
         $data = $this->profileInitialData($response->getContent());
         $this->assertSame('Divisi Lama', $data['divisi']);
         $this->assertSame(['Divisi Master'], $data['divisi_map']['Departemen Master']);
+    }
+
+    public function test_profile_jabatan_options_come_from_master_data(): void
+    {
+        $admin = $this->makeUser(['role' => 'admin', 'nik' => 'TEST.00.00.85']);
+        EmployeeJabatan::query()->create(['nama' => 'Jabatan Master']);
+
+        $response = $this->actingAs($admin)
+            ->get('/modul/profil-data-pribadi')
+            ->assertOk();
+
+        $response->assertSee('<option value="Jabatan Master">Jabatan Master</option>', false);
+        $data = $this->profileInitialData($response->getContent());
+        $this->assertContains('Jabatan Master', $data['jabatan_list']);
     }
 
     private function profileInitialData(string $html): array

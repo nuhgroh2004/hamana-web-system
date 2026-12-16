@@ -81,19 +81,9 @@
                         <label class="lb" for="jabatan">Jabatan <span class="rq">*)</span></label>
                         <select class="fld" id="jabatan" name="jabatan" required>
                             <option value="">--Pilih--</option>
-                            <option>Direktur Utama</option>
-                            <option>Direktur</option>
-                            <option>Manager</option>
-                            <option>Supervisor</option>
-                            <option>Foreman</option>
-                            <option>Head</option>
-                            <option>Leader</option>
-                            <option>Officer</option>
-                            <option>Operator</option>
-                            <option>General Manager</option>
-                            <option>Asisstant General Manager</option>
-                            <option>Driver</option>
-                            <option>Intern</option>
+                            @foreach ($initialData['jabatan_list'] ?? [] as $jabatan)
+                                <option value="{{ $jabatan }}">{{ $jabatan }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="f">

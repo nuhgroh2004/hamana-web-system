@@ -7,6 +7,7 @@ use App\Services\DataAdmin\GetDepartementService;
 use App\Services\DataAdmin\GetDivisiService;
 use App\Services\DataAdmin\GetFaskesOptionsService;
 use App\Services\DataAdmin\GetFaskesService;
+use App\Services\DataAdmin\GetJabatanOptionsService;
 use App\Services\DataAdmin\GetJabatanService;
 use App\Services\DataAdmin\GetSatpamService;
 use App\Services\DataAdmin\GetTingkatService;
@@ -175,6 +176,7 @@ class ModulePage extends Component
         }
 
         return $data + [
+            'jabatan_list' => app(GetJabatanOptionsService::class)->handle(),
             'departemen_list' => $departemen,
             'divisi_map' => $divisiMap,
         ];
