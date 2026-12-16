@@ -62,6 +62,112 @@ class DataPegawaiSpreadsheetTest extends TestCase
         );
     }
 
+    public function test_legacy_import_preview_marks_problems_and_saves_valid_rows_only(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'nik' => 'TEST.LEGACY.ADMIN']);
+        $existing = Employee::query()->create(['nik' => 'TEST.LEGACY.01', 'nama' => 'Pegawai Lama']);
+
+        $header = [
+            'NO', 'NIK', 'Nama Lengkap', 'Email', 'Tempat Lahir', 'Tanggal Lahir', 'Jenis Kelamin',
+            'Agama', 'Status Nikah', 'Jumlah Anak', 'No. KTP', 'No. Passport', 'NPWP',
+            'BPJS Ketenagakerjaan', 'BPJS Kesehatan', 'Rekening Mandiri', 'Faskes Tingkat I',
+            'Kode Faskes (PPK)', 'Alamat KTP', 'Alamat Domisili', 'Provinsi', 'Rumah yang Ditinggali',
+            'No. HP 1', 'No. HP 2', 'Nama Darurat 1', 'No. Darurat 1', 'Hubungan Darurat 1',
+            'Nama Darurat 2', 'No. Darurat 2', 'Hubungan Darurat 2', 'Instagram', 'Facebook', 'Twitter',
+            'Tingkat', 'Golongan', 'Jabatan', 'Departemen', 'Posisi', 'Tanggal Masuk', 'Tanggal Keluar',
+            'Status Pegawai', 'Code Grup Pajak', 'Code Grup Status Pernikahan', 'Code Status Pajak',
+            'Pendidikan Terakhir', 'Nama Instansi Pendidikan', 'Jurusan Pendidikan', 'Tahun Lulus Pendidikan',
+        ];
+
+        $values = [
+            'NO' => 1,
+            'NIK' => 'TEST.LEGACY.02',
+            'Nama Lengkap' => 'Pegawai Baru',
+            'Email' => 'legacy@example.test',
+            'Tempat Lahir' => 'Tegal',
+            'Tanggal Lahir' => '1990-05-17',
+            'Jenis Kelamin' => 'L',
+            'Jumlah Anak' => 1,
+            'Faskes Tingkat I' => 'KLINIK LAMA',
+            'Kode Faskes (PPK)' => 'PPK-01',
+            'Provinsi' => 'JAWA TENGAH',
+            'Jabatan' => 'Officer',
+            'Posisi' => 'Officer HRD',
+            'Tanggal Masuk' => '2021-02-01',
+            'Status Pegawai' => 'Aktif',
+            'Pendidikan Terakhir' => 'S1',
+            'Nama Instansi Pendidikan' => 'Universitas Test',
+            'Jurusan Pendidikan' => 'Teknik',
+            'Tahun Lulus Pendidikan' => '2012',
+        ];
+
+        $row = fn (array $ubah = []) => array_map(
+            fn (string $label) => ($ubah + $values)[$label] ?? null,
+            $header,
+        );
+
+        $berkas = fn () => $this->xlsx([
+            $header,
+            $row(),
+            $row(['NIK' => 'TEST.LEGACY.01', 'Nama Lengkap' => 'Nama Tidak Cocok']),
+            $row(['NIK' => 'TEST.LEGACY.03', 'Tanggal Lahir' => 'bukan tanggal']),
+            $row(['Nama Lengkap' => 'Pegawai Baru']),
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/modul/data-pegawai')
+            ->assertOk()
+            ->assertSee('id="import-preview"', false);
+
+        $pratinjau = $this->actingAs($admin)
+            ->post('/api/data-pegawai/import', [
+                'preview' => 1,
+                'file' => $berkas(),
+            ], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('hasil.ditambah', 1)
+            ->assertJsonPath('hasil.kolom', $header)
+            ->assertJsonCount(4, 'hasil.baris')
+            ->assertJsonPath('hasil.baris.0.valid', true)
+            ->assertJsonPath('hasil.baris.1.valid', false)
+            ->assertJsonPath('hasil.baris.2.valid', false)
+            ->assertJsonPath('hasil.baris.3.valid', false);
+
+        $this->assertStringContainsString('terdaftar dengan nama', (string) $pratinjau->json('hasil.baris.1.pesan'));
+        $this->assertStringContainsString('lebih dari sekali', (string) $pratinjau->json('hasil.baris.3.pesan'));
+
+        $this->assertDatabaseMissing('employees', ['nik' => 'TEST.LEGACY.02']);
+        $this->assertDatabaseMissing('users', ['email' => 'legacy@example.test']);
+        $this->assertSame('PEGAWAI LAMA', $existing->fresh()->nama);
+
+        $this->actingAs($admin)
+            ->post('/api/data-pegawai/import', [
+                'file' => $berkas(),
+            ], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('hasil.ditambah', 1)
+            ->assertJsonPath('hasil.akun_dibuat', 1)
+            ->assertJsonPath('hasil.baris.0.valid', true)
+            ->assertJsonPath('hasil.baris.1.valid', false);
+
+        $employee = Employee::query()->where('nik', 'TEST.LEGACY.02')->firstOrFail();
+        $profile = $employee->profile()->firstOrFail();
+
+        $this->assertSame('Officer HRD', $employee->divisi);
+        $this->assertSame('JAWA TENGAH', $profile->propinsi);
+        $this->assertSame('PPK-01', $profile->faskes_kode_ppk);
+        $this->assertSame('2021-02-01', $profile->tanggal_gabung->format('Y-m-d'));
+        $this->assertDatabaseHas('employee_educations', [
+            'employee_id' => $employee->id,
+            'jenjang' => 'SARJANA',
+            'nama_sekolah' => 'Universitas Test',
+            'tahun' => '2012',
+        ]);
+        $this->assertDatabaseHas('users', ['email' => 'legacy@example.test', 'role' => 'karyawan']);
+        $this->assertDatabaseMissing('employees', ['nik' => 'TEST.LEGACY.03']);
+        $this->assertSame('PEGAWAI LAMA', $existing->fresh()->nama);
+    }
+
     public function test_admin_can_import_full_xlsx_and_export_it_again(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'nik' => 'TEST.XLSX.ADMIN']);

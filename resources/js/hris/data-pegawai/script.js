@@ -503,7 +503,9 @@ function initDataPegawai() {
     document.getElementById('imp').onclick = function () {
         open(
             'Import Data Pegawai',
-            '<p>Unggah file Excel <b>.xlsx</b> (atau CSV) sesuai template. Baris baru wajib memiliki NIK dan Nama Lengkap; Email dan Tanggal Lahir boleh kosong. Baris dengan NIK yang sudah ada akan diperbarui, dan baris tanpa NIK atau Nama Lengkap dilewati.</p>' +
+            '<p>Unggah file Excel <b>.xlsx</b> (atau CSV) sesuai template. Baris baru wajib memiliki NIK dan Nama Lengkap; Email dan Tanggal Lahir boleh kosong. Baris dengan NIK yang sudah ada akan diperbarui.</p>' +
+                '<p class="hint">Berkas ekspor sistem lama (tanpa kolom Ref ID) juga bisa diimpor.</p>' +
+                '<p class="hint">Setelah dipilih, berkas diperiksa lebih dulu: NIK dan nama dicocokkan dengan data yang ada, lalu baris yang bermasalah ditandai merah dan tidak ikut disimpan.</p>' +
                 '<p class="hint">Email kosong membuat akun tidak bisa login. Jika tanggal lahir tersedia, password awal adalah nama depan (huruf kecil) + tanggal lahir (DDMM); jika tidak, atur password lewat Pengaturan &rsaquo; Ubah Password.</p>' +
                 '<p class="hint">Template memuat seluruh kolom data pegawai, pendidikan, keluarga, dan ciri fisik. Kolom Pendidikan Terakhir hanya untuk ekspor: diambil dari baris pendidikan terakhir yang terisi dan diabaikan saat import.</p>' +
                 '<input type="file" id="i-file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>',
@@ -528,34 +530,32 @@ function initDataPegawai() {
                 return;
             }
 
-            var body = new FormData();
-            body.append('file', f);
+            inp.value = '';
+            close();
 
-            window.axios
-                .post('/api/data-pegawai/import', body)
-                .then(function (res) {
-                    var h = res.data.hasil || {};
-
-                    close();
+            window.ImportPreview.buka({
+                file: f,
+                url: '/api/data-pegawai/import',
+                judul: 'Verifikasi import data pegawai',
+                onSelesai: function (h) {
                     page = 1;
+                    emit('pegawai-import', h);
                     return load().then(function () {
-                        emit('pegawai-import', h);
-                        say(
+                        window.Alert.success(
                             (h.ditambah || 0) +
                                 ' ditambahkan, ' +
                                 (h.diperbarui || 0) +
                                 ' diperbarui' +
-                                (h.dilewati ? ', ' + h.dilewati + ' dilewati' : '') +
-                                '. Akun dibuat: ' +
-                                (h.akun_dibuat || 0) +
-                                (h.akun_dihubungkan ? ', dihubungkan: ' + h.akun_dihubungkan : '') +
-                                (h.akun_sudah_ada ? ', sudah ada: ' + h.akun_sudah_ada : '') +
+                                (h.akun_dibuat ? ', akun dibuat: ' + h.akun_dibuat : '') +
+                                (h.akun_dihubungkan ? ', akun dihubungkan: ' + h.akun_dihubungkan : '') +
+                                (h.akun_sudah_ada ? ', akun sudah ada: ' + h.akun_sudah_ada : '') +
                                 (h.akun_dilewati ? ', akun dilewati: ' + h.akun_dilewati : '') +
                                 '.',
+                            'Import selesai',
                         );
                     });
-                })
-                .catch(fail);
+                },
+            });
         };
     };
 

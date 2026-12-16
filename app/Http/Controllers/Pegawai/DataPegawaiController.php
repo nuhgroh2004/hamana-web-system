@@ -91,7 +91,7 @@ class DataPegawaiController extends Controller
         ]);
 
         return response()->json([
-            'hasil' => $importPegawai->handle($request->file('file')),
+            'hasil' => $importPegawai->handle($request->file('file'), ! $request->boolean('preview')),
         ]);
     }
 

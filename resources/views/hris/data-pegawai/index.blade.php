@@ -64,4 +64,5 @@
     <div class="mn" id="mn" hidden></div>
     <div class="ov2" id="ov" hidden></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <x-import-preview />
 </div>

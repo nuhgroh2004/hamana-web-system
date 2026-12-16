@@ -4,6 +4,7 @@ namespace App\Services\Pegawai;
 
 use App\Models\Employee;
 use App\Models\User;
+use App\Support\ImportRows;
 use App\Support\PegawaiSheet;
 use Carbon\Carbon;
 use DateTimeInterface;
@@ -21,10 +22,11 @@ class ImportPegawaiService
 
     /**
      * Import employees from an XLSX or CSV file, updating rows by NIK.
+     * With $simpan false the rows are only validated and previewed.
      *
-     * @return array{ditambah: int, diperbarui: int, dilewati: int, akun_dibuat: int, akun_dihubungkan: int, akun_sudah_ada: int, akun_dilewati: int}
+     * @return array{ditambah: int, diperbarui: int, akun_dibuat: int, akun_dihubungkan: int, akun_sudah_ada: int, akun_dilewati: int, kolom: list<string>, baris: list<array<string, mixed>>}
      */
-    public function handle(UploadedFile $file): array
+    public function handle(UploadedFile $file, bool $simpan = true): array
     {
         [$header, $rows] = $this->read($file);
 
@@ -38,9 +40,17 @@ class ImportPegawaiService
             }
         }
 
-        // Berkas lama memakai judul "Posisi" untuk kolom yang kini bernama Divisi.
-        if (! isset($map['divisi']) && isset($map['posisi'])) {
-            $map['divisi'] = $map['posisi'];
+        // Berkas sistem lama memakai judul berbeda untuk kolom yang sama.
+        foreach ([
+            'posisi' => 'divisi',
+            'provinsi' => 'propinsi',
+            'nodarurat1' => 'notelpdarurat1',
+            'nodarurat2' => 'notelpdarurat2',
+            'tanggalmasuk' => 'tanggalbergabung',
+        ] as $alias => $column) {
+            if (! isset($map[$column]) && isset($map[$alias])) {
+                $map[$column] = $map[$alias];
+            }
         }
 
         if (! isset($map['nik']) || ! $this->hasAny($map, ['namalengkap', 'nama'])) {
@@ -51,32 +61,66 @@ class ImportPegawaiService
 
         $added = 0;
         $updated = 0;
-        $skipped = 0;
         $accountCounts = [
             'akun_dibuat' => 0,
             'akun_dihubungkan' => 0,
             'akun_sudah_ada' => 0,
             'akun_dilewati' => 0,
         ];
+        $pratinjau = [];
+        $seenNik = [];
 
-        DB::transaction(function () use ($rows, $map, &$added, &$updated, &$skipped, &$accountCounts) {
-            foreach ($rows as $row) {
-                $result = $this->importRow($row, $map, $accountCounts);
+        // Pratinjau menjalankan alur yang sama lalu dibatalkan, jadi hasil
+        // pencocokan identik dengan saat menyimpan.
+        // shortcut: pratinjau menulis lalu rollback, ganti bila import memicu
+        // efek luar seperti email atau berkas.
+        DB::beginTransaction();
 
-                if ($result === 'added') {
-                    $added++;
-                } elseif ($result === 'updated') {
-                    $updated++;
-                } else {
-                    $skipped++;
+        try {
+            foreach ($rows as $nomor => $row) {
+                try {
+                    $result = DB::transaction(function () use ($row, $map, $nomor, &$accountCounts, &$seenNik) {
+                        return $this->importRow($row, $map, $accountCounts, $nomor, $seenNik);
+                    });
+
+                    if ($result === 'added') {
+                        $added++;
+                    } else {
+                        $updated++;
+                    }
+
+                    $pratinjau[] = ImportRows::baris(
+                        $nomor,
+                        $row,
+                        true,
+                        $result === 'added' ? 'Siap ditambahkan' : 'Siap diperbarui',
+                    );
+                } catch (ValidationException $e) {
+                    $pratinjau[] = ImportRows::baris(
+                        $nomor,
+                        $row,
+                        false,
+                        $e->errors()['file'][0] ?? 'Baris tidak valid.',
+                    );
                 }
             }
-        });
+        } catch (Throwable $e) {
+            DB::rollBack();
+
+            throw $e;
+        }
+
+        if ($simpan) {
+            DB::commit();
+        } else {
+            DB::rollBack();
+        }
 
         return [
             'ditambah' => $added,
             'diperbarui' => $updated,
-            'dilewati' => $skipped,
+            'kolom' => ImportRows::kolom($header),
+            'baris' => $pratinjau,
         ] + $accountCounts;
     }
 
@@ -86,22 +130,33 @@ class ImportPegawaiService
      * @param  array<int, mixed>  $row
      * @param  array<string, int>  $map
      * @param  array<string, int>  $accountCounts
-     * @return 'added'|'updated'|null
+     * @param  array<string, true>  $seenNik
+     * @return 'added'|'updated'
      */
-    private function importRow(array $row, array $map, array &$accountCounts): ?string
+    private function importRow(array $row, array $map, array &$accountCounts, int $nomor, array &$seenNik): string
     {
         $nik = $this->text($row, $map, 'nik');
         $nama = $this->text($row, $map, 'namalengkap', 'nama');
 
         if ($nik === null || $nama === null) {
-            return null;
+            $this->tolak($nomor, 'NIK dan Nama Lengkap wajib diisi.');
+        }
+
+        $kunci = mb_strtoupper($nik);
+
+        if (isset($seenNik[$kunci])) {
+            $this->tolak($nomor, "NIK {$nik} muncul lebih dari sekali di berkas.");
         }
 
         $employee = Employee::query()->where('nik', $nik)->first();
         $created = $employee === null;
 
         if ($employee && $employee->user_id !== null && $employee->user?->role !== User::ROLE_KARYAWAN) {
-            return null;
+            $this->tolak($nomor, "NIK {$nik} terhubung ke akun non-karyawan.");
+        }
+
+        if ($employee && ! $this->sama($employee->nama, $nama)) {
+            $this->tolak($nomor, "NIK {$nik} terdaftar dengan nama {$employee->nama}.");
         }
 
         if ($created) {
@@ -135,10 +190,10 @@ class ImportPegawaiService
 
         $employee->save();
 
-        $this->importProfile($employee, $row, $map);
-        $this->importEducations($employee, $row, $map);
-        $this->importFamily($employee, $row, $map);
-        $this->importPhysical($employee, $row, $map);
+        $this->importProfile($employee, $row, $map, $nomor);
+        $this->importEducations($employee, $row, $map, $nomor);
+        $this->importFamily($employee, $row, $map, $nomor);
+        $this->importPhysical($employee, $row, $map, $nomor);
 
         $accountStatus = $this->createUser->handle($employee);
 
@@ -149,12 +204,10 @@ class ImportPegawaiService
         } elseif ($accountStatus === CreateUserFromEmployeeProfileService::ALREADY_LINKED) {
             $accountCounts['akun_sudah_ada']++;
         } else {
-            $accountCounts['akun_dilewati']++;
-
-            throw ValidationException::withMessages([
-                'file' => "Pegawai dengan NIK {$nik} tidak dapat disinkronkan karena nama kosong atau email/NIK telah digunakan akun lain.",
-            ]);
+            $this->tolak($nomor, "Pegawai dengan NIK {$nik} tidak dapat disinkronkan karena nama kosong atau email/NIK telah digunakan akun lain.");
         }
+
+        $seenNik[$kunci] = true;
 
         return $created ? 'added' : 'updated';
     }
@@ -165,7 +218,7 @@ class ImportPegawaiService
      * @param  array<int, mixed>  $row
      * @param  array<string, int>  $map
      */
-    private function importProfile(Employee $employee, array $row, array $map): void
+    private function importProfile(Employee $employee, array $row, array $map, int $nomor): void
     {
         $data = [];
 
@@ -187,6 +240,7 @@ class ImportPegawaiService
             'bpjskesehatan' => 'bpjs_kesehatan',
             'rekeningmandiri' => 'rekening_mandiri',
             'departemen' => 'departemen',
+            'kodefaskesppk' => 'faskes_kode_ppk',
             'namadarurat1' => 'darurat_nama_1',
             'notelpdarurat1' => 'darurat_telp_1',
             'hubungandarurat1' => 'darurat_hubungan_1',
@@ -212,15 +266,19 @@ class ImportPegawaiService
         }
 
         if ($this->has($map, 'tanggallahir')) {
-            $data['tanggal_lahir'] = $this->dateValue($this->raw($row, $map, 'tanggallahir'));
+            $data['tanggal_lahir'] = $this->tanggal($this->raw($row, $map, 'tanggallahir'), 'Tanggal Lahir', $nomor);
         }
 
         if ($this->has($map, 'jumlahanak')) {
-            $data['jumlah_anak'] = $this->integerValue($this->raw($row, $map, 'jumlahanak'));
+            $data['jumlah_anak'] = $this->angka($this->raw($row, $map, 'jumlahanak'), 'Jumlah Anak', $nomor);
         }
 
         if ($this->has($map, 'tanggalbergabung')) {
-            $data['tanggal_gabung'] = $this->dateValue($this->raw($row, $map, 'tanggalbergabung'));
+            $data['tanggal_gabung'] = $this->tanggal($this->raw($row, $map, 'tanggalbergabung'), 'Tanggal Masuk', $nomor);
+        }
+
+        if ($this->has($map, 'tanggalkeluar')) {
+            $data['tanggal_keluar'] = $this->tanggal($this->raw($row, $map, 'tanggalkeluar'), 'Tanggal Keluar', $nomor);
         }
 
         foreach ([
@@ -254,7 +312,7 @@ class ImportPegawaiService
      * @param  array<int, mixed>  $row
      * @param  array<string, int>  $map
      */
-    private function importEducations(Employee $employee, array $row, array $map): void
+    private function importEducations(Employee $employee, array $row, array $map, int $nomor): void
     {
         foreach (PegawaiSheet::EDUCATION_LEVELS as $label => $jenjang) {
             $base = PegawaiSheet::educationKey($label);
@@ -282,6 +340,33 @@ class ImportPegawaiService
                 ],
             );
         }
+
+        // Berkas sistem lama memakai satu kelompok kolom pendidikan.
+        if (! $this->hasAny($map, ['namainstansipendidikan', 'jurusanpendidikan', 'tahunluluspendidikan'])) {
+            return;
+        }
+
+        $namaSekolah = $this->text($row, $map, 'namainstansipendidikan');
+        $jurusan = $this->text($row, $map, 'jurusanpendidikan');
+        $tahun = $this->text($row, $map, 'tahunluluspendidikan');
+        $jenjang = $this->jenjang($this->text($row, $map, 'pendidikanterakhir'), $nomor);
+
+        if ($jenjang === null) {
+            if ($namaSekolah !== null || $jurusan !== null || $tahun !== null) {
+                $this->tolak($nomor, 'Kolom Pendidikan Terakhir wajib diisi bila kolom pendidikan lain terisi.');
+            }
+
+            return;
+        }
+
+        $employee->educations()->updateOrCreate(
+            ['jenjang' => $jenjang],
+            array_filter([
+                'nama_sekolah' => $namaSekolah,
+                'jurusan' => $jurusan,
+                'tahun' => $tahun,
+            ], fn ($value) => $value !== null) + ['aktif' => true],
+        );
     }
 
     /**
@@ -290,7 +375,7 @@ class ImportPegawaiService
      * @param  array<int, mixed>  $row
      * @param  array<string, int>  $map
      */
-    private function importFamily(Employee $employee, array $row, array $map): void
+    private function importFamily(Employee $employee, array $row, array $map, int $nomor): void
     {
         $gender = $employee->profile()->value('jenis_kelamin');
 
@@ -303,7 +388,7 @@ class ImportPegawaiService
             }
 
             $nama = $this->text($row, $map, $keys[0]);
-            $usia = $this->integerValue($this->raw($row, $map, $keys[1]));
+            $usia = $this->angka($this->raw($row, $map, $keys[1]), 'Keluarga '.$slot['label'].' - Usia', $nomor);
             $pekerjaan = $this->text($row, $map, $keys[2]);
 
             if ($nama === null && $usia === null && $pekerjaan === null) {
@@ -339,7 +424,7 @@ class ImportPegawaiService
      * @param  array<int, mixed>  $row
      * @param  array<string, int>  $map
      */
-    private function importPhysical(Employee $employee, array $row, array $map): void
+    private function importPhysical(Employee $employee, array $row, array $map, int $nomor): void
     {
         $data = [];
 
@@ -361,11 +446,11 @@ class ImportPegawaiService
         }
 
         if ($this->has($map, 'tinggibadan')) {
-            $data['tinggi_badan'] = $this->decimalValue($this->raw($row, $map, 'tinggibadan'));
+            $data['tinggi_badan'] = $this->desimal($this->raw($row, $map, 'tinggibadan'), 'Tinggi Badan', $nomor);
         }
 
         if ($this->has($map, 'beratbadan')) {
-            $data['berat_badan'] = $this->decimalValue($this->raw($row, $map, 'beratbadan'));
+            $data['berat_badan'] = $this->desimal($this->raw($row, $map, 'beratbadan'), 'Berat Badan', $nomor);
         }
 
         if ($data !== []) {
@@ -374,6 +459,16 @@ class ImportPegawaiService
                 $data,
             );
         }
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    private function tolak(int $nomor, string $pesan): never
+    {
+        throw ValidationException::withMessages([
+            'file' => 'Baris '.($nomor + 2).': '.$pesan,
+        ]);
     }
 
     /**
@@ -583,6 +678,120 @@ class ImportPegawaiService
         }
 
         return null;
+    }
+
+    /**
+     * Normalize a required date cell.
+     *
+     * @throws ValidationException
+     */
+    private function tanggal(mixed $value, string $label, int $nomor): ?string
+    {
+        if ($value instanceof DateTimeInterface) {
+            return $value->format('Y-m-d');
+        }
+
+        if ($value === null || trim((string) $value) === '') {
+            return null;
+        }
+
+        $tanggal = $this->dateValue($value);
+
+        if ($tanggal === null) {
+            $this->tolak($nomor, "Kolom {$label} bukan tanggal yang valid.");
+        }
+
+        return $tanggal;
+    }
+
+    /**
+     * Normalize an integer cell, rejecting values that are not numbers.
+     *
+     * @throws ValidationException
+     */
+    private function angka(mixed $value, string $label, int $nomor): ?int
+    {
+        if ($value === null || (is_string($value) && trim($value) === '')) {
+            return null;
+        }
+
+        $angka = $this->integerValue($value);
+
+        if ($angka === null) {
+            $this->tolak($nomor, "Kolom {$label} harus angka.");
+        }
+
+        return $angka;
+    }
+
+    /**
+     * Normalize a decimal cell, rejecting values that are not numbers.
+     *
+     * @throws ValidationException
+     */
+    private function desimal(mixed $value, string $label, int $nomor): ?float
+    {
+        if ($value === null || (is_string($value) && trim($value) === '')) {
+            return null;
+        }
+
+        $angka = $this->decimalValue($value);
+
+        if ($angka === null) {
+            $this->tolak($nomor, "Kolom {$label} harus angka.");
+        }
+
+        return $angka;
+    }
+
+    /**
+     * Map a legacy education level to the stored jenjang value.
+     *
+     * @throws ValidationException
+     */
+    private function jenjang(?string $value, int $nomor): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $kode = mb_strtoupper(trim(explode(' - ', $value)[0]));
+
+        $map = [
+            'SD' => 'SD',
+            'SMP' => 'SMP',
+            'SMA' => 'SMA/SMK',
+            'SMK' => 'SMA/SMK',
+            'SMA/SMK' => 'SMA/SMK',
+            'D1' => 'DIPLOMA',
+            'D2' => 'DIPLOMA',
+            'D3' => 'DIPLOMA',
+            'D4' => 'DIPLOMA',
+            'DIPLOMA' => 'DIPLOMA',
+            'S1' => 'SARJANA',
+            'SARJANA' => 'SARJANA',
+            'S2' => 'MAGISTER',
+            'MAGISTER' => 'MAGISTER',
+            'S3' => 'DOKTORAL',
+            'DOKTOR' => 'DOKTORAL',
+            'DOKTORAL' => 'DOKTORAL',
+        ];
+
+        if (! isset($map[$kode])) {
+            $this->tolak($nomor, "Kolom Pendidikan Terakhir berisi {$value} yang tidak dikenali.");
+        }
+
+        return $map[$kode];
+    }
+
+    /**
+     * Compare two names ignoring case and repeated spaces.
+     */
+    private function sama(?string $a, ?string $b): bool
+    {
+        $rapi = fn (?string $value) => preg_replace('/\s+/u', ' ', mb_strtoupper(trim((string) $value)));
+
+        return $rapi($a) === $rapi($b);
     }
 
     /**
