@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(DepartementDivisiSeeder::class);
+
         User::where('email', 'test@example.com')->delete();
 
         $admin = User::updateOrCreate(
