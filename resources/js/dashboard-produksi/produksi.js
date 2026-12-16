@@ -105,7 +105,7 @@ function init(root) {
             return `<div class="row drow" data-project-id="${p.id}" title="Klik untuk ubah progres" style="${g}"><b>${esc(p.unit_number)}<span class="mu" style="display:block;font-weight:400">${esc(p.model)} ${esc(p.type)}</span></b><span class="mu" style="font-size:13px">${esc(p.customer)}</span><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1"><i class="${v === 100 ? 'f' : ''}" style="width:${v}%"></i></div><b style="min-width:36px;text-align:right">${v}%</b></div><span class="pl ${c}" style="justify-self:start">${l}</span></div>`;
         }).join('');
 
-        view.innerHTML = `<div class="sec g dt"><div class="sh"><span>Daftar proyek</span><span class="pl info">${items.length} proyek</span><button type="button" class="addp" data-add-project data-step="${step}">${I('plus')}Tambah proyek</button></div><div class="box" style="overflow:auto">${items.length ? hd + rows : `<div class="empty">${filter ? 'Proyek tidak ditemukan.' : 'Belum ada proyek di proses ini.'}</div>`}</div></div>`;
+        view.innerHTML = `<div class="sec g dt"><div class="sh"><span>Daftar unit pada proses ${STEPS[step][0]}</span><button type="button" class="addp" data-add-project data-step="${step}">${I('plus')}Tambah proyek</button></div><div class="box" style="overflow:auto">${items.length ? hd + rows : `<div class="empty">${filter ? 'Proyek tidak ditemukan.' : 'Belum ada proyek di proses ini.'}</div>`}</div></div>`;
     }
 
     function render() {
