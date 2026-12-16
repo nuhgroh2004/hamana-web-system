@@ -13,6 +13,7 @@ use App\Http\Controllers\DataAdmin\JabatanController;
 use App\Http\Controllers\DataAdmin\ListAdminController;
 use App\Http\Controllers\DataAdmin\SatpamController;
 use App\Http\Controllers\DataAdmin\TingkatController;
+use App\Http\Controllers\Notifikasi\NotifikasiController;
 use App\Http\Controllers\Payroll\AdjustmentController;
 use App\Http\Controllers\Payroll\GeneratePayrollController;
 use App\Http\Controllers\Payroll\GolonganBpjsController;
@@ -93,6 +94,9 @@ Route::middleware('auth')->group(function () {
         ->name('permohonan.pdf');
 
     Route::prefix('api')->name('api.')->group(function () {
+        Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
+        Route::post('notifikasi/read', [NotifikasiController::class, 'read'])->name('notifikasi.read');
+
         Route::middleware('module.access:generate-payroll')->prefix('generate-payroll')->name('generate-payroll.')->group(function () {
             Route::post('preview', [GeneratePayrollController::class, 'createPreview'])->name('preview');
             Route::post('{payrollRun}/save', [GeneratePayrollController::class, 'save'])->whereNumber('payrollRun')->name('save');

@@ -6,6 +6,9 @@
     $navPhoto = $navEmployee?->profile?->foto_path
         ? route('api.profil.foto', $navEmployee).'?v='.($navEmployee->profile->updated_at?->timestamp ?? time())
         : null;
+    $navNotif = $navUser
+        ? app(\App\Services\Notifikasi\GetJumlahNotifikasiService::class)->handle($navUser)
+        : 0;
 @endphp
 
 <header>
@@ -14,9 +17,17 @@
     </button>
     <img class="logo" src="{{ asset('assets/logo-hamana-works.svg') }}" alt="Hamana Works">
     <div class="sp"></div>
-    <button class="ib dot" id="bell" aria-label="Notifikasi">
-        <svg class="i" viewBox="0 0 16 16"><path d="M3 11V7a5 5 0 0110 0v4l1 2H2zM6.5 14.5h3"/></svg>
-    </button>
+    <div class="nt" id="notif">
+        <button class="ib" id="bell" type="button" aria-label="Notifikasi" aria-haspopup="true" aria-expanded="false" aria-controls="notif-panel">
+            <x-master-komponen::icon name="bell" />
+            <span class="nb" id="notif-badge" @if ($navNotif === 0) hidden @endif>{{ $navNotif > 99 ? '99+' : $navNotif }}</span>
+        </button>
+        <div class="np" id="notif-panel" role="region" aria-label="Daftar notifikasi" hidden>
+            <div class="nh">Notifikasi</div>
+            <ul class="nl" id="notif-list"></ul>
+            <p class="nn" id="notif-empty" hidden>Belum ada notifikasi.</p>
+        </div>
+    </div>
     @if ($navPhoto)
         <img class="avatar" src="{{ $navPhoto }}" alt="Foto {{ $navUser->name }}" width="40" height="40">
     @else

@@ -3,6 +3,7 @@
 namespace App\Services\Permohonan;
 
 use App\Models\PermohonanRequest;
+use App\Services\Notifikasi\SendPermohonanNotificationService;
 
 class RejectPermohonanService
 {
@@ -13,6 +14,8 @@ class RejectPermohonanService
             'rejected_at' => now(),
             'rejection_reason' => $alasan,
         ]);
+
+        app(SendPermohonanNotificationService::class)->handle($permohonan, 'ditolak');
 
         return $permohonan;
     }

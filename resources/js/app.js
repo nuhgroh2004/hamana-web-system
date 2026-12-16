@@ -2,6 +2,7 @@ import './bootstrap';
 import './hris/permohonan-shared/api';
 import './hris/permohonan-shared/preview';
 import './master-komponen/layout';
+import './master-komponen/notifikasi';
 import './master-komponen/logout';
 import './alert/script';
 import './pengaturan/pengaturan';

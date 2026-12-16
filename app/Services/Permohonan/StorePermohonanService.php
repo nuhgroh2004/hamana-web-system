@@ -5,9 +5,9 @@ namespace App\Services\Permohonan;
 use App\Models\PermohonanAttachment;
 use App\Models\PermohonanRequest;
 use App\Models\User;
+use App\Services\Notifikasi\SendPermohonanNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class StorePermohonanService
 {
@@ -23,9 +23,9 @@ class StorePermohonanService
             $applicantSig = $user->signature->signature_data;
         }
 
-        return DB::transaction(function () use ($request, $user, $formData, $applicantSig) {
-            $status = $request->input('status', PermohonanRequest::STATUS_DRAFT);
+        $status = $request->input('status', PermohonanRequest::STATUS_DRAFT);
 
+        $permohonan = DB::transaction(function () use ($request, $user, $formData, $applicantSig, $status) {
             $permohonan = PermohonanRequest::create([
                 'user_id' => $user->id,
                 'approver_id' => $request->input('approver_id'),
@@ -57,5 +57,11 @@ class StorePermohonanService
 
             return $permohonan;
         });
+
+        if ($status === PermohonanRequest::STATUS_MENUNGGU) {
+            app(SendPermohonanNotificationService::class)->handle($permohonan, 'baru');
+        }
+
+        return $permohonan;
     }
 }

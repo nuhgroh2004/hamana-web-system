@@ -4,6 +4,7 @@ namespace App\Services\Permohonan;
 
 use App\Models\PermohonanRequest;
 use App\Models\User;
+use App\Services\Notifikasi\SendPermohonanNotificationService;
 
 class ApprovePermohonanService
 {
@@ -20,6 +21,8 @@ class ApprovePermohonanService
             'signature_approver' => $approver->signature?->signature_data,
             'form_data' => $data,
         ]);
+
+        app(SendPermohonanNotificationService::class)->handle($permohonan, 'disetujui');
 
         return $permohonan;
     }

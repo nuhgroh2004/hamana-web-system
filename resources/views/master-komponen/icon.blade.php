@@ -66,6 +66,7 @@
         'redo' => 'redo.svg',
         'download' => 'download.svg',
         'upload' => 'upload.svg',
+        'bell' => 'bell.svg',
     ];
 
     $fillIcons = [];

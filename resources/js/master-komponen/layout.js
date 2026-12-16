@@ -422,13 +422,6 @@ function handleGlobalClick(event) {
         return;
     }
 
-    const bell = event.target.closest('#bell');
-
-    if (bell) {
-        bell.classList.add('read');
-        return;
-    }
-
     const pinButton = event.target.closest('nav button.pin[data-pin]');
 
     if (pinButton) {

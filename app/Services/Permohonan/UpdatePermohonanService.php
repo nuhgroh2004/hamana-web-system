@@ -3,6 +3,7 @@
 namespace App\Services\Permohonan;
 
 use App\Models\PermohonanRequest;
+use App\Services\Notifikasi\SendPermohonanNotificationService;
 
 class UpdatePermohonanService
 {
@@ -23,6 +24,7 @@ class UpdatePermohonanService
         }
 
         $wantsSubmit = ($data['status'] ?? null) === PermohonanRequest::STATUS_MENUNGGU;
+        $sebelumMenunggu = $permohonan->status === PermohonanRequest::STATUS_MENUNGGU;
 
         if ($wantsSubmit) {
             $attributes['status'] = PermohonanRequest::STATUS_MENUNGGU;
@@ -38,6 +40,10 @@ class UpdatePermohonanService
         }
 
         $permohonan->update($attributes);
+
+        if ($wantsSubmit && ! $sebelumMenunggu) {
+            app(SendPermohonanNotificationService::class)->handle($permohonan, 'baru');
+        }
 
         return $permohonan;
     }
