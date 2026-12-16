@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             DepartementDivisiSeeder::class,
             JabatanSeeder::class,
+            TingkatSeeder::class,
         ]);
 
         User::where('email', 'test@example.com')->delete();
