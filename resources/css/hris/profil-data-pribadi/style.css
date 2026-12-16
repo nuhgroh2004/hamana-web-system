@@ -686,7 +686,7 @@
     overflow: visible;
     position: sticky;
     bottom: 0;
-    z-index: 5;
+    z-index: 35;
     display: flex;
     align-items: center;
     justify-content: flex-end;

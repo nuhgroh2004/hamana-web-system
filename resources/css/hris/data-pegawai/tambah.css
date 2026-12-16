@@ -683,7 +683,7 @@
 #data-pegawai-wizard .wz-foot {
     position: sticky;
     bottom: 0;
-    z-index: 5;
+    z-index: 35;
     display: flex;
     align-items: center;
     gap: 8px;
