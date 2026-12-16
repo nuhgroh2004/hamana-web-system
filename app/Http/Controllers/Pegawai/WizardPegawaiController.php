@@ -272,7 +272,7 @@ class WizardPegawaiController extends Controller
             'jabatan' => ['nullable', 'string', 'max:255'],
             'status_pegawai' => ['nullable', 'string', 'in:Aktif,Tidak Aktif'],
             'departemen' => ['nullable', 'string', 'max:255'],
-            'posisi' => ['nullable', 'string', 'max:255'],
+            'divisi' => ['nullable', 'string', 'max:255'],
             'tgl_gabung' => ['nullable', 'date'],
             'email' => $emailRules,
             'hp1' => ['nullable', 'string', 'max:30'],

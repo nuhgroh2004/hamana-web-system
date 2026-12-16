@@ -46,7 +46,7 @@ class DatabaseSeeder extends Seeder
                     'nik' => $user->nik,
                     'nama' => $user->name,
                     'jabatan' => $user->position,
-                    'posisi' => $user->position,
+                    'divisi' => $user->position,
                     'status_pegawai' => Employee::STATUS_AKTIF,
                 ],
             );

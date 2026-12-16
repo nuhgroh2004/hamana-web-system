@@ -36,7 +36,7 @@ class WizardPegawaiApiTest extends TestCase
             'jabatan' => 'Officer',
             'status_pegawai' => 'Aktif',
             'departemen' => 'HRD',
-            'posisi' => 'Officer HRD',
+            'divisi' => 'Officer HRD',
             'tgl_gabung' => '2021-03-01',
             'email' => 'wizard@example.test',
             'hp1' => '081200000001',

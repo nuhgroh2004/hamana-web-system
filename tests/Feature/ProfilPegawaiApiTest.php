@@ -52,7 +52,7 @@ class ProfilPegawaiApiTest extends TestCase
                 'jabatan' => 'Officer',
                 'status_pegawai' => 'Aktif',
                 'departemen' => 'HRD',
-                'posisi' => 'Officer HRD',
+                'divisi' => 'Officer HRD',
                 'tgl_gabung' => '2020-01-01',
                 'email' => 'profil@example.test',
                 'hp1' => '08123456789',
@@ -201,7 +201,7 @@ class ProfilPegawaiApiTest extends TestCase
                 'email' => 'pegawai.baru@example.test',
                 'tanggal_lahir' => '1990-05-17',
                 'jabatan' => 'Officer',
-                'posisi' => 'Officer Produksi',
+                'divisi' => 'Officer Produksi',
                 'status' => 'Aktif',
             ])
             ->assertCreated()
@@ -221,7 +221,7 @@ class ProfilPegawaiApiTest extends TestCase
                 'tanggal_lahir' => '1991-04-20',
                 'password' => 'password-baru',
                 'jabatan' => 'Supervisor',
-                'posisi' => 'Supervisor Produksi',
+                'divisi' => 'Supervisor Produksi',
                 'status' => 'Tidak Aktif',
             ])
             ->assertOk()

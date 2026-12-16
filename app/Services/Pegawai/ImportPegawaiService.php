@@ -108,10 +108,15 @@ class ImportPegawaiService
         $employee->nik = $nik;
         $employee->nama = $nama;
 
-        foreach (['jabatan', 'posisi', 'tingkat', 'golongan'] as $field) {
+        foreach (['jabatan', 'divisi', 'tingkat', 'golongan'] as $field) {
             if ($this->has($map, $field)) {
                 $employee->{$field} = $this->text($row, $map, $field);
             }
+        }
+
+        // shortcut: spreadsheet lama masih memakai header "Posisi"; hapus saat semua file sudah "Divisi".
+        if (! $employee->divisi && $this->has($map, 'posisi')) {
+            $employee->divisi = $this->text($row, $map, 'posisi');
         }
 
         // Ref ID bersifat read-only: hanya diisi bila belum pernah ada.

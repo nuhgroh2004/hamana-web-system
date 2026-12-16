@@ -22,7 +22,7 @@ class CreatePegawaiService
                 'nik' => trim($data['nik']),
                 'nama' => trim($data['nama']),
                 'jabatan' => $this->value($data['jabatan'] ?? null),
-                'posisi' => $this->value($data['posisi'] ?? null),
+                'divisi' => $this->value($data['divisi'] ?? null),
                 'status_pegawai' => $this->status($data['status'] ?? null),
             ]);
 

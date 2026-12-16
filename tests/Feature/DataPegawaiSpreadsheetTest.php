@@ -77,7 +77,7 @@ class DataPegawaiSpreadsheetTest extends TestCase
             'Golongan' => 'Staff',
             'Jabatan' => 'Officer',
             'Departemen' => 'HRD',
-            'Posisi' => 'Officer HRD',
+            'Divisi' => 'Officer HRD',
             'Tanggal Bergabung' => '2021-02-01',
             'Status Pegawai' => null,
             'Nama Darurat 1' => 'Bapak Darurat',
@@ -144,7 +144,7 @@ class DataPegawaiSpreadsheetTest extends TestCase
         $this->assertSame('III/A', $employee->tingkat);
         $this->assertSame('Staff', $employee->golongan);
         $this->assertSame('Officer', $employee->jabatan);
-        $this->assertSame('Officer HRD', $employee->posisi);
+        $this->assertSame('Officer HRD', $employee->divisi);
         $this->assertSame('Aktif', $employee->status_pegawai);
         $this->assertTrue($user->is_active);
 

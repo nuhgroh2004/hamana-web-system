@@ -43,7 +43,7 @@ class ResolveEmployeeService
                 'nik' => $this->uniqueNik($user),
                 'nama' => $user->name,
                 'jabatan' => $user->position,
-                'posisi' => $user->position,
+                'divisi' => $user->position,
                 'status_pegawai' => Employee::STATUS_AKTIF,
             ]);
         }

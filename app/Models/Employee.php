@@ -26,7 +26,7 @@ class Employee extends Model
         'nik',
         'nama',
         'jabatan',
-        'posisi',
+        'divisi',
         'status_pegawai',
         'tingkat',
         'golongan',

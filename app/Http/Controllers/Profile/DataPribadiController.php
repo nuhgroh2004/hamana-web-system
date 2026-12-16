@@ -50,7 +50,7 @@ class DataPribadiController extends Controller
             'jabatan' => ['required', 'string', 'max:255'],
             'status_pegawai' => ['required', 'string', 'in:Aktif,Tidak Aktif'],
             'departemen' => ['required', 'string', 'max:255'],
-            'posisi' => ['required', 'string', 'max:255'],
+            'divisi' => ['required', 'string', 'max:255'],
             'tgl_gabung' => ['required', 'date'],
             'email' => ['required', 'email', 'max:255'],
             'hp1' => ['required', 'string', 'max:30'],

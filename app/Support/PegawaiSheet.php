@@ -93,7 +93,7 @@ class PegawaiSheet
             'Golongan',
             'Jabatan',
             'Departemen',
-            'Posisi',
+            'Divisi',
             'Tanggal Bergabung',
             'Status Pegawai',
             'Nama Darurat 1',

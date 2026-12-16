@@ -15,8 +15,8 @@ class GetUserContextService
             'nama' => $emp?->nama ?: $user->name,
             'nik' => $emp?->nik ?: ($user->nik ?: '-'),
             'jabatan' => $emp?->jabatan ?: ($user->position ?: '-'),
-            'bagian' => $emp?->posisi ?: ($user->position ?: '-'),
-            'dept' => $emp?->posisi ?: ($user->position ?: '-'),
+            'bagian' => $emp?->divisi ?: ($user->position ?: '-'),
+            'dept' => $emp?->divisi ?: ($user->position ?: '-'),
             'npk' => $emp?->nik ?: '-',
         ];
     }

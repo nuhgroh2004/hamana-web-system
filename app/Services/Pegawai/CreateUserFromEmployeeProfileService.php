@@ -93,7 +93,7 @@ class CreateUserFromEmployeeProfileService
                         ? mb_strtolower($firstName).$profile->tanggal_lahir->format('dm')
                         : Str::random(48)),
                 'role' => User::ROLE_KARYAWAN,
-                'position' => $employee->posisi ?: $employee->jabatan,
+                'position' => $employee->divisi ?: $employee->jabatan,
                 'permissions' => null,
                 'is_active' => $employee->status_pegawai !== Employee::STATUS_TIDAK_AKTIF,
             ]);
@@ -119,7 +119,7 @@ class CreateUserFromEmployeeProfileService
         $user->nik = $employee->nik;
         $user->name = $name;
         $user->email = $email;
-        $user->position = $employee->posisi ?: $employee->jabatan;
+        $user->position = $employee->divisi ?: $employee->jabatan;
         $user->is_active = $employee->status_pegawai !== Employee::STATUS_TIDAK_AKTIF;
 
         if ($password !== null) {

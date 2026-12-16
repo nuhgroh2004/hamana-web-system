@@ -154,7 +154,7 @@ class ExportPegawaiService
             $employee->golongan,
             $employee->jabatan,
             $profile?->departemen,
-            $employee->posisi,
+            $employee->divisi,
             $profile?->tanggal_gabung?->format('Y-m-d'),
             $employee->status_pegawai,
             $profile?->darurat_nama_1,

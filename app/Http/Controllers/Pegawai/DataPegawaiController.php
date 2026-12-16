@@ -33,7 +33,7 @@ class DataPegawaiController extends Controller
             'email' => ['nullable', 'email', 'max:255', Rule::unique('employee_profiles', 'email')],
             'tanggal_lahir' => ['nullable', 'date', 'before:today'],
             'jabatan' => ['nullable', 'string', 'max:255'],
-            'posisi' => ['nullable', 'string', 'max:255'],
+            'divisi' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', 'string', 'in:Aktif,Tidak Aktif'],
         ]);
 
@@ -68,7 +68,7 @@ class DataPegawaiController extends Controller
             'tanggal_lahir' => ['nullable', 'date', 'before:today'],
             'password' => ['nullable', 'string', 'min:6'],
             'jabatan' => ['nullable', 'string', 'max:255'],
-            'posisi' => ['nullable', 'string', 'max:255'],
+            'divisi' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', 'string', 'in:Aktif,Tidak Aktif'],
         ]);
 
@@ -132,7 +132,7 @@ class DataPegawaiController extends Controller
             'email' => $employee->profile?->email,
             'tanggal_lahir' => $employee->profile?->tanggal_lahir?->format('Y-m-d'),
             'jabatan' => $employee->jabatan,
-            'posisi' => $employee->posisi,
+            'divisi' => $employee->divisi,
             'aktif' => $employee->isAktif(),
             'status' => $employee->status_pegawai,
         ];

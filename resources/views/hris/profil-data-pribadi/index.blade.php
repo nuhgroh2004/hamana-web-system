@@ -69,7 +69,7 @@
             </section>
 
             <section class="cd">
-                <div class="hd"><h2>Kepegawaian</h2><p>Posisi dan masa kerja Anda.</p></div>
+                <div class="hd"><h2>Kepegawaian</h2><p>Divisi dan masa kerja Anda.</p></div>
                 <div class="gr">
                     <div class="f">
                         <label class="lb" for="jabatan">Jabatan <span class="rq">*</span></label>
@@ -99,7 +99,7 @@
                         </select>
                     </div>
                     <div class="f"><label class="lb" for="departemen">Departemen <span class="rq">*</span></label><input class="fld" id="departemen" name="departemen" type="text" required></div>
-                    <div class="f"><label class="lb" for="posisi">Posisi <span class="rq">*</span></label><input class="fld" id="posisi" name="posisi" type="text" required></div>
+                    <div class="f"><label class="lb" for="divisi">Divisi <span class="rq">*</span></label><input class="fld" id="divisi" name="divisi" type="text" required></div>
                     <div class="f"><label class="lb" for="tgl_gabung">Tanggal Bergabung <span class="rq">*</span></label><input class="fld" id="tgl_gabung" name="tgl_gabung" type="date" required></div>
                 </div>
             </section>

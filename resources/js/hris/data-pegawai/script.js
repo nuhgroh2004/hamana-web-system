@@ -229,7 +229,7 @@ function initDataPegawai() {
             field('tanggal-lahir', 'Tanggal Lahir (boleh kosong)', p.tanggal_lahir || '', 'date') +
             field('password', 'Password Baru (opsional)', '', 'password', 'Kosongkan jika tidak ingin mengubah password.') +
             field('jabatan', 'Jabatan', p.jabatan || '', 'text') +
-            field('posisi', 'Posisi', p.posisi || '', 'text') +
+            field('divisi', 'Divisi', p.divisi || '', 'text') +
             '<div class="f"><label for="employee-status">Status Pegawai</label><select class="fld" id="employee-status"><option value="Aktif"' +
             (p.status === 'Tidak Aktif' ? '' : ' selected') +
             '>Aktif</option><option value="Tidak Aktif"' +
@@ -251,7 +251,7 @@ function initDataPegawai() {
                 tanggal_lahir: document.getElementById('employee-tanggal-lahir').value || null,
                 password: password || null,
                 jabatan: document.getElementById('employee-jabatan').value.trim() || null,
-                posisi: document.getElementById('employee-posisi').value.trim() || null,
+                divisi: document.getElementById('employee-divisi').value.trim() || null,
                 status: document.getElementById('employee-status').value,
             };
 
@@ -406,7 +406,7 @@ function initDataPegawai() {
                     '</td><td>' +
                     esc(p.jabatan) +
                     '</td><td>' +
-                    esc(p.posisi) +
+                    esc(p.divisi) +
                     '</td>' +
                     '<td><span class="bdg' +
                     (p.aktif ? ' ok' : '') +

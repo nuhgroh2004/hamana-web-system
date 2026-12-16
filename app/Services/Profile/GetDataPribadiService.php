@@ -28,7 +28,7 @@ class GetDataPribadiService
             'jabatan' => $employee->jabatan,
             'status_pegawai' => $employee->status_pegawai,
             'departemen' => $profile->departemen,
-            'posisi' => $employee->posisi,
+            'divisi' => $employee->divisi,
             'tgl_gabung' => $this->date($profile->tanggal_gabung),
             'email' => $profile->email,
             'hp1' => $profile->no_hp_1,
