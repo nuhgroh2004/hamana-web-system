@@ -4,6 +4,9 @@ namespace App\Services\Notifikasi;
 
 use App\Models\PermohonanRequest;
 use App\Notifications\PermohonanNotification;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
+use NotificationChannels\WebPush\WebPushChannel;
 
 class SendPermohonanNotificationService
 {
@@ -40,6 +43,19 @@ class SendPermohonanNotificationService
             return;
         }
 
-        $penerima->notify(new PermohonanNotification($pesan, $url));
+        $notifikasi = new PermohonanNotification($pesan, $url);
+
+        // Kanal dipisah: kegagalan push tidak boleh membatalkan notifikasi lonceng.
+        foreach ([['database'], [WebPushChannel::class]] as $kanal) {
+            try {
+                Notification::sendNow($penerima, $notifikasi, $kanal);
+            } catch (\Throwable $e) {
+                Log::error('Notifikasi gagal dikirim.', [
+                    'kanal' => $kanal[0],
+                    'kejadian' => $kejadian,
+                    'pesan' => $e->getMessage(),
+                ]);
+            }
+        }
     }
 }

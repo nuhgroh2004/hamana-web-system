@@ -26,6 +26,10 @@
             <div class="nh">Notifikasi</div>
             <ul class="nl" id="notif-list"></ul>
             <p class="nn" id="notif-empty" hidden>Belum ada notifikasi.</p>
+            <div class="nf">
+                <button class="nbtn" id="notif-aktifkan" type="button" aria-pressed="false">Aktifkan notifikasi browser</button>
+                <p class="nst" id="notif-status" aria-live="polite"></p>
+            </div>
         </div>
     </div>
     @if ($navPhoto)

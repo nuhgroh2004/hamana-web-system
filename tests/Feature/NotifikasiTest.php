@@ -6,6 +6,8 @@ use App\Models\PermohonanRequest;
 use App\Models\User;
 use App\Notifications\PermohonanNotification;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Notification;
+use NotificationChannels\WebPush\WebPushChannel;
 use Tests\TestCase;
 
 class NotifikasiTest extends TestCase
@@ -168,6 +170,8 @@ class NotifikasiTest extends TestCase
     {
         $this->getJson('/api/notifikasi')->assertUnauthorized();
         $this->postJson('/api/notifikasi/read')->assertUnauthorized();
+        $this->postJson('/api/notifikasi/subscribe', [])->assertUnauthorized();
+        $this->postJson('/api/notifikasi/unsubscribe', [])->assertUnauthorized();
     }
 
     public function test_navbar_merender_lonceng_dan_jumlah_notifikasi(): void
@@ -178,6 +182,154 @@ class NotifikasiTest extends TestCase
         $this->actingAs($admin)->get('/pengaturan')
             ->assertOk()
             ->assertSee('id="notif-badge"', false)
-            ->assertSee('id="notif-panel"', false);
+            ->assertSee('id="notif-panel"', false)
+            ->assertSee('id="notif-aktifkan"', false)
+            ->assertSee('name="vapid-public-key"', false);
+    }
+
+    public function test_langganan_push_disimpan_sekali_dan_bisa_dihapus(): void
+    {
+        $user = User::factory()->create();
+        $endpoint = 'https://push.example.test/abc123';
+        $data = [
+            'endpoint' => $endpoint,
+            'keys' => ['p256dh' => 'kunci-publik', 'auth' => 'token-auth'],
+            'contentEncoding' => 'aes128gcm',
+        ];
+
+        $this->actingAs($user)->postJson('/api/notifikasi/subscribe', $data)->assertOk();
+        $this->actingAs($user)->postJson('/api/notifikasi/subscribe', $data)->assertOk();
+
+        $this->assertSame(1, $user->pushSubscriptions()->count());
+        $this->assertSame('kunci-publik', $user->pushSubscriptions()->first()->public_key);
+
+        $this->actingAs($user)
+            ->postJson('/api/notifikasi/unsubscribe', ['endpoint' => $endpoint])
+            ->assertOk();
+
+        $this->assertSame(0, $user->pushSubscriptions()->count());
+    }
+
+    public function test_langganan_push_menolak_data_tidak_valid(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->postJson('/api/notifikasi/subscribe', [
+            'endpoint' => 'http://push.example.test/abc',
+            'keys' => ['p256dh' => 'kunci-publik', 'auth' => 'token-auth'],
+        ])->assertStatus(422);
+
+        $this->actingAs($user)->postJson('/api/notifikasi/subscribe', [
+            'endpoint' => 'https://push.example.test/abc',
+            'keys' => [],
+        ])->assertStatus(422);
+
+        $this->assertSame(0, $user->pushSubscriptions()->count());
+    }
+
+    public function test_notifikasi_permohonan_dikirim_lewat_kanal_database_dan_web_push(): void
+    {
+        $pemohon = User::factory()->create(['name' => 'Pemohon Kanal']);
+        $approver = User::factory()->create(['name' => 'Approver Kanal']);
+
+        Notification::fake();
+
+        $this->actingAs($pemohon)->postJson('/api/permohonan', [
+            'form_type' => PermohonanRequest::TYPE_CUTI,
+            'status' => PermohonanRequest::STATUS_MENUNGGU,
+            'approver_id' => $approver->id,
+            'form_data' => ['keperluan' => 'Kontrol dokter'],
+        ])->assertOk();
+
+        Notification::assertSentTo($approver, PermohonanNotification::class, function ($notification, $channels) {
+            return in_array('database', $channels, true);
+        });
+
+        Notification::assertSentTo($approver, PermohonanNotification::class, function ($notification, $channels) {
+            return in_array(WebPushChannel::class, $channels, true);
+        });
+    }
+
+    public function test_pesan_push_membawa_judul_isi_dan_tautan(): void
+    {
+        $user = User::factory()->create();
+        $pesan = new PermohonanNotification('Pesan uji', '/modul/permohonan-saya');
+
+        $payload = $pesan->toWebPush($user)->toArray();
+
+        $this->assertSame('Hamana', $payload['title']);
+        $this->assertSame('Pesan uji', $payload['body']);
+        $this->assertSame('/modul/permohonan-saya', $payload['data']['url']);
+    }
+
+    public function test_gagal_push_tidak_membatalkan_notifikasi_lonceng(): void
+    {
+        $pemohon = User::factory()->create();
+        $approver = User::factory()->create();
+
+        // Endpoint mati: pengiriman push gagal, notifikasi database harus tetap tersimpan.
+        $approver->updatePushSubscription(
+            'https://127.0.0.1:1/push',
+            'kunci-publik',
+            'token-auth',
+            'aes128gcm',
+        );
+
+        $permohonan = $this->buatPermohonan($pemohon, $approver);
+
+        $this->actingAs($approver)
+            ->postJson('/api/permohonan-masuk/'.$permohonan->id.'/approve')
+            ->assertOk();
+
+        $this->assertSame(1, $pemohon->notifications()->count());
+    }
+
+    public function test_dua_pengguna_saling_mengirim_dan_menyetujui_permohonan(): void
+    {
+        $pemohon = User::factory()->create(['name' => 'Pemohon Dua Arah']);
+        $approver = User::factory()->create(['name' => 'Approver Dua Arah']);
+
+        // 1. Pemohon mengirim permohonan.
+        $this->actingAs($pemohon)->postJson('/api/permohonan', [
+            'form_type' => PermohonanRequest::TYPE_CUTI,
+            'status' => PermohonanRequest::STATUS_MENUNGGU,
+            'approver_id' => $approver->id,
+            'form_data' => ['keperluan' => 'Kontrol dokter'],
+        ])->assertOk();
+
+        $permohonan = PermohonanRequest::query()->latest('id')->firstOrFail();
+
+        // 2. Badge approver bertambah dan berisi tautan ke permohonan masuk.
+        $this->actingAs($approver)->getJson('/api/notifikasi')
+            ->assertOk()
+            ->assertJsonPath('jumlah', 1)
+            ->assertJsonPath('daftar.0.url', '/modul/permohonan-masuk')
+            ->assertJsonPath('daftar.0.dibaca', false);
+
+        // 3. Approver membuka lonceng: semua notifikasi ditandai dibaca.
+        $this->actingAs($approver)->postJson('/api/notifikasi/read')->assertOk();
+        $this->actingAs($approver)->getJson('/api/notifikasi')
+            ->assertJsonPath('jumlah', 0)
+            ->assertJsonPath('daftar.0.dibaca', true);
+
+        // 4. Approver menyetujui permohonan.
+        $this->actingAs($approver)
+            ->postJson('/api/permohonan-masuk/'.$permohonan->id.'/approve')
+            ->assertOk();
+
+        // 5. Pemohon menerima hasil keputusan.
+        $this->actingAs($pemohon)->getJson('/api/notifikasi')
+            ->assertOk()
+            ->assertJsonPath('jumlah', 1)
+            ->assertJsonPath('daftar.0.url', '/modul/permohonan-saya')
+            ->assertJsonPath('daftar.0.dibaca', false);
+
+        $pesan = $pemohon->notifications()->first()->data['pesan'];
+        $this->assertStringContainsString('disetujui', $pesan);
+        $this->assertStringContainsString('Approver Dua Arah', $pesan);
+
+        // 6. Pemohon membaca notifikasi, badge kembali nol.
+        $this->actingAs($pemohon)->postJson('/api/notifikasi/read')->assertOk();
+        $this->assertSame(0, $pemohon->notifications()->whereNull('read_at')->count());
     }
 }

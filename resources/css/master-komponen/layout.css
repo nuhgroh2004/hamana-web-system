@@ -518,6 +518,59 @@ header .nn {
     font-size: 13px;
 }
 
+header .nf {
+    padding: 10px 14px;
+    border-top: 1px solid var(--bd);
+}
+
+header .nbtn {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    background: var(--bg2);
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    color: var(--fg);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+header .nbtn:hover {
+    background: var(--hov);
+}
+
+header .nbtn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 1px;
+}
+
+header .nbtn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+header .nst {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--mute);
+}
+
+header .nst.ok {
+    color: var(--ok);
+}
+
+header .nst.err {
+    color: var(--err);
+}
+
+@media (max-width: 760px) {
+    header .nbtn {
+        min-height: 44px;
+    }
+}
+
 #bd {
     display: none;
 }

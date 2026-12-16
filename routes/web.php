@@ -96,6 +96,8 @@ Route::middleware('auth')->group(function () {
     Route::prefix('api')->name('api.')->group(function () {
         Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi');
         Route::post('notifikasi/read', [NotifikasiController::class, 'read'])->name('notifikasi.read');
+        Route::post('notifikasi/subscribe', [NotifikasiController::class, 'subscribe'])->name('notifikasi.subscribe');
+        Route::post('notifikasi/unsubscribe', [NotifikasiController::class, 'unsubscribe'])->name('notifikasi.unsubscribe');
 
         Route::middleware('module.access:generate-payroll')->prefix('generate-payroll')->name('generate-payroll.')->group(function () {
             Route::post('preview', [GeneratePayrollController::class, 'createPreview'])->name('preview');
