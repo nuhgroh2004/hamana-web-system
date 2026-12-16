@@ -16,6 +16,8 @@ function init(root) {
     let editing = null;
     let filter = '';
 
+    document.getElementById('sum').classList.add('cmp');
+
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
     // Tiap proses punya daftar proyek sendiri; proyek yang sudah diambil tidak ditampilkan.
