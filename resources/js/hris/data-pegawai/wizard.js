@@ -31,6 +31,9 @@ function initDataPegawaiWizard() {
     const utamaBox = document.getElementById('wz-utama');
     const lainBox = document.getElementById('wz-lain');
     const ov = document.getElementById('wz-ov');
+    const departemenSel = document.getElementById('w-departemen');
+    const divisiSel = document.getElementById('w-divisi');
+    const divisiMap = JSON.parse(root.querySelector('#data-pegawai-wizard-divisi-map')?.textContent || '{}');
 
     const faskesPicker = initFaskesPicker(root, {
         onPicked: function () {
@@ -158,6 +161,30 @@ function initDataPegawaiWizard() {
         return data;
     }
 
+    // Divisi hanya menampilkan pilihan milik departemen yang sedang dipilih.
+    function fillDivisi(value) {
+        const items = divisiMap[departemenSel.value] || [];
+        const pilihan = value || '';
+
+        divisiSel.innerHTML = '';
+        divisiSel.add(new Option(departemenSel.value && !items.length ? 'Belum ada divisi' : '--Pilih--', ''));
+
+        items.forEach(function (nama) {
+            divisiSel.add(new Option(nama, nama));
+        });
+
+        // Nilai lama di luar master tetap dipertahankan agar tidak hilang saat disimpan.
+        if (pilihan && items.indexOf(pilihan) === -1) {
+            divisiSel.add(new Option(pilihan, pilihan));
+        }
+
+        divisiSel.value = pilihan;
+    }
+
+    departemenSel.addEventListener('change', function () {
+        fillDivisi('');
+    });
+
     function fillDataPribadi(data) {
         if (!data) {
             return;
@@ -183,6 +210,8 @@ function initDataPegawaiWizard() {
                 el.value = data[key];
             }
         });
+
+        fillDivisi(data.divisi || '');
 
         sections[0].querySelectorAll('input[name="w-gender"]').forEach(function (radio) {
             radio.checked = radio.value === data.gender;

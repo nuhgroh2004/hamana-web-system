@@ -12,6 +12,7 @@
     @if ($initialState)
         <script type="application/json" id="data-pegawai-wizard-initial-state">{!! json_encode($initialState, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
     @endif
+    <script type="application/json" id="data-pegawai-wizard-divisi-map">{!! json_encode($divisiMap, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
     <div class="pg">
         <a class="wz-back" href="{{ route('module', 'data-pegawai') }}" wire:navigate>
             <svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
@@ -104,8 +105,21 @@
                                 <option>Tidak Aktif</option>
                             </select>
                         </div>
-                        <div class="f"><label class="lb" for="w-departemen">Departemen <span class="rq">*)</span></label><input class="fld" id="w-departemen" autocomplete="off"></div>
-                        <div class="f"><label class="lb" for="w-divisi">Divisi <span class="rq">*)</span></label><input class="fld" id="w-divisi" autocomplete="off"></div>
+                        <div class="f">
+                            <label class="lb" for="w-departemen">Departemen <span class="rq">*)</span></label>
+                            <select class="fld" id="w-departemen">
+                                <option value="">--Pilih--</option>
+                                @foreach ($departemenList as $item)
+                                    <option>{{ $item }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="f">
+                            <label class="lb" for="w-divisi">Divisi <span class="rq">*)</span></label>
+                            <select class="fld" id="w-divisi">
+                                <option value="">--Pilih--</option>
+                            </select>
+                        </div>
                         <div class="f"><label class="lb" for="w-tgl_gabung">Tanggal Bergabung <span class="rq">*)</span></label><input class="fld" id="w-tgl_gabung" type="date"></div>
                         @if (auth()->user()?->canAccess('edit-data-kepegawaian'))
                             <div class="f"><label class="lb" for="w-tgl_keluar">Tanggal Keluar</label><input class="fld" id="w-tgl_keluar" type="date"></div>

@@ -4,6 +4,8 @@ namespace App\Livewire;
 
 use App\Models\Employee;
 use App\Models\EmployeeJabatan;
+use App\Services\DataAdmin\GetDepartementService;
+use App\Services\DataAdmin\GetDivisiService;
 use App\Services\Pegawai\GetWizardStateService;
 use Livewire\Component;
 
@@ -30,10 +32,22 @@ class TambahPegawai extends Component
             ? app(GetWizardStateService::class)->handle(Employee::query()->findOrFail($this->employeeId))
             : null;
 
+        $departementList = app(GetDepartementService::class)->handle([])['data'];
+        $divisiMap = [];
+
+        foreach ($departementList as $departement) {
+            $divisiMap[$departement['nama']] = array_column(
+                app(GetDivisiService::class)->handle(['departement_id' => $departement['id']])['data'],
+                'nama',
+            );
+        }
+
         return view('hris.data-pegawai.tambah', [
             'employeeId' => $this->employeeId,
             'jabatans' => EmployeeJabatan::query()->orderBy('nama')->pluck('nama')->all(),
             'initialState' => $initialState,
+            'departemenList' => array_column($departementList, 'nama'),
+            'divisiMap' => $divisiMap,
         ])->layout('components.layouts.app', [
             'title' => 'Tambah Karyawan',
             'active' => 'data-pegawai',

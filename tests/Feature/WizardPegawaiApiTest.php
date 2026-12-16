@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Employee;
+use App\Models\EmployeeDepartement;
+use App\Models\EmployeeDivisi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
@@ -332,6 +334,33 @@ class WizardPegawaiApiTest extends TestCase
             ->assertSee('wz-bars', false)
             ->assertSee('Data Pribadi')
             ->assertSee('Ciri Fisik');
+    }
+
+    public function test_wizard_page_renders_departemen_and_divisi_options(): void
+    {
+        $admin = $this->makeAdmin();
+        $departement = EmployeeDepartement::query()->create(['nama' => 'Departemen Wizard']);
+        EmployeeDivisi::query()->create([
+            'departement_id' => $departement->id,
+            'nama' => 'Divisi Wizard',
+        ]);
+
+        $content = $this->actingAs($admin)
+            ->get('/modul/data-pegawai/tambah')
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('<option>Departemen Wizard</option>', $content);
+
+        $matched = preg_match(
+            '~<script type="application/json" id="data-pegawai-wizard-divisi-map">(.*?)</script>~s',
+            $content,
+            $matches,
+        );
+
+        $this->assertSame(1, $matched, 'Expected divisi map JSON script in rendered page.');
+        $map = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame(['Divisi Wizard'], $map['Departemen Wizard']);
     }
 
     public function test_existing_wizard_page_embeds_the_initial_state(): void
