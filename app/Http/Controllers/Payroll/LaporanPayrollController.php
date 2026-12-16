@@ -18,6 +18,11 @@ class LaporanPayrollController extends Controller
             'tahun' => ['required', 'integer', 'between:2000,2100'],
         ]);
 
-        return response()->json($getLaporan->handle($jenis, (int) $data['bulan'], (int) $data['tahun']));
+        return response()->json($getLaporan->handle(
+            $jenis,
+            (int) $data['bulan'],
+            (int) $data['tahun'],
+            $request->user()?->language ?? 'ID',
+        ));
     }
 }

@@ -55,6 +55,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'language',
         'is_active',
         'position',
         'permissions',

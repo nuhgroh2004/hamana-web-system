@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Models\User;
 use App\Services\Access\SaveUserAccessPermissionsService;
 use App\Services\Employee\SyncEmployeeFromUserService;
+use App\Services\Pengaturan\SaveUserLanguageService;
 use App\Support\Modules;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -14,6 +15,8 @@ use Livewire\Component;
 class Pengaturan extends Component
 {
     public string $panel = 'bahasa';
+
+    public string $language = 'ID';
 
     public bool $showUserForm = false;
 
@@ -78,6 +81,7 @@ class Pengaturan extends Component
         abort_unless($panel !== null && in_array($panel, array_column($panels, 'slug'), true), 403);
 
         $this->panel = $panel;
+        $this->language = auth()->user()?->language ?: 'ID';
 
         if ($this->panel === 'hak-akses' && $this->selectedUserId === null) {
             $this->selectedUserId = User::query()
@@ -90,6 +94,19 @@ class Pengaturan extends Component
         if ($this->panel === 'ubah-password') {
             $this->resolvePasswordTarget(trim((string) request()->query('nik', '')));
         }
+    }
+
+    /**
+     * Simpan bahasa tampilan pada akun pengguna.
+     */
+    public function setBahasa(string $language): void
+    {
+        if (! in_array($language, SaveUserLanguageService::LANGUAGES, true)) {
+            return;
+        }
+
+        app(SaveUserLanguageService::class)->handle(auth()->user(), $language);
+        $this->language = $language;
     }
 
     /**

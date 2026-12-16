@@ -72,6 +72,28 @@ class LaporanPayrollTest extends TestCase
         $this->getJson('/api/laporan-payroll/asing?bulan=6&tahun=2001')->assertNotFound();
     }
 
+    public function test_laporan_bod_mengikuti_bahasa_akun(): void
+    {
+        $admin = User::factory()->create([
+            'role' => User::ROLE_ADMIN,
+            'language' => 'JP',
+        ]);
+        $this->buatPegawai();
+        $this->generatePayroll($admin);
+
+        $baris = collect(
+            $this->getJson('/api/laporan-payroll/bod?bulan=6&tahun=2001')->assertOk()->json('rows')
+        )->firstWhere('nik', 'TEST.LAPORAN.01');
+
+        $this->assertSame('未婚', $baris['status_kawin']);
+        $this->assertSame('財務', $baris['departemen']);
+
+        $this->get('/modul/laporan-bod?bulan=6&tahun=2001')
+            ->assertOk()
+            ->assertSee('"language":"JP"', false)
+            ->assertSee('婚姻状況');
+    }
+
     private function buatPegawai(): Employee
     {
         $employee = Employee::create([

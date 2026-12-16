@@ -11,10 +11,21 @@
     background: transparent;
     text-align: left;
     color: var(--fg);
+    cursor: pointer;
 }
 
 #set-page .lr:hover {
     background: var(--bg2);
+}
+
+#set-page .lr:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+}
+
+#set-page .lr:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 
 #set-page .lr .cc {

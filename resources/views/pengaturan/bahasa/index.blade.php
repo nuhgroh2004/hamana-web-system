@@ -8,19 +8,21 @@
 
 <div class="set-panel" data-panel="bahasa">
     <h2>Bahasa</h2>
-    <p class="ds">Pilih bahasa tampilan aplikasi. Pilihan ini akan tersimpan pada perangkat Anda dan tetap berlaku setelah refresh maupun logout.</p>
+    <p class="ds">Pilih bahasa tampilan aplikasi. Pilihan ini tersimpan pada akun Anda dan tetap berlaku setelah logout atau saat login dari perangkat lain. Saat ini berlaku untuk halaman Laporan BOD.</p>
 
     <div class="cd">
         <div class="hd">Bahasa tampilan</div>
-        @foreach ($languages as $language)
+        @foreach ($languages as $option)
+            @php($selected = $language === $option[0])
             <button type="button"
-                    class="lr{{ $language[0] === 'ID' ? ' selected' : '' }}"
-                    data-lang="{{ $language[0] }}"
-                    aria-pressed="{{ $language[0] === 'ID' ? 'true' : 'false' }}">
-                <b class="cc">{{ $language[0] }}</b>
+                    class="lr{{ $selected ? ' selected' : '' }}"
+                    wire:click="setBahasa('{{ $option[0] }}')"
+                    wire:loading.attr="disabled"
+                    aria-pressed="{{ $selected ? 'true' : 'false' }}">
+                <b class="cc">{{ $option[0] }}</b>
                 <span>
-                    <b>{{ $language[1] }}</b>
-                    <small>{{ $language[2] }}</small>
+                    <b>{{ $option[1] }}</b>
+                    <small>{{ $option[2] }}</small>
                 </span>
                 <x-master-komponen::icon name="check" class="check" />
             </button>

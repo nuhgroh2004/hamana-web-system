@@ -10,20 +10,30 @@ function initLaporanBod() {
     initLaporanBodRoots.add(root);
 
     const $ = (id) => document.getElementById(id);
-    const BULAN = [
-        'Januari',
-        'Februari',
-        'Maret',
-        'April',
-        'Mei',
-        'Juni',
-        'Juli',
-        'Agustus',
-        'September',
-        'Oktober',
-        'November',
-        'Desember',
-    ];
+    const dataAwal = (() => {
+        const el = document.getElementById('lb-data');
+
+        return el ? JSON.parse(el.textContent) : {};
+    })();
+    const teks = dataAwal.teks || {};
+    const t = (key, fallback) => teks[key] || fallback;
+    const BULAN =
+        Array.isArray(teks.bulan_nama) && teks.bulan_nama.length === 12
+            ? teks.bulan_nama
+            : [
+                  'Januari',
+                  'Februari',
+                  'Maret',
+                  'April',
+                  'Mei',
+                  'Juni',
+                  'Juli',
+                  'Agustus',
+                  'September',
+                  'Oktober',
+                  'November',
+                  'Desember',
+              ];
 
     // Warna sel diambil langsung dari Book1.xlsx (Sheet2); nilai Excel disimpan BGR.
     const FILL = {
@@ -51,98 +61,115 @@ function initLaporanBod() {
         kolom(field, title, width, { align: 'right', money: true, bg, bodyBg });
 
     const columns = [
-        kolom('no', 'No', 52, { align: 'center', bg: 'biru' }),
-        kolom('nik', 'NIK', 112, { bg: 'biru' }),
-        kolom('nama', 'Nama', 300, { bg: 'biru' }),
-        kolom('departemen', 'Departemen', 154, { bg: 'biru' }),
-        kolom('tgl_masuk', 'Tanggal Bergabung', 94, { align: 'center', bg: 'biru' }),
-        kolom('tgl_keluar', 'Tanggal Keluar', 94, { align: 'center', bg: 'biru' }),
-        kolom('group', 'GROUP', 94, { align: 'center', bg: 'biru' }),
-        kolom('status_kawin', 'Setatus Perkawinan', 94, { bg: 'biru' }),
-        kolom('status_pajak', 'Setatus Perpajakkan', 94, { bg: 'biru' }),
-        uang('gaji_pokok', 'Gaji Pokok', 144, 'hijau', 'hijau'),
+        kolom('no', t('no', 'No'), 52, { align: 'center', bg: 'biru' }),
+        kolom('nik', t('nik', 'NIK'), 112, { bg: 'biru' }),
+        kolom('nama', t('nama', 'Nama'), 300, { bg: 'biru' }),
+        kolom('departemen', t('departemen', 'Departemen'), 154, { bg: 'biru' }),
+        kolom('tgl_masuk', t('tanggal_bergabung', 'Tanggal Bergabung'), 94, {
+            align: 'center',
+            bg: 'biru',
+        }),
+        kolom('tgl_keluar', t('tanggal_keluar', 'Tanggal Keluar'), 94, {
+            align: 'center',
+            bg: 'biru',
+        }),
+        kolom('group', t('group', 'GROUP'), 94, { align: 'center', bg: 'biru' }),
+        kolom('status_kawin', t('status_kawin', 'Status Perkawinan'), 94, { bg: 'biru' }),
+        kolom('status_pajak', t('status_pajak', 'Status Perpajakan'), 94, { bg: 'biru' }),
+        uang('gaji_pokok', t('gaji_pokok', 'Gaji Pokok'), 144, 'hijau', 'hijau'),
         {
-            title: 'Tunjangan',
+            title: t('tunjangan', 'Tunjangan'),
             bg: 'biruTua',
             columns: [
                 {
-                    title: 'Tetap',
+                    title: t('tetap', 'Tetap'),
                     bg: 'biruTua',
                     columns: [
-                        uang('tunj_profesional', 'Profesional', 161, 'biruTua'),
-                        uang('tunj_position', 'Position', 161, 'biruTua'),
-                        uang('tunj_pr', 'External PR Allowance', 161, 'biruTua'),
-                        uang('tunj_subtotal', 'Sub Total', 161, 'biruTua'),
+                        uang('tunj_profesional', t('profesional', 'Profesional'), 161, 'biruTua'),
+                        uang('tunj_position', t('position', 'Position'), 161, 'biruTua'),
+                        uang('tunj_pr', t('external_pr', 'External PR Allowance'), 161, 'biruTua'),
+                        uang('tunj_subtotal', t('sub_total', 'Sub Total'), 161, 'biruTua'),
                     ],
                 },
             ],
         },
-        uang('gaji_tetap', 'Gaji Tetap', 137, 'hijau', 'hijau'),
+        uang('gaji_tetap', t('gaji_tetap', 'Gaji Tetap'), 137, 'hijau', 'hijau'),
         {
-            title: 'ALLOWANCE',
+            title: t('allowance', 'ALLOWANCE'),
             bg: 'abu',
             columns: [
                 {
-                    title: 'VARIABLE',
+                    title: t('variable', 'VARIABLE'),
                     bg: 'abu',
                     columns: [
-                        uang('var_transport', 'Transport', 173, 'abu'),
-                        uang('var_performance', 'Performance', 173, 'abu'),
-                        uang('var_lunch', 'Lunch', 173, 'abu'),
-                        kolom('var_overtime_jam', 'Total Jam Overtime', 173, {
+                        uang('var_transport', t('transport', 'Transport'), 173, 'abu'),
+                        uang('var_performance', t('performance', 'Performance'), 173, 'abu'),
+                        uang('var_lunch', t('lunch', 'Lunch'), 173, 'abu'),
+                        kolom('var_overtime_jam', t('total_jam_overtime', 'Total Jam Overtime'), 173, {
                             align: 'right',
                             angka: true,
                             bg: 'abu',
                         }),
-                        uang('var_overtime', 'Overtime', 173, 'abu'),
-                        uang('var_rapel', 'Rapel', 173, 'abu'),
-                        kolom('var_rapel_ket', 'Keterangan Rapel', 220, { bg: 'abu', total: false }),
-                        uang('var_thr', 'THR', 173, 'abu'),
-                        uang('var_project', 'Project', 173, 'abu'),
-                        uang('var_add_job', 'Additional Job', 173, 'abu'),
-                        uang('var_bonus', 'Bonus', 173, 'abu'),
-                        kolom('var_pkwt', 'Durasi PKWT', 173, {
+                        uang('var_overtime', t('overtime', 'Overtime'), 173, 'abu'),
+                        uang('var_rapel', t('rapel', 'Rapel'), 173, 'abu'),
+                        kolom('var_rapel_ket', t('keterangan_rapel', 'Keterangan Rapel'), 220, {
+                            bg: 'abu',
+                            total: false,
+                        }),
+                        uang('var_thr', t('thr', 'THR'), 173, 'abu'),
+                        uang('var_project', t('project', 'Project'), 173, 'abu'),
+                        uang('var_add_job', t('additional_job', 'Additional Job'), 173, 'abu'),
+                        uang('var_bonus', t('bonus', 'Bonus'), 173, 'abu'),
+                        kolom('var_pkwt', t('durasi_pkwt', 'Durasi PKWT'), 173, {
                             align: 'right',
                             angka: true,
                             bg: 'abu',
                             total: false,
                         }),
-                        uang('var_kompensasi', 'Kompensasi', 173, 'abu'),
-                        uang('var_others', 'Others', 173, 'abu'),
-                        uang('var_subtotal', 'Sub Total', 173, 'kuning', 'kuning'),
+                        uang('var_kompensasi', t('kompensasi', 'Kompensasi'), 173, 'abu'),
+                        uang('var_others', t('others', 'Others'), 173, 'abu'),
+                        uang('var_subtotal', t('sub_total', 'Sub Total'), 173, 'kuning', 'kuning'),
                     ],
                 },
             ],
         },
         {
-            title: 'Potongan',
+            title: t('potongan', 'Potongan'),
             bg: 'abu',
             columns: [
                 uang(
                     'pot_tk_p',
-                    'Total BPJS TK yang Dibayarkan Perusahaan (JKK C + JKM C + JHT C + JP C)',
+                    t('pot_tk_p', 'Total BPJS TK yang Dibayarkan Perusahaan (JKK C + JKM C + JHT C + JP C)'),
                     173,
                     'abu',
                 ),
-                uang('pot_tk_e', 'Total BPJS TK yang Dibayarkan Karyawan (JHT E + JP E)', 173, 'abu'),
+                uang(
+                    'pot_tk_e',
+                    t('pot_tk_e', 'Total BPJS TK yang Dibayarkan Karyawan (JHT E + JP E)'),
+                    173,
+                    'abu',
+                ),
                 uang(
                     'pot_kes_p',
-                    'Total BPJS Kesehatan yang Dibayarkan Perusahaan (Reguler C)',
+                    t('pot_kes_p', 'Total BPJS Kesehatan yang Dibayarkan Perusahaan (Reguler C)'),
                     173,
                     'abu',
                 ),
                 uang(
                     'pot_kes_e',
-                    'Total BPJS Kesehatan yang Dibayarkan Karyawan (Reguler E + Dependent 1, 2, 3)',
+                    t('pot_kes_e', 'Total BPJS Kesehatan yang Dibayarkan Karyawan (Reguler E + Dependent 1, 2, 3)'),
                     182,
                     'abu',
                 ),
-                uang('pot_adjustment', 'Adjustment Deduction', 173, 'abu'),
-                kolom('pot_ket', 'Keterangan Adjustment Deduction', 173, { bg: 'abu', total: false }),
+                uang('pot_adjustment', t('pot_adjustment', 'Adjustment Deduction'), 173, 'abu'),
+                kolom('pot_ket', t('pot_ket', 'Keterangan Adjustment Deduction'), 173, {
+                    bg: 'abu',
+                    total: false,
+                }),
             ],
         },
-        uang('sub_total', 'Sub Total', 151, 'kuning', 'kuning'),
-        uang('take_home_pay', 'Take Home Pay', 180, 'hijau', 'hijau'),
+        uang('sub_total', t('sub_total', 'Sub Total'), 151, 'kuning', 'kuning'),
+        uang('take_home_pay', t('take_home_pay', 'Take Home Pay'), 180, 'hijau', 'hijau'),
     ];
 
     const leaves = [];
@@ -189,12 +216,6 @@ function initLaporanBod() {
 
     susunHeader(columns, 0);
 
-    const dataAwal = (() => {
-        const el = document.getElementById('lb-data');
-
-        return el ? JSON.parse(el.textContent) : {};
-    })();
-
     let laporan = dataAwal;
     let rows = [];
 
@@ -202,7 +223,7 @@ function initLaporanBod() {
         rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
 
     const totalBaris = (rows) => {
-        const row = { row_type: 'total', no: 'Total' };
+        const row = { row_type: 'total', no: t('total', 'Total') };
 
         leaves.forEach((leaf) => {
             if ((leaf.money || leaf.angka) && leaf.total) {
@@ -371,7 +392,7 @@ function initLaporanBod() {
         });
     };
 
-    const render = (rows, kosong = 'Belum ada data untuk periode ini.') => {
+    const render = (rows, kosong = t('kosong', 'Belum ada data untuk periode ini.')) => {
         pilihan = null;
         drag = false;
 
@@ -501,11 +522,9 @@ function initLaporanBod() {
     };
 
     const pesanKosong = () =>
-        'Laporan bulan ' +
-        BULAN[Number($('lb-bulan').value) - 1] +
-        ' tahun ' +
-        $('lb-tahun').value +
-        ' belum di generate.';
+        t('kosong_periode', 'Laporan bulan {bulan} tahun {tahun} belum di generate.')
+            .replace('{bulan}', BULAN[Number($('lb-bulan').value) - 1])
+            .replace('{tahun}', $('lb-tahun').value);
 
     // Pencarian hanya menyaring kolom B (NIK) dan C (Nama).
     const renderPeriode = () => {
@@ -523,7 +542,7 @@ function initLaporanBod() {
         const kosong = !laporan.generated
             ? pesanKosong()
             : kunci
-              ? 'Tidak ada karyawan yang cocok dengan pencarian.'
+              ? t('kosong_cari', 'Tidak ada karyawan yang cocok dengan pencarian.')
               : undefined;
 
         render(
@@ -555,7 +574,7 @@ function initLaporanBod() {
         memuat = true;
         $('lb-bulan').disabled = true;
         $('lb-tahun').disabled = true;
-        render([], 'Memuat laporan...');
+        render([], t('memuat', 'Memuat laporan...'));
 
         try {
             const url =
@@ -569,12 +588,12 @@ function initLaporanBod() {
             });
 
             if (!response.ok) {
-                throw new Error('Laporan gagal dimuat. Coba lagi.');
+                throw new Error(t('gagal', 'Laporan gagal dimuat. Coba lagi.'));
             }
 
             terapkan(await response.json());
         } catch (error) {
-            render([], error.message || 'Laporan gagal dimuat. Coba lagi.');
+            render([], error.message || t('gagal', 'Laporan gagal dimuat. Coba lagi.'));
         } finally {
             memuat = false;
             $('lb-bulan').disabled = false;
@@ -727,7 +746,7 @@ function initLaporanBod() {
 
     $('lb-download').addEventListener('click', () => {
         const bulan = BULAN[Number($('lb-bulan').value) - 1];
-        const nama = 'Laporan-BOD-' + bulan + '-' + $('lb-tahun').value + '.xls';
+        const nama = t('nama_berkas', 'Laporan-BOD') + '-' + bulan + '-' + $('lb-tahun').value + '.xls';
         const salinan = table.cloneNode(true);
 
         salinan.removeAttribute('id');
@@ -739,7 +758,9 @@ function initLaporanBod() {
         const gaya =
             '<style>table{border-collapse:collapse;font:11px Arial,sans-serif;color:#000}td,th{border:1px solid #000;padding:2px 5px;vertical-align:middle}.lm-a-r{text-align:right}.lm-a-c{text-align:center}</style>';
         const html =
-            '<html><head><meta charset="utf-8">' +
+            '<html lang="' +
+            root.lang +
+            '"><head><meta charset="utf-8">' +
             gaya +
             '</head><body>' +
             salinan.outerHTML +

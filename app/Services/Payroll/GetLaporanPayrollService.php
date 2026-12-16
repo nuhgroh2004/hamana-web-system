@@ -4,6 +4,7 @@ namespace App\Services\Payroll;
 
 use App\Models\PayrollRun;
 use App\Models\PayrollRunItem;
+use App\Support\LaporanBodText;
 use InvalidArgumentException;
 
 class GetLaporanPayrollService
@@ -13,7 +14,7 @@ class GetLaporanPayrollService
      *
      * @return array{periode: list<array{bulan: int, tahun: int}>, bulan: int, tahun: int, generated: bool, rows: list<array<string, mixed>>}
      */
-    public function handle(string $jenis, ?int $bulan = null, ?int $tahun = null): array
+    public function handle(string $jenis, ?int $bulan = null, ?int $tahun = null, string $language = 'ID'): array
     {
         $bulan ??= (int) now()->month;
         $tahun ??= (int) now()->year;
@@ -42,7 +43,7 @@ class GetLaporanPayrollService
                 ? $run->items()
                     ->orderBy('employee_name')
                     ->get()
-                    ->map(fn (PayrollRunItem $item) => $this->row($jenis, $item))
+                    ->map(fn (PayrollRunItem $item) => $this->row($jenis, $item, $language))
                     ->all()
                 : [],
         ];
@@ -51,11 +52,11 @@ class GetLaporanPayrollService
     /**
      * @return array<string, mixed>
      */
-    private function row(string $jenis, PayrollRunItem $item): array
+    private function row(string $jenis, PayrollRunItem $item, string $language): array
     {
         return match ($jenis) {
             'master' => $this->masterRow($item),
-            'bod' => $this->bodRow($item),
+            'bod' => $this->bodRow($item, $language),
             'finance-staff' => $this->financeRow($item),
             default => throw new InvalidArgumentException("Jenis laporan {$jenis} tidak dikenal."),
         };
@@ -131,7 +132,7 @@ class GetLaporanPayrollService
     /**
      * @return array<string, mixed>
      */
-    private function bodRow(PayrollRunItem $item): array
+    private function bodRow(PayrollRunItem $item, string $language): array
     {
         $fixedSubtotal = $this->money(
             $item->professional_allowance + $item->position_allowance + $item->external_allowance
@@ -140,10 +141,10 @@ class GetLaporanPayrollService
         return [
             'nik' => $item->nik,
             'nama' => $item->employee_name,
-            'departemen' => $item->departemen,
+            'departemen' => LaporanBodText::departemen($language, $item->departemen),
             'tgl_masuk' => $item->tanggal_gabung,
             'tgl_keluar' => $item->tanggal_keluar,
-            'status_kawin' => $item->status_nikah,
+            'status_kawin' => LaporanBodText::statusKawin($language, $item->status_nikah),
             'status_pajak' => $item->status_pajak,
             'gaji_pokok' => $this->money($item->basic_salary),
             'tunj_profesional' => $this->money($item->professional_allowance),

@@ -24,6 +24,7 @@ use App\Services\Profile\GetCiriFisikService;
 use App\Services\Profile\GetDataPribadiService;
 use App\Services\Profile\GetDokumenService;
 use App\Services\Profile\GetRiwayatPendidikanService;
+use App\Support\LaporanBodText;
 use App\Support\Modules;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
@@ -64,6 +65,8 @@ class ModulePage extends Component
         $data = Modules::find($this->slug);
         $view = $data['view_path'] ?? 'hris.'.($data['view'] ?? $this->slug).'.index';
         $request = request();
+        $language = auth()->user()?->language ?? 'ID';
+        $periode = $this->periodeLaporan($request);
 
         $initialData = match ($this->slug) {
             'data-pegawai' => $this->initialPageData(app(GetDaftarPegawaiService::class), [
@@ -129,9 +132,10 @@ class ModulePage extends Component
             'profil-kelola-file' => app(GetDokumenService::class)->handle(
                 app(ResolveEmployeeService::class)->handle(auth()->user(), $request->query('nik')),
             ),
-            'laporan-master' => app(GetLaporanPayrollService::class)->handle('master', ...$this->periodeLaporan($request)),
-            'laporan-bod' => app(GetLaporanPayrollService::class)->handle('bod', ...$this->periodeLaporan($request)),
-            'laporan-finance-staff' => app(GetLaporanPayrollService::class)->handle('finance-staff', ...$this->periodeLaporan($request)),
+            'laporan-master' => app(GetLaporanPayrollService::class)->handle('master', ...$periode),
+            'laporan-bod' => app(GetLaporanPayrollService::class)->handle('bod', $periode[0], $periode[1], $language)
+                + ['language' => $language, 'teks' => LaporanBodText::labels($language)],
+            'laporan-finance-staff' => app(GetLaporanPayrollService::class)->handle('finance-staff', ...$periode),
             'laporan-rekap-kenaikan-gaji' => [
                 'karyawan' => app(GetLaporanKaryawanService::class)->handle(),
             ],

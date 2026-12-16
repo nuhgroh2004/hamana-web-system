@@ -127,6 +127,29 @@ class SettingsAccessTest extends TestCase
             ->assertSee('Daftar Hitam Presensi');
     }
 
+    public function test_language_choice_is_saved_on_the_account(): void
+    {
+        $admin = $this->makeUser([
+            'email' => 'settings-bahasa@hamana.co.id',
+            'nik' => '9111.00.00.17',
+            'role' => 'admin',
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(Pengaturan::class, ['panel' => 'bahasa'])
+            ->assertSet('language', 'ID')
+            ->call('setBahasa', 'JP')
+            ->assertSet('language', 'JP')
+            ->call('setBahasa', 'XX')
+            ->assertSet('language', 'JP');
+
+        $this->assertSame('JP', $admin->fresh()->language);
+
+        Livewire::actingAs($admin->fresh())
+            ->test(Pengaturan::class, ['panel' => 'bahasa'])
+            ->assertSet('language', 'JP');
+    }
+
     public function test_default_user_still_sees_the_settings_nav_entry(): void
     {
         $user = $this->makeUser([
