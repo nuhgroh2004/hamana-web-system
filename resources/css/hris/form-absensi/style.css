@@ -449,6 +449,161 @@
     border-bottom: 1px dotted #111;
 }
 
+/* ===== Kartu lampiran (di luar kertas) ===== */
+#form-absensi .card {
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+#form-absensi .ch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--bd);
+}
+
+#form-absensi .h {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#form-absensi .bdg {
+    padding: 0 8px;
+    border: 1px solid var(--bd);
+    border-radius: 2em;
+    background: var(--bg);
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+}
+
+#form-absensi .cbd {
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+}
+
+#form-absensi .note {
+    margin: 0;
+    color: var(--mute);
+    font-size: 13px;
+}
+
+#form-absensi .opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    width: max-content;
+    max-width: 100%;
+}
+
+#form-absensi .opt input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--blue);
+    flex: none;
+}
+
+#form-absensi .btn.bl {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+}
+
+#form-absensi .btn.bl:hover:not(:disabled) {
+    background: var(--blue);
+    filter: brightness(1.1);
+}
+
+#form-absensi .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#form-absensi .fls {
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+#form-absensi .fls:empty {
+    display: none;
+}
+
+#form-absensi .fi {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 12px;
+    min-width: 0;
+}
+
+#form-absensi .fi + .fi {
+    border-top: 1px solid var(--bd);
+}
+
+#form-absensi .fi span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#form-absensi .fi small {
+    color: var(--mute);
+    flex: none;
+}
+
+#form-absensi .fi button {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    color: var(--mute);
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    flex: none;
+}
+
+#form-absensi .fi button:hover {
+    background: var(--hov);
+    color: var(--err);
+}
+
+#form-absensi .em {
+    margin: 0;
+    padding: 16px;
+    border: 1px dashed var(--bd);
+    border-radius: 6px;
+    text-align: center;
+    color: var(--mute);
+    font-style: italic;
+}
+
+#form-absensi .err {
+    margin: 0;
+    color: var(--err);
+    font-size: 12.5px;
+}
+
 /* ===== Aksi & notifikasi ===== */
 #form-absensi .btn {
     display: inline-flex;
@@ -539,12 +694,22 @@
         height: 40px;
     }
 
+    #form-absensi .ch,
+    #form-absensi .cbd {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
     #form-absensi .acts {
         grid-template-columns: 1fr;
     }
 
     #form-absensi .acts .go {
         order: -1;
+    }
+
+    #form-absensi .row .btn {
+        flex: 1 1 140px;
     }
 
     #form-absensi .fa .col.r {
@@ -579,6 +744,7 @@
         padding: 0;
     }
 
+    #form-absensi .card,
     #form-absensi .acts,
     #form-absensi .toast,
     #form-absensi .mn {

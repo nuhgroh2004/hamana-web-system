@@ -67,6 +67,7 @@
         'download' => 'download.svg',
         'upload' => 'upload.svg',
         'bell' => 'bell.svg',
+        'paperclip' => 'paperclip.svg',
     ];
 
     $fillIcons = [];

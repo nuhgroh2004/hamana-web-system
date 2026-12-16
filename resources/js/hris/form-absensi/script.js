@@ -17,7 +17,9 @@ function initFormAbsensi() {
         return root.querySelector('#' + id);
     };
     var fm = $('fm');
+    var files = [];
     var sig = null;
+    var MAX = 10;
 
     if (window.PermohonanAPI) {
         window.PermohonanAPI.loadContext(root)
@@ -115,6 +117,141 @@ function initFormAbsensi() {
     document.addEventListener('click', onDocClick);
     document.addEventListener('keydown', onDocKey);
 
+    // Lampiran.
+    var fileIcon = $('att-file') ? $('att-file').innerHTML.trim() : '';
+    var xIcon = $('att-x') ? $('att-x').innerHTML.trim() : '';
+
+    function size(n) {
+        return n < 1048576
+            ? Math.max(1, Math.round(n / 1024)) + ' KB'
+            : (n / 1048576).toFixed(1) + ' MB';
+    }
+
+    function compress(file) {
+        return new Promise(function (resolve) {
+            if (!/^image\//.test(file.type) || file.size < 1048576) {
+                return resolve(file);
+            }
+
+            var image = new Image();
+            var url = URL.createObjectURL(file);
+
+            image.onload = function () {
+                var scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.round(image.width * scale);
+                canvas.height = Math.round(image.height * scale);
+                canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+                canvas.toBlob(function (blob) {
+                    URL.revokeObjectURL(url);
+                    resolve(
+                        blob
+                            ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' })
+                            : file,
+                    );
+                }, 'image/jpeg', 0.8);
+            };
+            image.onerror = function () {
+                resolve(file);
+            };
+            image.src = url;
+        });
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    }
+
+    function paintFiles() {
+        $('cnt').textContent = files.length + ' / ' + MAX + ' berkas';
+        $('fem').hidden = files.length > 0;
+        $('fls').innerHTML = files
+            .map(function (file, index) {
+                return (
+                    '<div class="fi">' + fileIcon +
+                    '<span>' + escapeHtml(file.name) + '</span><small>' + size(file.size) + '</small>' +
+                    '<button type="button" data-x="' + index + '" aria-label="Hapus ' + escapeHtml(file.name) + '">' + xIcon + '</button></div>'
+                );
+            })
+            .join('');
+
+        var disabled = $('ms').checked || files.length >= MAX;
+        $('pb').disabled = disabled;
+        $('fb').disabled = disabled;
+    }
+
+    async function addFiles(list) {
+        var errors = [];
+        $('fe').hidden = true;
+
+        for (var file of Array.from(list)) {
+            if (files.length >= MAX) {
+                errors.push('Maksimal ' + MAX + ' berkas.');
+                break;
+            }
+
+            // Kamera sebagian perangkat mengirim type kosong, jadi hanya tolak type yang jelas asing.
+            if (file.type && !/^(image\/|application\/pdf$)/.test(file.type)) {
+                errors.push(file.name + ': format tidak didukung.');
+                continue;
+            }
+
+            file = await compress(file);
+
+            if (file.size > 5242880) {
+                errors.push(file.name + ': lebih dari 5 MB.');
+                continue;
+            }
+
+            files.push(file);
+        }
+
+        if (errors.length) {
+            $('fe').textContent = errors.join(' ');
+            $('fe').hidden = false;
+        }
+
+        paintFiles();
+    }
+
+    $('pb').onclick = function () {
+        $('fp').click();
+    };
+    $('fb').onclick = function () {
+        window.PermohonanAPI.openCamera(function () {
+            $('fc').click();
+        }).then(function (file) {
+            if (file) addFiles([file]);
+        });
+    };
+
+    ['fp', 'fc'].forEach(function (id) {
+        $(id).addEventListener('change', function () {
+            addFiles(this.files);
+            this.value = '';
+        });
+    });
+
+    $('fls').addEventListener('click', function (event) {
+        var button = event.target.closest('[data-x]');
+
+        if (button) {
+            files.splice(+button.dataset.x, 1);
+            paintFiles();
+        }
+    });
+
+    $('ms').addEventListener('change', function () {
+        if (this.checked) {
+            files = [];
+            $('fe').hidden = true;
+        }
+
+        paintFiles();
+    });
+
+    paintFiles();
+
     // Aksi formulir.
     function collect() {
         var data = {};
@@ -125,6 +262,9 @@ function initFormAbsensi() {
 
         data.karyawan = EMP;
         data.ttd = sig;
+        data.lampiran = files;
+        data.lampiran_kind = 'lampiran';
+        data.lampiran_menyusul = $('ms').checked;
 
         return data;
     }
@@ -137,7 +277,7 @@ function initFormAbsensi() {
         var data = collect();
         if (!window.PermohonanAPI) return say('API tidak tersedia.');
         $('draft').disabled = true;
-        window.PermohonanAPI.saveDraft('form-absensi', data, [], false, sig)
+        window.PermohonanAPI.saveDraft('form-absensi', data, files, $('ms') && $('ms').checked, sig)
             .then(function () {
                 window.Alert.success('Draft berhasil disimpan.', 'Tersimpan').then(function () {
                     if (window.PermohonanAPI.isEditing()) {
@@ -170,7 +310,7 @@ function initFormAbsensi() {
         if (submitBtn) submitBtn.disabled = true;
 
         var data = collect();
-        window.PermohonanAPI.submitPermohonan(root, 'form-absensi', data, [], false, sig)
+        window.PermohonanAPI.submitPermohonan(root, 'form-absensi', data, files, $('ms') && $('ms').checked, sig)
             .then(function () {
                 window.Alert.success('Permohonan berhasil dikirim.', 'Terkirim');
                 setTimeout(function () {

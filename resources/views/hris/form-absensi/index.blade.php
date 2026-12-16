@@ -73,6 +73,32 @@
             </div>
         </div>
 
+        <div class="card att">
+            <div class="ch">
+                <h2 class="h">
+                    <x-master-komponen::icon name="paperclip" />
+                    Lampiran
+                </h2>
+                <span class="bdg" id="cnt">0 / 10 berkas</span>
+            </div>
+            <div class="cbd">
+                <p class="note">Opsional. JPG, PNG, atau PDF. Maksimal 5 MB per berkas, foto besar otomatis dikompres.</p>
+                <label class="opt"><input type="checkbox" id="ms">Lampiran akan menyusul</label>
+                <div class="row">
+                    <button type="button" class="btn bl" id="pb">Pilih Berkas</button>
+                    <button type="button" class="btn" id="fb">
+                        <x-master-komponen::icon name="camera" />
+                        Ambil Foto
+                    </button>
+                </div>
+                <input type="file" id="fp" accept="image/jpeg,image/png,application/pdf" multiple class="sr-only">
+                <input type="file" id="fc" accept="image/*" capture="environment" class="sr-only">
+                <p class="err" id="fe" hidden></p>
+                <div class="fls" id="fls"></div>
+                <p class="em" id="fem">Belum ada lampiran dipilih.</p>
+            </div>
+        </div>
+
         <div class="acts">
             <button type="button" class="btn" id="cetak">Cetak</button>
             <button type="button" class="btn" id="draft">Simpan Draft</button>
@@ -81,4 +107,6 @@
     </form>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <template id="att-file"><x-master-komponen::icon name="req" /></template>
+    <template id="att-x"><x-master-komponen::icon name="x-lg" /></template>
 </div>

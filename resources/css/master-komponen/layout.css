@@ -661,6 +661,18 @@ main {
         padding: 16px 16px var(--mpb);
     }
 
+    /* html/body dikunci 100% + overflow hidden, jadi formulir panjang butuh halaman yang bisa di-scroll. */
+    html:has(#izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body:has(#izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+
     /* Izinkan zoom dan geser bebas ke segala arah hingga ujung formulir di mobile. */
     body:has(#izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) .shell {
         position: static;
