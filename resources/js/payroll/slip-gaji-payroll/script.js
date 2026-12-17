@@ -64,9 +64,9 @@ function initPayrollSlipGaji() {
                 '<td class="ac"><a class="ib" href="' + esc(row.pdf) + '" target="_blank" rel="noopener" aria-label="Preview slip gaji" title="Preview">' + previewIcon + '</a>' +
                 '<a class="ib dl" href="' + esc(row.download) + '" aria-label="Unduh slip gaji" title="Unduh">' + downloadIcon + '</a></td>' +
                 '</tr>').join('')
-            : '<tr class="er"><td colspan="12" class="empty" style="display:block;text-align:center">Tidak ada data slip gaji untuk filter ini.</td></tr>';
+            : '<tr class="er"><td colspan="12" class="empty">Tidak ada data slip gaji untuk filter ini.</td></tr>';
 
-        $('ft').textContent = 'Menampilkan ' + shown.length + ' slip gaji — ' + months[selected.bulan - 1] + ' ' + selected.tahun;
+        $('ft').textContent = 'Menampilkan ' + shown.length + ' slip gaji, ' + months[selected.bulan - 1] + ' ' + selected.tahun;
     };
     const changePeriod = () => {
         const params = new URLSearchParams({ bulan: $('bl').value, tahun: $('th').value });

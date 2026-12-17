@@ -51,5 +51,6 @@
   #payroll-slip-gaji td.ac{position:absolute;top:12px;right:12px;width:auto;justify-content:flex-end}
   #payroll-slip-gaji td.bs{margin-top:6px;padding:8px 10px;border-radius:6px}
   #payroll-slip-gaji tr.er{display:block}
+  #payroll-slip-gaji tr.er td.empty{display:block;text-align:center}
 }
 @media (max-width:700px){#payroll-slip-gaji .pg{padding:16px 12px calc(40px + env(safe-area-inset-bottom,0px))}#payroll-slip-gaji h1{font-size:22px}}
