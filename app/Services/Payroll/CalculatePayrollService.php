@@ -47,7 +47,7 @@ class CalculatePayrollService
         $employees = Employee::query()
             ->forDataPegawai()
             ->where('status_pegawai', Employee::STATUS_AKTIF)
-            ->with(['profile', 'payroll', 'familyMembers'])
+            ->with(['profile', 'payroll'])
             ->orderBy('nama')
             ->get();
         $golongan = GolonganBpjs::query()->get()->keyBy('kode');
@@ -103,13 +103,7 @@ class CalculatePayrollService
             $adjustmentProporsional = $this->money($adjustment?->proporsional);
             $adjustmentDeduction = $this->money($adjustment?->deduction);
 
-            $children = $employee->familyMembers
-                ->filter(fn ($member) => strtoupper($member->hubungan) === 'ANAK'
-                    && $member->aktif
-                    && strtolower((string) $member->hidup) !== 'meninggal')
-                ->take(3)
-                ->values();
-            $jumlahAnak = (int) ($profile?->jumlah_anak ?? $children->count());
+            $jumlahAnak = (int) ($profile?->jumlah_anak ?? 0);
             $capTk = (float) $bpjsTk->batas_upah;
             $capKesehatan = (float) $bpjsKesehatan->batas_upah;
             $dasarJp = $capTk > 0 ? min($fixedWage, $capTk) : $fixedWage;
@@ -127,11 +121,12 @@ class CalculatePayrollService
             $dependentAmounts = [];
             $dependentLabels = [];
             foreach ([1, 2, 3] as $index) {
-                $eligible = $aktif('reg') && isset($children[$index - 1]);
+                $dependent = 'dependent_'.$index;
+                $eligible = $aktif('reg') && (bool) $payroll->{$dependent.'_aktif'};
                 $dependentAmounts[$index] = $eligible
-                    ? $iuran($dasarKesehatan, $bpjsKesehatan->{'dependent_'.$index})
+                    ? $iuran($dasarKesehatan, $bpjsKesehatan->{$dependent})
                     : 0;
-                $dependentLabels[$index] = $children->get($index - 1)?->nama ?? '';
+                $dependentLabels[$index] = $payroll->{$dependent} ?? '';
             }
 
             $transportRate = $this->money($payroll->transport_per_hari);

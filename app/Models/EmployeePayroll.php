@@ -22,6 +22,12 @@ class EmployeePayroll extends Model
         'performance',
         'simpanan_koperasi',
         'golongan_bpjs',
+        'dependent_1',
+        'dependent_2',
+        'dependent_3',
+        'dependent_1_aktif',
+        'dependent_2_aktif',
+        'dependent_3_aktif',
     ];
 
     /**
@@ -39,6 +45,9 @@ class EmployeePayroll extends Model
             'makan_per_hari' => 'float',
             'performance' => 'float',
             'simpanan_koperasi' => 'float',
+            'dependent_1_aktif' => 'boolean',
+            'dependent_2_aktif' => 'boolean',
+            'dependent_3_aktif' => 'boolean',
         ];
     }
 

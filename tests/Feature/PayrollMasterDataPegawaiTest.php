@@ -132,6 +132,39 @@ class PayrollMasterDataPegawaiTest extends TestCase
         ])->assertStatus(422)->assertJsonValidationErrors('gaji_pokok');
     }
 
+    public function test_edit_payroll_menyimpan_data_dependent(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $employee = Employee::create(['nik' => 'TEST.10.00.11', 'nama' => 'Pegawai Dependent']);
+
+        $this->actingAs($admin)->putJson('/api/master-data-pegawai/'.$employee->id, [
+            'dependent_1' => 'Ani',
+            'dependent_1_aktif' => true,
+            'dependent_2' => 'Budi',
+            'dependent_2_aktif' => false,
+            'dependent_3' => null,
+            'dependent_3_aktif' => false,
+        ])->assertOk();
+
+        $this->assertDatabaseHas('employee_payrolls', [
+            'employee_id' => $employee->id,
+            'dependent_1' => 'Ani',
+            'dependent_1_aktif' => true,
+            'dependent_2' => 'Budi',
+            'dependent_2_aktif' => false,
+            'dependent_3' => null,
+            'dependent_3_aktif' => false,
+        ]);
+
+        $baris = collect($this->actingAs($admin)->getJson('/api/master-data-pegawai')->json('data'))
+            ->firstWhere('nik', 'TEST.10.00.11');
+
+        $this->assertSame('Ani', $baris['dep1']);
+        $this->assertTrue($baris['dep1_aktif']);
+        $this->assertSame('Budi', $baris['dep2']);
+        $this->assertFalse($baris['dep2_aktif']);
+    }
+
     public function test_export_payroll_mengunduh_xlsx(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);

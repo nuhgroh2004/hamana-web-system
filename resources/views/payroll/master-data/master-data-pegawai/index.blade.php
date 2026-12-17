@@ -94,6 +94,34 @@
           <div class="fg"><label for="f-perf">Performance</label><div class="rp"><span>Rp</span><input class="fld" id="f-perf" type="text" inputmode="numeric" autocomplete="off" data-num></div></div>
         </div>
       </section>
+
+      <section class="sec">
+        <h3>Dependent</h3>
+        <p>Nama tanggungan dan status aktifnya.</p>
+        <div class="g2">
+          <div class="fg">
+            <label for="f-dep1">Dependent 1</label>
+            <div class="dep">
+              <input class="fld" id="f-dep1" type="text" maxlength="100" autocomplete="off">
+              <label class="ck" for="f-dep1-aktif"><input type="checkbox" id="f-dep1-aktif" aria-label="Dependent 1 aktif"><span>Aktif</span></label>
+            </div>
+          </div>
+          <div class="fg">
+            <label for="f-dep2">Dependent 2</label>
+            <div class="dep">
+              <input class="fld" id="f-dep2" type="text" maxlength="100" autocomplete="off">
+              <label class="ck" for="f-dep2-aktif"><input type="checkbox" id="f-dep2-aktif" aria-label="Dependent 2 aktif"><span>Aktif</span></label>
+            </div>
+          </div>
+          <div class="fg">
+            <label for="f-dep3">Dependent 3</label>
+            <div class="dep">
+              <input class="fld" id="f-dep3" type="text" maxlength="100" autocomplete="off">
+              <label class="ck" for="f-dep3-aktif"><input type="checkbox" id="f-dep3-aktif" aria-label="Dependent 3 aktif"><span>Aktif</span></label>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
     <div class="df">
       <button type="button" class="btn" id="dx2">Batal</button>

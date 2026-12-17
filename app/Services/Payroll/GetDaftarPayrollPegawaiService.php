@@ -60,6 +60,12 @@ class GetDaftarPayrollPegawaiService
             'gnikah' => $profile?->code_grup_status_nikah,
             'spajak' => $profile?->code_status_pajak,
             'dept' => $profile?->departemen,
+            'dep1' => $payroll?->dependent_1,
+            'dep2' => $payroll?->dependent_2,
+            'dep3' => $payroll?->dependent_3,
+            'dep1_aktif' => $payroll?->dependent_1_aktif,
+            'dep2_aktif' => $payroll?->dependent_2_aktif,
+            'dep3_aktif' => $payroll?->dependent_3_aktif,
         ];
     }
 }

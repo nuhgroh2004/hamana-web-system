@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Adjustment;
 use App\Models\AttendanceEntry;
 use App\Models\Employee;
-use App\Models\EmployeeFamilyMember;
 use App\Models\EmployeePayroll;
 use App\Models\EmployeeProfile;
 use App\Models\GolonganBpjs;
@@ -53,6 +52,12 @@ class GeneratePayrollTest extends TestCase
             'performance' => 40000,
             'simpanan_koperasi' => 5000,
             'golongan_bpjs' => 'FULL',
+            'dependent_1' => 'Anak Satu',
+            'dependent_1_aktif' => true,
+            'dependent_2' => 'Anak Dua',
+            'dependent_2_aktif' => true,
+            'dependent_3' => 'Anak Tiga',
+            'dependent_3_aktif' => false,
         ]);
         GolonganBpjs::create([
             'kode' => 'FULL',
@@ -84,16 +89,6 @@ class GeneratePayrollTest extends TestCase
             'bulan_mulai' => 1,
             'tahun_mulai' => 2026,
         ]);
-        foreach (['Anak Satu', 'Anak Dua'] as $index => $name) {
-            EmployeeFamilyMember::create([
-                'employee_id' => $employee->id,
-                'hubungan' => 'ANAK',
-                'urutan' => $index + 1,
-                'nama' => $name,
-                'hidup' => 'hidup',
-                'aktif' => true,
-            ]);
-        }
         AttendanceEntry::create(['employee_id' => $employee->id, 'bulan' => 12, 'tahun' => 2026, 'jumlah' => 20]);
         MealAllowance::create(['employee_id' => $employee->id, 'bulan' => 12, 'tahun' => 2026, 'jumlah' => 18]);
         Lembur::create([
@@ -139,6 +134,9 @@ class GeneratePayrollTest extends TestCase
         $this->assertSame(184957.5, (float) $item->total_deduction);
         $this->assertSame(1712460.0, (float) $item->net_salary);
         $this->assertSame('Anak Satu', $item->dependent_labels[1]);
+        $this->assertSame(10000.0, (float) $item->dependent_1);
+        $this->assertSame(10000.0, (float) $item->dependent_2);
+        $this->assertSame(0.0, (float) $item->dependent_3);
         $this->get($preview->json('preview_url'))
             ->assertOk()
             ->assertSee('"basic_salary":1000000', false);

@@ -38,6 +38,12 @@ class MasterDataPegawaiController extends Controller
             'transport_per_hari' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
             'makan_per_hari' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
             'performance' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
+            'dependent_1' => ['nullable', 'string', 'max:100'],
+            'dependent_2' => ['nullable', 'string', 'max:100'],
+            'dependent_3' => ['nullable', 'string', 'max:100'],
+            'dependent_1_aktif' => ['sometimes', 'boolean'],
+            'dependent_2_aktif' => ['sometimes', 'boolean'],
+            'dependent_3_aktif' => ['sometimes', 'boolean'],
         ]);
 
         $updatePayroll->handle($employee, $data);
