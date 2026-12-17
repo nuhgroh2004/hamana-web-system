@@ -29,16 +29,15 @@ function initPayrollMasterDataPegawai() {
         return '<div class="c"><span>'+l+'</span><b'+(z||zero?' class="z"':'')+'>'+(z?"–":esc(money?rp(v):v))+'</b></div>'}
       function opsiBpjs(v){return v?[].filter.call($("f-bpjs").options,function(o){return o.value===String(v)})[0]:null}
       function namaBpjs(v){var o=opsiBpjs(v);return o?o.textContent:v}
-      function statusDep(v,a){return v?v+(a?" (Aktif)":" (Tidak aktif)"):(a?"Aktif":"Tidak aktif")}
       function detail(r){
         return '<div class="gd">'+cell("Gol. BPJS",namaBpjs(r.bpjs))+
           cell("Gaji Pokok",r.gaji,1)+cell("Profesional/Keahlian",r.prof,1)+cell("Position/Jabatan",r.pos,1)+cell("External PR Allowance",r.ext,1)+
           cell("Add Job",r.add,1)+cell("Transport/Day",r.trans,1)+cell("Lunch/Day",r.lunch,1)+cell("Performance",r.perf,1)+
           cell("Simpanan Koperasi",r.kop,1)+cell("NPWP",String(r.npwp||"").replace(/\D/g,""))+cell("Code Grup Pajak",r.gpajak)+
           cell("Code Grup Status Pernikahan",r.gnikah)+cell("Code Status Pajak",r.spajak)+
-          cell("Dependent 1",r.dep1||r.dep1_aktif?statusDep(r.dep1,r.dep1_aktif):"")+
-          cell("Dependent 2",r.dep2||r.dep2_aktif?statusDep(r.dep2,r.dep2_aktif):"")+
-          cell("Dependent 3",r.dep3||r.dep3_aktif?statusDep(r.dep3,r.dep3_aktif):"")+'</div>';
+          cell("Dependent 1",r.dep1_aktif?"Aktif":"Tidak aktif")+
+          cell("Dependent 2",r.dep2_aktif?"Aktif":"Tidak aktif")+
+          cell("Dependent 3",r.dep3_aktif?"Aktif":"Tidak aktif")+'</div>';
       }
       function list(){
         var q=$("q").value.trim().toLowerCase();
@@ -144,7 +143,7 @@ function initPayrollMasterDataPegawai() {
         pilihBpjs(bpjs);
         tutupBpjs();
         FIELDS.forEach(function(f){var v=r[f[2]];$(f[0]).value=v==null?"":Number(v).toLocaleString("id-ID")});
-        DEPS.forEach(function(n){$("f-dep"+n).value=r["dep"+n]||"";$("f-dep"+n+"-aktif").checked=!!r["dep"+n+"_aktif"]});
+        DEPS.forEach(function(n){$("f-dep"+n+"-aktif").checked=!!r["dep"+n+"_aktif"]});
         dlg.hidden=false;
         document.body.style.overflow="hidden";
         fbbtn.focus();
@@ -162,10 +161,7 @@ function initPayrollMasterDataPegawai() {
         }
         var data={golongan_bpjs:$("f-bpjs").value||null};
         FIELDS.forEach(function(f){data[f[1]]=nilai(f[0])});
-        DEPS.forEach(function(n){
-          data["dependent_"+n]=$("f-dep"+n).value.trim()||null;
-          data["dependent_"+n+"_aktif"]=$("f-dep"+n+"-aktif").checked;
-        });
+        DEPS.forEach(function(n){data["dependent_"+n+"_aktif"]=$("f-dep"+n+"-aktif").checked});
         window.Alert.confirm({title:"Simpan Perubahan",message:"Simpan data payroll "+r.nama+"?",yes:"Simpan",no:"Batal"}).then(function(ok){
           if(!ok)return;
           window.axios.put(API+"/"+editId,data).then(function(){

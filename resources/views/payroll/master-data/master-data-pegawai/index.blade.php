@@ -97,29 +97,19 @@
 
       <section class="sec">
         <h3>Dependent</h3>
-        <p>Nama tanggungan dan status aktifnya.</p>
         <div class="g2">
-          <div class="fg">
-            <label for="f-dep1">Dependent 1</label>
-            <div class="dep">
-              <input class="fld" id="f-dep1" type="text" maxlength="100" autocomplete="off">
-              <label class="ck" for="f-dep1-aktif"><input type="checkbox" id="f-dep1-aktif" aria-label="Dependent 1 aktif"><span>Aktif</span></label>
-            </div>
-          </div>
-          <div class="fg">
-            <label for="f-dep2">Dependent 2</label>
-            <div class="dep">
-              <input class="fld" id="f-dep2" type="text" maxlength="100" autocomplete="off">
-              <label class="ck" for="f-dep2-aktif"><input type="checkbox" id="f-dep2-aktif" aria-label="Dependent 2 aktif"><span>Aktif</span></label>
-            </div>
-          </div>
-          <div class="fg">
-            <label for="f-dep3">Dependent 3</label>
-            <div class="dep">
-              <input class="fld" id="f-dep3" type="text" maxlength="100" autocomplete="off">
-              <label class="ck" for="f-dep3-aktif"><input type="checkbox" id="f-dep3-aktif" aria-label="Dependent 3 aktif"><span>Aktif</span></label>
-            </div>
-          </div>
+          <label class="dc" for="f-dep1-aktif">
+            <span>Dependent 1</span>
+            <span class="ck"><input type="checkbox" id="f-dep1-aktif"><span>Aktif</span></span>
+          </label>
+          <label class="dc" for="f-dep2-aktif">
+            <span>Dependent 2</span>
+            <span class="ck"><input type="checkbox" id="f-dep2-aktif"><span>Aktif</span></span>
+          </label>
+          <label class="dc" for="f-dep3-aktif">
+            <span>Dependent 3</span>
+            <span class="ck"><input type="checkbox" id="f-dep3-aktif"><span>Aktif</span></span>
+          </label>
         </div>
       </section>
     </div>
