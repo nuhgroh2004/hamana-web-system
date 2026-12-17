@@ -25,5 +25,8 @@
 
 <div class="menu" id="gp-menu" role="menu" aria-label="Aksi riwayat generate payroll" hidden></div>
 <template id="gp-chevron"><x-master-komponen::icon name="down" /></template>
+<template id="gp-icon-view"><x-master-komponen::icon name="eye" /></template>
+<template id="gp-icon-edit"><x-master-komponen::icon name="pencil" /></template>
+<template id="gp-icon-delete"><x-master-komponen::icon name="trash-can" /></template>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>

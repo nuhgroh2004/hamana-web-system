@@ -13,6 +13,9 @@ function initPayrollGeneratePayroll() {
     const history = JSON.parse($('gp-history').textContent);
     const menu = $('gp-menu');
     const chevron = $('gp-chevron').innerHTML;
+    const iconView = $('gp-icon-view').innerHTML;
+    const iconEdit = $('gp-icon-edit').innerHTML;
+    const iconDelete = $('gp-icon-delete').innerHTML;
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
     const esc = (value) => String(value ?? '')
         .replace(/&/g, '&amp;')
@@ -76,10 +79,10 @@ function initPayrollGeneratePayroll() {
     const openHistoryMenu = (button) => {
         const id = button.dataset.historyMenu;
         menu.innerHTML =
-            '<button type="button" role="menuitem" data-history-action="view" data-id="' + esc(id) + '">Lihat</button>' +
-            '<button type="button" role="menuitem" data-history-action="edit" data-id="' + esc(id) + '">Edit</button>' +
+            '<button type="button" role="menuitem" data-history-action="view" data-id="' + esc(id) + '">' + iconView + '<span>Lihat</span></button>' +
+            '<button type="button" role="menuitem" data-history-action="edit" data-id="' + esc(id) + '">' + iconEdit + '<span>Edit</span></button>' +
             '<hr role="separator">' +
-            '<button type="button" role="menuitem" class="rm" data-history-action="delete" data-id="' + esc(id) + '">Hapus</button>';
+            '<button type="button" role="menuitem" class="rm" data-history-action="delete" data-id="' + esc(id) + '">' + iconDelete + '<span>Hapus</span></button>';
         menu.hidden = false;
         activeMenuButton = button;
         button.setAttribute('aria-expanded', 'true');
