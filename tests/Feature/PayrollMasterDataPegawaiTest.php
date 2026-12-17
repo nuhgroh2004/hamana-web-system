@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use OpenSpout\Common\Entity\Row;
+use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Writer\XLSX\Writer;
 use Tests\TestCase;
 
@@ -168,31 +169,72 @@ class PayrollMasterDataPegawaiTest extends TestCase
     public function test_export_payroll_mengunduh_xlsx(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        Employee::create(['nik' => 'TEST.10.00.05', 'nama' => 'Pegawai Export']);
+        $employee = Employee::create(['nik' => 'TEST.10.00.05', 'nama' => 'Pegawai Export']);
+        EmployeePayroll::create([
+            'employee_id' => $employee->id,
+            'dependent_1_aktif' => true,
+            'dependent_2_aktif' => false,
+        ]);
 
         $this->actingAs($admin)
             ->get('/api/master-data-pegawai/export')
             ->assertOk()
             ->assertDownload();
+
+        $path = app(\App\Services\Payroll\ExportPayrollPegawaiService::class)->handle();
+        $reader = new Reader;
+        $reader->open($path);
+        $rows = [];
+
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $rows[] = $row->toArray();
+            }
+
+            break;
+        }
+
+        $reader->close();
+        @unlink($path);
+
+        $this->assertSame(['Dependent 1', 'Dependent 2', 'Dependent 3'], array_slice($rows[0], -3));
+        $baris = collect($rows)->first(fn ($row) => ($row[0] ?? null) === 'TEST.10.00.05');
+        $this->assertSame(['Aktif', 'Tidak aktif', 'Tidak aktif'], array_slice($baris, -3));
     }
 
     public function test_import_payroll_mencocokkan_nik_dan_nama(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $employee = Employee::create(['nik' => 'TEST.10.00.06', 'nama' => 'Pegawai Import']);
+        GolonganBpjs::create(['kode' => 'T2', 'nama' => 'Golongan Uji Dua']);
 
         $this->actingAs($admin)->post('/api/master-data-pegawai/import', [
             'file' => $this->xlsx(
-                ['NIK', 'Nama', 'Gol. BPJS', 'Gaji Pokok', 'Transport/Day'],
-                [['TEST.10.00.06', 'Pegawai Import', 'Golongan 2', 5000000, 12000]],
+                ['NIK', 'Nama', 'Gol. BPJS', 'Gaji Pokok', 'Transport/Day', 'Dependent 1', 'Dependent 2', 'Dependent 3'],
+                [['TEST.10.00.06', 'Pegawai Import', 'Golongan Uji Dua', 5000000, 12000, 'Aktif', 'Tidak aktif', 1]],
             ),
         ], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('diperbarui', 1);
 
         $this->assertDatabaseHas('employee_payrolls', [
             'employee_id' => $employee->id,
-            'golongan_bpjs' => 'GOLONGAN 2',
+            'golongan_bpjs' => 'T2',
             'gaji_pokok' => 5000000,
             'transport_per_hari' => 12000,
+            'dependent_1_aktif' => true,
+            'dependent_2_aktif' => false,
+            'dependent_3_aktif' => true,
+        ]);
+
+        $this->actingAs($admin)->post('/api/master-data-pegawai/import', [
+            'file' => $this->xlsx(
+                ['NIK', 'Nama', 'Gol. BPJS'],
+                [['TEST.10.00.06', 'Pegawai Import', 3]],
+            ),
+        ], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('diperbarui', 1);
+
+        $this->assertDatabaseHas('employee_payrolls', [
+            'employee_id' => $employee->id,
+            'golongan_bpjs' => '3',
         ]);
     }
 

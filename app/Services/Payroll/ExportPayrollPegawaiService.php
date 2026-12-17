@@ -36,6 +36,9 @@ class ExportPayrollPegawaiService
             'Transport/Day',
             'Lunch/Day',
             'Performance',
+            'Dependent 1',
+            'Dependent 2',
+            'Dependent 3',
         ];
 
         foreach ($headers as $index => $header) {
@@ -73,6 +76,9 @@ class ExportPayrollPegawaiService
                         $payroll?->transport_per_hari,
                         $payroll?->makan_per_hari,
                         $payroll?->performance,
+                        $payroll?->dependent_1_aktif ? 'Aktif' : 'Tidak aktif',
+                        $payroll?->dependent_2_aktif ? 'Aktif' : 'Tidak aktif',
+                        $payroll?->dependent_3_aktif ? 'Aktif' : 'Tidak aktif',
                     ]));
                 }
             });

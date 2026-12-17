@@ -3,6 +3,7 @@
 namespace App\Services\Payroll;
 
 use App\Models\Employee;
+use App\Models\GolonganBpjs;
 use App\Support\ImportRows;
 use App\Support\PegawaiSheet;
 use DateTimeInterface;
@@ -57,18 +58,34 @@ class ImportPayrollPegawaiService
             'performance' => ['performance', true],
         ];
 
+        $aktif = [
+            'dependent1' => 'dependent_1_aktif',
+            'dependent1aktif' => 'dependent_1_aktif',
+            'dependent2' => 'dependent_2_aktif',
+            'dependent2aktif' => 'dependent_2_aktif',
+            'dependent3' => 'dependent_3_aktif',
+            'dependent3aktif' => 'dependent_3_aktif',
+        ];
+
         // Berkas data pegawai (bukan payroll) selalu gagal per baris, jadi
         // hentikan lebih awal dengan pesan yang jelas.
-        if (! $this->hasAny($map, array_keys($kolom))) {
+        if (! $this->hasAny($map, [...array_keys($kolom), ...array_keys($aktif)])) {
             throw ValidationException::withMessages([
                 'file' => 'Berkas tidak memuat kolom payroll. Impor data pegawai lewat menu Data Pegawai, lalu isi gaji di sini.',
             ]);
         }
 
+        $golongan = [];
+
+        foreach (GolonganBpjs::query()->get(['kode', 'nama']) as $row) {
+            $golongan[mb_strtolower(trim($row->kode))] = $row->kode;
+            $golongan[mb_strtolower(trim($row->nama))] = $row->kode;
+        }
+
         $diperbarui = 0;
         $pratinjau = [];
 
-        DB::transaction(function () use ($rows, $map, $kolom, $header, $employees, $simpan, &$diperbarui, &$pratinjau) {
+        DB::transaction(function () use ($rows, $map, $kolom, $aktif, $golongan, $header, $employees, $simpan, &$diperbarui, &$pratinjau) {
             foreach ($rows as $nomor => $row) {
                 try {
                     $nik = $this->text($row, $map, 'nik');
@@ -92,6 +109,16 @@ class ImportPayrollPegawaiService
                         }
 
                         $value = $row[$map[$key]] ?? null;
+
+                        if ($key === 'golbpjs') {
+                            $teks = trim((string) $value);
+                            $data[$column] = $teks === ''
+                                ? null
+                                : ($golongan[mb_strtolower($teks)] ?? mb_strtoupper($teks));
+
+                            continue;
+                        }
+
                         $angka = $numeric ? $this->decimal($value) : null;
 
                         if ($numeric && $angka === null && trim((string) $value) !== '') {
@@ -99,6 +126,20 @@ class ImportPayrollPegawaiService
                         }
 
                         $data[$column] = $numeric ? $angka : $this->upper($value);
+                    }
+
+                    foreach ($aktif as $key => $column) {
+                        if (! array_key_exists($key, $map)) {
+                            continue;
+                        }
+
+                        $value = $this->aktif($row[$map[$key]] ?? null);
+
+                        if ($value === null) {
+                            $this->tolak($nomor, 'Kolom '.trim((string) $header[$map[$key]]).' harus Aktif atau Tidak aktif.');
+                        }
+
+                        $data[$column] = $value;
                     }
 
                     if ($data === []) {
@@ -275,5 +316,36 @@ class ImportPayrollPegawaiService
         $text = trim((string) ($value ?? ''));
 
         return $text === '' ? null : mb_strtoupper($text);
+    }
+
+    private function aktif(mixed $value): ?bool
+    {
+        if ($value === null) {
+            return false;
+        }
+
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        if (is_int($value) || is_float($value)) {
+            return (float) $value != 0.0;
+        }
+
+        $text = mb_strtolower(trim((string) $value));
+
+        if ($text === '') {
+            return false;
+        }
+
+        if (in_array($text, ['1', 'true', 'ya', 'y', 'aktif'], true)) {
+            return true;
+        }
+
+        if (in_array($text, ['0', 'false', 'tidak', 't', 'tidak aktif', 'n'], true)) {
+            return false;
+        }
+
+        return null;
     }
 }
