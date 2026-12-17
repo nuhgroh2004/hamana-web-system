@@ -45,10 +45,24 @@ main:has(#data-bagan-jabatan) {
     border-bottom: 1px solid var(--bd);
 }
 
-#data-bagan-jabatan .ds {
+#data-bagan-jabatan .pg-sub {
+    display: flex;
     flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
     margin: 12px 0 16px;
+}
+
+#data-bagan-jabatan .ds {
+    flex: 1 1 220px;
+    margin: 0;
     color: var(--mute);
+}
+
+#data-bagan-jabatan .pg-sub .fld {
+    flex: 0 1 320px;
+    min-width: 0;
 }
 
 #data-bagan-jabatan .bgj-main {
@@ -191,6 +205,7 @@ main:has(#data-bagan-jabatan) {
 }
 
 #data-bagan-jabatan .panel {
+    position: relative;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -201,44 +216,57 @@ main:has(#data-bagan-jabatan) {
     background: var(--bg);
 }
 
-#data-bagan-jabatan .ph {
+#data-bagan-jabatan .zoom {
+    position: absolute;
+    top: 20px;
+    right: 28px;
+    z-index: 2;
     display: flex;
-    flex: none;
-    flex-wrap: wrap;
-    gap: 12px;
-    justify-content: space-between;
     align-items: center;
-    padding: 16px 20px;
-    background: var(--bg2);
-    border-bottom: 1px solid var(--bd);
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    box-shadow: 0 2px 8px rgba(31, 35, 40, 0.12);
 }
 
-#data-bagan-jabatan .ph h2 {
-    margin: 0;
-    font-size: 18px;
+#data-bagan-jabatan .zoom button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    min-width: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--fg);
+}
+
+#data-bagan-jabatan .zoom button:hover:not(:disabled) {
+    background: var(--hov);
+}
+
+#data-bagan-jabatan .zoom button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+#data-bagan-jabatan .zoom .zval {
+    min-width: 48px;
+    padding: 0 6px;
+    font-size: 12px;
     font-weight: 600;
-}
-
-#data-bagan-jabatan .ph p {
-    margin: 2px 0 0;
-    color: var(--mute);
-}
-
-#data-bagan-jabatan .tools {
-    display: grid;
-    flex: none;
-    gap: 12px;
-    padding: 16px 20px 0;
+    font-variant-numeric: tabular-nums;
 }
 
 #data-bagan-jabatan #tree {
     flex: 1;
     min-height: 0;
-    margin-top: 16px;
     padding: 24px;
     overflow: auto;
     overscroll-behavior: contain;
-    border-top: 1px solid var(--bd);
     background: radial-gradient(var(--bd) 1px, transparent 1px) 0 0 / 18px 18px;
 }
 
@@ -255,6 +283,7 @@ main:has(#data-bagan-jabatan) {
     padding: 0;
     width: max-content;
     min-width: 100%;
+    zoom: var(--zoom, 1);
 }
 
 #data-bagan-jabatan #tree li {
@@ -510,12 +539,8 @@ main:has(#data-bagan-jabatan) {
         max-height: 240px;
     }
 
-    #data-bagan-jabatan .ph {
-        padding: 12px 16px;
-    }
-
-    #data-bagan-jabatan .tools {
-        padding: 12px 16px 0;
+    #data-bagan-jabatan .pg-sub .fld {
+        flex-basis: 100%;
     }
 
     #data-bagan-jabatan #tree {

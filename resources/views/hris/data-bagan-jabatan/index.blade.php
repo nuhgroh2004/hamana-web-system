@@ -1,7 +1,10 @@
 <div id="data-bagan-jabatan">
     <div class="pg">
         <h1>Bagan Jabatan</h1>
-        <p class="ds">Atur susunan jabatan dan tempatkan karyawan pada setiap posisi.</p>
+        <div class="pg-sub">
+            <p class="ds">Atur susunan jabatan dan tempatkan karyawan pada setiap posisi.</p>
+            <input class="fld" id="qj" type="search" placeholder="Cari jabatan atau nama karyawan" aria-label="Cari jabatan atau nama karyawan" autocomplete="off">
+        </div>
 
         <div class="bgj-main">
             <aside id="side">
@@ -13,16 +16,12 @@
             </aside>
 
             <section class="panel">
-                <div class="ph">
-                    <div>
-                        <h2>Struktur organisasi</h2>
-                        <p>Dari Presiden Direktur sampai karyawan.</p>
-                    </div>
-                </div>
-                <div class="tools">
-                    <input class="fld" id="qj" type="search" placeholder="Cari jabatan atau nama karyawan" aria-label="Cari jabatan atau nama karyawan" autocomplete="off">
-                </div>
                 <div id="tree"></div>
+                <div class="zoom" role="group" aria-label="Zoom bagan">
+                    <button type="button" id="zoom-out" aria-label="Perkecil bagan"><x-master-komponen::icon name="minus" /></button>
+                    <button type="button" class="zval" id="zoom-reset" title="Kembalikan ukuran 100%">100%</button>
+                    <button type="button" id="zoom-in" aria-label="Perbesar bagan"><x-master-komponen::icon name="plus" /></button>
+                </div>
             </section>
         </div>
     </div>

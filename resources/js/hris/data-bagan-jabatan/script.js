@@ -23,7 +23,16 @@ function initBaganJabatan() {
         return { seq: 2, root: N(1, "Presiden Direktur") };
     }
 
-    var KEY = "bagan-jabatan-v2", S, pick = null;
+    var KEY = "bagan-jabatan-v2", S, pick = null,
+        MIN_ZOOM = 0.5, MAX_ZOOM = 2, ZOOM_STEP = 0.1, zoom = 1;
+
+    function setZoom(value) {
+        zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(value * 10) / 10));
+        $("tree").style.setProperty("--zoom", zoom);
+        $("zoom-reset").textContent = Math.round(zoom * 100) + "%";
+        $("zoom-out").disabled = zoom <= MIN_ZOOM;
+        $("zoom-in").disabled = zoom >= MAX_ZOOM;
+    }
 
     try {
         S = JSON.parse(localStorage.getItem(KEY));
@@ -394,6 +403,22 @@ function initBaganJabatan() {
             unplace(x.v);
         }
     };
+    $("zoom-in").onclick = function () {
+        setZoom(zoom + ZOOM_STEP);
+    };
+    $("zoom-out").onclick = function () {
+        setZoom(zoom - ZOOM_STEP);
+    };
+    $("zoom-reset").onclick = function () {
+        setZoom(1);
+    };
+    $("tree").addEventListener("wheel", function (ev) {
+        if (!ev.ctrlKey) {
+            return;
+        }
+        ev.preventDefault();
+        setZoom(zoom + (ev.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
+    }, { passive: false });
     document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
             pick = null;
@@ -402,6 +427,7 @@ function initBaganJabatan() {
     });
 
     render();
+    setZoom(1);
     $("tree").scrollLeft = ($("tree").scrollWidth - $("tree").clientWidth) / 2;
 }
 
