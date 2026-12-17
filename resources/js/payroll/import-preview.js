@@ -191,6 +191,8 @@ function ipSimpan() {
             ' baris valid akan disimpan. Baris bermasalah tidak ikut tersimpan.',
         yes: 'Simpan',
         no: 'Batal',
+        // Import besar bisa lama; spinner harus bertahan sampai ada alert hasil.
+        waitMs: 0,
     }).then(function (ok) {
         if (!ok || ipState !== state) {
             return;
@@ -219,7 +221,9 @@ function ipSimpan() {
                     return;
                 }
 
-                ipSetPesan(ipPesanError(e), true);
+                const pesan = ipPesanError(e);
+                ipSetPesan(pesan, true);
+                window.Alert.error(pesan, 'Gagal menyimpan');
             })
             .then(function () {
                 if (ipState !== state) {

@@ -229,19 +229,23 @@ function alertShow(type, options) {
             resolve(true);
 
             // Jaring pengaman: pemanggil yang tidak menampilkan alert hasil
-            // tidak boleh mengunci halaman selamanya.
-            setTimeout(function () {
-                if (dialog.dataset.alertId !== id || done) {
-                    return;
-                }
+            // tidak boleh mengunci halaman selamanya. waitMs: 0 = tanpa batas.
+            const waitMs = o.waitMs != null ? Number(o.waitMs) : 20000;
 
-                if (alertPending && alertPending.dialog === dialog) {
-                    alertPending = null;
-                }
+            if (waitMs > 0) {
+                setTimeout(function () {
+                    if (dialog.dataset.alertId !== id || done) {
+                        return;
+                    }
 
-                waiting = false;
-                end(false);
-            }, 20000);
+                    if (alertPending && alertPending.dialog === dialog) {
+                        alertPending = null;
+                    }
+
+                    waiting = false;
+                    end(false);
+                }, waitMs);
+            }
         }
 
         function run() {
