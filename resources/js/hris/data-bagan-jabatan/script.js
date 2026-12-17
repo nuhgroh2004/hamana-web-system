@@ -9,117 +9,113 @@ function initBaganJabatan() {
 
     initializedRoots.add(root);
 
-    var $ = function (id) {
-        return root.querySelector('#' + id);
-    };
-
-    var NAMES = ["Andi Saputra", "Budi Santoso", "Citra Lestari", "Dewi Anggraini", "Eko Prasetyo", "Fitri Handayani", "Gilang Ramadhan", "Hendra Wijaya", "Indah Permata", "Joko Susilo", "Kartika Sari", "Lukman Hakim", "Maya Puspita", "Nanda Putri", "Rizky Pratama"];
-
-    function N(id, t, c) {
-        return { id: id, t: t, m: [], c: c || [] };
-    }
-
-    function awal() {
-        return { seq: 2, root: N(1, "Presiden Direktur") };
-    }
-
-    var KEY = "bagan-jabatan-v2", S, pick = null,
+    var API = '/api/data-admin/bagan-jabatan',
+        $ = function (id) {
+            return root.querySelector('#' + id);
+        },
+        data = JSON.parse($('data-bagan-jabatan-initial-data').textContent),
+        tree = data.tree,
+        employees = data.employees || [],
+        pick = null,
         MIN_ZOOM = 0.5, MAX_ZOOM = 2, ZOOM_STEP = 0.1, zoom = 1;
 
     function setZoom(value) {
         zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(value * 10) / 10));
-        $("tree").style.setProperty("--zoom", zoom);
-        $("zoom-reset").textContent = Math.round(zoom * 100) + "%";
-        $("zoom-out").disabled = zoom <= MIN_ZOOM;
-        $("zoom-in").disabled = zoom >= MAX_ZOOM;
+        $('tree').style.setProperty('--zoom', zoom);
+        $('zoom-reset').textContent = Math.round(zoom * 100) + '%';
+        $('zoom-out').disabled = zoom <= MIN_ZOOM;
+        $('zoom-in').disabled = zoom >= MAX_ZOOM;
     }
 
-    try {
-        S = JSON.parse(localStorage.getItem(KEY));
-    } catch (e) {}
+    function errMsg(e) {
+        var errors = e && e.response && e.response.data && e.response.data.errors,
+            first = errors ? Object.keys(errors)[0] : null;
 
-    if (!S || !S.root) {
-        S = awal();
+        return first ? errors[first][0] : (e && e.response && e.response.data && e.response.data.message) || 'Data gagal diproses.';
     }
 
-    // Data versi lama: satu orang per posisi.
-    (function ubah(n) {
-        if (!n.m) {
-            n.m = n.e == null ? [] : [n.e];
-            delete n.e;
-        }
-        n.c.forEach(ubah);
-    })(S.root);
+    function fail(e, title) {
+        window.Alert.error(errMsg(e), title || 'Gagal menyimpan');
+    }
+
+    function pakaiTree(res) {
+        tree = res.data.data;
+        pick = null;
+        render();
+    }
 
     function all(n, p, out) {
         out = out || [];
         out.push({ n: n, p: p });
-        n.c.forEach(function (x) {
+        n.children.forEach(function (x) {
             all(x, n, out);
         });
         return out;
     }
 
     function find(id) {
-        return all(S.root, null).filter(function (o) {
+        return all(tree, null).filter(function (o) {
             return o.n.id === id;
         })[0];
     }
 
-    function holder(i) {
-        return all(S.root, null).filter(function (o) {
-            return o.n.m.indexOf(i) >= 0;
+    function holder(emp) {
+        return all(tree, null).filter(function (o) {
+            return o.n.employees.some(function (e) {
+                return e.id === emp;
+            });
         })[0];
     }
 
-    function keluarkan(emp) {
-        var h = holder(emp);
-        if (h) {
-            h.n.m.splice(h.n.m.indexOf(emp), 1);
-        }
-    }
-
-    function save() {
-        try {
-            localStorage.setItem(KEY, JSON.stringify(S));
-        } catch (e) {}
-    }
-
-    function change(fn) {
-        fn();
-        pick = null;
-        save();
-        render();
-    }
-
     function place(emp, id) {
-        if (find(id).n.m.indexOf(emp) >= 0) {
+        var target = find(id);
+
+        if (!target) {
+            return;
+        }
+
+        if (target.n.employees.some(function (e) { return e.id === emp; })) {
             pick = null;
             render();
             return;
         }
-        change(function () {
-            keluarkan(emp);
-            find(id).n.m.push(emp);
-        });
+
+        window.axios
+            .post(API + '/' + id + '/pegawai', { employee_id: emp })
+            .then(pakaiTree)
+            .catch(function (e) {
+                pick = null;
+                render();
+                fail(e, 'Gagal menempatkan pegawai');
+            });
     }
 
     function unplace(emp) {
-        if (holder(emp)) {
-            change(function () {
-                keluarkan(emp);
-            });
-        } else {
+        var h = holder(emp);
+
+        if (!h) {
             pick = null;
             render();
+            return;
         }
+
+        window.axios
+            .delete(API + '/' + h.n.id + '/pegawai/' + emp)
+            .then(pakaiTree)
+            .catch(function (e) {
+                pick = null;
+                render();
+                fail(e, 'Gagal melepas pegawai');
+            });
     }
 
     function move(id, to) {
         var a = find(id);
-        if (!a.p || id === to) {
+
+        if (!a || !a.p || id === to) {
             return;
         }
+
         if (all(a.n, null).some(function (o) {
             return o.n.id === to;
         })) {
@@ -127,15 +123,19 @@ function initBaganJabatan() {
             render();
             return;
         }
-        change(function () {
-            var x = find(id);
-            x.p.c.splice(x.p.c.indexOf(x.n), 1);
-            find(to).n.c.push(x.n);
-        });
+
+        window.axios
+            .put(API + '/' + id + '/pindah', { parent_id: to })
+            .then(pakaiTree)
+            .catch(function (e) {
+                pick = null;
+                render();
+                fail(e, 'Gagal memindahkan jabatan');
+            });
     }
 
     function drop(item, id) {
-        if (item.k === "e") {
+        if (item.k === 'e') {
             place(item.v, id);
         } else {
             move(item.v, id);
@@ -144,12 +144,15 @@ function initBaganJabatan() {
 
     function el(tag, cls, text) {
         var e = document.createElement(tag);
+
         if (cls) {
             e.className = cls;
         }
+
         if (text != null) {
             e.textContent = text;
         }
+
         return e;
     }
 
@@ -157,8 +160,8 @@ function initBaganJabatan() {
         e.draggable = true;
         e.ondragstart = function (ev) {
             ev.stopPropagation();
-            ev.dataTransfer.setData("text", JSON.stringify(item));
-            ev.dataTransfer.effectAllowed = "move";
+            ev.dataTransfer.setData('text', JSON.stringify(item));
+            ev.dataTransfer.effectAllowed = 'move';
         };
     }
 
@@ -173,7 +176,8 @@ function initBaganJabatan() {
 
     function ikon(b, id, teks) {
         var tpl = $(id);
-        b.textContent = "";
+
+        b.textContent = '';
         if (tpl) {
             b.appendChild(tpl.content.cloneNode(true));
         }
@@ -182,97 +186,138 @@ function initBaganJabatan() {
         }
     }
 
-    function card(i, sub) {
-        var item = { k: "e", v: i },
-            b = el("button", "card" + (same(item) ? " sel" : ""), NAMES[i]);
-        b.type = "button";
-        if (sub) {
-            b.appendChild(el("small", null, sub));
-        }
-        b.dataset.i = NAMES[i].charAt(0);
+    function card(emp) {
+        var item = { k: 'e', v: emp.id },
+            b = el('button', 'card' + (same(item) ? ' sel' : ''), emp.nama);
+
+        b.type = 'button';
+        b.dataset.i = emp.nama.charAt(0);
         draggable(b, item);
         return b;
     }
 
     function node(n, isRoot) {
-        var li = el("li"),
-            d = el("div", "node");
-        var t = el("input", "title");
-        t.value = n.t;
-        t.title = n.t;
-        t.setAttribute("aria-label", "Nama jabatan");
+        var li = el('li'),
+            d = el('div', 'node'),
+            t = el('input', 'title');
+
+        t.value = n.nama;
+        t.title = n.nama;
+        t.setAttribute('aria-label', 'Nama jabatan');
         t.onchange = function () {
             var v = t.value.trim();
-            if (v) {
-                change(function () {
-                    find(n.id).n.t = v;
-                });
-            } else {
-                t.value = n.t;
+
+            if (!v) {
+                t.value = n.nama;
+                return;
             }
+
+            if (v === n.nama) {
+                return;
+            }
+
+            window.axios
+                .put(API + '/' + n.id, { nama: v })
+                .then(pakaiTree)
+                .catch(function (e) {
+                    t.value = n.nama;
+                    fail(e, 'Gagal mengubah nama jabatan');
+                });
         };
         t.onclick = function (ev) {
             if (!pick) {
                 ev.stopPropagation();
             }
         };
-        var slot = el("div", "slot");
-        if (!n.m.length) {
-            slot.appendChild(el("button", "empty", "Kosong"));
+
+        var slot = el('div', 'slot');
+
+        if (!n.employees.length) {
+            slot.appendChild(el('button', 'empty', 'Kosong'));
         }
-        n.m.forEach(function (i) {
-            var c = card(i);
+
+        n.employees.forEach(function (emp) {
+            var c = card(emp);
+
             c.onclick = function (ev) {
                 ev.stopPropagation();
-                if (pick && !same({ k: "e", v: i }) && !(pick.k === "e" && n.m.indexOf(pick.v) >= 0)) {
+                if (pick && !same({ k: 'e', v: emp.id }) && !(pick.k === 'e' && n.employees.some(function (e) { return e.id === pick.v; }))) {
                     drop(pick, n.id);
                 } else {
-                    choose({ k: "e", v: i });
+                    choose({ k: 'e', v: emp.id });
                 }
             };
             slot.appendChild(c);
         });
-        var acts = el("div", "acts");
-        var add = el("button", null, "+ Bawahan");
-        add.type = "button";
+
+        var acts = el('div', 'acts'),
+            add = el('button', null, '+ Bawahan');
+
+        add.type = 'button';
         add.onclick = function (ev) {
             ev.stopPropagation();
-            change(function () {
-                find(n.id).n.c.push(N(S.seq++, "Jabatan baru"));
-            });
+            window.axios
+                .post(API, { parent_id: n.id, nama: 'Jabatan baru' })
+                .then(pakaiTree)
+                .catch(function (e) {
+                    fail(e, 'Gagal menambah jabatan');
+                });
         };
         acts.appendChild(add);
+
         if (!isRoot) {
-            var g = el("button", "grip" + (same({ k: "n", v: n.id }) ? " sel" : ""), "Pindah");
-            g.type = "button";
-            draggable(g, { k: "n", v: n.id });
+            var g = el('button', 'grip' + (same({ k: 'n', v: n.id }) ? ' sel' : ''), 'Pindah');
+
+            g.type = 'button';
+            draggable(g, { k: 'n', v: n.id });
             g.onclick = function (ev) {
                 ev.stopPropagation();
-                choose({ k: "n", v: n.id });
+                choose({ k: 'n', v: n.id });
             };
-            var del = el("button", "del", "Hapus");
-            del.type = "button";
-            del.title = "Bawahannya naik ke atasan";
+
+            var del = el('button', 'del', 'Hapus');
+
+            del.type = 'button';
+            del.title = 'Bawahannya naik ke atasan';
             del.onclick = function (ev) {
                 ev.stopPropagation();
-                change(function () {
-                    var x = find(n.id),
-                        a = x.p.c;
-                    a.splice.apply(a, [a.indexOf(x.n), 1].concat(x.n.c));
+                window.Alert.confirm({
+                    title: 'Hapus jabatan?',
+                    message: 'Jabatan "' + n.nama + '" akan dihapus. Bawahan langsungnya naik ke jabatan atasan.',
+                    yes: 'Hapus',
+                    no: 'Batal',
+                    danger: true,
+                }).then(function (ok) {
+                    if (!ok) {
+                        return;
+                    }
+
+                    window.axios
+                        .delete(API + '/' + n.id)
+                        .then(function (res) {
+                            pakaiTree(res);
+                            return window.Alert.success('Jabatan "' + n.nama + '" berhasil dihapus.', 'Terhapus');
+                        })
+                        .catch(function (e) {
+                            fail(e, 'Gagal menghapus jabatan');
+                        });
                 });
             };
             acts.appendChild(g);
             acts.appendChild(del);
         }
-        ikon(add, "bgj-ic-plus", "Bawahan");
+
+        ikon(add, 'bgj-ic-plus', 'Bawahan');
         if (!isRoot) {
-            ikon(g, "bgj-ic-move", "Pindah");
-            ikon(del, "bgj-ic-trash");
-            del.setAttribute("aria-label", "Hapus jabatan");
+            ikon(g, 'bgj-ic-move', 'Pindah');
+            ikon(del, 'bgj-ic-trash');
+            del.setAttribute('aria-label', 'Hapus jabatan');
         }
-        var nh = el("div", "nh"),
-            jml = el("span", "badge", n.m.length);
-        jml.title = n.m.length + " orang";
+
+        var nh = el('div', 'nh'),
+            jml = el('span', 'badge', n.employees.length);
+
+        jml.title = n.employees.length + ' orang';
         nh.appendChild(t);
         nh.appendChild(jml);
         d.appendChild(nh);
@@ -285,33 +330,35 @@ function initBaganJabatan() {
         };
         d.ondragover = function (ev) {
             ev.preventDefault();
-            d.classList.add("over");
+            d.classList.add('over');
         };
         d.ondragleave = function () {
-            d.classList.remove("over");
+            d.classList.remove('over');
         };
         d.ondrop = function (ev) {
             ev.preventDefault();
-            d.classList.remove("over");
+            d.classList.remove('over');
             var x = read(ev);
             if (x) {
                 drop(x, n.id);
             }
         };
         li.appendChild(d);
-        if (n.c.length) {
-            var ul = el("ul");
-            n.c.forEach(function (x) {
+
+        if (n.children.length) {
+            var ul = el('ul');
+            n.children.forEach(function (x) {
                 ul.appendChild(node(x));
             });
             li.appendChild(ul);
         }
+
         return li;
     }
 
     function read(ev) {
         try {
-            var x = JSON.parse(ev.dataTransfer.getData("text"));
+            var x = JSON.parse(ev.dataTransfer.getData('text'));
             return x && x.k ? x : null;
         } catch (e) {
             return null;
@@ -319,108 +366,117 @@ function initBaganJabatan() {
     }
 
     function saring() {
-        var k = $("qk").value.trim().toLowerCase(),
-            j = $("qj").value.trim().toLowerCase();
-        $("list").querySelectorAll(".card").forEach(function (c) {
+        var k = $('qk').value.trim().toLowerCase(),
+            j = $('qj').value.trim().toLowerCase();
+
+        $('list').querySelectorAll('.card').forEach(function (c) {
             c.hidden = c.textContent.toLowerCase().indexOf(k) < 0;
         });
-        $("tree").querySelectorAll(".node").forEach(function (node) {
-            var title = node.querySelector(".title").value.toLowerCase(),
+        $('tree').querySelectorAll('.node').forEach(function (node) {
+            var title = node.querySelector('.title').value.toLowerCase(),
                 cardHit = false;
-            node.querySelectorAll(".slot .card").forEach(function (c) {
+
+            node.querySelectorAll('.slot .card').forEach(function (c) {
                 var name = c.textContent.toLowerCase(),
-                    hit = (!!j && name.indexOf(j) >= 0) || (!!k && name.indexOf(k) >= 0);
-                c.classList.toggle("hit", hit);
+                    hit = !!j && name.indexOf(j) >= 0;
+
+                c.classList.toggle('hit', hit);
                 if (hit) {
                     cardHit = true;
                 }
             });
-            node.classList.toggle("hit", (!!j && title.indexOf(j) >= 0) || cardHit);
+            node.classList.toggle('hit', (!!j && title.indexOf(j) >= 0) || cardHit);
         });
     }
 
     function arahkanKeKartu() {
-        var tree = $("tree"),
-            target = tree.querySelector(".node .card.hit") || tree.querySelector(".node.hit");
+        var box = $('tree'),
+            target = box.querySelector('.node .card.hit') || box.querySelector('.node.hit');
+
         if (target) {
-            target.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+            target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
         }
     }
 
     function render() {
-        var box = $("tree"),
+        var box = $('tree'),
             x = box.scrollLeft,
             y = box.scrollTop,
-            lx = $("list").scrollLeft,
-            ul = el("ul");
-        ul.appendChild(node(S.root, true));
-        box.innerHTML = "";
+            lx = $('list').scrollLeft,
+            ul = el('ul');
+
+        ul.appendChild(node(tree, true));
+        box.innerHTML = '';
         box.appendChild(ul);
-        $("list").innerHTML = "";
-        var used = 0;
-        NAMES.forEach(function (nm, i) {
-            if (holder(i)) {
-                used++;
-                return;
-            }
-            var c = card(i);
+
+        $('list').innerHTML = '';
+        var avail = employees.filter(function (emp) {
+            return !holder(emp.id);
+        });
+
+        avail.forEach(function (emp) {
+            var c = card(emp);
+
             c.onclick = function (ev) {
                 ev.stopPropagation();
-                choose({ k: "e", v: i });
+                choose({ k: 'e', v: emp.id });
             };
-            $("list").appendChild(c);
+            $('list').appendChild(c);
         });
-        if (used === NAMES.length) {
-            $("list").textContent = "Semua sudah ditempatkan.";
+
+        if (!employees.length) {
+            $('list').textContent = 'Belum ada data pegawai aktif.';
+        } else if (!avail.length) {
+            $('list').textContent = 'Semua sudah ditempatkan.';
         }
-        $("count").textContent = (NAMES.length - used) + " karyawan tersedia";
+
+        $('count').textContent = avail.length + ' karyawan tersedia';
         saring();
         box.scrollLeft = x;
         box.scrollTop = y;
-        $("list").scrollLeft = lx;
+        $('list').scrollLeft = lx;
     }
 
-    $("qk").oninput = function () {
+    $('qk').oninput = function () {
+        saring();
+    };
+    $('qj').oninput = function () {
         saring();
         arahkanKeKartu();
     };
-    $("qj").oninput = function () {
-        saring();
-        arahkanKeKartu();
-    };
-    $("side").onclick = function (ev) {
-        if (ev.target.tagName !== "INPUT" && pick && pick.k === "e") {
+    $('side').onclick = function (ev) {
+        if (ev.target.tagName !== 'INPUT' && pick && pick.k === 'e') {
             unplace(pick.v);
         }
     };
-    $("side").ondragover = function (ev) {
+    $('side').ondragover = function (ev) {
         ev.preventDefault();
     };
-    $("side").ondrop = function (ev) {
+    $('side').ondrop = function (ev) {
         ev.preventDefault();
         var x = read(ev);
-        if (x && x.k === "e") {
+        if (x && x.k === 'e') {
             unplace(x.v);
         }
     };
-    $("zoom-in").onclick = function () {
+    $('zoom-in').onclick = function () {
         setZoom(zoom + ZOOM_STEP);
     };
-    $("zoom-out").onclick = function () {
+    $('zoom-out').onclick = function () {
         setZoom(zoom - ZOOM_STEP);
     };
-    $("zoom-reset").onclick = function () {
+    $('zoom-reset').onclick = function () {
         setZoom(1);
     };
-    $("tree").addEventListener("wheel", function (ev) {
+    $('tree').addEventListener('wheel', function (ev) {
         if (!ev.ctrlKey) {
             return;
         }
         ev.preventDefault();
         setZoom(zoom + (ev.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
     }, { passive: false });
-    document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") {
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
             pick = null;
             render();
         }
@@ -428,7 +484,7 @@ function initBaganJabatan() {
 
     render();
     setZoom(1);
-    $("tree").scrollLeft = ($("tree").scrollWidth - $("tree").clientWidth) / 2;
+    $('tree').scrollLeft = ($('tree').scrollWidth - $('tree').clientWidth) / 2;
 }
 
 if (document.readyState === 'loading') {

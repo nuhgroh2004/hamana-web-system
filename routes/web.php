@@ -6,6 +6,7 @@ use App\Http\Controllers\Absensi\RekapAbsensiController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\BukuHamana\HamanaDocumentController;
+use App\Http\Controllers\DataAdmin\BaganJabatanController;
 use App\Http\Controllers\DataAdmin\DepartementController;
 use App\Http\Controllers\DataAdmin\DivisiController;
 use App\Http\Controllers\DataAdmin\FaskesBpjsController;
@@ -285,6 +286,18 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::prefix('data-admin')->name('data-admin.')->group(function () {
+            Route::middleware('module.access:data-bagan-jabatan')->prefix('bagan-jabatan')->name('bagan-jabatan.')->group(function () {
+                Route::post('/', [BaganJabatanController::class, 'store'])->name('store');
+                Route::put('{jabatan}', [BaganJabatanController::class, 'update'])->whereNumber('jabatan')->name('update');
+                Route::put('{jabatan}/pindah', [BaganJabatanController::class, 'move'])->whereNumber('jabatan')->name('move');
+                Route::delete('{jabatan}', [BaganJabatanController::class, 'destroy'])->whereNumber('jabatan')->name('destroy');
+                Route::post('{jabatan}/pegawai', [BaganJabatanController::class, 'place'])->whereNumber('jabatan')->name('place');
+                Route::delete('{jabatan}/pegawai/{employee}', [BaganJabatanController::class, 'unplace'])
+                    ->whereNumber('jabatan')
+                    ->whereNumber('employee')
+                    ->name('unplace');
+            });
+
             Route::middleware('module.access:data-admin-tingkat')->group(function () {
                 Route::get('tingkat', [TingkatController::class, 'index'])->name('tingkat.index');
                 Route::post('tingkat', [TingkatController::class, 'store'])->name('tingkat.store');

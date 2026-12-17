@@ -3,12 +3,14 @@
 namespace App\Livewire;
 
 use App\Services\DataAdmin\GetAdminService;
+use App\Services\DataAdmin\GetBaganJabatanService;
 use App\Services\DataAdmin\GetDepartementService;
 use App\Services\DataAdmin\GetDivisiService;
 use App\Services\DataAdmin\GetFaskesOptionsService;
 use App\Services\DataAdmin\GetFaskesService;
 use App\Services\DataAdmin\GetJabatanOptionsService;
 use App\Services\DataAdmin\GetJabatanService;
+use App\Services\DataAdmin\GetPegawaiBaganJabatanService;
 use App\Services\DataAdmin\GetSatpamService;
 use App\Services\DataAdmin\GetTingkatOptionsService;
 use App\Services\DataAdmin\GetTingkatService;
@@ -78,6 +80,10 @@ class ModulePage extends Component
                 'search' => (string) $request->query('search', ''),
                 'status' => (string) $request->query('status', '1'),
             ]],
+            'data-bagan-jabatan' => [
+                'tree' => app(GetBaganJabatanService::class)->handle(),
+                'employees' => app(GetPegawaiBaganJabatanService::class)->handle(),
+            ],
             'data-admin-tingkat' => $this->initialListData(
                 app(GetTingkatService::class),
                 $request->query('search', ''),
