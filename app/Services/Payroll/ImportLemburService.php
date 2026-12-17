@@ -75,7 +75,7 @@ class ImportLemburService
                     $tanggal = LemburCalculator::parseTanggal($baris[$map['tanggal']] ?? null);
 
                     if ($tanggal === null) {
-                        $this->tolak($nomor, 'Tanggal tidak valid. Gunakan format YYYY-MM-DD.');
+                        $this->tolak($nomor, 'Tanggal tidak valid. Gunakan format DD/MM/YYYY.');
                     }
 
                     $masuk = LemburCalculator::parseJam($baris[$map['jammasuk']] ?? null);

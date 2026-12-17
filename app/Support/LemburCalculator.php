@@ -122,6 +122,14 @@ class LemburCalculator
             return null;
         }
 
+        if (preg_match('/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/', $text, $m)) {
+            if (! checkdate((int) $m[2], (int) $m[1], (int) $m[3])) {
+                return null;
+            }
+
+            return sprintf('%04d-%02d-%02d', (int) $m[3], (int) $m[2], (int) $m[1]);
+        }
+
         try {
             return Carbon::parse($text)->format('Y-m-d');
         } catch (\Throwable) {

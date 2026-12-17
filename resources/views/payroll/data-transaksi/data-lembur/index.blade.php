@@ -67,7 +67,7 @@
     <div class="hd">
       <div>
         <h2>Import data lembur (Excel)</h2>
-        <p>Format kolom: NIK, Nama Karyawan, Tanggal (YYYY-MM-DD), Jam Masuk (HH:MM), Jam Pulang (HH:MM).</p>
+        <p>Format kolom: NIK, Nama Karyawan, Tanggal (DD/MM/YYYY), Jam Masuk (HH:MM), Jam Pulang (HH:MM).</p>
       </div>
       <a class="btn bl" id="tpl" href="{{ url('/api/lembur/template') }}">
         <x-master-komponen::icon name="download" /><span>Download Template</span>

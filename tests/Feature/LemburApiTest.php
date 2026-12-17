@@ -44,6 +44,11 @@ class LemburApiTest extends TestCase
 
         // Lembur melewati tengah malam 22:00-06:00.
         $this->assertSame(6.0, LemburCalculator::hitung('22:00', '06:00', 'WD')['jam_kerja']);
+
+        // Tanggal format DD/MM/YYYY (hari lebih kecil dari 13 tetap hari).
+        $this->assertSame('2026-10-16', LemburCalculator::parseTanggal('16/10/2026'));
+        $this->assertSame('2026-10-05', LemburCalculator::parseTanggal('05/10/2026'));
+        $this->assertNull(LemburCalculator::parseTanggal('31/02/2026'));
     }
 
     public function test_halaman_menyertakan_data_awal_dan_pilihan_pegawai(): void
@@ -172,7 +177,7 @@ class LemburApiTest extends TestCase
         $this->actingAs($admin)->post('/api/lembur/import', [
             'file' => $this->xlsx(
                 ['NIK', 'Nama Karyawan', 'Tanggal', 'Jam Masuk', 'Jam Pulang'],
-                [['TEST.33.00.04', 'Pegawai Lembur Import', '2026-12-12', '09:00', '15:00']],
+                [['TEST.33.00.04', 'Pegawai Lembur Import', '12/12/2026', '09:00', '15:00']],
             ),
         ], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('hasil.ditambahkan', 1);
 
