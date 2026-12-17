@@ -30,7 +30,6 @@ function initDataPegawai() {
 
     var tb = document.getElementById('tb'),
         mn = document.getElementById('mn'),
-        ov = document.getElementById('ov'),
         toast = document.getElementById('toast');
 
     function esc(v) {
@@ -444,35 +443,6 @@ function initDataPegawai() {
         }
     });
 
-    // ---- modal ----
-    function open(title, body, foot) {
-        ov.innerHTML =
-            '<div class="dlg" role="dialog" aria-modal="true" aria-label="' +
-            esc(title) +
-            '"><div class="dh"><span>' +
-            esc(title) +
-            '</span><button type="button" class="x" data-close aria-label="Tutup"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div class="db">' +
-            body +
-            '</div><div class="df">' +
-            foot +
-            '</div></div>';
-        ov.hidden = false;
-        document.body.style.overflow = 'hidden';
-    }
-
-    function close() {
-        ov.hidden = true;
-        ov.innerHTML = '';
-        document.body.style.overflow = '';
-        closeMenu();
-    }
-
-    ov.addEventListener('click', function (e) {
-        if (e.target === ov || e.target.closest('[data-close]')) {
-            close();
-        }
-    });
-
     document.addEventListener('keydown', function (e) {
         if (!root.isConnected || e.key !== 'Escape') {
             return;
@@ -480,17 +450,8 @@ function initDataPegawai() {
 
         if (!mn.hidden) {
             closeMenu();
-        } else if (!ov.hidden) {
-            close();
         }
     });
-
-    document.addEventListener('livewire:navigating', function () {
-        if (root.isConnected) {
-            close();
-        }
-    });
-
     // ---- export (XLSX) ----
     document.getElementById('exp').onclick = function () {
         var p = new URLSearchParams({ search: q.trim(), status: filt });
@@ -501,62 +462,45 @@ function initDataPegawai() {
 
     // ---- import (XLSX / CSV) ----
     document.getElementById('imp').onclick = function () {
-        open(
-            'Import Data Pegawai',
-            '<p>Unggah file Excel <b>.xlsx</b> (atau CSV) sesuai template. Baris baru wajib memiliki NIK dan Nama Lengkap; Email dan Tanggal Lahir boleh kosong. Baris dengan NIK yang sudah ada akan diperbarui.</p>' +
-                '<p class="hint">Berkas ekspor sistem lama (tanpa kolom Ref ID) juga bisa diimpor.</p>' +
-                '<p class="hint">Setelah dipilih, berkas diperiksa lebih dulu: NIK dan nama dicocokkan dengan data yang ada, lalu baris yang bermasalah ditandai merah dan tidak ikut disimpan.</p>' +
-                '<p class="hint">Email kosong membuat akun tidak bisa login. Jika tanggal lahir tersedia, password awal adalah nama depan (huruf kecil) + tanggal lahir (DDMM); jika tidak, atur password lewat Pengaturan &rsaquo; Ubah Password.</p>' +
-                '<p class="hint">Template memuat seluruh kolom data pegawai, pendidikan, keluarga, dan ciri fisik. Kolom Pendidikan Terakhir hanya untuk ekspor: diambil dari baris pendidikan terakhir yang terisi dan diabaikan saat import.</p>' +
-                '<input type="file" id="i-file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>',
-            '<button type="button" class="btn" id="i-tpl" style="margin-right:auto">Unduh template XLSX</button><button type="button" class="btn" data-close>Batal</button><button type="button" class="btn go" id="i-pick">Pilih file Excel</button>',
-        );
+        document.getElementById('i-file').click();
+    };
 
-        document.getElementById('i-tpl').onclick = function () {
-            window.location.href = '/api/data-pegawai/template';
-            say('Template import sedang diunduh.');
-        };
+    document.getElementById('tpl').onclick = function () {
+        say('Template import sedang diunduh.');
+    };
 
-        var inp = document.getElementById('i-file');
+    document.getElementById('i-file').onchange = function () {
+        var f = this.files[0];
 
-        document.getElementById('i-pick').onclick = function () {
-            inp.click();
-        };
+        if (!f) {
+            return;
+        }
 
-        inp.onchange = function () {
-            var f = inp.files[0];
+        this.value = '';
 
-            if (!f) {
-                return;
-            }
-
-            inp.value = '';
-            close();
-
-            window.ImportPreview.buka({
-                file: f,
-                url: '/api/data-pegawai/import',
-                judul: 'Verifikasi import data pegawai',
-                onSelesai: function (h) {
-                    page = 1;
-                    emit('pegawai-import', h);
-                    return load().then(function () {
-                        window.Alert.success(
-                            (h.ditambah || 0) +
-                                ' ditambahkan, ' +
-                                (h.diperbarui || 0) +
-                                ' diperbarui' +
-                                (h.akun_dibuat ? ', akun dibuat: ' + h.akun_dibuat : '') +
-                                (h.akun_dihubungkan ? ', akun dihubungkan: ' + h.akun_dihubungkan : '') +
-                                (h.akun_sudah_ada ? ', akun sudah ada: ' + h.akun_sudah_ada : '') +
-                                (h.akun_dilewati ? ', akun dilewati: ' + h.akun_dilewati : '') +
-                                '.',
-                            'Import selesai',
-                        );
-                    });
-                },
-            });
-        };
+        window.ImportPreview.buka({
+            file: f,
+            url: '/api/data-pegawai/import',
+            judul: 'Verifikasi import data pegawai',
+            onSelesai: function (h) {
+                page = 1;
+                emit('pegawai-import', h);
+                return load().then(function () {
+                    window.Alert.success(
+                        (h.ditambah || 0) +
+                            ' ditambahkan, ' +
+                            (h.diperbarui || 0) +
+                            ' diperbarui' +
+                            (h.akun_dibuat ? ', akun dibuat: ' + h.akun_dibuat : '') +
+                            (h.akun_dihubungkan ? ', akun dihubungkan: ' + h.akun_dihubungkan : '') +
+                            (h.akun_sudah_ada ? ', akun sudah ada: ' + h.akun_sudah_ada : '') +
+                            (h.akun_dilewati ? ', akun dilewati: ' + h.akun_dilewati : '') +
+                            '.',
+                        'Import selesai',
+                    );
+                });
+            },
+        });
     };
 
     document.getElementById('q').value = q;

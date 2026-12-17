@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use DateTimeInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use OpenSpout\Reader\XLSX\Reader;
 use Throwable;
@@ -70,6 +71,10 @@ class ImportPegawaiService
         $pratinjau = [];
         $seenNik = [];
 
+        // Pratinjau tidak menyimpan akun, jadi pakai hash tetap: tanpa ini
+        // bcrypt dihitung ulang untuk setiap baris dan pratinjau jadi lambat.
+        $akunPassword = $simpan ? null : Hash::make('pratinjau');
+
         // Pratinjau menjalankan alur yang sama lalu dibatalkan, jadi hasil
         // pencocokan identik dengan saat menyimpan.
         // shortcut: pratinjau menulis lalu rollback, ganti bila import memicu
@@ -79,8 +84,8 @@ class ImportPegawaiService
         try {
             foreach ($rows as $nomor => $row) {
                 try {
-                    $result = DB::transaction(function () use ($row, $map, $nomor, &$accountCounts, &$seenNik) {
-                        return $this->importRow($row, $map, $accountCounts, $nomor, $seenNik);
+                    $result = DB::transaction(function () use ($row, $map, $nomor, $akunPassword, &$accountCounts, &$seenNik) {
+                        return $this->importRow($row, $map, $accountCounts, $nomor, $seenNik, $akunPassword);
                     });
 
                     if ($result === 'added') {
@@ -131,9 +136,10 @@ class ImportPegawaiService
      * @param  array<string, int>  $map
      * @param  array<string, int>  $accountCounts
      * @param  array<string, true>  $seenNik
+     * @param  ?string  $password  Password akun baru; null = dibuat otomatis.
      * @return 'added'|'updated'
      */
-    private function importRow(array $row, array $map, array &$accountCounts, int $nomor, array &$seenNik): string
+    private function importRow(array $row, array $map, array &$accountCounts, int $nomor, array &$seenNik, ?string $password): string
     {
         $nik = $this->text($row, $map, 'nik');
         $nama = $this->text($row, $map, 'namalengkap', 'nama');
@@ -195,7 +201,7 @@ class ImportPegawaiService
         $this->importFamily($employee, $row, $map, $nomor);
         $this->importPhysical($employee, $row, $map, $nomor);
 
-        $accountStatus = $this->createUser->handle($employee);
+        $accountStatus = $this->createUser->handle($employee, $password);
 
         if ($accountStatus === CreateUserFromEmployeeProfileService::CREATED) {
             $accountCounts['akun_dibuat']++;

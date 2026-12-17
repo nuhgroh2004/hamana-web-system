@@ -57,6 +57,14 @@ class ImportPayrollPegawaiService
             'performance' => ['performance', true],
         ];
 
+        // Berkas data pegawai (bukan payroll) selalu gagal per baris, jadi
+        // hentikan lebih awal dengan pesan yang jelas.
+        if (! $this->hasAny($map, array_keys($kolom))) {
+            throw ValidationException::withMessages([
+                'file' => 'Berkas tidak memuat kolom payroll. Impor data pegawai lewat menu Data Pegawai, lalu isi gaji di sini.',
+            ]);
+        }
+
         $diperbarui = 0;
         $pratinjau = [];
 

@@ -68,6 +68,9 @@ function ipRender(data) {
     const valid = baris.filter(function (row) {
         return row.valid;
     }).length;
+    const alasan = (baris.find(function (row) {
+        return !row.valid;
+    }) || {}).pesan;
 
     table.replaceChildren();
 
@@ -125,8 +128,8 @@ function ipRender(data) {
             ? 'Tidak ada baris data pada berkas.'
             : baris.length === valid
               ? 'Semua baris valid dan siap disimpan.'
-              : 'Baris bermasalah tidak ikut disimpan.',
-        baris.length === 0,
+              : alasan || 'Baris bermasalah tidak ikut disimpan.',
+        valid === 0,
     );
 }
 

@@ -36,10 +36,15 @@
                     <svg class="i" viewBox="0 0 16 16"><path d="M8 2.5V11M4.5 7.5L8 11l3.5-3.5M2.5 13.5h11"/></svg>
                     Import
                 </button>
+                <input type="file" id="i-file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
                 <button type="button" class="btn" id="exp">
                     <svg class="i" viewBox="0 0 16 16"><path d="M8 11V2.5M4.5 6L8 2.5 11.5 6M2.5 10.5v3h11v-3"/></svg>
                     Export
                 </button>
+                <a class="btn" id="tpl" href="{{ route('api.data-pegawai.template') }}">
+                    <x-master-komponen::icon name="download" />
+                    Unduh Template
+                </a>
                 <a class="btn go" id="add" href="{{ route('data-pegawai.tambah') }}" wire:navigate>
                     <svg class="i" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
                     Tambah Karyawan
@@ -62,7 +67,6 @@
     </div>
 
     <div class="mn" id="mn" hidden></div>
-    <div class="ov2" id="ov" hidden></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <x-import-preview />
 </div>

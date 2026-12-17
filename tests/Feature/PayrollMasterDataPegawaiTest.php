@@ -184,6 +184,21 @@ class PayrollMasterDataPegawaiTest extends TestCase
         ]);
     }
 
+    public function test_import_payroll_menolak_berkas_yang_bukan_format_payroll(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)->post('/api/master-data-pegawai/import', [
+            'preview' => 1,
+            'file' => $this->xlsx(
+                ['NO', 'NIK', 'Nama Lengkap', 'Email'],
+                [['1', 'TEST.10.00.10', 'Pegawai Data', 'data@example.test']],
+            ),
+        ], ['Accept' => 'application/json'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('file');
+    }
+
     /**
      * @param  list<string>  $headers
      * @param  list<list<mixed>>  $rows
