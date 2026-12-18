@@ -198,16 +198,23 @@ function initLaporanMaster() {
 
         nodes.forEach((node) => {
             const span = node.columns ? jumlahDaun(node) : 1;
+            const judulBlok = node.columns && node.blok;
 
             barisHeader[level].push({
                 node,
                 span,
                 start: cursor,
-                rowspan: node.columns ? 1 : node.blok ? 1 : kedalaman - level,
+                rowspan: judulBlok
+                    ? kedalaman - level - 1
+                    : node.columns
+                      ? 1
+                      : node.blok
+                        ? 1
+                        : kedalaman - level,
             });
 
             if (node.columns) {
-                susunHeader(node.columns, level + 1, cursor);
+                susunHeader(node.columns, judulBlok ? kedalaman - 1 : level + 1, cursor);
             }
 
             cursor += span;
@@ -486,14 +493,10 @@ function initLaporanMaster() {
                 .join('') +
             '</tr>';
 
-        // Blok TUNJANGAN di BE..BL: SGA di baris header ke-3, lalu IN, D, Total.
+        // Blok TUNJANGAN di BE..BL: judul melebar baris 1-2, label di baris 3.
         const blok = semuaBaris.filter(
             (row) => row.row_type === 'summary' || row.row_type === 'total',
         );
-        const blokHead = leaves
-            .filter((leaf) => leaf.blok)
-            .map((leaf) => sel(leaf, blok[0] || {}, ' data-r="3" data-c="' + leaf.index + '"', 'th'))
-            .join('');
 
         const header = barisHeader
             .map((cells, level) => {
@@ -539,7 +542,6 @@ function initLaporanMaster() {
                             );
                         })
                         .join('') +
-                    (level === 2 ? blokHead : '') +
                     '</tr>'
                 );
             })
@@ -551,7 +553,7 @@ function initLaporanMaster() {
             ? rows
                   .map((row, index) => {
                       const nomor = index + 4;
-                      const blokRow = index < 3 ? blok[index + 1] || {} : {};
+                      const blokRow = blok[index] || {};
                       // Baris ringkasan (SGA/IN/D), Total, Selisih, dan baris kosong: A:C di-merge
                       // seperti Sheet1, dikenali dari tipe baris supaya tetap benar saat baris bertambah.
                       const gabung = ['total-group', 'summary', 'total', 'selisih', 'blank'].includes(row.row_type);
