@@ -67,14 +67,13 @@ class CalculatePayrollService
         $items = [];
         foreach ($employees as $employee) {
             $profile = $employee->profile;
-            if (($profile?->tanggal_gabung && $profile->tanggal_gabung->format('Y-m-d') > $tanggalAkhir)
-                || ($profile?->tanggal_keluar && $profile->tanggal_keluar->format('Y-m-d') < $tanggalAwal)) {
-                continue;
-            }
+            $belumMasuk = $profile?->tanggal_gabung
+                && $profile->tanggal_gabung->format('Y-m-d') > $tanggalAkhir;
 
             $payroll = $employee->payroll;
             if (! $payroll) {
                 $missingPayroll[] = $employee->nik;
+
                 continue;
             }
 
@@ -150,7 +149,7 @@ class CalculatePayrollService
             $deductionsOther = $simpananKoperasi + $adjustmentDeduction;
             $totalDeduction = $deductionsBpjsTk + $deductionsBpjsKesehatan + $deductionsOther;
 
-            $items[] = [
+            $item = [
                 'employee_id' => $employee->id,
                 'employee_name' => $employee->nama,
                 'nik' => $employee->nik,
@@ -161,6 +160,8 @@ class CalculatePayrollService
                 'tanggal_keluar' => $profile?->tanggal_keluar?->format('Y-m-d'),
                 'telepon' => $profile?->no_hp_1,
                 'status_nikah' => $profile?->status_nikah,
+                'grup_pajak' => $profile?->code_grup_pajak,
+                'grup_nikah' => $profile?->code_grup_status_nikah,
                 'npwp' => $profile?->npwp,
                 'status_pajak' => $profile?->code_status_pajak,
                 'norek' => $profile?->rekening_mandiri,
@@ -221,6 +222,29 @@ class CalculatePayrollService
                 'attendance_count' => $attendanceCount,
                 'meal_count' => $mealCount,
             ];
+
+            // Pegawai yang belum bergabung pada periode ini tetap dicatat
+            // sebagai baris kosong agar laporan historis memuat semua pegawai aktif.
+            if ($belumMasuk) {
+                foreach ([
+                    'basic_salary', 'professional_allowance', 'position_allowance', 'external_allowance',
+                    'adjustment_proporsional', 'transport', 'performance', 'lunch', 'overtime', 'add_job',
+                    'rapel', 'thr', 'bonus', 'project', 'kompensasi', 'others',
+                    'jkk', 'jkm', 'jht', 'jp', 'reguler',
+                    'deduction_jkk_c', 'deduction_jkm_c', 'deduction_jht_c', 'deduction_jht_e',
+                    'deduction_jp_c', 'deduction_jp_e', 'deduction_reguler_c', 'deduction_reguler_e',
+                    'dependent_1', 'dependent_2', 'dependent_3', 'overholiday', 'pinjaman', 'pot_lain',
+                    'simpanan_koperasi', 'adjustment_deduction',
+                    'fixed_allowances', 'fixed_salary', 'variable_allowances', 'other_allowances', 'benefits',
+                    'gross_salary', 'deductions_bpjs_tk', 'deductions_bpjs_kesehatan', 'deductions_other',
+                    'total_deduction', 'net_salary', 'transport_rate', 'lunch_rate', 'overtime_hours',
+                    'attendance_count', 'meal_count',
+                ] as $field) {
+                    $item[$field] = 0;
+                }
+            }
+
+            $items[] = $item;
         }
 
         if ($missingPayroll) {

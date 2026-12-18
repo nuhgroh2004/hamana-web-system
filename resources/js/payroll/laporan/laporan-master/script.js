@@ -117,10 +117,10 @@ function initLaporanMaster() {
                     bg: 'peach',
                     columns: [
                         uang('others_jkk', 'JKK (0.89%)', 144, 'peach'),
-                        uang('others_jkk_2', 'JKK (0.89%)', 144, 'peach'),
+                        uang('others_jkm', 'JKM (0,3%)', 144, 'peach'),
                         uang('others_jht', 'JHT (3,7%)', 144, 'peach'),
                         uang('others_jp', 'JP (2%)', 144, 'peach'),
-                        uang('others_jp_2', 'JP (2%)', 144, 'peach'),
+                        uang('others_bpjs', 'BPJS (4%)', 144, 'peach'),
                         uang('others_subtotal', 'Sub Total', 144, 'kuning', 'kuning'),
                     ],
                 },
@@ -334,7 +334,13 @@ function initLaporanMaster() {
             return '<td class="lm-c lm-sp"' + gayaLatar(latarBaris(row, leaf)) + '></td>';
         }
 
-        const nilai = row[leaf.field];
+        let nilai = row[leaf.field];
+        if ((leaf.field === 'tgl_masuk' || leaf.field === 'tgl_keluar') && typeof nilai === 'string') {
+            const m = nilai.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (m) {
+                nilai = m[3] + '/' + m[2] + '/' + m[1];
+            }
+        }
         const isi =
             leaf.money && nilai !== null && nilai !== undefined && nilai !== ''
                 ? Number(nilai).toLocaleString('id-ID')

@@ -11,6 +11,8 @@ use App\Models\PayrollRun;
 use App\Models\PengaturanBpjsKesehatan;
 use App\Models\PengaturanBpjsTk;
 use App\Models\User;
+use App\Services\Payroll\GetLaporanPayrollService;
+use Database\Seeders\PayrollNovember2026SnapshotSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -37,9 +39,14 @@ class LaporanPayrollTest extends TestCase
         $this->assertNotNull($baris);
         $this->assertSame(1000000.0, (float) $baris['basic_salary']);
         $this->assertSame('2000-01-01', $baris['tgl_masuk']);
+        $this->assertSame('D', $baris['group']);
+        $this->assertSame('TK/0', $baris['status_kawin']);
         $this->assertSame('09.123.456.7-001.000', $baris['npwp']);
         $this->assertSame('TK/1', $baris['status_pajak']);
         $this->assertSame(1175000.0, (float) $baris['fixed_salary']);
+        $this->assertSame(3525.0, (float) $baris['others_jkm']);
+        $this->assertSame(40000.0, (float) $baris['others_bpjs']);
+        $this->assertSame(80957.5, (float) $baris['ded_jht_total']);
 
         // Master diubah setelah payroll disimpan: laporan tetap memakai snapshot.
         EmployeePayroll::query()->where('employee_id', $employee->id)->update(['gaji_pokok' => 10000000]);
@@ -70,6 +77,21 @@ class LaporanPayrollTest extends TestCase
 
         $this->getJson('/api/laporan-payroll/master?bulan=13&tahun=2001')->assertUnprocessable();
         $this->getJson('/api/laporan-payroll/asing?bulan=6&tahun=2001')->assertNotFound();
+    }
+
+    public function test_snapshot_seeder_november_2026(): void
+    {
+        $this->seed(PayrollNovember2026SnapshotSeeder::class);
+
+        $rows = collect(
+            app(GetLaporanPayrollService::class)->handle('master', 11, 2026)['rows']
+        );
+
+        $this->assertCount(94, $rows);
+        $this->assertSame('D', $rows->firstWhere('nik', '0623.11.01.06')['group']);
+        $this->assertSame('TK/0', $rows->firstWhere('nik', '0623.11.01.06')['status_kawin']);
+        $this->assertSame(8780412, $rows->firstWhere('nik', '0316.03.01.06')['gross_salary']);
+        $this->assertSame(0, $rows->firstWhere('nik', '1126.32.01.05')['gross_salary']);
     }
 
     public function test_laporan_bod_mengikuti_bahasa_akun(): void
@@ -110,6 +132,8 @@ class LaporanPayrollTest extends TestCase
             'tanggal_gabung' => '2000-01-01',
             'npwp' => '09.123.456.7-001.000',
             'code_status_pajak' => 'TK/1',
+            'code_grup_pajak' => 'D',
+            'code_grup_status_nikah' => 'TK/0',
             'rekening_mandiri' => '1234567890',
         ]);
         EmployeePayroll::create([

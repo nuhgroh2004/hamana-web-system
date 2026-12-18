@@ -77,7 +77,8 @@ class GetLaporanPayrollService
             'nama' => $item->employee_name,
             'tgl_masuk' => $item->tanggal_gabung,
             'tgl_keluar' => $item->tanggal_keluar,
-            'status_kawin' => $item->status_nikah,
+            'group' => $item->grup_pajak,
+            'status_kawin' => $item->grup_nikah,
             'status_pajak' => $item->status_pajak,
             'npwp' => $item->npwp,
             'work_days' => (int) $item->attendance_count,
@@ -102,17 +103,19 @@ class GetLaporanPayrollService
             'variable_others' => $this->money($item->others),
             'variable_subtotal' => $this->money($item->variable_allowances + $item->other_allowances),
             'others_jkk' => $this->money($item->jkk),
-            'others_jkk_2' => $this->money($item->jkk),
+            'others_jkm' => $this->money($item->jkm),
             'others_jht' => $this->money($item->jht),
             'others_jp' => $this->money($item->jp),
-            'others_jp_2' => $this->money($item->jp),
+            'others_bpjs' => $this->money($item->reguler),
             'others_subtotal' => $this->money($item->benefits),
-            'gross_salary' => $this->money($item->gross_salary),
+            'gross_salary' => (int) round($item->gross_salary),
             'ded_jkk' => $this->money($item->deduction_jkk_c),
             'ded_jkm' => $this->money($item->deduction_jkm_c),
             'ded_jht' => $this->money($item->deduction_jht_c),
             'ded_jht_e' => $this->money($item->deduction_jht_e),
-            'ded_jht_total' => $this->money($item->deduction_jht_c + $item->deduction_jht_e),
+            'ded_jht_total' => $this->money(
+                $item->deduction_jkk_c + $item->deduction_jkm_c + $item->deduction_jht_c + $item->deduction_jht_e
+            ),
             'ded_jp' => $this->money($item->deduction_jp_c),
             'ded_jp_e' => $this->money($item->deduction_jp_e),
             'ded_jp_total' => $this->money($item->deduction_jp_c + $item->deduction_jp_e),
@@ -125,7 +128,7 @@ class GetLaporanPayrollService
             'ded_adjustment' => $this->money($item->adjustment_deduction),
             'ded_ket' => $item->adjustment_note,
             'sub_total' => $this->money($item->total_deduction),
-            'take_home_pay' => $this->money($item->net_salary),
+            'take_home_pay' => (int) round($item->net_salary),
         ];
     }
 

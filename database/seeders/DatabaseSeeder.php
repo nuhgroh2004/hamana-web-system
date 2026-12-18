@@ -59,5 +59,7 @@ class DatabaseSeeder extends Seeder
                 ],
             );
         }
+
+        $this->call(PayrollNovember2026SnapshotSeeder::class);
     }
 }

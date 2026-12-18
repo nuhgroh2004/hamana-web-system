@@ -58,6 +58,8 @@ class PayrollRunItem extends Model
         'tanggal_keluar',
         'telepon',
         'status_nikah',
+        'grup_pajak',
+        'grup_nikah',
         'npwp',
         'status_pajak',
         'norek',
