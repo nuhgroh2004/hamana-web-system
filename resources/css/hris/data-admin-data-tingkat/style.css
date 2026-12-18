@@ -1,21 +1,21 @@
 /* Tampilan daftar master Data Admin dipakai bersama oleh Tingkat,
-   Departement, dan Divisi. */
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) :is(button, input, select, textarea) {
+   Departement, Divisi, dan Alasan Resign. */
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) :is(button, input, select, textarea) {
     font: inherit;
     color: inherit;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) [hidden] {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) [hidden] {
     display: none !important;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .pg {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .pg {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 0 8px;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) h1 {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) h1 {
     margin: 0 0 4px;
     padding: 0 0 12px;
     font-size: 28px;
@@ -24,12 +24,12 @@
     border-bottom: 1px solid var(--bd);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .ds {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .ds {
     margin: 12px 0 16px;
     color: var(--mute);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .tbar {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .tbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -38,7 +38,7 @@
     margin-bottom: 16px;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .srch {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .srch {
     position: relative;
     display: block;
     width: 340px;
@@ -52,12 +52,12 @@
     color: inherit;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .srch:focus-within {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .srch:focus-within {
     border-color: transparent;
     box-shadow: none;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .srch svg {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .srch svg {
     position: absolute;
     left: 10px;
     top: 50%;
@@ -66,11 +66,11 @@
     pointer-events: none;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .srch .fld {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .srch .fld {
     padding-left: 32px;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .fld {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .fld {
     width: 100%;
     min-height: 32px;
     padding: 5px 12px;
@@ -81,17 +81,17 @@
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .fld:focus {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .fld:focus {
     border-color: var(--blue);
     box-shadow: 0 0 0 1px var(--blue);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .fld.bad {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .fld.bad {
     border-color: var(--err);
     box-shadow: 0 0 0 1px var(--err);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .btn {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -107,55 +107,55 @@
     transition: background 0.15s, filter 0.15s;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .btn:hover {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .btn:hover {
     background: var(--hov);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .btn.sm {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .btn.sm {
     height: 28px;
     padding: 0 10px;
     font-size: 12.5px;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .btn.go {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .btn.go {
     background: var(--green);
     border-color: var(--green);
     color: #fff;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .btn.go:hover {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .btn.go:hover {
     filter: brightness(1.1);
     background: var(--green);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .btn.dgb {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .btn.dgb {
     background: var(--err);
     border-color: var(--err);
     color: #fff;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .btn.dgb:hover {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .btn.dgb:hover {
     filter: brightness(1.1);
     background: var(--err);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .box {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .box {
     border: 1px solid var(--bd);
     border-radius: 6px;
     overflow: hidden;
     background: var(--bg);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .tw {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .tw {
     overflow-x: auto;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) table {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) table {
     width: 100%;
     border-collapse: collapse;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) th {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) th {
     padding: 10px 14px;
     background: var(--bg2);
     border-bottom: 1px solid var(--bd);
@@ -165,17 +165,17 @@
     white-space: nowrap;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) td {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) td {
     padding: 10px 14px;
     border-top: 1px solid var(--bd);
     vertical-align: middle;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) tbody tr:first-child td {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) tbody tr:first-child td {
     border-top: 0;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) tbody tr:hover td {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) tbody tr:hover td {
     background: var(--bg2);
 }
 
@@ -200,16 +200,16 @@
     outline-offset: 2px;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .c1 {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .c1 {
     width: 90px;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .c2 {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .c2 {
     width: 70px;
     color: var(--mute);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .bdg {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .bdg {
     display: inline-block;
     padding: 0 8px;
     border-radius: 2em;
@@ -221,25 +221,25 @@
     color: var(--mute);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .bdg.off {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .bdg.off {
     color: var(--err);
     border-color: rgba(207, 34, 46, 0.5);
     background: rgba(207, 34, 46, 0.1);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .bdg.ok {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .bdg.ok {
     color: var(--ok, #1a7f37);
     border-color: rgba(46, 160, 67, 0.5);
     background: rgba(46, 160, 67, 0.12);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .empty {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .empty {
     padding: 40px 16px;
     text-align: center;
     color: var(--mute);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .ft {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .ft {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -250,14 +250,14 @@
     color: var(--mute);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .pn {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .pn {
     display: flex;
     align-items: center;
     gap: 4px;
     flex-wrap: wrap;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .pn button {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .pn button {
     min-width: 32px;
     height: 30px;
     padding: 0 10px;
@@ -268,29 +268,29 @@
     cursor: pointer;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .pn button:hover:not(:disabled):not(.on) {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .pn button:hover:not(:disabled):not(.on) {
     border-color: var(--bd);
     background: var(--bg2);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .pn button:disabled {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .pn button:disabled {
     color: var(--mute);
     cursor: default;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .pn button.on {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .pn button.on {
     border-color: var(--blue);
     background: var(--blue);
     color: #fff;
     font-weight: 600;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .pn span {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .pn span {
     padding: 0 4px;
     color: var(--mute);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .mn {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .mn {
     position: fixed;
     z-index: 70;
     width: 140px;
@@ -313,7 +313,7 @@
     }
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .mn button {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .mn button {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -326,15 +326,15 @@
     cursor: pointer;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .mn button:hover {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .mn button:hover {
     background: var(--hov);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .mn .dg {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .mn .dg {
     color: var(--err);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .ov2 {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .ov2 {
     position: fixed;
     inset: 0;
     z-index: 50;
@@ -345,7 +345,7 @@
     background: rgba(1, 4, 9, 0.6);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .dlg {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .dlg {
     width: 100%;
     max-width: 440px;
     max-height: calc(100dvh - 40px);
@@ -358,11 +358,11 @@
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .dlg.w {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .dlg.w {
     max-width: 600px;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .dh {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .dh {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -373,7 +373,7 @@
     font-weight: 600;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .x {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .x {
     display: grid;
     place-items: center;
     width: 28px;
@@ -385,63 +385,63 @@
     color: var(--mute);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .x:hover {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .x:hover {
     background: var(--hov);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .db {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .db {
     padding: 16px;
     overflow: auto;
     display: grid;
     gap: 14px;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .db.g2 {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .db.g2 {
     grid-template-columns: 1fr 1fr;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .db .wide {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .db .wide {
     grid-column: 1 / -1;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .db p {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .db p {
     margin: 0;
     color: var(--mute);
 }
 
 /* Pesan kesalahan di dalam modal tetap merah. */
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .db p.er {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .db p.er {
     color: var(--err);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .f label {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .f label {
     display: block;
     margin: 0 0 6px;
     font-weight: 600;
     font-size: 13px;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .rq {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .rq {
     color: var(--err);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .hint {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .hint {
     margin: 4px 0 0;
     color: var(--mute);
     font-size: 12.5px;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .er {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .er {
     margin: 4px 0 0;
     color: var(--err);
     font-size: 12.5px;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .er:empty {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .er:empty {
     display: none;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .df {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .df {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
@@ -449,7 +449,7 @@
     border-top: 1px solid var(--bd);
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .toast {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .toast {
     position: fixed;
     left: 50%;
     bottom: calc(24px + env(safe-area-inset-bottom, 0px));
@@ -464,29 +464,29 @@
     z-index: 80;
 }
 
-:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .toast.on {
+:is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .toast.on {
     opacity: 1;
     transform: translate(-50%, 0);
 }
 
 @media (max-width: 700px) {
-    :is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .pg {
+    :is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .pg {
         padding: 0 0 8px;
     }
 
-    :is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) h1 {
+    :is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) h1 {
         font-size: 22px;
     }
 
-    :is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .srch {
+    :is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .srch {
         width: 100%;
     }
 
-    :is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .tbar > .btn {
+    :is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .tbar > .btn {
         width: 100%;
     }
 
-    :is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi) .db.g2 {
+    :is(#data-admin-data-tingkat, #data-admin-data-departement, #data-admin-data-divisi, #data-admin-data-alasan-resign) .db.g2 {
         grid-template-columns: 1fr;
     }
 }

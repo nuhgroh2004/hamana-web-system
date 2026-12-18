@@ -226,6 +226,7 @@ class DataPegawaiSpreadsheetTest extends TestCase
             'Divisi' => 'Officer HRD',
             'Tanggal Bergabung' => '2021-02-01',
             'Status Pegawai' => null,
+            'Durasi PKWT' => '6 bulan',
             'Nama Darurat 1' => 'Bapak Darurat',
             'No. Telp Darurat 1' => '081111111111',
             'Hubungan Darurat 1' => 'Ayah',
@@ -292,6 +293,7 @@ class DataPegawaiSpreadsheetTest extends TestCase
         $this->assertSame('Officer', $employee->jabatan);
         $this->assertSame('Officer HRD', $employee->divisi);
         $this->assertSame('Aktif', $employee->status_pegawai);
+        $this->assertSame(6, $employee->durasi_pkwt);
         $this->assertTrue($user->is_active);
 
         $profile = $employee->profile()->firstOrFail();
@@ -358,6 +360,7 @@ class DataPegawaiSpreadsheetTest extends TestCase
             $this->assertSame('PEGAWAI EXCEL', $exported['Nama Lengkap']);
             $this->assertSame('III/A', $exported['Tingkat']);
             $this->assertSame('Staff', $exported['Golongan']);
+            $this->assertEquals(6, $exported['Durasi PKWT']);
             $this->assertSame('JAWA TENGAH', $exported['Propinsi']);
             $this->assertSame('KLINIK SEHAT', $exported['Faskes Tingkat I']);
             $this->assertSame('SMA/SMK - SMK Negeri 1 (2011)', $exported['Pendidikan Terakhir']);

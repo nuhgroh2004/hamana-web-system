@@ -39,6 +39,7 @@ class WizardPegawaiApiTest extends TestCase
             'jabatan' => 'Officer',
             'tingkat' => 'Tingkat Wizard',
             'status_pegawai' => 'Aktif',
+            'durasi_pkwt' => 6,
             'departemen' => 'HRD',
             'divisi' => 'Officer HRD',
             'tgl_gabung' => '2021-03-01',
@@ -97,6 +98,7 @@ class WizardPegawaiApiTest extends TestCase
             'id' => $employeeId,
             'nik' => 'WIZ.00.00.01',
             'nama' => 'KARYAWAN WIZARD',
+            'durasi_pkwt' => 6,
         ]);
         $this->assertDatabaseHas('employee_profiles', [
             'employee_id' => $employeeId,
@@ -116,6 +118,7 @@ class WizardPegawaiApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data_pribadi.nik', 'WIZ.00.00.01')
             ->assertJsonPath('data_pribadi.tingkat', 'Tingkat Wizard')
+            ->assertJsonPath('data_pribadi.durasi_pkwt', 6)
             ->assertJsonPath('data_pribadi.email', 'wizard@example.test')
             ->assertJsonPath('progress.data_pribadi', true)
             ->assertJsonStructure([
@@ -305,6 +308,10 @@ class WizardPegawaiApiTest extends TestCase
             'employee_id' => $employeeId,
             'tanggal_keluar' => '2026-01-31',
         ]);
+        $this->assertDatabaseHas('employees', [
+            'id' => $employeeId,
+            'durasi_pkwt' => 6,
+        ]);
 
         $user = User::factory()->create([
             'role' => 'karyawan',
@@ -314,6 +321,7 @@ class WizardPegawaiApiTest extends TestCase
         $data = $this->dataPribadi('WIZ.00.00.08');
         $data['email'] = 'wizard2@example.test';
         $data['tgl_keluar'] = '2026-01-31';
+        $data['durasi_pkwt'] = 12;
 
         $employeeId = $this->actingAs($user)
             ->postJson('/api/data-pegawai/wizard', $data)
@@ -323,6 +331,10 @@ class WizardPegawaiApiTest extends TestCase
         $this->assertDatabaseHas('employee_profiles', [
             'employee_id' => $employeeId,
             'tanggal_keluar' => null,
+        ]);
+        $this->assertDatabaseHas('employees', [
+            'id' => $employeeId,
+            'durasi_pkwt' => null,
         ]);
     }
 
@@ -336,6 +348,7 @@ class WizardPegawaiApiTest extends TestCase
             ->assertSee('Tambah Karyawan')
             ->assertSee('wz-bars', false)
             ->assertSee('Data Pribadi')
+            ->assertSee('Durasi PKWT')
             ->assertSee('Ciri Fisik');
     }
 

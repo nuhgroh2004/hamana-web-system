@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Services\DataAdmin\GetAdminService;
+use App\Services\DataAdmin\GetAlasanResignService;
 use App\Services\DataAdmin\GetBaganJabatanService;
 use App\Services\DataAdmin\GetDepartementService;
 use App\Services\DataAdmin\GetDivisiService;
@@ -96,6 +97,9 @@ class ModulePage extends Component
                 $request->query('page', 1),
                 $request->query('per_page', 10),
             ),
+            'data-admin-alasan-resign' => app(GetAlasanResignService::class)->handle([
+                'search' => (string) $request->query('search', ''),
+            ]) + ['query' => ['search' => (string) $request->query('search', '')]],
             'data-admin-departement' => app(GetDepartementService::class)->handle([
                 'search' => (string) $request->query('search', ''),
             ]) + ['query' => ['search' => (string) $request->query('search', '')]],

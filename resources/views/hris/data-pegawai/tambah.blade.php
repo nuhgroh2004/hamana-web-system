@@ -131,6 +131,14 @@
                         <div class="f"><label class="lb" for="w-tgl_gabung">Tanggal Bergabung <span class="rq">*)</span></label><input class="fld" id="w-tgl_gabung" type="date"></div>
                         @if (auth()->user()?->canAccess('edit-data-kepegawaian'))
                             <div class="f"><label class="lb" for="w-tgl_keluar">Tanggal Keluar</label><input class="fld" id="w-tgl_keluar" type="date"></div>
+                            <div class="f">
+                                <label class="lb" for="w-durasi_pkwt">Durasi PKWT</label>
+                                <div class="unit">
+                                    <input class="fld" id="w-durasi_pkwt" type="number" min="1" max="120" step="1" inputmode="numeric" placeholder="6">
+                                    <span>bulan</span>
+                                </div>
+                                <p class="hint">Contoh: 6 bulan. Abaikan jika kartap.</p>
+                            </div>
                         @endif
                     </div>
                 </div>

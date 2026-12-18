@@ -23,6 +23,7 @@ class SaveDataPribadiService
                 'tingkat' => $data['tingkat'] ?? null,
                 'divisi' => $data['divisi'] ?? null,
                 'status_pegawai' => $data['status_pegawai'] ?? Employee::STATUS_AKTIF,
+                'durasi_pkwt' => $this->number($data['durasi_pkwt'] ?? null),
             ]);
 
             $employee->profile()->updateOrCreate(

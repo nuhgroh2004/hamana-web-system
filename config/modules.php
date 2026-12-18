@@ -48,6 +48,7 @@ return [
                     ['label' => 'Data Tingkat', 'slug' => 'data-admin-tingkat', 'view' => 'data-admin-data-tingkat'],
                     ['label' => 'Data Departement', 'slug' => 'data-admin-departement', 'view' => 'data-admin-data-departement'],
                     ['label' => 'Data Jabatan', 'slug' => 'data-admin-jabatan', 'view' => 'data-admin-data-jabatan'],
+                    ['label' => 'Data Alasan Resign', 'slug' => 'data-admin-alasan-resign', 'view' => 'data-admin-data-alasan-resign'],
                     ['label' => 'Data Bagan Jabatan', 'slug' => 'data-bagan-jabatan'],
                     ['label' => 'Data Faskes BPJS', 'slug' => 'data-admin-faskes-bpjs', 'view' => 'data-admin-data-faskes-bpjs'],
                     ['label' => 'List Satpam', 'slug' => 'list-satpam'],

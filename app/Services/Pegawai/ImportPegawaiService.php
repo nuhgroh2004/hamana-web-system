@@ -48,6 +48,7 @@ class ImportPegawaiService
             'nodarurat1' => 'notelpdarurat1',
             'nodarurat2' => 'notelpdarurat2',
             'tanggalmasuk' => 'tanggalbergabung',
+            'durasipkwtbulan' => 'durasipkwt',
         ] as $alias => $column) {
             if (! isset($map[$column]) && isset($map[$alias])) {
                 $map[$column] = $map[$alias];
@@ -192,6 +193,10 @@ class ImportPegawaiService
             if ($status !== null) {
                 $employee->status_pegawai = $status;
             }
+        }
+
+        if ($this->has($map, 'durasipkwt')) {
+            $employee->durasi_pkwt = $this->angka($this->raw($row, $map, 'durasipkwt'), 'Durasi PKWT', $nomor);
         }
 
         $employee->save();

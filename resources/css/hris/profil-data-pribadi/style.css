@@ -207,6 +207,28 @@
     text-transform: uppercase;
 }
 
+#profil-data-pribadi .unit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#profil-data-pribadi .unit .fld {
+    flex: 1;
+    min-width: 0;
+}
+
+#profil-data-pribadi .unit span {
+    color: var(--mute);
+    font-size: 13px;
+}
+
+#profil-data-pribadi .hint {
+    margin: 6px 0 0;
+    color: var(--mute);
+    font-size: 12.5px;
+}
+
 #profil-data-pribadi .rd {
     display: flex;
     gap: 20px;

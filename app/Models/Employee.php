@@ -41,6 +41,14 @@ class Employee extends Model
         'status_pegawai',
         'tingkat',
         'golongan',
+        'durasi_pkwt',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'durasi_pkwt' => 'integer',
     ];
 
     public function user(): BelongsTo

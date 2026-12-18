@@ -96,6 +96,7 @@ class PegawaiSheet
             'Divisi',
             'Tanggal Bergabung',
             'Status Pegawai',
+            'Durasi PKWT',
             'Nama Darurat 1',
             'No. Telp Darurat 1',
             'Hubungan Darurat 1',

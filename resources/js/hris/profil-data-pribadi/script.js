@@ -20,7 +20,7 @@ function initProfilDataPribadi() {
     }
 
     // Kolom kepegawaian hanya bisa diubah dengan izin edit-data-kepegawaian.
-    var KEPEGAWAIAN = ['nik', 'jabatan', 'tingkat', 'status_pegawai', 'departemen', 'divisi', 'tgl_gabung', 'tgl_keluar', 'ktp', 'npwp', 'code_pajak', 'code_nikah', 'code_status'],
+    var KEPEGAWAIAN = ['nik', 'jabatan', 'tingkat', 'status_pegawai', 'durasi_pkwt', 'departemen', 'divisi', 'tgl_gabung', 'tgl_keluar', 'ktp', 'npwp', 'code_pajak', 'code_nikah', 'code_status'],
         lockKepegawaian = root.dataset.lockKepegawaian === '1';
 
     var f = document.getElementById('f'),

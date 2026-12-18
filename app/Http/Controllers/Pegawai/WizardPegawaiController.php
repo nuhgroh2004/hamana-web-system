@@ -35,6 +35,7 @@ class WizardPegawaiController extends Controller
 
         if (! $request->user()?->canAccess('edit-data-kepegawaian')) {
             $data['tgl_keluar'] = null;
+            $data['durasi_pkwt'] = null;
         }
 
         $employee = $createEmployee->handle($data);
@@ -67,6 +68,7 @@ class WizardPegawaiController extends Controller
 
         if (! $request->user()?->canAccess('edit-data-kepegawaian')) {
             $data['tgl_keluar'] = $employee->profile?->tanggal_keluar?->format('Y-m-d');
+            $data['durasi_pkwt'] = $employee->durasi_pkwt;
         }
 
         $employee = DB::transaction(function () use ($employee, $data, $saveDataPribadi, $createUser) {
@@ -275,6 +277,7 @@ class WizardPegawaiController extends Controller
             'jabatan' => ['nullable', 'string', 'max:255'],
             'tingkat' => ['nullable', 'string', 'max:255'],
             'status_pegawai' => ['nullable', 'string', 'in:Aktif,Tidak Aktif'],
+            'durasi_pkwt' => ['nullable', 'integer', 'min:1', 'max:120'],
             'departemen' => ['nullable', 'string', 'max:255'],
             'divisi' => ['nullable', 'string', 'max:255'],
             'tgl_gabung' => ['nullable', 'date'],

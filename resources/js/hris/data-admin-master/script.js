@@ -12,6 +12,10 @@ const MASTER_DATA_PAGES = {
         url: (initialData) => '/api/data-admin/departement/' + initialData.departement.id + '/divisi',
         judul: 'Divisi',
     },
+    'data-admin-data-alasan-resign': {
+        url: '/api/data-admin/alasan-resign',
+        judul: 'Alasan Resign',
+    },
 };
 
 function initMasterData() {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Absensi\RekapAbsensiController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\BukuHamana\HamanaDocumentController;
+use App\Http\Controllers\DataAdmin\AlasanResignController;
 use App\Http\Controllers\DataAdmin\BaganJabatanController;
 use App\Http\Controllers\DataAdmin\DepartementController;
 use App\Http\Controllers\DataAdmin\DivisiController;
@@ -310,6 +311,13 @@ Route::middleware('auth')->group(function () {
                 Route::post('jabatan', [JabatanController::class, 'store'])->name('jabatan.store');
                 Route::put('jabatan/{jabatan}', [JabatanController::class, 'update'])->name('jabatan.update');
                 Route::delete('jabatan/{jabatan}', [JabatanController::class, 'destroy'])->name('jabatan.destroy');
+            });
+
+            Route::middleware('module.access:data-admin-alasan-resign')->group(function () {
+                Route::get('alasan-resign', [AlasanResignController::class, 'index'])->name('alasan-resign.index');
+                Route::post('alasan-resign', [AlasanResignController::class, 'store'])->name('alasan-resign.store');
+                Route::put('alasan-resign/{alasanResign}', [AlasanResignController::class, 'update'])->name('alasan-resign.update');
+                Route::delete('alasan-resign/{alasanResign}', [AlasanResignController::class, 'destroy'])->name('alasan-resign.destroy');
             });
 
             Route::middleware('module.access:data-admin-departement')->group(function () {

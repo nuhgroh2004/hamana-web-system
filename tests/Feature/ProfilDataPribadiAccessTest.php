@@ -51,6 +51,7 @@ class ProfilDataPribadiAccessTest extends TestCase
                 'jabatan' => 'Direktur',
                 'tingkat' => 'Tingkat Hack',
                 'status_pegawai' => 'Tidak Aktif',
+                'durasi_pkwt' => 12,
                 'departemen' => 'HRD',
                 'tgl_gabung' => '2020-01-01',
                 'tgl_keluar' => '2024-12-31',
@@ -66,6 +67,7 @@ class ProfilDataPribadiAccessTest extends TestCase
             ->assertJsonPath('tingkat', null)
             ->assertJsonPath('divisi', null)
             ->assertJsonPath('departemen', null)
+            ->assertJsonPath('durasi_pkwt', null)
             ->assertJsonPath('tgl_keluar', null)
             ->assertJsonPath('ktp', null)
             ->assertJsonPath('code_pajak', null)
@@ -90,6 +92,7 @@ class ProfilDataPribadiAccessTest extends TestCase
                 'jabatan' => 'Officer',
                 'tingkat' => 'Tingkat Akses',
                 'status_pegawai' => 'Tidak Aktif',
+                'durasi_pkwt' => 6,
                 'departemen' => 'HRD',
                 'tgl_gabung' => '2020-01-01',
                 'tgl_keluar' => '2024-12-31',
@@ -104,6 +107,7 @@ class ProfilDataPribadiAccessTest extends TestCase
             ->assertJsonPath('jabatan', 'Officer')
             ->assertJsonPath('tingkat', 'Tingkat Akses')
             ->assertJsonPath('departemen', 'HRD')
+            ->assertJsonPath('durasi_pkwt', 6)
             ->assertJsonPath('tgl_keluar', '2024-12-31')
             ->assertJsonPath('code_pajak', 'A1');
 
@@ -113,6 +117,7 @@ class ProfilDataPribadiAccessTest extends TestCase
             'jabatan' => 'Officer',
             'tingkat' => 'Tingkat Akses',
             'status_pegawai' => 'Tidak Aktif',
+            'durasi_pkwt' => 6,
         ]);
     }
 

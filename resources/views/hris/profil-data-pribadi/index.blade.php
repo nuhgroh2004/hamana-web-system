@@ -120,6 +120,14 @@
                     </div>
                     <div class="f"><label class="lb" for="tgl_gabung">{{ __('Tanggal Bergabung') }} <span class="rq">*)</span></label><input class="fld" id="tgl_gabung" name="tgl_gabung" type="date" required></div>
                     <div class="f"><label class="lb" for="tgl_keluar">{{ __('Tanggal Keluar') }}</label><input class="fld" id="tgl_keluar" name="tgl_keluar" type="date"></div>
+                    <div class="f">
+                        <label class="lb" for="durasi_pkwt">{{ __('Durasi PKWT') }}</label>
+                        <div class="unit">
+                            <input class="fld" id="durasi_pkwt" name="durasi_pkwt" type="number" min="1" max="120" step="1" inputmode="numeric" placeholder="6">
+                            <span>{{ __('bulan') }}</span>
+                        </div>
+                        <p class="hint">{{ __('Contoh: 6 bulan. Abaikan jika kartap.') }}</p>
+                    </div>
                 </div>
             </section>
 
