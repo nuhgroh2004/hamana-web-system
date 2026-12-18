@@ -201,6 +201,10 @@
     line-height: 1.35;
 }
 
+#permohonan-tidak-memperpanjang-kontrak .stat.bad {
+    color: #e02424;
+}
+
 #permohonan-tidak-memperpanjang-kontrak .inv {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

@@ -70,7 +70,7 @@
                     <div class="rw">
                         <span class="lb">{{ __('Status') }}</span>
                         <span class="cl" aria-hidden="true">:</span>
-                        <p class="stat">{{ __('One Month Notice') }}</p>
+                        <p class="stat" id="status" aria-live="polite">---</p>
                     </div>
                     <div class="rw">
                         <label for="alasan">{{ __('Alasan') }}</label>

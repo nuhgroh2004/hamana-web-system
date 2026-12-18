@@ -53,6 +53,38 @@ class HrisInitialPageDataTest extends TestCase
             ->assertSee('"keperluan":"prefilled form content"', false);
     }
 
+    public function test_resign_and_non_renewal_forms_preload_profile_fields(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $employee = Employee::create([
+            'user_id' => $user->id,
+            'nik' => 'RES.00.00.01',
+            'nama' => 'Profil Form',
+            'jabatan' => 'Staff',
+            'divisi' => 'Divisi Uji',
+        ]);
+        EmployeeProfile::create([
+            'employee_id' => $employee->id,
+            'departemen' => 'Departemen Uji',
+            'tanggal_gabung' => '2022-03-04',
+            'tanggal_keluar' => '2025-03-04',
+            'no_hp_1' => '081234567890',
+            'email' => 'profil@hamana.co.id',
+        ]);
+
+        foreach ([PermohonanRequest::TYPE_RESIGN, PermohonanRequest::TYPE_KONTRAK] as $type) {
+            $this->actingAs($user)
+                ->get('/modul/'.$type)
+                ->assertOk()
+                ->assertSee('"departemen":"Departemen Uji"', false)
+                ->assertSee('"divisi":"Divisi Uji"', false)
+                ->assertSee('"tanggal_masuk":"2022-03-04"', false)
+                ->assertSee('"tanggal_keluar":"2025-03-04"', false)
+                ->assertSee('"no_hp":"081234567890"', false)
+                ->assertSee('"email":"profil@hamana.co.id"', false);
+        }
+    }
+
     public function test_incoming_request_filters_are_applied_to_preloaded_page_data(): void
     {
         $approver = User::factory()->create([

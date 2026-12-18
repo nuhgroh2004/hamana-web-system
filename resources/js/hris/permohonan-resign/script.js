@@ -28,6 +28,11 @@ function initPermohonanResign() {
         if ($('nama')) $('nama').value = EMP.nama || '';
         if ($('nik')) $('nik').value = EMP.nik || '';
         if ($('jabatan')) $('jabatan').value = EMP.jabatan || '';
+        if ($('departemen')) $('departemen').value = EMP.departemen || '';
+        if ($('divisi')) $('divisi').value = EMP.divisi || '';
+        if ($('tanggal_masuk')) $('tanggal_masuk').value = EMP.tanggal_masuk || '';
+        if ($('no_hp')) $('no_hp').value = EMP.no_hp || '';
+        if ($('email')) $('email').value = EMP.email || '';
         if ($('mnm')) $('mnm').textContent = EMP.nama || '';
         if ($('nama_pemohon')) $('nama_pemohon').value = EMP.nama || '';
 
@@ -53,8 +58,40 @@ function initPermohonanResign() {
                 sig = saved;
                 window.PermohonanAPI.applySelectedSig(root, saved);
             }
+
+            updateStatus();
         });
     }
+
+    function updateStatus() {
+        var status = $('status');
+        var from = $('tgl_pengajuan').value;
+        var to = $('tgl_efektif').value;
+
+        if (!from || !to) {
+            status.textContent = '---';
+            status.classList.remove('bad');
+            return;
+        }
+
+        var days = (Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000;
+
+        if (isNaN(days)) {
+            status.textContent = '---';
+            status.classList.remove('bad');
+            return;
+        }
+
+        status.textContent = days >= 30 ? t('One Month Notice') : t('Tidak One Month Notice');
+        status.classList.toggle('bad', days < 30);
+    }
+
+    ['tgl_pengajuan', 'tgl_efektif'].forEach(function (id) {
+        $(id).addEventListener('input', updateStatus);
+        $(id).addEventListener('change', updateStatus);
+    });
+
+    updateStatus();
 
     function say(message) {
         var toast = $('toast');

@@ -59,20 +59,20 @@
                         <div class="rw">
                             <label for="mulai_kontrak">{{ __('Mulai Kontrak') }}</label>
                             <span class="cl" aria-hidden="true">:</span>
-                            <input class="u" id="mulai_kontrak" name="mulai_kontrak" type="date" required>
+                            <input class="u" id="mulai_kontrak" name="mulai_kontrak" type="date" readonly>
                         </div>
                         <div class="rw">
                             <label for="akhir_kontrak">{{ __('Akhir Kontrak') }}</label>
                             <span class="cl" aria-hidden="true">:</span>
-                            <input class="u" id="akhir_kontrak" name="akhir_kontrak" type="date" required>
+                            <input class="u" id="akhir_kontrak" name="akhir_kontrak" type="date" readonly>
                         </div>
                         <div class="rw">
-                            <label for="tgl_surat">{{ __('Tgl. Surat') }}</label>
+                            <label for="tgl_surat">{{ __('Tgl. Pengajuan') }}</label>
                             <span class="cl" aria-hidden="true">:</span>
                             <input class="u" id="tgl_surat" name="tgl_surat" type="date" required>
                         </div>
                         <div class="rw">
-                            <label for="hari_terakhir">{{ __('Hari Terakhir') }}</label>
+                            <label for="hari_terakhir">{{ __('Tgl. Efektif') }}</label>
                             <span class="cl" aria-hidden="true">:</span>
                             <input class="u" id="hari_terakhir" name="hari_terakhir" type="date" required>
                         </div>
@@ -80,7 +80,7 @@
                     <div class="rw">
                         <span class="lb">{{ __('Status') }}</span>
                         <span class="cl" aria-hidden="true">:</span>
-                        <p class="stat">{{ __('One Month Notice') }}</p>
+                        <p class="stat" id="status" aria-live="polite">---</p>
                     </div>
                     <div class="rw">
                         <label for="alasan">{{ __('Alasan') }}</label>

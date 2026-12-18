@@ -201,6 +201,10 @@
     line-height: 1.35;
 }
 
+#permohonan-resign .stat.bad {
+    color: #e02424;
+}
+
 #permohonan-resign .inv {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
