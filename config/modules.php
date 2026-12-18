@@ -16,6 +16,8 @@ return [
                 ['label' => 'Permohonan', 'icon' => 'req', 'children' => [
                     ['label' => 'Permohonan Masuk', 'slug' => 'permohonan-masuk'],
                     ['label' => 'Permohonan Saya', 'slug' => 'permohonan-saya'],
+                    ['label' => 'Permohonan Resign', 'slug' => 'permohonan-resign'],
+                    ['label' => 'Permohonan Tidak Memperpanjang Kontrak', 'slug' => 'permohonan-tidak-memperpanjang-kontrak'],
                     ['label' => 'Izin Cuti atau Sakit', 'slug' => 'izin-cuti-atau-sakit'],
                     ['label' => 'Izin Keluar Kantor', 'slug' => 'izin-keluar-kantor'],
                     ['label' => 'Izin Dinas Dalam Kota', 'slug' => 'izin-dinas-dalam-kota'],

@@ -22,6 +22,8 @@ class Modules
         return [
             'permohonan-masuk',
             'permohonan-saya',
+            'permohonan-resign',
+            'permohonan-tidak-memperpanjang-kontrak',
             \App\Models\PermohonanRequest::TYPE_CUTI,
             \App\Models\PermohonanRequest::TYPE_KELUAR,
             \App\Models\PermohonanRequest::TYPE_DINAS_DALAM,

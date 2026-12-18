@@ -22,6 +22,8 @@ class PermohonanModulePageTest extends TestCase
         $modules = [
             'permohonan-masuk',
             'permohonan-saya',
+            'permohonan-resign',
+            'permohonan-tidak-memperpanjang-kontrak',
             'izin-cuti-atau-sakit',
             'izin-keluar-kantor',
             'izin-dinas-dalam-kota',

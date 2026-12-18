@@ -29,6 +29,8 @@
 @import './hris/permohonan-masuk/style.css';
 @import './hris/permohonan-shared/style.css';
 @import './hris/permohonan-saya/style.css';
+@import './hris/permohonan-resign/style.css';
+@import './hris/permohonan-tidak-memperpanjang-kontrak/style.css';
 @import './hris/input-buku-hamana/style.css';
 @import './hris/buku-hamana/style.css';
 @import './hris/input-cuti-dan-sakit/style.css';
