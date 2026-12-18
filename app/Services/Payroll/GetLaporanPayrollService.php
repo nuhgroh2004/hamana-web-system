@@ -145,6 +145,7 @@ class GetLaporanPayrollService
             'nik' => $item->nik,
             'nama' => $item->employee_name,
             'departemen' => LaporanBodText::departemen($language, $item->departemen),
+            'group' => $item->grup_pajak,
             'tgl_masuk' => $item->tanggal_gabung,
             'tgl_keluar' => $item->tanggal_keluar,
             'status_kawin' => LaporanBodText::statusKawin($language, $item->status_nikah),
@@ -191,7 +192,7 @@ class GetLaporanPayrollService
         return [
             'nik' => $item->nik,
             'nama' => $item->employee_name,
-            'norek' => $item->norek ?: '-- null --',
+            'norek' => (string) ($item->norek ?? ''),
             'thp' => $this->money($item->net_salary),
         ];
     }

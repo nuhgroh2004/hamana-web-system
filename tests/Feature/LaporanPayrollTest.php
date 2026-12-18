@@ -83,15 +83,22 @@ class LaporanPayrollTest extends TestCase
     {
         $this->seed(PayrollNovember2026SnapshotSeeder::class);
 
-        $rows = collect(
-            app(GetLaporanPayrollService::class)->handle('master', 11, 2026)['rows']
-        );
+        $master = collect(app(GetLaporanPayrollService::class)->handle('master', 11, 2026)['rows']);
+        $this->assertCount(94, $master);
+        $this->assertSame('D', $master->firstWhere('nik', '0623.11.01.06')['group']);
+        $this->assertSame('TK/0', $master->firstWhere('nik', '0623.11.01.06')['status_kawin']);
+        $this->assertSame(8780412, $master->firstWhere('nik', '0316.03.01.06')['gross_salary']);
+        $this->assertSame(0, $master->firstWhere('nik', '1126.32.01.05')['gross_salary']);
 
-        $this->assertCount(94, $rows);
-        $this->assertSame('D', $rows->firstWhere('nik', '0623.11.01.06')['group']);
-        $this->assertSame('TK/0', $rows->firstWhere('nik', '0623.11.01.06')['status_kawin']);
-        $this->assertSame(8780412, $rows->firstWhere('nik', '0316.03.01.06')['gross_salary']);
-        $this->assertSame(0, $rows->firstWhere('nik', '1126.32.01.05')['gross_salary']);
+        $bod = collect(app(GetLaporanPayrollService::class)->handle('bod', 11, 2026)['rows']);
+        $finance = collect(app(GetLaporanPayrollService::class)->handle('finance-staff', 11, 2026)['rows']);
+        $this->assertCount(94, $bod);
+        $this->assertCount(94, $finance);
+        $this->assertSame($master->pluck('nama', 'nik')->all(), $bod->pluck('nama', 'nik')->all());
+        $this->assertSame($master->pluck('group', 'nik')->all(), $bod->pluck('group', 'nik')->all());
+        $this->assertSame($master->pluck('nama', 'nik')->all(), $finance->pluck('nama', 'nik')->all());
+        $this->assertEquals($master->pluck('take_home_pay', 'nik')->all(), $finance->pluck('thp', 'nik')->all());
+        $this->assertSame('', $finance->firstWhere('nik', '1226.42.01.06')['norek']);
     }
 
     public function test_laporan_bod_mengikuti_bahasa_akun(): void
@@ -109,6 +116,7 @@ class LaporanPayrollTest extends TestCase
 
         $this->assertSame('未婚', $baris['status_kawin']);
         $this->assertSame('財務', $baris['departemen']);
+        $this->assertSame('D', $baris['group']);
 
         $this->get('/modul/laporan-bod?bulan=6&tahun=2001')
             ->assertOk()
