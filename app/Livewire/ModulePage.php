@@ -16,7 +16,7 @@ use App\Services\DataAdmin\GetTingkatOptionsService;
 use App\Services\DataAdmin\GetTingkatService;
 use App\Services\Employee\ResolveEmployeeService;
 use App\Services\Hris\InitialHrisPageDataService;
-use App\Services\Payroll\GetLaporanKaryawanService;
+use App\Services\Payroll\GetLaporanKenaikanGajiService;
 use App\Services\Payroll\GetLaporanPayrollService;
 use App\Services\Payroll\GetPayrollSlipSayaService;
 use App\Services\Payroll\GetRekapLemburService;
@@ -142,9 +142,7 @@ class ModulePage extends Component
             'laporan-bod' => app(GetLaporanPayrollService::class)->handle('bod', $periode[0], $periode[1], $language)
                 + ['language' => $language, 'teks' => LaporanBodText::labels($language)],
             'laporan-finance-staff' => app(GetLaporanPayrollService::class)->handle('finance-staff', ...$periode),
-            'laporan-rekap-kenaikan-gaji' => [
-                'karyawan' => app(GetLaporanKaryawanService::class)->handle(),
-            ],
+            'laporan-rekap-kenaikan-gaji' => app(GetLaporanKenaikanGajiService::class)->handle(),
             'laporan-rekap-lembur' => $this->initialRekapLembur($request),
             'slip-gaji' => app(GetPayrollSlipSayaService::class)->handle($request->user()),
             'page-satpam',

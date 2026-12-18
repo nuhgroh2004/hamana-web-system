@@ -111,16 +111,61 @@ function initLaporanKenaikanGaji() {
         return el ? JSON.parse(el.textContent) : [];
     })();
 
-    const rows = karyawanDb.map((orang, index) => ({
-        row_type: 'employee',
-        no: index + 1,
-        nik: orang.nik,
-        nama: orang.nama,
-        divisi: orang.divisi ?? '',
-    }));
+    const thpDb = (() => {
+        const el = document.getElementById('lrg-thp');
+
+        return el ? JSON.parse(el.textContent) : {};
+    })();
+
+    const periodeKey = (tahun, bulan) => tahun + '-' + String(bulan).padStart(2, '0');
+    const periodeLalu = (tahun, bulan) =>
+        bulan === 1 ? periodeKey(tahun - 1, 12) : periodeKey(tahun, bulan - 1);
+
+    const barisKaryawan = () => {
+        const tahun = $('lrg-tahun').value;
+        const bulan = Number($('lrg-bulan').value);
+        const kini = thpDb[periodeKey(tahun, bulan)] || {};
+        const lalu = thpDb[periodeLalu(tahun, bulan)] || {};
+
+        return karyawanDb.map((orang, index) => {
+            const akhir = orang.nik in kini ? Number(kini[orang.nik]) : null;
+            const sebelumnya = orang.nik in lalu ? Number(lalu[orang.nik]) : null;
+            const selisih = sebelumnya !== null && akhir !== null ? akhir - sebelumnya : null;
+
+            return {
+                row_type: 'employee',
+                no: index + 1,
+                nik: orang.nik,
+                nama: orang.nama,
+                divisi: orang.divisi ?? '',
+                gaji_lalu: sebelumnya,
+                gaji_akhir: akhir,
+                selisih,
+                status:
+                    akhir === null
+                        ? ''
+                        : sebelumnya === null
+                          ? 'Baru'
+                          : selisih > 0
+                            ? 'Naik'
+                            : selisih < 0
+                              ? 'Turun'
+                              : 'Tetap',
+                naik_x:
+                    sebelumnya !== null && akhir !== null && sebelumnya > 0
+                        ? (akhir / sebelumnya).toLocaleString('id-ID', {
+                              maximumFractionDigits: 2,
+                          }) + 'x'
+                        : '',
+                total_kenaikan: selisih,
+            };
+        });
+    };
 
     const jumlah = (rows, field) =>
-        rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
+        rows.some((row) => row[field] !== null && row[field] !== undefined)
+            ? rows.reduce((total, row) => total + (Number(row[field]) || 0), 0)
+            : null;
 
     const totalBaris = (rows) => {
         const row = { row_type: 'total', no: 'Total' };
@@ -134,8 +179,6 @@ function initLaporanKenaikanGaji() {
         return row;
     };
 
-    const semuaBaris = rows.length ? rows.concat([totalBaris(rows)]) : [];
-
     const table = $('lrg-table');
     const gutter = 30;
 
@@ -144,10 +187,13 @@ function initLaporanKenaikanGaji() {
         const tahun = $('lrg-tahun');
         const sekarang = new Date();
         const tahunTersedia = new Set();
+        const periodeTersedia = Object.keys(thpDb).sort();
 
         for (let y = sekarang.getFullYear() - 1; y <= sekarang.getFullYear() + 1; y++) {
             tahunTersedia.add(y);
         }
+
+        periodeTersedia.forEach((key) => tahunTersedia.add(Number(key.slice(0, 4))));
 
         bulan.innerHTML = BULAN.map(
             (nama, index) => '<option value="' + (index + 1) + '">' + nama + '</option>',
@@ -159,9 +205,20 @@ function initLaporanKenaikanGaji() {
 
         bulan.value = String(sekarang.getMonth() + 1);
         tahun.value = String(sekarang.getFullYear());
+
+        const terbaru = periodeTersedia.pop();
+
+        if (terbaru) {
+            tahun.value = terbaru.slice(0, 4);
+            bulan.value = String(Number(terbaru.slice(5, 7)));
+        }
     };
 
-    const barisTerpilih = () => semuaBaris;
+    const barisTerpilih = () => {
+        const rows = barisKaryawan();
+
+        return rows.length ? rows.concat([totalBaris(rows)]) : [];
+    };
 
     const gayaLatar = (warna) => (warna ? ' style="background:' + FILL[warna] + '"' : '');
 
