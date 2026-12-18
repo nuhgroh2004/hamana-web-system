@@ -252,6 +252,7 @@ class PermohonanController extends Controller
         $allowed = $user->isAdmin()
             || $permohonan->user_id === $user->id
             || $permohonan->approver_id === $user->id
+            || $permohonan->isHrdRecipient($user->id)
             || $user->canViewAllIncomingRequests()
             || ($user->canAccess('page-satpam') && $permohonan->isSatpamVisible());
 

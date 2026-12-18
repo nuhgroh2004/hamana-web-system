@@ -172,13 +172,29 @@
 
     // ---- Approver Popup (Pilih Penerima -> Tombol Kirim -> Alert.confirm) ----
 
-    function showApproverPopup() {
+    function chooseRecipients() {
+        return showApproverPopup(t('Atasan / Kepala Unit'), { confirm: false })
+            .then(function (atasan) {
+                if (!atasan) return Promise.reject(Object.assign(new Error('cancel'), { cancel: true }));
+
+                return showApproverPopup(t('HRD'))
+                    .then(function (hrd) {
+                        if (!hrd) return Promise.reject(Object.assign(new Error('cancel'), { cancel: true }));
+
+                        return { atasan: atasan, hrd: hrd };
+                    });
+            });
+    }
+
+    function showApproverPopup(role, options) {
+        if (typeof role !== 'string') role = '';
+        var opts = options || {};
         return loadKaryawanAktif().then(function (list) {
             return new Promise(function (resolve) {
                 var selected = null;
                 var ov = document.createElement('div');
                 ov.className = 'ap-ov';
-                ov.innerHTML = buildPopupHtml(list);
+                ov.innerHTML = buildPopupHtml(list, role, opts.confirm === false ? t('Lanjut') : t('Kirim'));
                 document.body.appendChild(ov);
                 document.body.style.overflow = 'hidden';
 
@@ -229,6 +245,10 @@
 
                     if (e.target.closest('[data-pop-send]') && selected) {
                         var target = selected;
+                        if (opts.confirm === false) {
+                            close(target);
+                            return;
+                        }
                         var confirmPromise = window.Alert && typeof window.Alert.confirm === 'function'
                             ? window.Alert.confirm({
                                 title: t('Kirim Permohonan?'),
@@ -263,7 +283,7 @@
         });
     }
 
-    function buildPopupHtml(list) {
+    function buildPopupHtml(list, role, actionLabel) {
         var items = list.map(function (e) {
             return '<button type="button" class="ap-item" data-id="' + esc(e.id) +
                 '" data-nama="' + esc(e.nama) + '" data-jabatan="' + esc(e.jabatan) + '">' +
@@ -273,9 +293,11 @@
                 '</button>';
         }).join('');
 
+        var heading = role ? t('Pilih Penerima') + ': ' + role : t('Pilih Penerima Permohonan');
+
         return '<div class="ap-dlg" role="dialog" aria-modal="true" aria-labelledby="ap-ttl">' +
             '<div class="ap-hd">' +
-            '<div><span class="ap-eyebrow">' + t('Tujuan Pengiriman') + '</span><h2 id="ap-ttl">' + t('Pilih Penerima Permohonan') + '</h2></div>' +
+            '<div><span class="ap-eyebrow">' + t('Tujuan Pengiriman') + '</span><h2 id="ap-ttl">' + esc(heading) + '</h2></div>' +
             '<button type="button" class="ap-x" data-pop-close aria-label="' + t('Tutup') + '">&times;</button>' +
             '</div>' +
             '<div class="ap-searchw">' +
@@ -289,7 +311,7 @@
             '<p class="ap-pick">' + t('Pilih salah satu penerima di atas untuk mengaktifkan tombol Kirim.') + '</p>' +
             '<div class="ap-fb">' +
             '<button type="button" class="ap-btn" data-pop-close>' + t('Batal') + '</button>' +
-            '<button type="button" class="ap-btn go" data-pop-send disabled>' + t('Kirim') + '</button>' +
+            '<button type="button" class="ap-btn go" data-pop-send disabled>' + esc(actionLabel || t('Kirim')) + '</button>' +
             '</div></div></div>';
     }
 
@@ -528,8 +550,8 @@
         );
     }
 
-    function submitPermohonan(root, formType, formData, files, lampiranMenyusul, sigPng) {
-        return showApproverPopup(root).then(function (approver) {
+    function submitPermohonan(root, formType, formData, files, lampiranMenyusul, sigPng, preselectedApprover) {
+        return (preselectedApprover ? Promise.resolve(preselectedApprover) : showApproverPopup()).then(function (approver) {
             if (!approver) return Promise.reject(Object.assign(new Error('cancel'), { cancel: true }));
 
             if (_editId) {
@@ -592,6 +614,7 @@
         openCamera: openCamera,
         loadKaryawanAktif: loadKaryawanAktif,
         showApproverPopup: showApproverPopup,
+        chooseRecipients: chooseRecipients,
         applySigToForm: applySigToForm,
         fieldLabel: fieldLabel,
         fitPaper: fitPaper,

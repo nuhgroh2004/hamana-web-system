@@ -280,8 +280,133 @@
             '</div></div></div>';
     }
 
+    // ---- 6. Formulir Resign & Pemberitahuan Tidak Memperpanjang Kontrak ----
+    function noticeStatus(from, to) {
+        if (!from || !to) return { text: '---', bad: false };
+
+        var days = (Date.parse(String(to).slice(0, 10) + 'T00:00:00Z') - Date.parse(String(from).slice(0, 10) + 'T00:00:00Z')) / 86400000;
+
+        if (isNaN(days)) return { text: '---', bad: false };
+
+        return days >= 30
+            ? { text: t('One Month Notice'), bad: false }
+            : { text: t('Tidak One Month Notice'), bad: true };
+    }
+
+    function outRow(label, value, cls) {
+        return '<div class="rw' + (cls ? ' ' + cls : '') + '"><label>' + esc(label) + '</label><span>:</span>' +
+            '<span class="v' + (cls === 'top' ? ' ta' : '') + '">' + esc(value || '') + '</span></div>';
+    }
+
+    function outPair(a, b) {
+        return '<div class="g2">' + a + b + '</div>';
+    }
+
+    function section(title) {
+        return '<h2 class="sh">' + esc(title) + '</h2>';
+    }
+
+    function statusRow(st) {
+        return '<div class="rw stat' + (st.bad ? ' bad' : '') + '"><label>' + t('Status') + '</label><span>:</span>' +
+            '<span class="v">' + esc(st.text) + '</span></div>';
+    }
+
+    function inventaris(d) {
+        var list = ['ID Card', 'Kartu asuransi', 'Laptop / HP kantor', 'Kasbon lunas', 'Seragam', 'Akses sistem / absen'];
+        var checked = Array.isArray(d.inventaris) ? d.inventaris : [];
+
+        return '<div class="inv">' + list.map(function (label) {
+            return '<span><span class="ck' + (checked.indexOf(label) !== -1 ? ' on' : '') + '"></span>' + t(label) + '</span>';
+        }).join('') + '</div>';
+    }
+
+    function signCol(cap, png, name, date) {
+        return '<div class="col"><p class="cap">' + esc(cap) + '</p>' +
+            '<div class="sigbox' + (png ? ' has' : '') + '">' + (png ? '<img src="' + esc(png) + '" alt="TTD">' : '') + '</div>' +
+            '<div class="v nm">' + esc(name || '') + '</div>' +
+            '<div class="v dt">' + esc(tgl(date)) + '</div></div>';
+    }
+
+    function renderResign(r) {
+        var d = r.form_data || {};
+        var k = d.karyawan || {};
+        var st = noticeStatus(d.tgl_pengajuan, d.tgl_efektif);
+
+        return '<div class="pv rk">' +
+            header(t('FORMULIR PENGAJUAN RESIGN')) +
+            section(t('DATA KARYAWAN')) +
+            outPair(
+                outRow(t('Nama'), d.nama || k.nama || r.nama) +
+                outRow('NIK', d.nik || k.nik || r.nik) +
+                outRow(t('Jabatan'), d.jabatan || r.jabatan) +
+                outRow(t('Tanggal Masuk'), tgl(d.tanggal_masuk)),
+                outRow(t('Departemen'), d.departemen) +
+                outRow(t('Divisi'), d.divisi) +
+                outRow(t('No. HP'), d.no_hp) +
+                outRow(t('Email'), d.email)
+            ) +
+            section(t('PENGUNDURAN DIRI')) +
+            outPair(
+                outRow(t('Tgl. Pengajuan'), tgl(d.tgl_pengajuan)),
+                outRow(t('Tgl. Efektif'), tgl(d.tgl_efektif))
+            ) +
+            statusRow(st) +
+            outRow(t('Alasan'), d.alasan) +
+            outRow(t('Keterangan'), d.keterangan, 'top') +
+            section(t('SERAH TERIMA INVENTARIS')) +
+            inventaris(d) +
+            '<p class="stmt">' + t('Pengunduran diri ini saya ajukan atas kemauan sendiri, paling lambat 30 hari sebelum tanggal efektif. Saya akan menyelesaikan serah terima pekerjaan dan menjaga kerahasiaan data perusahaan.') + '</p>' +
+            '<div class="sg3">' +
+            signCol(t('Pemohon'), r.signature_applicant, d.nama_pemohon || r.nama, d.tgl_ttd_pemohon) +
+            signCol(t('Atasan / Kepala Unit'), r.signature_approver, d.nama_atasan || (r.ap && r.ap.n), d.tgl_ttd_atasan) +
+            signCol(t('HRD'), null, d.nama_hrd || (r.hrd && r.hrd.n), d.tgl_ttd_hrd) +
+            '</div></div>';
+    }
+
+    function renderKontrak(r) {
+        var d = r.form_data || {};
+        var k = d.karyawan || {};
+        var st = noticeStatus(d.tgl_surat, d.hari_terakhir);
+
+        return '<div class="pv rk">' +
+            header(t('PEMBERITAHUAN TIDAK MEMPERPANJANG KONTRAK')) +
+            section(t('DATA KARYAWAN')) +
+            outPair(
+                outRow(t('Nama'), d.nama || k.nama || r.nama) +
+                outRow('NIK', d.nik || k.nik || r.nik) +
+                outRow(t('Jabatan'), d.jabatan || r.jabatan) +
+                outRow(t('Tanggal Masuk'), tgl(d.tanggal_masuk)),
+                outRow(t('Departemen'), d.departemen) +
+                outRow(t('Divisi'), d.divisi) +
+                outRow(t('No. HP'), d.no_hp) +
+                outRow(t('Email'), d.email)
+            ) +
+            section(t('INFORMASI KONTRAK')) +
+            outPair(
+                outRow(t('Mulai Kontrak'), tgl(d.mulai_kontrak || d.tanggal_masuk)) +
+                outRow(t('Tgl. Pengajuan'), tgl(d.tgl_surat)),
+                outRow(t('Akhir Kontrak'), tgl(d.akhir_kontrak)) +
+                outRow(t('Tgl. Efektif'), tgl(d.hari_terakhir))
+            ) +
+            statusRow(st) +
+            outRow(t('Alasan'), d.alasan) +
+            outRow(t('Keterangan'), d.keterangan, 'top') +
+            section(t('SERAH TERIMA INVENTARIS')) +
+            inventaris(d) +
+            '<p class="stmt">' + t('Dengan ini perusahaan memberitahukan bahwa kontrak kerja Saudara tidak akan diperpanjang setelah berakhir pada tanggal di atas. Saudara diminta menyelesaikan serah terima pekerjaan dan mengembalikan inventaris perusahaan sebelum hari terakhir bekerja. Hak-hak Saudara akan diselesaikan sesuai ketentuan yang berlaku.') + '</p>' +
+            '<div class="sg3">' +
+            signCol(t('HRD'), null, d.nama_hrd || (r.hrd && r.hrd.n), d.tgl_ttd_hrd) +
+            signCol(t('Atasan / Kepala Unit'), r.signature_approver, d.nama_atasan || (r.ap && r.ap.n), d.tgl_ttd_atasan) +
+            signCol(t('Karyawan (mengetahui)'), r.signature_applicant, d.nama_karyawan || r.nama, d.tgl_ttd_karyawan) +
+            '</div></div>';
+    }
+
     function render(r) {
         switch (r.form_type) {
+            case 'permohonan-resign':
+                return renderResign(r);
+            case 'permohonan-tidak-memperpanjang-kontrak':
+                return renderKontrak(r);
             case 'izin-cuti-atau-sakit':
                 return renderCuti(r);
             case 'izin-keluar-kantor':

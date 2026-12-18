@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Employee;
+use App\Models\EmployeeAlasanResign;
 use App\Models\EmployeeProfile;
 use App\Models\HamanaDocument;
 use App\Models\PermohonanRequest;
@@ -82,6 +83,20 @@ class HrisInitialPageDataTest extends TestCase
                 ->assertSee('"tanggal_keluar":"2025-03-04"', false)
                 ->assertSee('"no_hp":"081234567890"', false)
                 ->assertSee('"email":"profil@hamana.co.id"', false);
+        }
+    }
+
+    public function test_resign_form_alasan_options_come_from_master_table(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        EmployeeAlasanResign::create(['nama' => 'Alasan Uji Dinamis']);
+
+        foreach ([PermohonanRequest::TYPE_RESIGN, PermohonanRequest::TYPE_KONTRAK] as $type) {
+            $this->actingAs($user)
+                ->get('/modul/'.$type)
+                ->assertOk()
+                ->assertSee('value="Alasan Uji Dinamis"', false)
+                ->assertSee('>Alasan Uji Dinamis</option>', false);
         }
     }
 

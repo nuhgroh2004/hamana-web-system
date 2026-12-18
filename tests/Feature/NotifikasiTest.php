@@ -143,6 +143,24 @@ class NotifikasiTest extends TestCase
         $this->assertStringContainsString('Atasan Tiga', $data['pesan']);
     }
 
+    public function test_pengajuan_resign_mengirim_notifikasi_ke_atasan_dan_hrd(): void
+    {
+        $pemohon = User::factory()->create();
+        $atasan = User::factory()->create();
+        $hrd = User::factory()->create();
+
+        $this->actingAs($pemohon)->postJson('/api/permohonan', [
+            'form_type' => PermohonanRequest::TYPE_RESIGN,
+            'status' => PermohonanRequest::STATUS_MENUNGGU,
+            'approver_id' => $atasan->id,
+            'form_data' => ['alasan' => 'Uji', 'penerima_hrd' => ['id' => $hrd->id, 'nama' => $hrd->name]],
+        ])->assertOk();
+
+        $this->assertSame(1, $atasan->notifications()->count());
+        $this->assertSame(1, $hrd->notifications()->count());
+        $this->assertSame(0, $pemohon->notifications()->count());
+    }
+
     public function test_endpoint_notifikasi_menampilkan_daftar_dan_menandai_dibaca(): void
     {
         $user = User::factory()->create();

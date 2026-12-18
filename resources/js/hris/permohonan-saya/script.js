@@ -495,20 +495,50 @@ function initPermohonanSaya() {
         // ---- aksi ----
         function kirim(r) {
             if (!window.PermohonanAPI) return;
-            window.PermohonanAPI.showApproverPopup(root).then(function (approver) {
-                if (!approver) return;
-                window.PermohonanAPI.submitDraft(r.id, approver.id)
+
+            var unduhPenerima = ['permohonan-resign', 'permohonan-tidak-memperpanjang-kontrak'];
+            var duaPenerima = unduhPenerima.indexOf(r.form_type) !== -1;
+            var pilih = duaPenerima
+                ? window.PermohonanAPI.chooseRecipients()
+                : window.PermohonanAPI.showApproverPopup();
+
+            pilih.then(function (pilihan) {
+                if (!pilihan) return;
+
+                var approver = duaPenerima ? pilihan.atasan : pilihan;
+                var kirim;
+
+                if (duaPenerima) {
+                    var data = Object.assign({}, r.form_data || {}, {
+                        penerima_atasan: pilihan.atasan,
+                        penerima_hrd: pilihan.hrd,
+                    });
+
+                    if (!data.nama_atasan) data.nama_atasan = pilihan.atasan.nama || '';
+                    if (!data.nama_hrd) data.nama_hrd = pilihan.hrd.nama || '';
+
+                    kirim = window.PermohonanAPI.updatePermohonan(r.id, {
+                        form_data: data,
+                        status: 'menunggu',
+                        approver_id: approver.id,
+                        tanggal_pengajuan: new Date().toLocaleDateString('sv-SE'),
+                    });
+                } else {
+                    kirim = window.PermohonanAPI.submitDraft(r.id, approver.id);
+                }
+
+                return kirim
                     .then(function () {
                         return reloadData();
                     })
                     .then(function () {
                         setTab('menunggu');
                         Alert.success(t('Permohonan berhasil dikirim.'));
-                    })
-                    .catch(function (e) {
-                        var msg = (e.response && e.response.data && e.response.data.message) || t('Gagal mengirim draft.');
-                        Alert.error(msg);
                     });
+            }).catch(function (e) {
+                if (e && e.cancel) return;
+                var msg = (e.response && e.response.data && e.response.data.message) || t('Gagal mengirim draft.');
+                Alert.error(msg);
             });
         }
 

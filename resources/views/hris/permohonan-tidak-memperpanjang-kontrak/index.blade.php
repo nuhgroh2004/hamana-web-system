@@ -87,10 +87,9 @@
                         <span class="cl" aria-hidden="true">:</span>
                         <select class="u" id="alasan" name="alasan" required>
                             <option value="" selected hidden>{{ __('Pilih alasan') }}</option>
-                            <option value="Kontrak berakhir">{{ __('Kontrak berakhir') }}</option>
-                            <option value="Kesepakatan bersama">{{ __('Kesepakatan bersama') }}</option>
-                            <option value="Kebutuhan perusahaan">{{ __('Kebutuhan perusahaan') }}</option>
-                            <option value="Lainnya">{{ __('Lainnya') }}</option>
+                            @foreach (($initialData['alasanResign']['data'] ?? []) as $alasan)
+                                <option value="{{ $alasan['nama'] }}">{{ $alasan['nama'] }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="rw top">

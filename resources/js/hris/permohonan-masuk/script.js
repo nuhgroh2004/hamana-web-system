@@ -480,7 +480,11 @@ function initPermohonanMasuk() {
             '">' +
             sg[0] +
             '</span></div></div>' +
-            '<div class="sgr"><span class="ic"><svg class="i" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h4"/></svg></span><div class="tx"><span class="nm">' + t('Salinan Departemen HRD') + '</span><span class="stt">' + t('Selalu menerima') + '</span></div></div>' +
+            '<div class="sgr"><span class="ic"><svg class="i" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 5h4M6 8h4M6 11h4"/></svg></span><div class="tx"><span class="nm">' +
+            esc((r.hrd && r.hrd.n) || t('Salinan Departemen HRD')) +
+            '</span>' +
+            (r.hrd && r.hrd.r ? '<span class="rl">' + esc(r.hrd.r) + '</span>' : '') +
+            '<span class="stt">' + t('Selalu menerima') + '</span></div></div>' +
             (r.status === 'ditolak' && r.alasan ? '<p class="alsn"><b>' + t('Alasan penolakan:') + '</b> ' + esc(r.alasan) + '</p>' : '') +
             '</div></div>' +
             '<div class="cv" id="cv"><div class="fit">' +

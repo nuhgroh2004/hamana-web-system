@@ -9,6 +9,7 @@ use App\Services\Absensi\GetCutiSakitService;
 use App\Services\Absensi\GetRekapAbsensiService;
 use App\Services\BukuHamana\GetHamanaDocumentsService;
 use App\Services\Cuti\LeaveQuotaService;
+use App\Services\DataAdmin\GetAlasanResignService;
 use App\Services\Permohonan\FormatPermohonanService;
 use App\Services\Permohonan\GetPermohonanMasukService;
 use App\Services\Permohonan\GetPermohonanSayaService;
@@ -41,6 +42,7 @@ class InitialHrisPageDataService
         private readonly GetCutiSakitService $getCutiSakit,
         private readonly LeaveQuotaService $leaveQuota,
         private readonly GetSaranService $getSaran,
+        private readonly GetAlasanResignService $getAlasanResign,
         private readonly RekapAbsensiController $rekapAbsensi,
         private readonly GetRekapAbsensiService $getRekapAbsensi,
     ) {}
@@ -72,7 +74,7 @@ class InitialHrisPageDataService
         }
 
         if (in_array($module, self::FORM_MODULES, true)) {
-            return [
+            $data = [
                 'context' => [
                     'success' => true,
                     'user' => ($this->getUserContext)($user),
@@ -80,6 +82,12 @@ class InitialHrisPageDataService
                 ],
                 'editRequest' => $this->editRequest($request, $user),
             ];
+
+            if (in_array($module, ['permohonan-resign', 'permohonan-tidak-memperpanjang-kontrak'], true)) {
+                $data['alasanResign'] = $this->getAlasanResign->handle([]);
+            }
+
+            return $data;
         }
 
         if ($module === 'page-satpam') {

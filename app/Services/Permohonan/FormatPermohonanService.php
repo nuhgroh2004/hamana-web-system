@@ -22,12 +22,6 @@ class FormatPermohonanService
 
         $formData = $r->form_data ?: [];
 
-        $keperluan = $formData['keperluan']
-            ?? $formData['alasan']
-            ?? $formData['tujuan']
-            ?? $formData['keterangan_lain']
-            ?? '-';
-
         $files = $r->attachments
             ->where('kind', '!=', PermohonanAttachment::KIND_SURAT_DOKTER)
             ->map(function ($att) {
@@ -51,6 +45,23 @@ class FormatPermohonanService
                     'type' => $att->mime_type,
                 ];
             })->values()->toArray();
+
+        $keperluan = $formData['keperluan']
+            ?? $formData['alasan']
+            ?? $formData['tujuan']
+            ?? $formData['keterangan_lain']
+            ?? '-';
+
+        $hrdData = is_array($formData['penerima_hrd'] ?? null) ? $formData['penerima_hrd'] : [];
+        $hrdId = isset($hrdData['id']) && is_numeric($hrdData['id']) ? (int) $hrdData['id'] : null;
+        $hrdName = $hrdData['nama'] ?? ($formData['nama_hrd'] ?? null);
+        $hrd = ($hrdId || $hrdName)
+            ? [
+                'id' => $hrdId,
+                'n' => $hrdName ?: '-',
+                'r' => $hrdData['jabatan'] ?? null,
+            ]
+            : null;
 
         $jam = [
             $formData['jam_keluar'] ?? $formData['waktu_mulai'] ?? $formData['jam'] ?? '',
@@ -80,6 +91,7 @@ class FormatPermohonanService
                 'n' => $approverName,
                 'r' => $approverJabatan,
             ],
+            'hrd' => $hrd,
             'form_data' => $formData,
             'signature_applicant' => $r->signature_applicant,
             'signature_approver' => $r->signature_approver,

@@ -14,6 +14,22 @@
     $approverName = trim((string) ($d['atasan_nama'] ?? ''))
         ?: trim((string) ($d['pemberi_nama'] ?? ''))
         ?: ($r['ap']['n'] ?? '');
+    $noticeStatus = function ($from, $to) {
+        $a = $from ? strtotime(substr((string) $from, 0, 10)) : false;
+        $b = $to ? strtotime(substr((string) $to, 0, 10)) : false;
+
+        if (! $a || ! $b) {
+            return ['---', false];
+        }
+
+        $days = ($b - $a) / 86400;
+
+        return $days >= 30 ? ['One Month Notice', false] : ['Tidak One Month Notice', true];
+    };
+    $inventarisList = ['ID Card', 'Kartu asuransi', 'Laptop / HP kantor', 'Kasbon lunas', 'Seragam', 'Akses sistem / absen'];
+    $hasInventaris = function (array $items, string $name): bool {
+        return in_array($name, $items, true);
+    };
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -120,6 +136,34 @@
         .kt2 { border: 1px solid #111; padding: 8px 14px; font-size: 10px; line-height: 1.5; }
         .kt2 ul { margin: 4px 0 0; padding-left: 16px; }
         .kt2 li { margin: 2px 0; text-align: justify; }
+        .rk-hd { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+        .rk-hd td { padding: 0; }
+        .rk-hd img { height: 52px; width: auto; }
+        .rk-ttl { text-align: center; font-size: 16px; font-weight: bold; margin: 6px 0 16px; }
+        .rk .sh { font-size: 10px; font-weight: bold; letter-spacing: 0.4px; margin: 11px 0 5px; padding-bottom: 3px; border-bottom: 1px solid #b8c0c8; text-transform: uppercase; }
+        .rk-r { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 2px; }
+        .rk-r td { padding: 0 2px 3px; vertical-align: bottom; height: 21px; font-size: 11px; }
+        .rk-r .l { width: 100px; white-space: nowrap; }
+        .rk-r .l.sm { width: 80px; }
+        .rk-r .c { width: 10px; text-align: center; }
+        .rk-r .v { border-bottom: 1px solid #111; padding: 1px 4px 3px; overflow-wrap: break-word; }
+        .rk-r .v.top { height: auto; min-height: 38px; white-space: pre-wrap; }
+        .rk-g2 { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .rk-g2 > tbody > tr > td { width: 50%; vertical-align: top; padding: 0 10px 0 0; }
+        .rk-g2 > tbody > tr > td + td { padding: 0 0 0 10px; }
+        .rk .inv { margin: 2px 0; }
+        .rk .inv span { display: inline-block; width: 32%; font-size: 11px; margin: 1px 0; white-space: nowrap; }
+        .rk .ck { display: inline-block; width: 10px; height: 10px; border: 1.2px solid #111; border-radius: 1px; vertical-align: -1px; margin-right: 4px; }
+        .rk .ck.on { background: #111; }
+        .rk .ck img { display: block; width: 10px; height: 8px; }
+        .rk .stmt { margin: 12px 0; font-size: 11px; line-height: 1.5; text-align: justify; }
+        .rk .sg3 { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 10px; }
+        .rk .sg3 > tbody > tr > td { width: 33.33%; vertical-align: top; padding: 0 8px; text-align: center; }
+        .rk .sg3 .capline { margin: 0 0 4px; font-weight: bold; font-size: 11px; line-height: 1.3; text-align: left; }
+        .rk .sg3 .sigbox { height: 54px; text-align: center; }
+        .rk .sg3 .sigbox img { max-height: 50px; max-width: 140px; }
+        .rk .sg3 .nm { width: 94%; margin: 2px auto 0; border-bottom: 1px solid #111; min-height: 16px; padding: 1px 3px; font-size: 11px; }
+        .rk .sg3 .dt { margin-top: 5px; font-size: 10.5px; }
         .no { text-align: center; margin: 0 0 12px; }
         .no .ln2 { width: 190px; text-align: left; }
         .nj-wrap { width: 64%; margin: 0 auto 9px; }
@@ -432,6 +476,172 @@
             @endfor
         </tbody>
     </table>
+
+@elseif ($type === 'permohonan-resign')
+    @php
+        $inventaris = is_array($d['inventaris'] ?? null) ? $d['inventaris'] : [];
+        $notice = $noticeStatus($d['tgl_pengajuan'] ?? null, $d['tgl_efektif'] ?? null);
+        $empNama = $d['nama'] ?? $k['nama'] ?? $r['nama'] ?? '';
+        $empNik = $d['nik'] ?? $k['nik'] ?? $r['nik'] ?? '';
+        $empJabatan = $d['jabatan'] ?? $r['jabatan'] ?? '';
+        $atasNama = trim((string) ($d['nama_atasan'] ?? '')) ?: $approverName;
+        $hrdNama = trim((string) ($d['nama_hrd'] ?? '')) ?: trim((string) ($r['hrd']['n'] ?? ''));
+    @endphp
+    <div class="rk">
+        <table class="rk-hd"><tr><td>@if ($logo)<img src="{{ $logo }}" alt="Logo">@endif</td></tr></table>
+        <div class="rk-ttl">FORMULIR PENGAJUAN RESIGN</div>
+
+        <div class="sh">DATA KARYAWAN</div>
+        <table class="rk-g2"><tr>
+            <td>
+                <table class="rk-r">
+                    <tr><td class="l">Nama</td><td class="c">:</td><td class="v">{{ $empNama }}</td></tr>
+                    <tr><td class="l">NIK</td><td class="c">:</td><td class="v">{{ $empNik }}</td></tr>
+                    <tr><td class="l">Jabatan</td><td class="c">:</td><td class="v">{{ $empJabatan }}</td></tr>
+                    <tr><td class="l">Tanggal Masuk</td><td class="c">:</td><td class="v">{{ $fmtDate($d['tanggal_masuk'] ?? null) }}</td></tr>
+                </table>
+            </td>
+            <td>
+                <table class="rk-r">
+                    <tr><td class="l">Departemen</td><td class="c">:</td><td class="v">{{ $d['departemen'] ?? '' }}</td></tr>
+                    <tr><td class="l">Divisi</td><td class="c">:</td><td class="v">{{ $d['divisi'] ?? '' }}</td></tr>
+                    <tr><td class="l">No. HP</td><td class="c">:</td><td class="v">{{ $d['no_hp'] ?? '' }}</td></tr>
+                    <tr><td class="l">Email</td><td class="c">:</td><td class="v">{{ $d['email'] ?? '' }}</td></tr>
+                </table>
+            </td>
+        </tr></table>
+
+        <div class="sh">PENGUNDURAN DIRI</div>
+        <table class="rk-g2"><tr>
+            <td>
+                <table class="rk-r"><tr><td class="l sm">Tgl. Pengajuan</td><td class="c">:</td><td class="v">{{ $fmtDate($d['tgl_pengajuan'] ?? null) }}</td></tr></table>
+            </td>
+            <td>
+                <table class="rk-r"><tr><td class="l sm">Tgl. Efektif</td><td class="c">:</td><td class="v">{{ $fmtDate($d['tgl_efektif'] ?? null) }}</td></tr></table>
+            </td>
+        </tr></table>
+        <table class="rk-r">
+            <tr><td class="l">Status</td><td class="c">:</td><td class="v" @if ($notice[1]) style="color:#e02424;font-weight:bold" @endif>{{ $notice[0] }}</td></tr>
+            <tr><td class="l">Alasan</td><td class="c">:</td><td class="v">{{ $d['alasan'] ?? '' }}</td></tr>
+            <tr><td class="l">Keterangan</td><td class="c">:</td><td class="v top">{{ $d['keterangan'] ?? '' }}</td></tr>
+        </table>
+
+        <div class="sh">SERAH TERIMA INVENTARIS</div>
+        <div class="inv">
+            @foreach ($inventarisList as $inv)
+                @php $on = $hasInventaris($inventaris, $inv); @endphp
+                <span><span class="ck {{ $on ? 'on' : '' }}">@if ($on)<img src="{{ $check }}" alt="">@endif</span>{{ $inv }}</span>
+            @endforeach
+        </div>
+        <p class="stmt">Pengunduran diri ini saya ajukan atas kemauan sendiri, paling lambat 30 hari sebelum tanggal efektif. Saya akan menyelesaikan serah terima pekerjaan dan menjaga kerahasiaan data perusahaan.</p>
+
+        <table class="sg3"><tr>
+            <td>
+                <p class="capline">Pemohon</p>
+                <div class="sigbox">@if (! empty($r['signature_applicant']))<img src="{{ $r['signature_applicant'] }}" alt="TTD">@endif</div>
+                <div class="nm">{{ $d['nama_pemohon'] ?? $empNama }}</div>
+                <div class="dt">{{ $fmtDate($d['tgl_ttd_pemohon'] ?? null) }}</div>
+            </td>
+            <td>
+                <p class="capline">Atasan / Kepala Unit</p>
+                <div class="sigbox">@if (! empty($r['signature_approver']))<img src="{{ $r['signature_approver'] }}" alt="TTD">@endif</div>
+                <div class="nm">{{ $atasNama }}</div>
+                <div class="dt">{{ $fmtDate($d['tgl_ttd_atasan'] ?? null) }}</div>
+            </td>
+            <td>
+                <p class="capline">HRD</p>
+                <div class="sigbox"></div>
+                <div class="nm">{{ $hrdNama }}</div>
+                <div class="dt">{{ $fmtDate($d['tgl_ttd_hrd'] ?? null) }}</div>
+            </td>
+        </tr></table>
+    </div>
+
+@elseif ($type === 'permohonan-tidak-memperpanjang-kontrak')
+    @php
+        $inventaris = is_array($d['inventaris'] ?? null) ? $d['inventaris'] : [];
+        $notice = $noticeStatus($d['tgl_surat'] ?? null, $d['hari_terakhir'] ?? null);
+        $empNama = $d['nama'] ?? $k['nama'] ?? $r['nama'] ?? '';
+        $empNik = $d['nik'] ?? $k['nik'] ?? $r['nik'] ?? '';
+        $empJabatan = $d['jabatan'] ?? $r['jabatan'] ?? '';
+        $atasNama = trim((string) ($d['nama_atasan'] ?? '')) ?: $approverName;
+        $hrdNama = trim((string) ($d['nama_hrd'] ?? '')) ?: trim((string) ($r['hrd']['n'] ?? ''));
+    @endphp
+    <div class="rk">
+        <table class="rk-hd"><tr><td>@if ($logo)<img src="{{ $logo }}" alt="Logo">@endif</td></tr></table>
+        <div class="rk-ttl">PEMBERITAHUAN TIDAK MEMPERPANJANG KONTRAK</div>
+
+        <div class="sh">DATA KARYAWAN</div>
+        <table class="rk-g2"><tr>
+            <td>
+                <table class="rk-r">
+                    <tr><td class="l">Nama</td><td class="c">:</td><td class="v">{{ $empNama }}</td></tr>
+                    <tr><td class="l">NIK</td><td class="c">:</td><td class="v">{{ $empNik }}</td></tr>
+                    <tr><td class="l">Jabatan</td><td class="c">:</td><td class="v">{{ $empJabatan }}</td></tr>
+                    <tr><td class="l">Tanggal Masuk</td><td class="c">:</td><td class="v">{{ $fmtDate($d['tanggal_masuk'] ?? null) }}</td></tr>
+                </table>
+            </td>
+            <td>
+                <table class="rk-r">
+                    <tr><td class="l">Departemen</td><td class="c">:</td><td class="v">{{ $d['departemen'] ?? '' }}</td></tr>
+                    <tr><td class="l">Divisi</td><td class="c">:</td><td class="v">{{ $d['divisi'] ?? '' }}</td></tr>
+                    <tr><td class="l">No. HP</td><td class="c">:</td><td class="v">{{ $d['no_hp'] ?? '' }}</td></tr>
+                    <tr><td class="l">Email</td><td class="c">:</td><td class="v">{{ $d['email'] ?? '' }}</td></tr>
+                </table>
+            </td>
+        </tr></table>
+
+        <div class="sh">INFORMASI KONTRAK</div>
+        <table class="rk-g2"><tr>
+            <td>
+                <table class="rk-r">
+                    <tr><td class="l sm">Mulai Kontrak</td><td class="c">:</td><td class="v">{{ $fmtDate($d['mulai_kontrak'] ?? $d['tanggal_masuk'] ?? null) }}</td></tr>
+                    <tr><td class="l sm">Tgl. Pengajuan</td><td class="c">:</td><td class="v">{{ $fmtDate($d['tgl_surat'] ?? null) }}</td></tr>
+                </table>
+            </td>
+            <td>
+                <table class="rk-r">
+                    <tr><td class="l sm">Akhir Kontrak</td><td class="c">:</td><td class="v">{{ $fmtDate($d['akhir_kontrak'] ?? null) }}</td></tr>
+                    <tr><td class="l sm">Tgl. Efektif</td><td class="c">:</td><td class="v">{{ $fmtDate($d['hari_terakhir'] ?? null) }}</td></tr>
+                </table>
+            </td>
+        </tr></table>
+        <table class="rk-r">
+            <tr><td class="l">Status</td><td class="c">:</td><td class="v" @if ($notice[1]) style="color:#e02424;font-weight:bold" @endif>{{ $notice[0] }}</td></tr>
+            <tr><td class="l">Alasan</td><td class="c">:</td><td class="v">{{ $d['alasan'] ?? '' }}</td></tr>
+            <tr><td class="l">Keterangan</td><td class="c">:</td><td class="v top">{{ $d['keterangan'] ?? '' }}</td></tr>
+        </table>
+
+        <div class="sh">SERAH TERIMA INVENTARIS</div>
+        <div class="inv">
+            @foreach ($inventarisList as $inv)
+                @php $on = $hasInventaris($inventaris, $inv); @endphp
+                <span><span class="ck {{ $on ? 'on' : '' }}">@if ($on)<img src="{{ $check }}" alt="">@endif</span>{{ $inv }}</span>
+            @endforeach
+        </div>
+        <p class="stmt">Dengan ini perusahaan memberitahukan bahwa kontrak kerja Saudara tidak akan diperpanjang setelah berakhir pada tanggal di atas. Saudara diminta menyelesaikan serah terima pekerjaan dan mengembalikan inventaris perusahaan sebelum hari terakhir bekerja. Hak-hak Saudara akan diselesaikan sesuai ketentuan yang berlaku.</p>
+
+        <table class="sg3"><tr>
+            <td>
+                <p class="capline">HRD</p>
+                <div class="sigbox"></div>
+                <div class="nm">{{ $hrdNama }}</div>
+                <div class="dt">{{ $fmtDate($d['tgl_ttd_hrd'] ?? null) }}</div>
+            </td>
+            <td>
+                <p class="capline">Atasan / Kepala Unit</p>
+                <div class="sigbox">@if (! empty($r['signature_approver']))<img src="{{ $r['signature_approver'] }}" alt="TTD">@endif</div>
+                <div class="nm">{{ $atasNama }}</div>
+                <div class="dt">{{ $fmtDate($d['tgl_ttd_atasan'] ?? null) }}</div>
+            </td>
+            <td>
+                <p class="capline">Karyawan (mengetahui)</p>
+                <div class="sigbox">@if (! empty($r['signature_applicant']))<img src="{{ $r['signature_applicant'] }}" alt="TTD">@endif</div>
+                <div class="nm">{{ $d['nama_karyawan'] ?? $empNama }}</div>
+                <div class="dt">{{ $fmtDate($d['tgl_ttd_karyawan'] ?? null) }}</div>
+            </td>
+        </tr></table>
+    </div>
 
 @elseif ($type === 'form-absensi')
     @php $jenis = $d['jenis'] ?? ''; @endphp

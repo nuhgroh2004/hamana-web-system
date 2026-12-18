@@ -23,7 +23,15 @@ class GetPermohonanMasukService
         $viewAll = $user->canViewAllIncomingRequests();
 
         $base = PermohonanRequest::query()
-            ->when(! $viewAll, fn ($query) => $query->where('approver_id', $user->id))
+            ->when(! $viewAll, function ($query) use ($user) {
+                $query->where(function ($q) use ($user) {
+                    $q->where('approver_id', $user->id)
+                        ->orWhere(function ($copy) use ($user) {
+                            $copy->whereIn('form_type', [PermohonanRequest::TYPE_RESIGN, PermohonanRequest::TYPE_KONTRAK])
+                                ->where('form_data->penerima_hrd->id', $user->id);
+                        });
+                });
+            })
             ->where('status', '!=', PermohonanRequest::STATUS_DRAFT);
 
         $search = trim((string) $request->input('q', ''));

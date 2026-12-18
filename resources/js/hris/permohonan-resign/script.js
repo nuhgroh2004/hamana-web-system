@@ -350,7 +350,25 @@ function initPermohonanResign() {
         if (submitBtn) submitBtn.disabled = true;
 
         var data = collect();
-        window.PermohonanAPI.submitPermohonan(root, FORM_TYPE, data, files, $('ms').checked, sig)
+        window.PermohonanAPI.chooseRecipients()
+            .then(function (penerima) {
+                data.penerima_atasan = penerima.atasan;
+                data.penerima_hrd = penerima.hrd;
+
+                if (!data.nama_atasan) {
+                    data.nama_atasan = penerima.atasan.nama || '';
+                    if ($('nama_atasan')) $('nama_atasan').value = data.nama_atasan;
+                }
+
+                if (!data.nama_hrd) {
+                    data.nama_hrd = penerima.hrd.nama || '';
+                    if ($('nama_hrd')) $('nama_hrd').value = data.nama_hrd;
+                }
+
+                return window.PermohonanAPI.submitPermohonan(
+                    root, FORM_TYPE, data, files, $('ms').checked, sig, penerima.atasan
+                );
+            })
             .then(function () {
                 window.Alert.success(t('Permohonan berhasil dikirim.'), t('Terkirim'));
                 setTimeout(function () {

@@ -3,6 +3,7 @@
 namespace App\Services\Notifikasi;
 
 use App\Models\PermohonanRequest;
+use App\Models\User;
 use App\Notifications\PermohonanNotification;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -20,42 +21,58 @@ class SendPermohonanNotificationService
         $judul = PermohonanRequest::getFormTitle($permohonan->form_type);
         $approver = $permohonan->approver?->name ?? 'atasan';
 
-        [$penerima, $pesan, $url] = match ($kejadian) {
+        $recipients = match ($kejadian) {
+            'baru' => $this->newRequestRecipients($permohonan),
+            'disetujui', 'ditolak' => collect([$permohonan->user]),
+            default => collect(),
+        };
+
+        [$pesan, $url] = match ($kejadian) {
             'baru' => [
-                $permohonan->approver,
                 ($permohonan->user?->name ?? 'Karyawan').' mengajukan "'.$judul.'" untuk disetujui.',
                 route('module', 'permohonan-masuk', false),
             ],
             'disetujui' => [
-                $permohonan->user,
                 '"'.$judul.'" Anda telah disetujui oleh '.$approver.'.',
                 route('module', 'permohonan-saya', false),
             ],
             'ditolak' => [
-                $permohonan->user,
                 '"'.$judul.'" Anda telah ditolak oleh '.$approver.'.',
                 route('module', 'permohonan-saya', false),
             ],
-            default => [null, '', ''],
+            default => ['', ''],
         };
 
-        if (! $penerima) {
-            return;
-        }
+        foreach ($recipients->filter()->unique('id') as $penerima) {
+            $notifikasi = new PermohonanNotification($pesan, $url);
 
-        $notifikasi = new PermohonanNotification($pesan, $url);
-
-        // Kanal dipisah: kegagalan push tidak boleh membatalkan notifikasi lonceng.
-        foreach ([['database'], [WebPushChannel::class]] as $kanal) {
-            try {
-                Notification::sendNow($penerima, $notifikasi, $kanal);
-            } catch (\Throwable $e) {
-                Log::error('Notifikasi gagal dikirim.', [
-                    'kanal' => $kanal[0],
-                    'kejadian' => $kejadian,
-                    'pesan' => $e->getMessage(),
-                ]);
+            // Kanal dipisah: kegagalan push tidak boleh membatalkan notifikasi lonceng.
+            foreach ([['database'], [WebPushChannel::class]] as $kanal) {
+                try {
+                    Notification::sendNow($penerima, $notifikasi, $kanal);
+                } catch (\Throwable $e) {
+                    Log::error('Notifikasi gagal dikirim.', [
+                        'kanal' => $kanal[0],
+                        'kejadian' => $kejadian,
+                        'pesan' => $e->getMessage(),
+                    ]);
+                }
             }
         }
+    }
+
+    private function newRequestRecipients(PermohonanRequest $permohonan)
+    {
+        $recipients = collect([$permohonan->approver]);
+        $hrdId = $permohonan->hrdRecipientId();
+
+        if ($hrdId && $hrdId !== $permohonan->approver_id) {
+            $hrd = User::find($hrdId);
+            if ($hrd) {
+                $recipients->push($hrd);
+            }
+        }
+
+        return $recipients;
     }
 }

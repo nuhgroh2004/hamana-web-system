@@ -13,11 +13,12 @@ class AlasanResignSeeder extends Seeder
     public function run(): void
     {
         $data = [
-            'Kemauan sendiri',
+            'Pindah domisili',
             'Alasan keluarga',
             'Mendapat pekerjaan lain',
             'Alasan kesehatan',
             'Lainnya',
+            'Masalah dengan user lain',
         ];
 
         foreach ($data as $nama) {

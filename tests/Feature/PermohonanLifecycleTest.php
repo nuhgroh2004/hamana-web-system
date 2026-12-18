@@ -266,4 +266,56 @@ class PermohonanLifecycleTest extends TestCase
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
     }
+
+    public function test_resign_and_non_renewal_requests_render_pdf(): void
+    {
+        $user = User::factory()->create();
+
+        foreach ([PermohonanRequest::TYPE_RESIGN, PermohonanRequest::TYPE_KONTRAK] as $type) {
+            $request = $this->makeRequest($user, [
+                'form_type' => $type,
+                'form_data' => [
+                    'nama' => 'Karyawan Uji',
+                    'alasan' => 'Alasan Uji',
+                    'inventaris' => ['ID Card'],
+                    'penerima_hrd' => ['id' => $user->id, 'nama' => 'HRD Uji', 'jabatan' => 'HRD'],
+                ],
+            ]);
+
+            $this->actingAs($user)
+                ->get('/permohonan/'.$request->id.'/pdf')
+                ->assertOk()
+                ->assertHeader('content-type', 'application/pdf');
+        }
+    }
+
+    public function test_hrd_recipient_sees_resign_request_as_copy_and_can_download_pdf(): void
+    {
+        $owner = User::factory()->create();
+        $approver = User::factory()->create();
+        $hrd = User::factory()->create();
+        $request = $this->makeRequest($owner, [
+            'form_type' => PermohonanRequest::TYPE_RESIGN,
+            'approver_id' => $approver->id,
+            'form_data' => [
+                'nama' => 'Karyawan Uji',
+                'alasan' => 'Alasan Uji',
+                'penerima_hrd' => ['id' => $hrd->id, 'nama' => 'HRD Uji', 'jabatan' => 'HRD'],
+            ],
+        ]);
+
+        $this->actingAs($hrd)
+            ->getJson('/api/permohonan-masuk')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', (string) $request->id)
+            ->assertJsonPath('data.0.mine', false)
+            ->assertJsonPath('data.0.hrd.n', 'HRD Uji');
+
+        $this->actingAs($hrd)
+            ->get('/permohonan/'.$request->id.'/pdf')
+            ->assertOk();
+
+        $this->assertTrue($request->isHrdRecipient($hrd->id));
+        $this->assertFalse($request->isHrdRecipient($approver->id));
+    }
 }

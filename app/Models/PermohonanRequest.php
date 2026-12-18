@@ -76,6 +76,21 @@ class PermohonanRequest extends Model
     }
 
     /**
+     * User HRD yang dipilih sebagai penerima salinan formulir.
+     */
+    public function hrdRecipientId(): ?int
+    {
+        $id = $this->form_data['penerima_hrd']['id'] ?? null;
+
+        return is_numeric($id) ? (int) $id : null;
+    }
+
+    public function isHrdRecipient(int $userId): bool
+    {
+        return $this->hrdRecipientId() === $userId;
+    }
+
+    /**
      * Jenis permohonan yang perlu ditinjau satpam.
      */
     public function isSatpamVisible(): bool
