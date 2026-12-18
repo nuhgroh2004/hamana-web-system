@@ -9,18 +9,30 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class PermohonanRequest extends Model
 {
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_MENUNGGU = 'menunggu';
+
     public const STATUS_DISETUJUI = 'disetujui';
+
     public const STATUS_DITOLAK = 'ditolak';
+
     public const STATUS_BATAL = 'batal';
 
     public const EXPIRY_DAYS = 2;
 
     public const TYPE_CUTI = 'izin-cuti-atau-sakit';
+
     public const TYPE_KELUAR = 'izin-keluar-kantor';
+
     public const TYPE_DINAS_DALAM = 'izin-dinas-dalam-kota';
+
     public const TYPE_DINAS_LUAR = 'izin-dinas-luar-kota';
+
     public const TYPE_ABSENSI = 'form-absensi';
+
+    public const TYPE_RESIGN = 'permohonan-resign';
+
+    public const TYPE_KONTRAK = 'permohonan-tidak-memperpanjang-kontrak';
 
     protected $fillable = [
         'user_id',
@@ -97,6 +109,8 @@ class PermohonanRequest extends Model
             self::TYPE_DINAS_DALAM => 'Izin Dinas Dalam Kota',
             self::TYPE_DINAS_LUAR => 'Izin Dinas Luar Kota',
             self::TYPE_ABSENSI => 'Form Pengajuan Absensi',
+            self::TYPE_RESIGN => 'Permohonan Resign',
+            self::TYPE_KONTRAK => 'Permohonan Tidak Memperpanjang Kontrak',
             default => 'Permohonan',
         };
     }

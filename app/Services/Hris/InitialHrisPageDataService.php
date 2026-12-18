@@ -21,6 +21,8 @@ use Illuminate\Http\Request;
 class InitialHrisPageDataService
 {
     private const FORM_MODULES = [
+        'permohonan-resign',
+        'permohonan-tidak-memperpanjang-kontrak',
         'izin-cuti-atau-sakit',
         'izin-keluar-kantor',
         'izin-dinas-dalam-kota',

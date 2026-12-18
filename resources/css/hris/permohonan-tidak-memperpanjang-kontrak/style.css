@@ -1,33 +1,672 @@
+/* Pemberitahuan Tidak Memperpanjang Kontrak: kertas A4 yang otomatis diskalakan. */
+
 #permohonan-tidak-memperpanjang-kontrak .pg {
-    max-width: 1100px;
+    max-width: 794px;
     margin: 0 auto;
     padding: 0 0 8px;
 }
 
-#permohonan-tidak-memperpanjang-kontrak h1 {
-    margin: 0 0 4px;
-    padding: 0 0 12px;
-    font-size: 28px;
-    font-weight: 400;
-    line-height: 1.25;
-    border-bottom: 1px solid var(--bd);
+#permohonan-tidak-memperpanjang-kontrak .stage {
+    width: 100%;
+    margin-bottom: 12px;
 }
 
-#permohonan-tidak-memperpanjang-kontrak .ds {
-    margin: 12px 0 16px;
-    color: var(--mute);
+#permohonan-tidak-memperpanjang-kontrak .fit {
+    margin: 0 auto;
 }
 
-#permohonan-tidak-memperpanjang-kontrak .empty {
-    padding: 40px 16px;
-    border: 1px solid var(--bd);
-    border-radius: 6px;
-    color: var(--mute);
+#permohonan-tidak-memperpanjang-kontrak [hidden] {
+    display: none !important;
+}
+
+#permohonan-tidak-memperpanjang-kontrak :is(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+}
+
+#permohonan-tidak-memperpanjang-kontrak input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+/* ===== Kertas A4 (794 x 1123 px) ===== */
+#permohonan-tidak-memperpanjang-kontrak .paper {
+    width: 794px;
+    min-height: 1123px;
+    padding: 40px 52px 44px;
+    transform-origin: 0 0;
+    background: #fff;
+    color: #111;
+    font: 13px/1.45 Arial, Helvetica, sans-serif;
+    box-shadow: 0 1px 3px rgba(31, 35, 40, 0.18), 0 8px 24px rgba(31, 35, 40, 0.08);
+    --bg: #fff;
+    --bg2: #f6f8fa;
+    --fg: #111;
+    --mute: #59636e;
+    --bd: #d1d9e0;
+    --hov: #eff2f5;
+    --blue: #0969da;
+    --err: #e02424;
+    color-scheme: light;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .hd {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    margin-bottom: 24px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .hd img {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 52px;
+    width: auto;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .ttl {
+    margin: 0 0 24px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
     text-align: center;
 }
 
-@media (max-width: 760px) {
-    #permohonan-tidak-memperpanjang-kontrak h1 {
-        font-size: 22px;
+#permohonan-tidak-memperpanjang-kontrak .sh {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0 8px;
+    color: #4d5761;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .ttl + .sh {
+    margin-top: 0;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .sh::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #b8c0c8;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .g2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 30px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .rw {
+    display: grid;
+    grid-template-columns: 108px 10px minmax(0, 1fr);
+    align-items: end;
+    gap: 0 6px;
+    margin: 9px 0;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .rw > label,
+#permohonan-tidak-memperpanjang-kontrak .rw .lb {
+    padding-bottom: 4px;
+    white-space: nowrap;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .rw .cl {
+    padding-bottom: 4px;
+    text-align: center;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .rw.top {
+    align-items: start;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .rw.top > label,
+#permohonan-tidak-memperpanjang-kontrak .rw.top .cl {
+    padding-top: 8px;
+    padding-bottom: 0;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .u {
+    width: 100%;
+    min-width: 0;
+    height: 28px;
+    padding: 2px 0;
+    border: 0;
+    border-bottom: 1px solid #222;
+    border-radius: 0;
+    background: transparent;
+    outline: 0;
+    font: inherit;
+    color: #111;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .u:focus-visible {
+    border-bottom-color: var(--blue);
+    box-shadow: 0 1px 0 var(--blue);
+}
+
+#permohonan-tidak-memperpanjang-kontrak .u::placeholder {
+    color: #6e7781;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .u[readonly] {
+    cursor: default;
+}
+
+#permohonan-tidak-memperpanjang-kontrak select.u {
+    height: 30px;
+    padding-right: 2px;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+#permohonan-tidak-memperpanjang-kontrak select.u:invalid {
+    color: #6e7781;
+}
+
+#permohonan-tidak-memperpanjang-kontrak select.u option {
+    color: #111;
+}
+
+#permohonan-tidak-memperpanjang-kontrak textarea.u {
+    display: block;
+    height: auto;
+    min-height: 64px;
+    padding: 8px 10px;
+    border: 1px solid #6e7781;
+    border-radius: 5px;
+    resize: vertical;
+    line-height: 1.45;
+}
+
+#permohonan-tidak-memperpanjang-kontrak textarea.u:focus-visible {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 1px var(--blue);
+}
+
+#permohonan-tidak-memperpanjang-kontrak .stat {
+    margin: 0;
+    padding: 4px 0 5px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .inv {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 16px;
+    margin: 4px 0 2px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .cbx {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    max-width: 100%;
+    cursor: pointer;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .cbx input,
+#permohonan-tidak-memperpanjang-kontrak .opt input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: #111;
+    cursor: pointer;
+    flex: none;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .stmt {
+    margin: 20px 0 18px;
+    line-height: 1.55;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .sg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+    margin-top: 4px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .cap {
+    margin: 0 0 2px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .col .u {
+    height: 32px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .sigw {
+    position: relative;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .sigb,
+#permohonan-tidak-memperpanjang-kontrak .sigx {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 66px;
+    padding: 4px;
+    border: 1.5px dashed #e02424;
+    border-radius: 4px;
+    color: #6e7781;
+    font-size: 12px;
+    text-align: center;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .sigb {
+    background: #fff;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .sigb:hover {
+    background: var(--hov);
+}
+
+#permohonan-tidak-memperpanjang-kontrak .sigb:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 1px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .sigb.ok {
+    border-color: transparent;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .sigb img {
+    max-width: 100%;
+    max-height: 60px;
+    object-fit: contain;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .mn {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 20;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(31, 35, 40, 0.22);
+    overflow: hidden;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .mn b {
+    display: block;
+    padding: 8px 12px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--bd);
+    color: #111;
+    font-size: 13px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .mn button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    background: transparent;
+    color: #111;
+    text-align: left;
+    cursor: pointer;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .mn button:hover {
+    background: var(--hov);
+}
+
+#permohonan-tidak-memperpanjang-kontrak .mn .th {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 30px;
+    border: 1px solid var(--bd);
+    border-radius: 4px;
+    background: #fff;
+    flex: none;
+}
+
+/* ===== Kartu lampiran (di luar kertas) ===== */
+#permohonan-tidak-memperpanjang-kontrak .card {
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .ch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--bd);
+}
+
+#permohonan-tidak-memperpanjang-kontrak .h {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .bdg {
+    padding: 0 8px;
+    border: 1px solid var(--bd);
+    border-radius: 2em;
+    background: var(--bg);
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .cbd {
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .note {
+    margin: 0;
+    color: var(--mute);
+    font-size: 13px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    width: max-content;
+    max-width: 100%;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .opt input {
+    accent-color: var(--blue);
+}
+
+#permohonan-tidak-memperpanjang-kontrak .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg2);
+    color: var(--fg);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, filter 0.15s;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .btn:hover:not(:disabled) {
+    background: var(--hov);
+}
+
+#permohonan-tidak-memperpanjang-kontrak .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .btn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 1px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .btn.bl {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .btn.go {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .btn.bl:hover:not(:disabled) {
+    background: var(--blue);
+    filter: brightness(1.1);
+}
+
+#permohonan-tidak-memperpanjang-kontrak .btn.go:hover:not(:disabled) {
+    background: var(--green);
+    filter: brightness(1.1);
+}
+
+#permohonan-tidak-memperpanjang-kontrak .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .fls {
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .fls:empty {
+    display: none;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .fi {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 12px;
+    min-width: 0;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .fi + .fi {
+    border-top: 1px solid var(--bd);
+}
+
+#permohonan-tidak-memperpanjang-kontrak .fi span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .fi small {
+    color: var(--mute);
+    flex: none;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .fi button {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    color: var(--mute);
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    flex: none;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .fi button:hover {
+    background: var(--hov);
+    color: var(--err);
+}
+
+#permohonan-tidak-memperpanjang-kontrak .fi button:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 1px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .em {
+    margin: 0;
+    padding: 16px;
+    border: 1px dashed var(--bd);
+    border-radius: 6px;
+    text-align: center;
+    color: var(--mute);
+    font-style: italic;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .err {
+    margin: 0;
+    color: var(--err);
+    font-size: 12.5px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .acts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .acts .btn {
+    height: 36px;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 20px);
+    max-width: calc(100% - 32px);
+    padding: 10px 16px;
+    border-radius: 6px;
+    background: var(--fg);
+    color: var(--bg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 80;
+}
+
+#permohonan-tidak-memperpanjang-kontrak .toast.on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+@media (pointer: coarse) {
+    #permohonan-tidak-memperpanjang-kontrak .u {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 700px) {
+    #permohonan-tidak-memperpanjang-kontrak .pg {
+        padding: 0 0 8px;
+    }
+
+    #permohonan-tidak-memperpanjang-kontrak .btn,
+    #permohonan-tidak-memperpanjang-kontrak .acts .btn {
+        height: 40px;
+    }
+
+    #permohonan-tidak-memperpanjang-kontrak .ch,
+    #permohonan-tidak-memperpanjang-kontrak .cbd {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    #permohonan-tidak-memperpanjang-kontrak .acts {
+        grid-template-columns: 1fr;
+    }
+
+    #permohonan-tidak-memperpanjang-kontrak .acts .go {
+        order: -1;
+    }
+
+    #permohonan-tidak-memperpanjang-kontrak .row .btn {
+        flex: 1 1 140px;
+    }
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 0;
+    }
+
+    /* Lepaskan kerangka aplikasi agar formulir memakai seluruh halaman. */
+    body:has(#permohonan-tidak-memperpanjang-kontrak) > :not(.shell) {
+        display: none !important;
+    }
+
+    body:has(#permohonan-tidak-memperpanjang-kontrak) .shell {
+        position: static;
+        inset: auto;
+        display: block;
+        overflow: visible;
+    }
+
+    body:has(#permohonan-tidak-memperpanjang-kontrak) .shell > nav,
+    body:has(#permohonan-tidak-memperpanjang-kontrak) .shell > .bd {
+        display: none !important;
+    }
+
+    body:has(#permohonan-tidak-memperpanjang-kontrak) main {
+        overflow: visible;
+        padding: 0;
+    }
+
+    #permohonan-tidak-memperpanjang-kontrak .card,
+    #permohonan-tidak-memperpanjang-kontrak .acts,
+    #permohonan-tidak-memperpanjang-kontrak .toast,
+    #permohonan-tidak-memperpanjang-kontrak .mn {
+        display: none !important;
+    }
+
+    #permohonan-tidak-memperpanjang-kontrak .pg {
+        max-width: none;
+        padding: 0;
+    }
+
+    #permohonan-tidak-memperpanjang-kontrak .stage {
+        margin: 0;
+    }
+
+    #permohonan-tidak-memperpanjang-kontrak .fit {
+        width: auto !important;
+        height: auto !important;
+    }
+
+    #permohonan-tidak-memperpanjang-kontrak .paper {
+        transform: none !important;
+        box-shadow: none !important;
+        width: 210mm;
+        min-height: 297mm;
     }
 }

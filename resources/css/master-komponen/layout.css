@@ -662,19 +662,19 @@ main {
     }
 
     /* html/body dikunci 100% + overflow hidden, jadi formulir panjang butuh halaman yang bisa di-scroll. */
-    html:has(#izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) {
+    html:has(#permohonan-resign, #permohonan-tidak-memperpanjang-kontrak, #izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) {
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
     }
 
-    body:has(#izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) {
+    body:has(#permohonan-resign, #permohonan-tidak-memperpanjang-kontrak, #izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) {
         height: auto;
         min-height: 100dvh;
         overflow: visible;
     }
 
     /* Izinkan zoom dan geser bebas ke segala arah hingga ujung formulir di mobile. */
-    body:has(#izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) .shell {
+    body:has(#permohonan-resign, #permohonan-tidak-memperpanjang-kontrak, #izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) .shell {
         position: static;
         inset: auto;
         min-height: 100dvh;
@@ -682,11 +682,11 @@ main {
         overflow: visible;
     }
 
-    body:has(#izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) main {
+    body:has(#permohonan-resign, #permohonan-tidak-memperpanjang-kontrak, #izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) main {
         overflow: visible;
     }
 
-    :is(#izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) .stage {
+    :is(#permohonan-resign, #permohonan-tidak-memperpanjang-kontrak, #izin-cuti-atau-sakit, #izin-keluar-kantor, #izin-dinas-dalam-kota, #izin-dinas-luar-kota, #form-absensi) .stage {
         overflow: auto;
         -webkit-overflow-scrolling: touch;
         touch-action: pan-x pan-y pinch-zoom;
