@@ -38,6 +38,32 @@
                 <svg class="cal" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 7h12M5 1.5v3M11 1.5v3"/></svg>
             </section>
         </div>
+        @if ($kontrak)
+            <section class="cd sk">
+                <div class="hd">{{ __('Sisa Kontrak') }}</div>
+                <div class="pad">
+                    <dl class="sk-grid">
+                        <div>
+                            <dt>{{ __('Tanggal Bergabung') }}</dt>
+                            <dd>{{ $kontrak['tanggal_bergabung'] }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ __('Tanggal Keluar') }}</dt>
+                            <dd>{{ $kontrak['tanggal_keluar'] }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ __('Durasi PKWT') }}</dt>
+                            <dd>{{ $kontrak['durasi_pkwt'] }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ __('Sisa Waktu Kontrak') }}</dt>
+                            <dd>{{ $kontrak['sisa_kontrak'] }}</dd>
+                        </div>
+                    </dl>
+                    <p class="sk-note">Mohon hubungin HRD sebelum -30 hari sebelum kontrak berakhir agar "One month notice" untuk mendapatak hak saudara, "One month notice" adalah kewajiban saudara terhadap perusahaan</p>
+                </div>
+            </section>
+        @endif
         <h3 class="dh">{{ __('Akses Cepat') }}</h3>
         <section class="cd"><div class="qa" id="qa"></div></section>
         <h3 class="dh">{{ __('Permohonan Terakhir') }}</h3>

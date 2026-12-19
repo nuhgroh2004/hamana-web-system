@@ -282,9 +282,43 @@ main.dash-on #dash {
     color: var(--mute);
 }
 
+#dash .sk {
+    margin-top: 16px;
+}
+
+#dash .sk-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 16px;
+    margin: 0;
+}
+
+#dash .sk-grid dt {
+    color: var(--mute);
+    font-size: 12.5px;
+    margin-bottom: 2px;
+}
+
+#dash .sk-grid dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+#dash .sk-note {
+    margin: 14px 0 0;
+    color: var(--err);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
 @media (max-width: 900px) {
     #dash .g2 {
         grid-template-columns: 1fr;
+    }
+
+    #dash .sk-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     #dash .qa {
