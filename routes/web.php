@@ -33,6 +33,7 @@ use App\Http\Controllers\Payroll\RapelController;
 use App\Http\Controllers\Pegawai\DataKontrakPegawaiController;
 use App\Http\Controllers\Pegawai\DataPegawaiController;
 use App\Http\Controllers\Pegawai\MagangController;
+use App\Http\Controllers\Pegawai\OutsourcingController;
 use App\Http\Controllers\Pegawai\WizardPegawaiController;
 use App\Http\Controllers\Permohonan\PermohonanController;
 use App\Http\Controllers\Permohonan\PermohonanPageController;
@@ -280,6 +281,12 @@ Route::middleware('auth')->group(function () {
                 Route::post('/', [MagangController::class, 'store'])->name('store');
                 Route::put('{magang}', [MagangController::class, 'update'])->whereNumber('magang')->name('update');
                 Route::delete('{magang}', [MagangController::class, 'destroy'])->whereNumber('magang')->name('destroy');
+            });
+
+            Route::prefix('data-pegawai/outsourcing')->name('data-pegawai.outsourcing.')->group(function () {
+                Route::post('/', [OutsourcingController::class, 'store'])->name('store');
+                Route::put('{outsourcing}', [OutsourcingController::class, 'update'])->whereNumber('outsourcing')->name('update');
+                Route::delete('{outsourcing}', [OutsourcingController::class, 'destroy'])->whereNumber('outsourcing')->name('destroy');
             });
 
             Route::prefix('data-pegawai/wizard')->name('data-pegawai.wizard.')->group(function () {

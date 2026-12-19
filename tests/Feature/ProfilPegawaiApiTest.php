@@ -515,6 +515,8 @@ class ProfilPegawaiApiTest extends TestCase
             'nama' => 'PESERTA MAGANG',
             'email' => 'magang@example.test',
             'no_telp' => '081234567890',
+            'departemen' => 'Departemen Test',
+            'divisi' => 'Divisi Test',
             'sekolah_universitas' => 'Universitas Test',
             'tanggal_gabung' => $mulai->format('Y-m-d'),
             'tanggal_keluar' => $selesai->format('Y-m-d'),
@@ -527,6 +529,8 @@ class ProfilPegawaiApiTest extends TestCase
         $this->assertNotNull($row);
         $this->assertSame($mulai->format('d/m/Y'), $row['tanggal_bergabung']);
         $this->assertSame($selesai->format('d/m/Y'), $row['tanggal_keluar']);
+        $this->assertSame('Aktif', $row['status']);
+        $this->assertTrue($row['aktif']);
         $this->assertSame('6 bulan 0 hari', $row['durasi_magang']);
         $this->assertNotContains($row['sisa_waktu_magang'], ['-', 'Belum dimulai', 'Selesai']);
         $this->assertSame('Rp 1.500.000', $row['uang_saku_format']);
@@ -536,12 +540,32 @@ class ProfilPegawaiApiTest extends TestCase
             ->assertOk()
             ->assertSee('PESERTA MAGANG')
             ->assertSee('TEST-NIM-001')
+            ->assertSee('Departemen Test')
+            ->assertSee('Divisi Test')
             ->assertSee('Universitas Test')
             ->assertSee('Rp 1.500.000')
             ->assertSee('id="kt-magang-add"', false)
             ->assertSee('id="kt-form"', false)
             ->assertSee('data-ico="edit"', false)
             ->assertSee('data-ico="hapus"', false);
+    }
+
+    public function test_data_kontrak_pegawai_uses_master_departemen_and_divisi_options(): void
+    {
+        $admin = $this->makeUser(['role' => 'admin', 'nik' => 'TEST.00.00.19']);
+        $departement = EmployeeDepartement::query()->create(['nama' => 'DEPARTEMEN MASTER TEST']);
+        EmployeeDivisi::query()->create([
+            'departement_id' => $departement->id,
+            'nama' => 'DIVISI MASTER TEST',
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/modul/data-pegawai/kontrak')
+            ->assertOk()
+            ->assertSee('id="kt-departemen"', false)
+            ->assertSee('id="kt-divisi"', false)
+            ->assertSee('<option value="DEPARTEMEN MASTER TEST">DEPARTEMEN MASTER TEST</option>', false)
+            ->assertSee('"DEPARTEMEN MASTER TEST":["DIVISI MASTER TEST"]', false);
     }
 
     public function test_magang_can_be_created_updated_and_deleted(): void
@@ -557,6 +581,9 @@ class ProfilPegawaiApiTest extends TestCase
                 'nama',
                 'email',
                 'no_telp',
+                'departemen',
+                'divisi',
+                'status',
                 'sekolah_universitas',
                 'tanggal_gabung',
                 'tanggal_keluar',
@@ -568,6 +595,9 @@ class ProfilPegawaiApiTest extends TestCase
             'nama' => 'Peserta Magang Baru',
             'email' => 'Peserta@Example.Test',
             'no_telp' => '081298765432',
+            'departemen' => 'Departemen Baru',
+            'divisi' => 'Divisi Baru',
+            'status' => 'Aktif',
             'sekolah_universitas' => 'Politeknik Test',
             'tanggal_gabung' => '2026-01-01',
             'tanggal_keluar' => '2026-03-01',
@@ -576,12 +606,15 @@ class ProfilPegawaiApiTest extends TestCase
 
         $created = $this->actingAs($admin)
             ->postJson('/api/data-pegawai/magang', $payload)
-            ->assertCreated()
-            ->assertJsonPath('intern.nim', 'TEST-NIM-002')
-            ->assertJsonPath('intern.nama', 'PESERTA MAGANG BARU')
-            ->assertJsonPath('intern.email', 'peserta@example.test');
+            ->assertCreated();
 
-        $id = $created->json('intern.id');
+        $row = collect($created->json('magang'))->firstWhere('nim', 'TEST-NIM-002');
+        $id = $row['id'];
+
+        $this->assertSame('PESERTA MAGANG BARU', $row['nama']);
+        $this->assertSame('peserta@example.test', $row['email']);
+        $this->assertSame('Departemen Baru', $row['departemen']);
+        $this->assertSame('Divisi Baru', $row['divisi']);
         $this->assertDatabaseHas('interns', [
             'id' => $id,
             'nim' => 'TEST-NIM-002',
@@ -598,21 +631,24 @@ class ProfilPegawaiApiTest extends TestCase
                 ...$payload,
                 'nama' => 'Peserta Magang Diperbarui',
                 'sekolah_universitas' => 'Universitas Baru',
+                'status' => 'Tidak Aktif',
                 'tanggal_keluar' => '2026-04-01',
                 'uang_saku' => 1750000,
             ])
-            ->assertOk()
-            ->assertJsonPath('intern.nama', 'PESERTA MAGANG DIPERBARUI');
+            ->assertOk();
 
-        $this->assertSame(
-            'Rp 1.750.000',
-            collect($updated->json('magang'))->firstWhere('id', $id)['uang_saku_format'],
-        );
+        $row = collect($updated->json('magang'))->firstWhere('id', $id);
+
+        $this->assertSame('PESERTA MAGANG DIPERBARUI', $row['nama']);
+        $this->assertSame('Tidak Aktif', $row['status']);
+        $this->assertFalse($row['aktif']);
+        $this->assertSame('Rp 1.750.000', $row['uang_saku_format']);
 
         $this->assertDatabaseHas('interns', [
             'id' => $id,
             'nama' => 'PESERTA MAGANG DIPERBARUI',
             'sekolah_universitas' => 'Universitas Baru',
+            'status' => 'Tidak Aktif',
             'uang_saku' => 1750000,
         ]);
 
@@ -634,6 +670,97 @@ class ProfilPegawaiApiTest extends TestCase
 
         $this->assertNull(collect($deleted->json('magang'))->firstWhere('id', $id));
         $this->assertDatabaseMissing('interns', ['id' => $id]);
+    }
+
+    public function test_outsourcing_can_be_created_updated_and_deleted(): void
+    {
+        $admin = $this->makeUser(['role' => 'admin', 'nik' => 'TEST.00.00.17']);
+        $user = $this->makeUser(['nik' => 'TEST.00.00.18']);
+
+        $this->actingAs($admin)
+            ->postJson('/api/data-pegawai/outsourcing', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'no_ktp',
+                'nama',
+                'email',
+                'no_telp',
+                'departemen',
+                'divisi',
+                'status',
+            ]);
+
+        $payload = [
+            'no_ktp' => 'TEST-KTP-001',
+            'nama' => 'Karyawan Outsourcing',
+            'email' => 'Outsourcing@Example.Test',
+            'no_telp' => '081211112222',
+            'departemen' => 'Departemen O',
+            'divisi' => 'Divisi O',
+            'status' => 'Aktif',
+        ];
+
+        $created = $this->actingAs($admin)
+            ->postJson('/api/data-pegawai/outsourcing', $payload)
+            ->assertCreated();
+
+        $row = collect($created->json('outsourcing'))->firstWhere('no_ktp', 'TEST-KTP-001');
+        $id = $row['id'];
+
+        $this->assertSame('KARYAWAN OUTSOURCING', $row['nama']);
+        $this->assertSame('outsourcing@example.test', $row['email']);
+        $this->assertSame('Departemen O', $row['departemen']);
+        $this->assertSame('Divisi O', $row['divisi']);
+        $this->assertDatabaseHas('outsourcings', ['id' => $id, 'no_ktp' => 'TEST-KTP-001']);
+
+        $this->actingAs($admin)
+            ->postJson('/api/data-pegawai/outsourcing', $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('no_ktp');
+
+        $updated = $this->actingAs($admin)
+            ->putJson('/api/data-pegawai/outsourcing/'.$id, [
+                ...$payload,
+                'nama' => 'Karyawan Outsourcing Diperbarui',
+                'divisi' => 'Divisi Baru',
+                'status' => 'Tidak Aktif',
+            ])
+            ->assertOk();
+
+        $row = collect($updated->json('outsourcing'))->firstWhere('id', $id);
+
+        $this->assertSame('KARYAWAN OUTSOURCING DIPERBARUI', $row['nama']);
+        $this->assertSame('Divisi Baru', $row['divisi']);
+        $this->assertSame('Tidak Aktif', $row['status']);
+        $this->assertFalse($row['aktif']);
+
+        $this->actingAs($admin)
+            ->putJson('/api/data-pegawai/outsourcing/'.$id, [
+                ...$payload,
+                'status' => 'Nonaktif',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('status');
+
+        $this->actingAs($user)
+            ->postJson('/api/data-pegawai/outsourcing', $payload)
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->get('/modul/data-pegawai/kontrak')
+            ->assertOk()
+            ->assertSee('KARYAWAN OUTSOURCING DIPERBARUI')
+            ->assertSee('TEST-KTP-001')
+            ->assertSee('Divisi Baru')
+            ->assertSee('id="kt-outsourcing-add"', false)
+            ->assertSee('id="kt-outsourcing-list"', false);
+
+        $deleted = $this->actingAs($admin)
+            ->deleteJson('/api/data-pegawai/outsourcing/'.$id)
+            ->assertOk();
+
+        $this->assertNull(collect($deleted->json('outsourcing'))->firstWhere('id', $id));
+        $this->assertDatabaseMissing('outsourcings', ['id' => $id]);
     }
 
     public function test_profile_pages_render_authorized_initial_data(): void

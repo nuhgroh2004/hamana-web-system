@@ -7,7 +7,10 @@ use Carbon\CarbonInterface;
 
 class GetDaftarKontrakPegawaiService
 {
-    public function __construct(private readonly GetDaftarMagangService $getDaftarMagang) {}
+    public function __construct(
+        private readonly GetDaftarMagangService $getDaftarMagang,
+        private readonly GetDaftarOutsourcingService $getDaftarOutsourcing,
+    ) {}
 
     /**
      * Return employee lists grouped by employment type for the contract page.
@@ -58,6 +61,7 @@ class GetDaftarKontrakPegawaiService
             }
         }
 
+        $groups['outsourcing'] = $this->getDaftarOutsourcing->handle();
         $groups['magang'] = $this->getDaftarMagang->handle();
 
         return $groups;

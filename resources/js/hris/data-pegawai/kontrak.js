@@ -1,3 +1,69 @@
+// Konfigurasi tab yang datanya dikelola lewat modal (magang dan outsourcing).
+const KT_CRUD = [
+    {
+        key: 'magang',
+        api: '/api/data-pegawai/magang',
+        noun: 'magang',
+        identity: 'nim',
+        title: 'Data Magang',
+        subAdd: 'Lengkapi data peserta magang baru.',
+        subEdit: 'Perbarui data peserta magang.',
+        summary: true,
+        fields: [
+            { name: 'nim', label: 'NIM' },
+            { name: 'nama', label: 'Nama' },
+            { name: 'email', label: 'Email', email: true },
+            { name: 'no_telp', label: 'No Telpon' },
+            { name: 'departemen', label: 'Departemen' },
+            { name: 'divisi', label: 'Divisi' },
+            { name: 'status', label: 'Status' },
+            { name: 'sekolah_universitas', label: 'Sekolah/universitas' },
+            { name: 'tanggal_gabung', label: 'Tanggal bergabung', date: true },
+            { name: 'tanggal_keluar', label: 'Tanggal keluar', date: true, after: 'tanggal_gabung' },
+            { name: 'uang_saku', label: 'Uang saku', int: true, max: 999999999999 },
+        ],
+        card: [
+            ['NIM', 'nim', 'num'],
+            ['Email', 'email', 'kt-email'],
+            ['No Telpon', 'no_telp', 'num'],
+            ['Departemen', 'departemen', ''],
+            ['Divisi', 'divisi', ''],
+            ['Sekolah/Universitas', 'sekolah_universitas', ''],
+            ['Tanggal Bergabung', 'tanggal_bergabung', 'num'],
+            ['Tanggal Keluar', 'tanggal_keluar', 'num'],
+            ['Durasi Magang', 'durasi_magang', 'num'],
+            ['Sisa Waktu Magang', 'sisa_waktu_magang', 'num'],
+            ['Uang Saku', 'uang_saku_format', 'num'],
+        ],
+    },
+    {
+        key: 'outsourcing',
+        api: '/api/data-pegawai/outsourcing',
+        noun: 'outsourcing',
+        identity: 'no_ktp',
+        title: 'Data Outsourcing',
+        subAdd: 'Lengkapi data karyawan outsourcing baru.',
+        subEdit: 'Perbarui data karyawan outsourcing.',
+        summary: false,
+        fields: [
+            { name: 'no_ktp', label: 'No KTP' },
+            { name: 'nama', label: 'Nama' },
+            { name: 'email', label: 'Email', email: true },
+            { name: 'no_telp', label: 'No Telpon' },
+            { name: 'departemen', label: 'Departemen' },
+            { name: 'divisi', label: 'Divisi' },
+            { name: 'status', label: 'Status' },
+        ],
+        card: [
+            ['No KTP', 'no_ktp', 'num'],
+            ['Email', 'email', 'kt-email'],
+            ['No Telpon', 'no_telp', 'num'],
+            ['Departemen', 'departemen', ''],
+            ['Divisi', 'divisi', ''],
+        ],
+    },
+];
+
 const initializedKontrakRoots = new WeakSet();
 
 function initDataKontrakPegawai() {
@@ -10,7 +76,7 @@ function initDataKontrakPegawai() {
     initializedKontrakRoots.add(root);
 
     initKontrakTabs(root);
-    initMagang(root);
+    initKontrakCrud(root);
 }
 
 function initKontrakTabs(root) {
@@ -75,19 +141,7 @@ function initKontrakTabs(root) {
     });
 }
 
-function initMagang(root) {
-    const API = '/api/data-pegawai/magang';
-    const FIELDS = [
-        'nim',
-        'nama',
-        'email',
-        'no_telp',
-        'sekolah_universitas',
-        'tanggal_gabung',
-        'tanggal_keluar',
-        'uang_saku',
-    ];
-
+function initKontrakCrud(root) {
     const mn = document.getElementById('kt-mn');
     const ov = document.getElementById('kt-ov');
     const form = document.getElementById('kt-form');
@@ -98,24 +152,90 @@ function initMagang(root) {
     const durasiEl = document.getElementById('kt-durasi');
     const sisaEl = document.getElementById('kt-sisa');
     const sakuEl = document.getElementById('kt-saku-preview');
-    const addBtn = document.getElementById('kt-magang-add');
-    const listEl = document.getElementById('kt-magang-list');
-    const emptyEl = document.getElementById('kt-magang-empty');
-    const countEl = document.getElementById('kt-magang-count');
 
-    if (!mn || !ov || !form || !addBtn || !listEl || !emptyEl || !countEl) {
+    if (!mn || !ov || !form || !titleEl || !subEl || !saveBtn || !saveLabel) {
         return;
     }
 
-    let magangRows = [];
+    const items = [];
+
+    KT_CRUD.forEach(function (cfg) {
+        const item = {
+            cfg: cfg,
+            rows: [],
+            add: document.getElementById('kt-' + cfg.key + '-add'),
+            list: document.getElementById('kt-' + cfg.key + '-list'),
+            empty: document.getElementById('kt-' + cfg.key + '-empty'),
+            count: document.getElementById('kt-' + cfg.key + '-count'),
+        };
+
+        if (!item.add || !item.list || !item.empty || !item.count) {
+            return;
+        }
+
+        try {
+            item.rows =
+                JSON.parse(document.getElementById('kt-' + cfg.key + '-data').textContent || '[]') || [];
+        } catch (e) {
+            item.rows = [];
+        }
+
+        items.push(item);
+    });
+
+    if (!items.length) {
+        return;
+    }
+
+    let divisiMap = {};
 
     try {
-        magangRows = JSON.parse(root.querySelector('#kt-magang-data').textContent || '[]') || [];
+        divisiMap = JSON.parse(document.getElementById('kt-divisi-map').textContent || '{}') || {};
     } catch (e) {
-        magangRows = [];
+        divisiMap = {};
+    }
+
+    function fillDivisi(departemen, selected) {
+        const select = field('divisi');
+        const items = Object.prototype.hasOwnProperty.call(divisiMap, departemen) ? divisiMap[departemen] : [];
+        const pilihan = selected || '';
+
+        select.textContent = '';
+        select.appendChild(
+            new Option(departemen && !items.length && !pilihan ? 'Belum ada divisi' : '--Pilih--', ''),
+        );
+
+        items.forEach(function (nama) {
+            select.appendChild(new Option(nama, nama));
+        });
+
+        // Nilai lama di luar master tetap dipertahankan agar tidak hilang saat disimpan.
+        if (pilihan && items.indexOf(pilihan) === -1) {
+            select.appendChild(new Option(pilihan, pilihan));
+        }
+
+        select.value = pilihan;
+    }
+
+    function setSelectValue(select, value) {
+        const v = value == null ? '' : String(value);
+
+        if (
+            v &&
+            !Array.prototype.some.call(select.options, function (o) {
+                return o.value === v;
+            })
+        ) {
+            const extra = new Option(v, v);
+            extra.dataset.extra = '1';
+            select.appendChild(extra);
+        }
+
+        select.value = v;
     }
 
     let curBtn = null;
+    let active = null;
     let editId = null;
     let busy = false;
     let lastFocus = null;
@@ -174,6 +294,10 @@ function initMagang(root) {
     }
 
     function updateSummary() {
+        if (!active || !active.cfg.summary || !durasiEl || !sisaEl || !sakuEl) {
+            return;
+        }
+
         const mulai = parseDate(field('tanggal_gabung').value);
         const keluar = parseDate(field('tanggal_keluar').value);
         const today = todayJakarta();
@@ -218,9 +342,9 @@ function initMagang(root) {
         }
     }
 
-    function clearErrors() {
-        FIELDS.forEach(function (name) {
-            setError(name, '');
+    function clearErrors(cfg) {
+        cfg.fields.forEach(function (f) {
+            setError(f.name, '');
         });
     }
 
@@ -233,27 +357,32 @@ function initMagang(root) {
             : (err && err.response && err.response.data && err.response.data.message) || 'Data gagal diproses.';
     }
 
-    function showServerErrors(err) {
+    function showServerErrors(cfg, err) {
         const errors = err && err.response && err.response.data && err.response.data.errors;
 
         if (!errors) {
             return;
         }
 
-        FIELDS.forEach(function (name) {
-            if (errors[name] && errors[name][0]) {
-                setError(name, errors[name][0]);
+        cfg.fields.forEach(function (f) {
+            if (errors[f.name] && errors[f.name][0]) {
+                setError(f.name, errors[f.name][0]);
             }
         });
     }
 
-    function buildCard(row) {
+    function buildCard(item, row) {
         const card = document.createElement('article');
         card.className = 'kt-card';
 
         const head = document.createElement('div');
         head.className = 'kt-card-h';
-        head.appendChild(textEl('span', 'kt-name', row.nama));
+
+        const ident = document.createElement('span');
+        ident.className = 'kt-card-id';
+        ident.appendChild(textEl('span', 'kt-name', row.nama));
+        ident.appendChild(textEl('span', 'bdg' + (row.aktif ? ' ok' : ''), row.status || '-'));
+        head.appendChild(ident);
 
         const act = document.createElement('button');
         act.type = 'button';
@@ -273,20 +402,10 @@ function initMagang(root) {
         const dl = document.createElement('dl');
         dl.className = 'kt-meta';
 
-        [
-            ['NIM', row.nim, 'num'],
-            ['Email', row.email, 'kt-email'],
-            ['No Telpon', row.no_telp, 'num'],
-            ['Sekolah/Universitas', row.sekolah_universitas, ''],
-            ['Tanggal Bergabung', row.tanggal_bergabung || '-', 'num'],
-            ['Tanggal Keluar', row.tanggal_keluar || '-', 'num'],
-            ['Durasi Magang', row.durasi_magang || '-', 'num'],
-            ['Sisa Waktu Magang', row.sisa_waktu_magang || '-', 'num'],
-            ['Uang Saku', row.uang_saku_format || '-', 'num'],
-        ].forEach(function (item) {
+        item.cfg.card.forEach(function (entry) {
             const wrap = document.createElement('div');
-            wrap.appendChild(textEl('dt', '', item[0]));
-            wrap.appendChild(textEl('dd', item[2], item[1]));
+            wrap.appendChild(textEl('dt', '', entry[0]));
+            wrap.appendChild(textEl('dd', entry[2], row[entry[1]] || '-'));
             dl.appendChild(wrap);
         });
 
@@ -295,26 +414,21 @@ function initMagang(root) {
         return card;
     }
 
-    function renderMagang() {
-        const hasRows = magangRows.length > 0;
+    function render(item) {
+        const hasRows = item.rows.length > 0;
 
-        countEl.textContent = String(magangRows.length);
-        listEl.hidden = !hasRows;
-        emptyEl.hidden = hasRows;
-        listEl.textContent = '';
+        item.count.textContent = String(item.rows.length);
+        item.list.hidden = !hasRows;
+        item.empty.hidden = hasRows;
+        item.list.textContent = '';
 
         if (!hasRows) {
             return;
         }
 
-        magangRows.forEach(function (row) {
-            listEl.appendChild(buildCard(row));
+        item.rows.forEach(function (row) {
+            item.list.appendChild(buildCard(item, row));
         });
-    }
-
-    function setRows(rows) {
-        magangRows = Array.isArray(rows) ? rows : [];
-        renderMagang();
     }
 
     function closeMenu() {
@@ -346,14 +460,14 @@ function initMagang(root) {
         mn.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + 'px';
     }
 
-    function openMenu(btn) {
+    function openMenu(item, btn) {
         if (curBtn === btn) {
             closeMenu();
             return;
         }
 
-        const row = magangRows.find(function (item) {
-            return String(item.id) === btn.dataset.act;
+        const row = item.rows.find(function (r) {
+            return String(r.id) === btn.dataset.act;
         });
 
         if (!row) {
@@ -374,10 +488,7 @@ function initMagang(root) {
         edit.addEventListener('click', function () {
             const opener = curBtn;
             closeMenu();
-            if (opener) {
-                opener.focus();
-            }
-            openForm(row, opener || btn);
+            openForm(item, row, opener || btn);
         });
 
         const del = document.createElement('button');
@@ -392,10 +503,7 @@ function initMagang(root) {
         del.addEventListener('click', function () {
             const opener = curBtn;
             closeMenu();
-            if (opener) {
-                opener.focus();
-            }
-            confirmDelete(row);
+            confirmDelete(item, row, opener || btn);
         });
 
         mn.appendChild(edit);
@@ -414,34 +522,47 @@ function initMagang(root) {
         }
     }
 
-    function openForm(row, opener) {
+    function openForm(item, row, opener) {
+        const cfg = item.cfg;
+
         lastFocus = opener || document.activeElement;
+        active = item;
         editId = row ? row.id : null;
         form.reset();
-        clearErrors();
+        clearErrors(cfg);
+        form.querySelectorAll('select option[data-extra]').forEach(function (option) {
+            option.remove();
+        });
+
+        form.querySelectorAll('[data-entity]').forEach(function (node) {
+            node.hidden = node.dataset.entity !== cfg.key;
+        });
 
         if (row) {
-            titleEl.textContent = 'Edit Data Magang';
-            subEl.textContent = 'Perbarui data peserta magang.';
+            titleEl.textContent = 'Edit ' + cfg.title;
+            subEl.textContent = cfg.subEdit;
             saveLabel.textContent = 'Simpan Perubahan';
-            field('nim').value = row.nim || '';
-            field('nama').value = row.nama || '';
-            field('email').value = row.email || '';
-            field('no_telp').value = row.no_telp || '';
-            field('sekolah_universitas').value = row.sekolah_universitas || '';
-            field('tanggal_gabung').value = row.tanggal_gabung_iso || '';
-            field('tanggal_keluar').value = row.tanggal_keluar_iso || '';
-            field('uang_saku').value = row.uang_saku != null ? String(row.uang_saku) : '';
+            cfg.fields.forEach(function (f) {
+                const input = field(f.name);
+                const value = input.type === 'date' ? row[f.name + '_iso'] : row[f.name];
+
+                if (input.tagName === 'SELECT') {
+                    setSelectValue(input, value);
+                } else {
+                    input.value = value != null ? String(value) : '';
+                }
+            });
         } else {
-            titleEl.textContent = 'Tambah Data Magang';
-            subEl.textContent = 'Lengkapi data peserta magang baru.';
+            titleEl.textContent = 'Tambah ' + cfg.title;
+            subEl.textContent = cfg.subAdd;
             saveLabel.textContent = 'Simpan';
         }
 
+        fillDivisi(field('departemen').value, field('divisi').value);
         updateSummary();
         ov.hidden = false;
         lockMain(true);
-        field('nim').focus();
+        field(cfg.fields[0].name).focus();
     }
 
     function closeForm(force) {
@@ -452,7 +573,10 @@ function initMagang(root) {
         ov.hidden = true;
         lockMain(false);
         form.reset();
-        clearErrors();
+        if (active) {
+            clearErrors(active.cfg);
+        }
+        active = null;
         editId = null;
 
         if (lastFocus && lastFocus.isConnected && typeof lastFocus.focus === 'function') {
@@ -462,60 +586,47 @@ function initMagang(root) {
         lastFocus = null;
     }
 
-    function validate() {
-        clearErrors();
+    function validate(cfg) {
+        clearErrors(cfg);
 
         const values = {};
-        FIELDS.forEach(function (name) {
-            values[name] = String(field(name).value || '').trim();
-        });
-
         const errors = {};
 
-        if (!values.nim) {
-            errors.nim = 'NIM wajib diisi.';
-        }
-        if (!values.nama) {
-            errors.nama = 'Nama wajib diisi.';
-        }
-        if (!values.email) {
-            errors.email = 'Email wajib diisi.';
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-            errors.email = 'Format email tidak valid.';
-        }
-        if (!values.no_telp) {
-            errors.no_telp = 'No telpon wajib diisi.';
-        }
-        if (!values.sekolah_universitas) {
-            errors.sekolah_universitas = 'Sekolah/universitas wajib diisi.';
-        }
-        if (!values.tanggal_gabung) {
-            errors.tanggal_gabung = 'Tanggal bergabung wajib diisi.';
-        }
-        if (!values.tanggal_keluar) {
-            errors.tanggal_keluar = 'Tanggal keluar wajib diisi.';
-        }
-        if (values.tanggal_gabung && values.tanggal_keluar && values.tanggal_keluar < values.tanggal_gabung) {
-            errors.tanggal_keluar = 'Tanggal keluar tidak boleh sebelum tanggal bergabung.';
-        }
-        if (!values.uang_saku) {
-            errors.uang_saku = 'Uang saku wajib diisi.';
-        } else if (!/^\d+$/.test(values.uang_saku)) {
-            errors.uang_saku =
-                values.uang_saku.charAt(0) === '-'
-                    ? 'Uang saku tidak boleh negatif.'
-                    : 'Uang saku harus berupa angka bulat.';
-        } else if (Number(values.uang_saku) > 999999999999) {
-            errors.uang_saku = 'Uang saku terlalu besar.';
-        }
+        cfg.fields.forEach(function (f) {
+            const v = String(field(f.name).value || '').trim();
+
+            values[f.name] = v;
+
+            if (!v) {
+                errors[f.name] = f.label + ' wajib diisi.';
+            } else if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+                errors[f.name] = 'Format email tidak valid.';
+            } else if (f.date && !parseDate(v)) {
+                errors[f.name] = f.label + ' tidak valid.';
+            } else if (f.after && values[f.after] && v < values[f.after]) {
+                const other = cfg.fields.find(function (x) {
+                    return x.name === f.after;
+                });
+
+                errors[f.name] =
+                    f.label + ' tidak boleh sebelum ' + (other ? other.label.toLowerCase() : f.after) + '.';
+            } else if (f.int && !/^\d+$/.test(v)) {
+                errors[f.name] =
+                    v.charAt(0) === '-'
+                        ? f.label + ' tidak boleh negatif.'
+                        : f.label + ' harus berupa angka bulat.';
+            } else if (f.int && f.max && Number(v) > f.max) {
+                errors[f.name] = f.label + ' terlalu besar.';
+            }
+        });
 
         let firstBad = null;
 
-        FIELDS.forEach(function (name) {
-            if (errors[name]) {
-                setError(name, errors[name]);
+        cfg.fields.forEach(function (f) {
+            if (errors[f.name]) {
+                setError(f.name, errors[f.name]);
                 if (!firstBad) {
-                    firstBad = field(name);
+                    firstBad = field(f.name);
                 }
             }
         });
@@ -525,19 +636,27 @@ function initMagang(root) {
             return null;
         }
 
-        values.uang_saku = Number(values.uang_saku);
+        cfg.fields.forEach(function (f) {
+            if (f.int) {
+                values[f.name] = Number(values[f.name]);
+            }
+        });
 
         return values;
     }
 
-    function confirmDelete(row) {
+    function confirmDelete(item, row, opener) {
+        const cfg = item.cfg;
+
         window.Alert.confirm({
-            title: 'Hapus data magang?',
+            title: 'Hapus data ' + cfg.noun + '?',
             message:
-                'Data magang ' +
+                'Data ' +
+                cfg.noun +
+                ' ' +
                 row.nama +
                 ' (' +
-                row.nim +
+                row[cfg.identity] +
                 ') akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.',
             yes: 'Ya, hapus',
             no: 'Batal',
@@ -548,13 +667,15 @@ function initMagang(root) {
             }
 
             window.axios
-                .delete(API + '/' + encodeURIComponent(row.id))
+                .delete(cfg.api + '/' + encodeURIComponent(row.id))
                 .then(function (res) {
-                    setRows(res.data.magang);
-                    if (addBtn.isConnected) {
-                        addBtn.focus();
+                    item.rows = res.data[cfg.key] || [];
+                    render(item);
+                    const next = opener.isConnected ? opener : item.add;
+                    if (next && next.isConnected) {
+                        next.focus();
                     }
-                    window.Alert.success('Data magang ' + row.nama + ' berhasil dihapus.', 'Terhapus');
+                    window.Alert.success('Data ' + cfg.noun + ' ' + row.nama + ' berhasil dihapus.', 'Terhapus');
                 })
                 .catch(function (err) {
                     window.Alert.error(failMsg(err), 'Gagal menghapus');
@@ -562,9 +683,11 @@ function initMagang(root) {
         });
     }
 
-    addBtn.addEventListener('click', function () {
-        closeMenu();
-        openForm(null, addBtn);
+    items.forEach(function (item) {
+        item.add.addEventListener('click', function () {
+            closeMenu();
+            openForm(item, null, item.add);
+        });
     });
 
     form.querySelectorAll('[data-close]').forEach(function (btn) {
@@ -582,7 +705,7 @@ function initMagang(root) {
     form.addEventListener('input', function (e) {
         const name = e.target && e.target.name;
 
-        if (name && FIELDS.indexOf(name) !== -1) {
+        if (name && active) {
             if (e.target.classList.contains('bad')) {
                 setError(name, '');
             }
@@ -590,6 +713,11 @@ function initMagang(root) {
             if (name === 'tanggal_gabung' || name === 'tanggal_keluar') {
                 setError('tanggal_gabung', '');
                 setError('tanggal_keluar', '');
+            }
+
+            if (name === 'departemen') {
+                fillDivisi(e.target.value, '');
+                setError('divisi', '');
             }
         }
 
@@ -599,11 +727,13 @@ function initMagang(root) {
     form.addEventListener('submit', function (e) {
         e.preventDefault();
 
-        if (busy) {
+        if (busy || !active) {
             return;
         }
 
-        const values = validate();
+        const item = active;
+        const cfg = item.cfg;
+        const values = validate(cfg);
 
         if (!values) {
             return;
@@ -612,10 +742,10 @@ function initMagang(root) {
         const id = editId;
 
         window.Alert.confirm({
-            title: id ? 'Simpan perubahan data magang?' : 'Simpan data magang?',
+            title: (id ? 'Simpan perubahan data ' : 'Simpan data ') + cfg.noun + '?',
             message: id
-                ? 'Data magang ' + values.nama + ' akan diperbarui.'
-                : 'Data magang ' + values.nama + ' akan ditambahkan ke daftar.',
+                ? 'Data ' + cfg.noun + ' ' + values.nama + ' akan diperbarui.'
+                : 'Data ' + cfg.noun + ' ' + values.nama + ' akan ditambahkan ke daftar.',
             yes: 'Simpan',
             no: 'Batal',
         }).then(function (ok) {
@@ -623,7 +753,7 @@ function initMagang(root) {
                 return;
             }
 
-            const url = id ? API + '/' + encodeURIComponent(id) : API;
+            const url = id ? cfg.api + '/' + encodeURIComponent(id) : cfg.api;
             const request = id
                 ? window.axios.put(url, values)
                 : window.axios.post(url, values);
@@ -633,27 +763,26 @@ function initMagang(root) {
 
             request
                 .then(function (res) {
-                    const nama = (res.data.intern && res.data.intern.nama) || values.nama;
-
                     busy = false;
                     saveBtn.disabled = false;
-                    setRows(res.data.magang);
+                    item.rows = res.data[cfg.key] || [];
+                    render(item);
                     closeForm(true);
-                    const nextFocus = id
-                        ? listEl.querySelector('[data-act="' + id + '"]')
-                        : addBtn;
-                    if (nextFocus) {
-                        nextFocus.focus();
+                    const next = id
+                        ? item.list.querySelector('[data-act="' + id + '"]')
+                        : item.add;
+                    if (next && next.isConnected) {
+                        next.focus();
                     }
                     window.Alert.success(
-                        'Data magang ' + nama + ' berhasil ' + (id ? 'diperbarui.' : 'disimpan.'),
+                        'Data ' + cfg.noun + ' ' + values.nama + ' berhasil ' + (id ? 'diperbarui.' : 'disimpan.'),
                         id ? 'Diperbarui' : 'Tersimpan',
                     );
                 })
                 .catch(function (err) {
                     busy = false;
                     saveBtn.disabled = false;
-                    showServerErrors(err);
+                    showServerErrors(cfg, err);
                     window.Alert.error(failMsg(err), 'Gagal menyimpan');
                 });
         });
@@ -662,8 +791,16 @@ function initMagang(root) {
     root.addEventListener('click', function (e) {
         const act = e.target.closest('[data-act]');
 
-        if (act) {
-            openMenu(act);
+        if (!act) {
+            return;
+        }
+
+        const item = items.find(function (it) {
+            return it.list.contains(act);
+        });
+
+        if (item) {
+            openMenu(item, act);
         }
     });
 
@@ -739,27 +876,27 @@ function initMagang(root) {
             return;
         }
 
-        const items = Array.prototype.slice
+        const focusables = Array.prototype.slice
             .call(form.querySelectorAll('button, input, select, textarea, a[href]'))
             .filter(function (node) {
                 return !node.disabled && node.offsetParent !== null;
             });
 
-        if (!items.length) {
+        if (!focusables.length) {
             return;
         }
 
-        const idx = items.indexOf(document.activeElement);
+        const idx = focusables.indexOf(document.activeElement);
 
         if (e.shiftKey && idx <= 0) {
             e.preventDefault();
-            items[items.length - 1].focus();
-        } else if (!e.shiftKey && idx === items.length - 1) {
+            focusables[focusables.length - 1].focus();
+        } else if (!e.shiftKey && idx === focusables.length - 1) {
             e.preventDefault();
-            items[0].focus();
+            focusables[0].focus();
         } else if (idx === -1) {
             e.preventDefault();
-            items[0].focus();
+            focusables[0].focus();
         }
     });
 

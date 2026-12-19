@@ -1,5 +1,7 @@
 @php
     $data = $initialData ?? ['tetap' => [], 'kontrak' => [], 'outsourcing' => [], 'magang' => []];
+    $departemenList = $departemenList ?? [];
+    $divisiMap = $divisiMap ?? [];
     $tabs = [
         'tetap' => [
             'label' => __('Karyawan Tetap'),
@@ -11,20 +13,50 @@
         ],
         'outsourcing' => [
             'label' => __('Outsourcing'),
-            'empty' => __('Belum ada data karyawan outsourcing.'),
+            'empty' => __('Belum ada data karyawan outsourcing. Klik Tambah untuk menambahkan data outsourcing.'),
         ],
         'magang' => [
             'label' => __('Magang'),
             'empty' => __('Belum ada data peserta magang. Klik Tambah untuk menambahkan data magang.'),
         ],
     ];
+    $crud = [
+        'outsourcing' => [
+            'id' => 'kt-outsourcing',
+            'fields' => [
+                ['No KTP', 'no_ktp', 'num'],
+                ['Email', 'email', 'kt-email'],
+                ['No Telpon', 'no_telp', 'num'],
+                ['Departemen', 'departemen', ''],
+                ['Divisi', 'divisi', ''],
+            ],
+        ],
+        'magang' => [
+            'id' => 'kt-magang',
+            'fields' => [
+                ['NIM', 'nim', 'num'],
+                ['Email', 'email', 'kt-email'],
+                ['No Telpon', 'no_telp', 'num'],
+                ['Departemen', 'departemen', ''],
+                ['Divisi', 'divisi', ''],
+                ['Sekolah/Universitas', 'sekolah_universitas', ''],
+                ['Tanggal Bergabung', 'tanggal_bergabung', 'num'],
+                ['Tanggal Keluar', 'tanggal_keluar', 'num'],
+                ['Durasi Magang', 'durasi_magang', 'num'],
+                ['Sisa Waktu Magang', 'sisa_waktu_magang', 'num'],
+                ['Uang Saku', 'uang_saku_format', 'num'],
+            ],
+        ],
+    ];
 @endphp
 
 <div id="data-kontrak-pegawai">
+    <script type="application/json" id="kt-outsourcing-data">@json($data['outsourcing'] ?? [])</script>
     <script type="application/json" id="kt-magang-data">@json($data['magang'] ?? [])</script>
+    <script type="application/json" id="kt-divisi-map">@json((object) $divisiMap)</script>
     <div class="pg">
         @include('hris.data-pegawai._tabs', ['tab' => 'kontrak'])
-        <p class="ds">{{ __('Daftar karyawan tetap, kontrak, dan peserta magang. Sisa kontrak dihitung dari tanggal bergabung sampai tanggal keluar.') }}</p>
+        <p class="ds">{{ __('Daftar karyawan tetap, kontrak, outsourcing, dan peserta magang. Sisa kontrak dihitung dari tanggal bergabung sampai tanggal keluar.') }}</p>
 
         <div class="kt-tabs" role="tablist" aria-label="{{ __('Jenis karyawan') }}">
             @foreach ($tabs as $key => $tab)
@@ -52,35 +84,33 @@
                 data-kpanel="{{ $key }}"
                 @if (! $loop->first) hidden @endif
             >
-                @if ($key === 'magang')
-                    <div class="kt-bar kt-bar-magang">
-                        <span><b id="kt-magang-count">{{ count($rows) }}</b> pegawai</span>
-                        <button type="button" class="btn go" id="kt-magang-add">
+                @if (isset($crud[$key]))
+                    @php $item = $crud[$key]; @endphp
+                    <div class="kt-bar kt-bar-crud">
+                        <span><b id="{{ $item['id'] }}-count">{{ count($rows) }}</b> pegawai</span>
+                        <button type="button" class="btn go" id="{{ $item['id'] }}-add">
                             <x-master-komponen::icon name="plus" />
                             Tambah
                         </button>
                     </div>
-                    <div class="empty" id="kt-magang-empty" @if (! empty($rows)) hidden @endif>{{ $tab['empty'] }}</div>
-                    <div class="kt-list" id="kt-magang-list" @if (empty($rows)) hidden @endif>
+                    <div class="empty" id="{{ $item['id'] }}-empty" @if (! empty($rows)) hidden @endif>{{ $tab['empty'] }}</div>
+                    <div class="kt-list" id="{{ $item['id'] }}-list" @if (empty($rows)) hidden @endif>
                         @foreach ($rows as $row)
                             <article class="kt-card">
                                 <div class="kt-card-h">
-                                    <span class="kt-name">{{ $row['nama'] }}</span>
+                                    <span class="kt-card-id">
+                                        <span class="kt-name">{{ $row['nama'] }}</span>
+                                        <span class="bdg{{ $row['aktif'] ? ' ok' : '' }}">{{ $row['status'] ?: '-' }}</span>
+                                    </span>
                                     <button type="button" class="btn sm" data-act="{{ $row['id'] }}" aria-haspopup="menu" aria-expanded="false" aria-label="{{ __('Aksi untuk :nama', ['nama' => $row['nama']]) }}">
                                         Aksi
                                         <x-master-komponen::icon name="down" />
                                     </button>
                                 </div>
                                 <dl class="kt-meta">
-                                    <div><dt>NIM</dt><dd class="num">{{ $row['nim'] }}</dd></div>
-                                    <div><dt>Email</dt><dd class="kt-email">{{ $row['email'] }}</dd></div>
-                                    <div><dt>No Telpon</dt><dd class="num">{{ $row['no_telp'] }}</dd></div>
-                                    <div><dt>Sekolah/Universitas</dt><dd>{{ $row['sekolah_universitas'] }}</dd></div>
-                                    <div><dt>Tanggal Bergabung</dt><dd class="num">{{ $row['tanggal_bergabung'] ?: '-' }}</dd></div>
-                                    <div><dt>Tanggal Keluar</dt><dd class="num">{{ $row['tanggal_keluar'] ?: '-' }}</dd></div>
-                                    <div><dt>Durasi Magang</dt><dd class="num">{{ $row['durasi_magang'] }}</dd></div>
-                                    <div><dt>Sisa Waktu Magang</dt><dd class="num">{{ $row['sisa_waktu_magang'] }}</dd></div>
-                                    <div><dt>Uang Saku</dt><dd class="num">{{ $row['uang_saku_format'] }}</dd></div>
+                                    @foreach ($item['fields'] as [$label, $field, $class])
+                                        <div><dt>{{ $label }}</dt><dd class="{{ $class }}">{{ $row[$field] ?: '-' }}</dd></div>
+                                    @endforeach
                                 </dl>
                             </article>
                         @endforeach
@@ -139,11 +169,16 @@
 
                 <p class="kt-sec">Data Pribadi</p>
                 <div class="kt-grid">
-                    <div class="f">
+                    <div class="f" data-entity="magang">
                         <label for="kt-nim">NIM <span class="rq">*)</span></label>
                         <input class="fld" id="kt-nim" name="nim" type="text" maxlength="50" autocomplete="off" aria-describedby="kt-er-nim" required>
                         <p class="hint" id="kt-nim-hint">Nomor induk mahasiswa/siswa.</p>
                         <p class="er" id="kt-er-nim" data-er="nim"></p>
+                    </div>
+                    <div class="f" data-entity="outsourcing">
+                        <label for="kt-ktp">No KTP <span class="rq">*)</span></label>
+                        <input class="fld" id="kt-ktp" name="no_ktp" type="text" maxlength="50" inputmode="numeric" autocomplete="off" aria-describedby="kt-er-no_ktp" required>
+                        <p class="er" id="kt-er-no_ktp" data-er="no_ktp"></p>
                     </div>
                     <div class="f">
                         <label for="kt-nama">Nama <span class="rq">*)</span></label>
@@ -162,8 +197,38 @@
                     </div>
                 </div>
 
-                <p class="kt-sec">Institusi Pendidikan</p>
+                <p class="kt-sec">Penempatan</p>
                 <div class="kt-grid">
+                    <div class="f">
+                        <label for="kt-departemen">Departemen <span class="rq">*)</span></label>
+                        <select class="fld" id="kt-departemen" name="departemen" aria-describedby="kt-er-departemen" required>
+                            <option value="">--Pilih--</option>
+                            @foreach ($departemenList as $nama)
+                                <option value="{{ $nama }}">{{ $nama }}</option>
+                            @endforeach
+                        </select>
+                        <p class="er" id="kt-er-departemen" data-er="departemen"></p>
+                    </div>
+                    <div class="f">
+                        <label for="kt-divisi">Divisi <span class="rq">*)</span></label>
+                        <select class="fld" id="kt-divisi" name="divisi" aria-describedby="kt-er-divisi" required>
+                            <option value="">--Pilih--</option>
+                        </select>
+                        <p class="hint" id="kt-divisi-hint">Pilihan divisi mengikuti departemen yang dipilih.</p>
+                        <p class="er" id="kt-er-divisi" data-er="divisi"></p>
+                    </div>
+                    <div class="f">
+                        <label for="kt-status">Status <span class="rq">*)</span></label>
+                        <select class="fld" id="kt-status" name="status" aria-describedby="kt-er-status" required>
+                            <option value="Aktif">Aktif</option>
+                            <option value="Tidak Aktif">Tidak Aktif</option>
+                        </select>
+                        <p class="er" id="kt-er-status" data-er="status"></p>
+                    </div>
+                </div>
+
+                <p class="kt-sec" data-entity="magang">Institusi Pendidikan</p>
+                <div class="kt-grid" data-entity="magang">
                     <div class="f wide">
                         <label for="kt-sekolah">Sekolah/Universitas <span class="rq">*)</span></label>
                         <input class="fld" id="kt-sekolah" name="sekolah_universitas" type="text" maxlength="255" autocomplete="off" aria-describedby="kt-er-sekolah_universitas" required>
@@ -171,8 +236,8 @@
                     </div>
                 </div>
 
-                <p class="kt-sec">Periode dan Uang Saku</p>
-                <div class="kt-grid">
+                <p class="kt-sec" data-entity="magang">Periode dan Uang Saku</p>
+                <div class="kt-grid" data-entity="magang">
                     <div class="f">
                         <label for="kt-mulai">Tanggal Bergabung <span class="rq">*)</span></label>
                         <input class="fld" id="kt-mulai" name="tanggal_gabung" type="date" aria-describedby="kt-er-tanggal_gabung" required>
@@ -191,12 +256,12 @@
                     </div>
                 </div>
 
-                <div class="kt-summary" aria-live="polite">
+                <div class="kt-summary" data-entity="magang" aria-live="polite">
                     <div><span>Durasi Magang</span><b id="kt-durasi">-</b></div>
                     <div><span>Sisa Waktu Magang</span><b id="kt-sisa">-</b></div>
                     <div><span>Uang Saku</span><b id="kt-saku-preview">Rp 0</b></div>
                 </div>
-                <p class="kt-sum-hint">Durasi dihitung dari tanggal bergabung sampai tanggal keluar. Sisa waktu dihitung dari hari ini sampai tanggal keluar.</p>
+                <p class="kt-sum-hint" data-entity="magang">Durasi dihitung dari tanggal bergabung sampai tanggal keluar. Sisa waktu dihitung dari hari ini sampai tanggal keluar.</p>
             </div>
             <div class="df">
                 <button type="button" class="btn" data-close>Batal</button>

@@ -19,10 +19,9 @@ class MagangController extends Controller
         CreateMagangService $createMagang,
         GetDaftarMagangService $getDaftarMagang,
     ): JsonResponse {
-        $intern = $createMagang->handle($this->validated($request));
+        $createMagang->handle($this->validated($request));
 
         return response()->json([
-            'intern' => $intern,
             'magang' => $getDaftarMagang->handle(),
         ], 201);
     }
@@ -33,10 +32,9 @@ class MagangController extends Controller
         UpdateMagangService $updateMagang,
         GetDaftarMagangService $getDaftarMagang,
     ): JsonResponse {
-        $intern = $updateMagang->handle($magang, $this->validated($request, $magang));
+        $updateMagang->handle($magang, $this->validated($request, $magang));
 
         return response()->json([
-            'intern' => $intern,
             'magang' => $getDaftarMagang->handle(),
         ]);
     }
@@ -63,6 +61,9 @@ class MagangController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'no_telp' => ['required', 'string', 'max:30'],
+            'departemen' => ['required', 'string', 'max:255'],
+            'divisi' => ['required', 'string', 'max:255'],
+            'status' => ['required', 'string', 'in:Aktif,Tidak Aktif'],
             'sekolah_universitas' => ['required', 'string', 'max:255'],
             'tanggal_gabung' => ['required', 'date'],
             'tanggal_keluar' => ['required', 'date', 'after_or_equal:tanggal_gabung'],
@@ -74,6 +75,10 @@ class MagangController extends Controller
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'no_telp.required' => 'No telpon wajib diisi.',
+            'departemen.required' => 'Departemen wajib diisi.',
+            'divisi.required' => 'Divisi wajib diisi.',
+            'status.required' => 'Status wajib diisi.',
+            'status.in' => 'Status tidak valid.',
             'sekolah_universitas.required' => 'Sekolah/universitas wajib diisi.',
             'tanggal_gabung.required' => 'Tanggal bergabung wajib diisi.',
             'tanggal_gabung.date' => 'Tanggal bergabung tidak valid.',
