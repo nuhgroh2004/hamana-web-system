@@ -11,6 +11,7 @@ use App\Models\EmployeeLevel;
 use App\Models\FaskesBpjs;
 use App\Models\User;
 use App\Services\Pegawai\DeletePegawaiService;
+use App\Services\Pegawai\GetDaftarKontrakPegawaiService;
 use App\Services\Pegawai\GetDaftarPegawaiService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
@@ -430,6 +431,58 @@ class ProfilPegawaiApiTest extends TestCase
         $this->actingAs($user)
             ->get('/modul/data-pegawai/kontrak')
             ->assertForbidden();
+    }
+
+    public function test_data_kontrak_pegawai_lists_employees_and_contract_period(): void
+    {
+        $admin = $this->makeUser(['role' => 'admin', 'nik' => 'TEST.00.00.10']);
+
+        $tetap = Employee::query()->create([
+            'nik' => 'TEST.00.00.11',
+            'nama' => 'Pegawai Tetap',
+            'jabatan' => 'Operator',
+            'divisi' => 'Produksi',
+            'status_pegawai' => Employee::STATUS_AKTIF,
+        ]);
+        $tetap->profile()->create([
+            'departemen' => 'Produksi',
+            'tanggal_gabung' => '2024-01-15',
+        ]);
+
+        $kontrak = Employee::query()->create([
+            'nik' => 'TEST.00.00.12',
+            'nama' => 'Pegawai Kontrak',
+            'jabatan' => 'Staff QC',
+            'divisi' => 'Quality Control',
+            'status_pegawai' => Employee::STATUS_AKTIF,
+            'durasi_pkwt' => 6,
+        ]);
+        $kontrak->profile()->create([
+            'departemen' => 'Produksi',
+            'tanggal_gabung' => '2026-01-01',
+            'tanggal_keluar' => '2026-07-05',
+        ]);
+
+        $groups = app(GetDaftarKontrakPegawaiService::class)->handle();
+        $tetapRow = collect($groups['tetap'])->firstWhere('nik', 'TEST.00.00.11');
+        $kontrakRow = collect($groups['kontrak'])->firstWhere('nik', 'TEST.00.00.12');
+
+        $this->assertNotNull($tetapRow);
+        $this->assertSame('15/01/2024', $tetapRow['tanggal_bergabung']);
+        $this->assertNotNull($kontrakRow);
+        $this->assertSame('05/07/2026', $kontrakRow['tanggal_keluar']);
+        $this->assertSame('6 bulan 4 hari', $kontrakRow['sisa_kontrak']);
+
+        $this->actingAs($admin)
+            ->get('/modul/data-pegawai/kontrak')
+            ->assertOk()
+            ->assertSee('Karyawan Tetap')
+            ->assertSee('Karyawan Kontrak')
+            ->assertSee('Outsourcing')
+            ->assertSee('Magang')
+            ->assertSee('TEST.00.00.11')
+            ->assertSee('TEST.00.00.12')
+            ->assertSee('6 bulan 4 hari');
     }
 
     public function test_profile_pages_render_authorized_initial_data(): void
