@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Services\Pegawai;
+
+use App\Models\Intern;
+
+class CreateMagangService
+{
+    public function handle(array $data): Intern
+    {
+        return Intern::query()->create([
+            'nim' => trim($data['nim']),
+            'nama' => mb_strtoupper(trim($data['nama'])),
+            'email' => mb_strtolower(trim($data['email'])),
+            'no_telp' => trim($data['no_telp']),
+            'sekolah_universitas' => trim($data['sekolah_universitas']),
+            'tanggal_gabung' => $data['tanggal_gabung'],
+            'tanggal_keluar' => $data['tanggal_keluar'],
+            'uang_saku' => (int) $data['uang_saku'],
+        ]);
+    }
+}

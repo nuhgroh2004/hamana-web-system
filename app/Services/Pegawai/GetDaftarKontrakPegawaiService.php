@@ -7,6 +7,8 @@ use Carbon\CarbonInterface;
 
 class GetDaftarKontrakPegawaiService
 {
+    public function __construct(private readonly GetDaftarMagangService $getDaftarMagang) {}
+
     /**
      * Return employee lists grouped by employment type for the contract page.
      */
@@ -42,8 +44,11 @@ class GetDaftarKontrakPegawaiService
                 'durasi_pkwt' => $employee->durasi_pkwt,
             ];
 
-            if (! empty($employee->durasi_pkwt)) {
-                $row['sisa_kontrak'] = $this->sisaKontrak(
+            $isKontrak = ! empty($employee->durasi_pkwt)
+                || $profile?->tanggal_keluar !== null;
+
+            if ($isKontrak) {
+                $row['sisa_kontrak'] = $this->rentang(
                     $profile?->tanggal_gabung,
                     $profile?->tanggal_keluar,
                 );
@@ -53,19 +58,21 @@ class GetDaftarKontrakPegawaiService
             }
         }
 
+        $groups['magang'] = $this->getDaftarMagang->handle();
+
         return $groups;
     }
 
     /**
-     * Contract period from the join date to the exit date, in months and days.
+     * Period between two dates, in months and days.
      */
-    private function sisaKontrak(?CarbonInterface $masuk, ?CarbonInterface $keluar): ?string
+    private function rentang(?CarbonInterface $mulai, ?CarbonInterface $selesai): ?string
     {
-        if (! $masuk || ! $keluar || $keluar->lt($masuk)) {
+        if (! $mulai || ! $selesai || $selesai->lt($mulai)) {
             return null;
         }
 
-        $diff = $masuk->diff($keluar);
+        $diff = $mulai->diff($selesai);
 
         return (($diff->y * 12) + $diff->m).' bulan '.$diff->d.' hari';
     }

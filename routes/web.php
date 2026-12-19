@@ -32,6 +32,7 @@ use App\Http\Controllers\Payroll\PengaturanBpjsTkController;
 use App\Http\Controllers\Payroll\RapelController;
 use App\Http\Controllers\Pegawai\DataKontrakPegawaiController;
 use App\Http\Controllers\Pegawai\DataPegawaiController;
+use App\Http\Controllers\Pegawai\MagangController;
 use App\Http\Controllers\Pegawai\WizardPegawaiController;
 use App\Http\Controllers\Permohonan\PermohonanController;
 use App\Http\Controllers\Permohonan\PermohonanPageController;
@@ -274,6 +275,12 @@ Route::middleware('auth')->group(function () {
             Route::post('data-pegawai/import', [DataPegawaiController::class, 'import'])->name('data-pegawai.import');
             Route::get('data-pegawai/export', [DataPegawaiController::class, 'export'])->name('data-pegawai.export');
             Route::get('data-pegawai/template', [DataPegawaiController::class, 'template'])->name('data-pegawai.template');
+
+            Route::prefix('data-pegawai/magang')->name('data-pegawai.magang.')->group(function () {
+                Route::post('/', [MagangController::class, 'store'])->name('store');
+                Route::put('{magang}', [MagangController::class, 'update'])->whereNumber('magang')->name('update');
+                Route::delete('{magang}', [MagangController::class, 'destroy'])->whereNumber('magang')->name('destroy');
+            });
 
             Route::prefix('data-pegawai/wizard')->name('data-pegawai.wizard.')->group(function () {
                 Route::post('/', [WizardPegawaiController::class, 'store'])->name('store');

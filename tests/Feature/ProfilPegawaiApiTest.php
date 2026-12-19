@@ -9,6 +9,7 @@ use App\Models\EmployeeDocument;
 use App\Models\EmployeeJabatan;
 use App\Models\EmployeeLevel;
 use App\Models\FaskesBpjs;
+use App\Models\Intern;
 use App\Models\User;
 use App\Services\Pegawai\DeletePegawaiService;
 use App\Services\Pegawai\GetDaftarKontrakPegawaiService;
@@ -463,15 +464,33 @@ class ProfilPegawaiApiTest extends TestCase
             'tanggal_keluar' => '2026-07-05',
         ]);
 
+        $kontrakTanpaDurasi = Employee::query()->create([
+            'nik' => 'TEST.00.00.13',
+            'nama' => 'Pegawai Kontrak Tanpa Durasi',
+            'jabatan' => 'Officer',
+            'divisi' => 'IT Programmer',
+            'status_pegawai' => Employee::STATUS_AKTIF,
+            'durasi_pkwt' => null,
+        ]);
+        $kontrakTanpaDurasi->profile()->create([
+            'departemen' => 'Operational',
+            'tanggal_gabung' => '2026-09-11',
+            'tanggal_keluar' => '2027-03-11',
+        ]);
+
         $groups = app(GetDaftarKontrakPegawaiService::class)->handle();
         $tetapRow = collect($groups['tetap'])->firstWhere('nik', 'TEST.00.00.11');
         $kontrakRow = collect($groups['kontrak'])->firstWhere('nik', 'TEST.00.00.12');
+        $kontrakTanpaDurasiRow = collect($groups['kontrak'])->firstWhere('nik', 'TEST.00.00.13');
 
         $this->assertNotNull($tetapRow);
         $this->assertSame('15/01/2024', $tetapRow['tanggal_bergabung']);
         $this->assertNotNull($kontrakRow);
         $this->assertSame('05/07/2026', $kontrakRow['tanggal_keluar']);
         $this->assertSame('6 bulan 4 hari', $kontrakRow['sisa_kontrak']);
+        $this->assertNotNull($kontrakTanpaDurasiRow);
+        $this->assertNull($kontrakTanpaDurasiRow['durasi_pkwt']);
+        $this->assertSame('6 bulan 0 hari', $kontrakTanpaDurasiRow['sisa_kontrak']);
 
         $this->actingAs($admin)
             ->get('/modul/data-pegawai/kontrak')
@@ -483,6 +502,138 @@ class ProfilPegawaiApiTest extends TestCase
             ->assertSee('TEST.00.00.11')
             ->assertSee('TEST.00.00.12')
             ->assertSee('6 bulan 4 hari');
+    }
+
+    public function test_data_kontrak_pegawai_lists_interns(): void
+    {
+        $admin = $this->makeUser(['role' => 'admin', 'nik' => 'TEST.00.00.14']);
+        $mulai = now()->startOfMonth()->subMonths(2);
+        $selesai = $mulai->copy()->addMonths(6);
+
+        Intern::query()->create([
+            'nim' => 'TEST-NIM-001',
+            'nama' => 'PESERTA MAGANG',
+            'email' => 'magang@example.test',
+            'no_telp' => '081234567890',
+            'sekolah_universitas' => 'Universitas Test',
+            'tanggal_gabung' => $mulai->format('Y-m-d'),
+            'tanggal_keluar' => $selesai->format('Y-m-d'),
+            'uang_saku' => 1500000,
+        ]);
+
+        $rows = app(GetDaftarKontrakPegawaiService::class)->handle()['magang'];
+        $row = collect($rows)->firstWhere('nim', 'TEST-NIM-001');
+
+        $this->assertNotNull($row);
+        $this->assertSame($mulai->format('d/m/Y'), $row['tanggal_bergabung']);
+        $this->assertSame($selesai->format('d/m/Y'), $row['tanggal_keluar']);
+        $this->assertSame('6 bulan 0 hari', $row['durasi_magang']);
+        $this->assertNotContains($row['sisa_waktu_magang'], ['-', 'Belum dimulai', 'Selesai']);
+        $this->assertSame('Rp 1.500.000', $row['uang_saku_format']);
+
+        $this->actingAs($admin)
+            ->get('/modul/data-pegawai/kontrak')
+            ->assertOk()
+            ->assertSee('PESERTA MAGANG')
+            ->assertSee('TEST-NIM-001')
+            ->assertSee('Universitas Test')
+            ->assertSee('Rp 1.500.000')
+            ->assertSee('id="kt-magang-add"', false)
+            ->assertSee('id="kt-form"', false)
+            ->assertSee('data-ico="edit"', false)
+            ->assertSee('data-ico="hapus"', false);
+    }
+
+    public function test_magang_can_be_created_updated_and_deleted(): void
+    {
+        $admin = $this->makeUser(['role' => 'admin', 'nik' => 'TEST.00.00.15']);
+        $user = $this->makeUser(['nik' => 'TEST.00.00.16']);
+
+        $this->actingAs($admin)
+            ->postJson('/api/data-pegawai/magang', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'nim',
+                'nama',
+                'email',
+                'no_telp',
+                'sekolah_universitas',
+                'tanggal_gabung',
+                'tanggal_keluar',
+                'uang_saku',
+            ]);
+
+        $payload = [
+            'nim' => 'TEST-NIM-002',
+            'nama' => 'Peserta Magang Baru',
+            'email' => 'Peserta@Example.Test',
+            'no_telp' => '081298765432',
+            'sekolah_universitas' => 'Politeknik Test',
+            'tanggal_gabung' => '2026-01-01',
+            'tanggal_keluar' => '2026-03-01',
+            'uang_saku' => 1200000,
+        ];
+
+        $created = $this->actingAs($admin)
+            ->postJson('/api/data-pegawai/magang', $payload)
+            ->assertCreated()
+            ->assertJsonPath('intern.nim', 'TEST-NIM-002')
+            ->assertJsonPath('intern.nama', 'PESERTA MAGANG BARU')
+            ->assertJsonPath('intern.email', 'peserta@example.test');
+
+        $id = $created->json('intern.id');
+        $this->assertDatabaseHas('interns', [
+            'id' => $id,
+            'nim' => 'TEST-NIM-002',
+            'uang_saku' => 1200000,
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson('/api/data-pegawai/magang', $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('nim');
+
+        $updated = $this->actingAs($admin)
+            ->putJson('/api/data-pegawai/magang/'.$id, [
+                ...$payload,
+                'nama' => 'Peserta Magang Diperbarui',
+                'sekolah_universitas' => 'Universitas Baru',
+                'tanggal_keluar' => '2026-04-01',
+                'uang_saku' => 1750000,
+            ])
+            ->assertOk()
+            ->assertJsonPath('intern.nama', 'PESERTA MAGANG DIPERBARUI');
+
+        $this->assertSame(
+            'Rp 1.750.000',
+            collect($updated->json('magang'))->firstWhere('id', $id)['uang_saku_format'],
+        );
+
+        $this->assertDatabaseHas('interns', [
+            'id' => $id,
+            'nama' => 'PESERTA MAGANG DIPERBARUI',
+            'sekolah_universitas' => 'Universitas Baru',
+            'uang_saku' => 1750000,
+        ]);
+
+        $this->actingAs($admin)
+            ->putJson('/api/data-pegawai/magang/'.$id, [
+                ...$payload,
+                'tanggal_keluar' => '2025-12-31',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('tanggal_keluar');
+
+        $this->actingAs($user)
+            ->postJson('/api/data-pegawai/magang', $payload)
+            ->assertForbidden();
+
+        $deleted = $this->actingAs($admin)
+            ->deleteJson('/api/data-pegawai/magang/'.$id)
+            ->assertOk();
+
+        $this->assertNull(collect($deleted->json('magang'))->firstWhere('id', $id));
+        $this->assertDatabaseMissing('interns', ['id' => $id]);
     }
 
     public function test_profile_pages_render_authorized_initial_data(): void
