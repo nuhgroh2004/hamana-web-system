@@ -60,7 +60,7 @@
                             <dd>{{ $kontrak['sisa_kontrak'] }}</dd>
                         </div>
                     </dl>
-                    <p class="sk-note">Mohon hubungin HRD sebelum -30 hari sebelum kontrak berakhir agar "One month notice" untuk mendapatak hak saudara, "One month notice" adalah kewajiban saudara terhadap perusahaan</p>
+                    <p class="sk-note"><Moh></Moh>on hubungin HRD sebelum -30 hari sebelum kontrak berakhir agar "One month notice" untuk mendapatak hak saudara, "One month notice" adalah kewajiban saudara terhadap perusahaan</p>
                 </div>
             </section>
         @endif
