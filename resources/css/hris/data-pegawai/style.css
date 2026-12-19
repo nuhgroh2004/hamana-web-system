@@ -1,3 +1,60 @@
+:is(#data-pegawai, #data-kontrak-pegawai) .dp-tabs {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: nowrap;
+    gap: 4px 24px;
+    margin: 0 0 12px;
+    border-bottom: 1px solid var(--bd);
+}
+
+:is(#data-pegawai, #data-kontrak-pegawai) .dp-tabs a {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    margin-bottom: -1px;
+    padding: 0 0 10px;
+    border-bottom: 2px solid transparent;
+    color: var(--mute);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+:is(#data-pegawai, #data-kontrak-pegawai) .dp-tabs h1 {
+    margin: 0;
+    padding: 0;
+    border-bottom: 0;
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+:is(#data-pegawai, #data-kontrak-pegawai) .dp-tabs a:hover {
+    background: var(--hov);
+    color: var(--fg);
+}
+
+:is(#data-pegawai, #data-kontrak-pegawai) .dp-tabs a:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+}
+
+:is(#data-pegawai, #data-kontrak-pegawai) .dp-tabs a[aria-current='page'] {
+    color: var(--fg);
+    font-weight: 600;
+    border-bottom-color: var(--blue);
+}
+
+@media (max-width: 760px) {
+    :is(#data-pegawai, #data-kontrak-pegawai) .dp-tabs {
+        gap: 4px 16px;
+    }
+
+    :is(#data-pegawai, #data-kontrak-pegawai) .dp-tabs h1 {
+        font-size: 22px;
+    }
+}
+
 #data-pegawai :is(button, input, select, textarea) {
     font: inherit;
     color: inherit;

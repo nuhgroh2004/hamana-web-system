@@ -31,6 +31,7 @@ import './hris/data-admin-master/script';
 import './hris/data-admin-list-admin/script';
 import './hris/data-bagan-jabatan/script';
 import './hris/data-pegawai/script';
+import './hris/data-pegawai/kontrak';
 import './hris/data-pegawai/wizard';
 import './hris/slip-gaji/script';
 import './hris/saran/script';

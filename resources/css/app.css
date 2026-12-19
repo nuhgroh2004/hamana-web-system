@@ -21,6 +21,7 @@
 @import './hris/data-admin-list-admin/style.css';
 @import './hris/data-bagan-jabatan/style.css';
 @import './hris/data-pegawai/style.css';
+@import './hris/data-pegawai/kontrak.css';
 @import './hris/data-pegawai/tambah.css';
 @import './hris/slip-gaji/style.css';
 @import './hris/saran/style.css';

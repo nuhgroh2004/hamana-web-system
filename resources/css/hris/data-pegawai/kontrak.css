@@ -1,0 +1,14 @@
+#data-kontrak-pegawai :is(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+}
+
+#data-kontrak-pegawai [hidden] {
+    display: none !important;
+}
+
+#data-kontrak-pegawai .pg {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 0 8px;
+}

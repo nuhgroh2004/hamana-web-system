@@ -30,6 +30,7 @@ use App\Http\Controllers\Payroll\PayrollSlipGajiController;
 use App\Http\Controllers\Payroll\PengaturanBpjsKesehatanController;
 use App\Http\Controllers\Payroll\PengaturanBpjsTkController;
 use App\Http\Controllers\Payroll\RapelController;
+use App\Http\Controllers\Pegawai\DataKontrakPegawaiController;
 use App\Http\Controllers\Pegawai\DataPegawaiController;
 use App\Http\Controllers\Pegawai\WizardPegawaiController;
 use App\Http\Controllers\Permohonan\PermohonanController;
@@ -71,6 +72,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/modul/data-pegawai/tambah', TambahPegawai::class)
         ->middleware('module.access:data-pegawai')
         ->name('data-pegawai.tambah');
+
+    Route::get('/modul/data-pegawai/kontrak', [DataKontrakPegawaiController::class, 'index'])
+        ->middleware('module.access:data-pegawai')
+        ->name('data-pegawai.kontrak');
 
     Route::get('/modul/generate-payroll/priview', [GeneratePayrollController::class, 'preview'])
         ->middleware('module.access:generate-payroll')

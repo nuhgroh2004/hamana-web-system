@@ -406,6 +406,32 @@ class ProfilPegawaiApiTest extends TestCase
         }
     }
 
+    public function test_data_kontrak_pegawai_page_renders_with_tabs(): void
+    {
+        $admin = $this->makeUser(['role' => 'admin', 'nik' => 'TEST.00.00.08']);
+
+        $this->actingAs($admin)
+            ->get('/modul/data-pegawai')
+            ->assertOk()
+            ->assertSee(route('data-pegawai.kontrak'), false)
+            ->assertSee('Data Kontrak Pegawai');
+
+        $this->actingAs($admin)
+            ->get('/modul/data-pegawai/kontrak')
+            ->assertOk()
+            ->assertSee('id="nav"', false)
+            ->assertSee('class="dp-tabs"', false)
+            ->assertDontSee('<nav class="dp-tabs"', false)
+            ->assertSee('Data Kontrak Pegawai')
+            ->assertSee('Data Pegawai');
+
+        $user = $this->makeUser(['nik' => 'TEST.00.00.09']);
+
+        $this->actingAs($user)
+            ->get('/modul/data-pegawai/kontrak')
+            ->assertForbidden();
+    }
+
     public function test_profile_pages_render_authorized_initial_data(): void
     {
         $admin = $this->makeUser(['role' => 'admin', 'nik' => 'TEST.00.00.80']);
