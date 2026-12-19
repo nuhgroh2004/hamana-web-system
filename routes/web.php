@@ -276,6 +276,7 @@ Route::middleware('auth')->group(function () {
             Route::post('data-pegawai/import', [DataPegawaiController::class, 'import'])->name('data-pegawai.import');
             Route::get('data-pegawai/export', [DataPegawaiController::class, 'export'])->name('data-pegawai.export');
             Route::get('data-pegawai/template', [DataPegawaiController::class, 'template'])->name('data-pegawai.template');
+            Route::get('data-pegawai/kontrak/export', [\App\Http\Controllers\Pegawai\DataKontrakPegawaiController::class, 'export'])->name('data-pegawai.kontrak.export');
 
             Route::prefix('data-pegawai/magang')->name('data-pegawai.magang.')->group(function () {
                 Route::post('/', [MagangController::class, 'store'])->name('store');

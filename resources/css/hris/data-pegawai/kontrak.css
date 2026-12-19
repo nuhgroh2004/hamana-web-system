@@ -82,7 +82,59 @@ body:has(#data-kontrak-pegawai #kt-mn:not([hidden])) .shell {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+}
+
+#data-kontrak-pegawai .kt-bar-crud > span {
+    white-space: nowrap;
+    flex: none;
+}
+
+#data-kontrak-pegawai .kt-tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: nowrap;
+    flex: 1;
+    min-width: 0;
+}
+
+#data-kontrak-pegawai .kt-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 240px;
+    flex: 0 1 240px;
+    min-width: 120px;
+}
+
+#data-kontrak-pegawai .kt-search svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    color: var(--mute);
+    pointer-events: none;
+}
+
+#data-kontrak-pegawai .kt-search .fld {
+    width: 100%;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 10px 0 32px;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 13px;
+}
+
+#data-kontrak-pegawai .kt-search .fld:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 1px;
 }
 
 #data-kontrak-pegawai .btn {
@@ -518,6 +570,24 @@ body:has(#data-kontrak-pegawai #kt-mn:not([hidden])) .shell {
 }
 
 @media (max-width: 760px) {
+    #data-kontrak-pegawai .kt-bar-crud {
+        flex-wrap: wrap;
+    }
+
+    #data-kontrak-pegawai .kt-tools {
+        width: 100%;
+        flex: 1 1 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        margin-left: 0;
+    }
+
+    #data-kontrak-pegawai .kt-search {
+        flex: 1 1 180px;
+        width: auto;
+        min-width: 0;
+    }
+
     #data-kontrak-pegawai .kt-tabs button {
         min-height: 44px;
         padding: 8px 8px;

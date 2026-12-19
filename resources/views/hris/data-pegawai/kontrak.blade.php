@@ -87,14 +87,24 @@
                 @if (isset($crud[$key]))
                     @php $item = $crud[$key]; @endphp
                     <div class="kt-bar kt-bar-crud">
-                        <span><b id="{{ $item['id'] }}-count">{{ count($rows) }}</b> pegawai</span>
-                        <button type="button" class="btn go" id="{{ $item['id'] }}-add">
-                            <x-master-komponen::icon name="plus" />
-                            Tambah
-                        </button>
+                        <span><b id="{{ $item['id'] }}-count" data-kcount="{{ $key }}">{{ count($rows) }}</b> pegawai</span>
+                        <div class="kt-tools">
+                            <div class="kt-search">
+                                <x-master-komponen::icon name="search" />
+                                <input type="search" class="fld" id="kt-{{ $key }}-search" data-ksearch="{{ $key }}" placeholder="{{ __('Cari nama atau identitas...') }}" aria-label="{{ __('Cari :tab', ['tab' => $tab['label']]) }}" autocomplete="off">
+                            </div>
+                            <button type="button" class="btn" data-kexport="{{ $key }}">
+                                <x-master-komponen::icon name="download" />
+                                <span>Export</span>
+                            </button>
+                            <button type="button" class="btn go" id="{{ $item['id'] }}-add">
+                                <x-master-komponen::icon name="plus" />
+                                Tambah
+                            </button>
+                        </div>
                     </div>
-                    <div class="empty" id="{{ $item['id'] }}-empty" @if (! empty($rows)) hidden @endif>{{ $tab['empty'] }}</div>
-                    <div class="kt-list" id="{{ $item['id'] }}-list" @if (empty($rows)) hidden @endif>
+                    <div class="empty" id="{{ $item['id'] }}-empty" data-kempty="{{ $key }}" data-empty="{{ $tab['empty'] }}" @if (! empty($rows)) hidden @endif>{{ $tab['empty'] }}</div>
+                    <div class="kt-list" id="{{ $item['id'] }}-list" data-klist="{{ $key }}" @if (empty($rows)) hidden @endif>
                         @foreach ($rows as $row)
                             <article class="kt-card">
                                 <div class="kt-card-h">
@@ -116,11 +126,22 @@
                         @endforeach
                     </div>
                 @else
-                    <div class="kt-bar"><b>{{ count($rows) }}</b> pegawai</div>
-                    @if (empty($rows))
-                        <div class="empty">{{ $tab['empty'] }}</div>
-                    @else
-                        <div class="kt-list">
+                    <div class="kt-bar kt-bar-crud">
+                        <span><b data-kcount="{{ $key }}">{{ count($rows) }}</b> pegawai</span>
+                        <div class="kt-tools">
+                            <div class="kt-search">
+                                <x-master-komponen::icon name="search" />
+                                <input type="search" class="fld" id="kt-{{ $key }}-search" data-ksearch="{{ $key }}" placeholder="{{ __('Cari nama atau NIK...') }}" aria-label="{{ __('Cari :tab', ['tab' => $tab['label']]) }}" autocomplete="off">
+                            </div>
+                            <button type="button" class="btn" data-kexport="{{ $key }}">
+                                <x-master-komponen::icon name="download" />
+                                <span>Export</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="empty" data-kempty="{{ $key }}" data-empty="{{ $tab['empty'] }}" @if (! empty($rows)) hidden @endif>{{ $tab['empty'] }}</div>
+                    @if (! empty($rows))
+                        <div class="kt-list" data-klist="{{ $key }}">
                             @foreach ($rows as $row)
                                 <article class="kt-card">
                                     <div class="kt-card-h">

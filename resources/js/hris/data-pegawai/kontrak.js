@@ -76,7 +76,79 @@ function initDataKontrakPegawai() {
     initializedKontrakRoots.add(root);
 
     initKontrakTabs(root);
+    initKontrakSearchAndExport(root);
     initKontrakCrud(root);
+}
+
+function applyKontrakSearch(root, key) {
+    const panel = root.querySelector('[data-kpanel="' + key + '"]');
+
+    if (!panel) {
+        return;
+    }
+
+    const input = panel.querySelector('[data-ksearch="' + key + '"]');
+    const list = panel.querySelector('[data-klist="' + key + '"]');
+    const empty = panel.querySelector('[data-kempty="' + key + '"]');
+    const count = panel.querySelector('[data-kcount="' + key + '"]');
+    const query = (input ? input.value : '').trim().toLowerCase();
+    const cards = list ? Array.prototype.slice.call(list.querySelectorAll('.kt-card')) : [];
+    let visible = 0;
+
+    cards.forEach(function (card) {
+        const match = !query || card.textContent.toLowerCase().indexOf(query) !== -1;
+
+        card.hidden = !match;
+
+        if (match) {
+            visible++;
+        }
+    });
+
+    if (count) {
+        count.textContent = String(visible);
+    }
+
+    if (list) {
+        list.hidden = visible === 0;
+    }
+
+    if (empty) {
+        empty.hidden = visible > 0;
+        empty.textContent =
+            cards.length > 0 && visible === 0
+                ? 'Tidak ada data yang cocok dengan pencarian.'
+                : empty.dataset.empty || '';
+    }
+}
+
+function initKontrakSearchAndExport(root) {
+    root.addEventListener('input', function (e) {
+        const input = e.target.closest('[data-ksearch]');
+
+        if (input) {
+            applyKontrakSearch(root, input.dataset.ksearch);
+        }
+    });
+
+    root.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-kexport]');
+
+        if (!btn) {
+            return;
+        }
+
+        const key = btn.dataset.kexport;
+        const input = root.querySelector('[data-ksearch="' + key + '"]');
+        const params = new URLSearchParams({ tab: key });
+        const search = input ? input.value.trim() : '';
+
+        if (search) {
+            params.set('search', search);
+        }
+
+        window.location.href = '/api/data-pegawai/kontrak/export?' + params.toString();
+    });
 }
 
 function initKontrakTabs(root) {
@@ -429,6 +501,8 @@ function initKontrakCrud(root) {
         item.rows.forEach(function (row) {
             item.list.appendChild(buildCard(item, row));
         });
+
+        applyKontrakSearch(root, item.cfg.key);
     }
 
     function closeMenu() {
