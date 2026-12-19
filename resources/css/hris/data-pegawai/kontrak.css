@@ -14,6 +14,12 @@
     container-type: inline-size;
 }
 
+/* Modal dan popover tetap di atas navbar (header z-index 40) meski berada di dalam .shell. */
+body:has(#data-kontrak-pegawai #kt-ov:not([hidden])) .shell,
+body:has(#data-kontrak-pegawai #kt-mn:not([hidden])) .shell {
+    z-index: 60;
+}
+
 #data-kontrak-pegawai .ds {
     margin: 12px 0 16px;
     color: var(--mute);
