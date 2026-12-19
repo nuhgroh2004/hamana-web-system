@@ -59,10 +59,12 @@
   cursor: pointer;
 }
 
+/* Sheet selalu putih, jadi input fokus harus tetap terang di mode gelap. */
 #payroll-generate-payroll-priview .gpv-edit:focus-visible {
   border-color: var(--blue);
   outline: 1px solid var(--blue);
-  background: var(--bg);
+  background: #ffffff;
+  color: #000000;
 }
 
 #payroll-generate-payroll-priview .gpv-edit:invalid {
